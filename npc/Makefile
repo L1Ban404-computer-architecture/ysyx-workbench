@@ -27,9 +27,6 @@ all: sim
 verilate:
 	verilator --cc $(V_SOURCES) --Mdir $(OBJ_DIR) $(VFLAGS)
  
-.PHONY: build sim
-build: $(OBJ_DIR)/sim
-
 $(V_TARGET): verilate
 	make -C $(OBJ_DIR) -f V$(TOP).mk
 
@@ -41,14 +38,16 @@ $(OBJ_DIR)/%.o: csrc/%.c verilate
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(OBJ_DIR)/sim: $(C_OBJS) $(V_TARGET)
+sim: $(C_OBJS) $(V_TARGET)
 	$(CC) -o $@ $^ -L$(VERILATOR_ROOT)/lib $(VERILATED_LIBS)
 
-sim: $(OBJ_DIR)/sim
+run: sim
 	./$<
+	gtkwave waveform.fst
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 clean:
-	rm -rf build
+	rm -rf build sim waveform.fst compile_commands.json 
+
 include ../Makefile
 
