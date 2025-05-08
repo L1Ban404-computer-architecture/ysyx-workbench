@@ -43,8 +43,8 @@ sim: $(C_OBJS) $(V_TARGET)
 
 run: sim
 	./$<
-	gtkwave waveform.fst
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
+	gtkwave waveform.fst
 
 clean:
 	rm -rf build sim waveform.fst compile_commands.json 
