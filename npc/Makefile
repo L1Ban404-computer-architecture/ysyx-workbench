@@ -24,19 +24,21 @@ VERILATED_LIBS:=$(shell \
 
 all: sim
 
-verilate:
+$(OBJ_DIR)/V$(TOP).mk: $(V_SOURCES)
 	verilator --cc $(V_SOURCES) --Mdir $(OBJ_DIR) $(VFLAGS)
  
-$(V_TARGET): verilate
+$(V_TARGET): $(OBJ_DIR)/V$(TOP).mk
 	make -C $(OBJ_DIR) -f V$(TOP).mk
 
-$(OBJ_DIR)/%.o: csrc/%.cpp verilate
+$(OBJ_DIR)/%.o: csrc/%.cpp $(OBJ_DIR)/V$(TOP).mk
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(OBJ_DIR)/%.o: csrc/%.c verilate
+$(OBJ_DIR)/%.o: csrc/%.c $(OBJ_DIR)/V$(TOP).mk
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+verilate: $(OBJ_DIR)/V$(TOP).mk
 
 sim: $(C_OBJS) $(V_TARGET)
 	$(CC) -o $@ $^ -L$(VERILATOR_ROOT)/lib $(VERILATED_LIBS)
