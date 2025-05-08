@@ -9,7 +9,6 @@ CC=g++
 CFLAGS=-std=c++17 -g -Wall $(OPTCFLAGS)
 C_SOURCES:=$(wildcard csrc/**/*.c csrc/*.c csrc/**/*.cpp csrc/*.cpp)
 INCLUDES:=-I$(OBJ_DIR) -I$(VERILATOR_ROOT)/include -I$(VERILATOR_ROOT)/include/vltstd
-
 C_OBJS:=$(patsubst csrc/%.cpp, $(OBJ_DIR)/%.o, $(filter %.cpp, $(C_SOURCES))) \
         $(patsubst csrc/%.c, $(OBJ_DIR)/%.o, $(filter %.c, $(C_SOURCES)))
 
@@ -49,5 +48,7 @@ sim: $(OBJ_DIR)/sim
 	./$<
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
+clean:
+	rm -rf build
 include ../Makefile
 
