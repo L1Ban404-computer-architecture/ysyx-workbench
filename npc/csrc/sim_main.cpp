@@ -2,9 +2,22 @@
 #include "verilated.h"
 #include "verilated_fst_c.h"
 #include <assert.h>
+#include <iostream>
 #include <stdio.h>
-#include <stdlib.h>
+#include <stdlib.h>
+void single_cycle(Vtop *top) {
+  top->clk = 0;
+  top->eval();
+  top->clk = 1;
+  top->eval();
+}
 
+void reset(int n, Vtop *top) {
+  top->rst = 1;
+  while (n-- > 0)
+    single_cycle(top);
+  top->rst = 0;
+}
 int main(int argc, char **argv) {
   VerilatedContext *contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
@@ -13,18 +26,12 @@ int main(int argc, char **argv) {
   Verilated::traceEverOn(true); // Trace enabled
   top->trace(tfp, 99);          // Trace signals
   tfp->open("waveform.fst");    // Output FST file
-  int t = 0;
-  for (int i = 1; i < 10; i++) {
-    int input_a = rand() & 1;
-    int input_b = rand() & 1;
-    top->a = input_a;
-    top->b = input_b;
-    top->eval();
-    tfp->dump(t);
-    printf("a = %d, b = %d, f = %d\n", input_a, input_b, top->f);
-    assert(top->f == (input_a ^ input_b));
-    t = t + 10;
-  }
+  reset(10, top);
+  int num;
+  std::cout << "请输入一个正整数：";
+  std::cin >> num;
+  for (int i = 0; i < num; i++)
+    single_cycle(top);
   tfp->close();
   delete top;
   delete contextp;
