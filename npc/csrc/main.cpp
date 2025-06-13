@@ -1,14 +1,39 @@
-#include <Vtop.h>
+#include "Vtop.h"
+#include "verilated.h"
+#include "verilated_fst_c.h"
+#include <assert.h>
+#include <iostream>
 #include <nvboard.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-static TOP_NAME dut;
+VerilatedContext *contextp = nullptr;
+TOP_NAME *top = nullptr;
+VerilatedFstC *tfp = nullptr;
 
 void nvboard_bind_all_pins(TOP_NAME *top);
 
-static void single_cycle() { dut.eval(); }
+static void single_cycle() {
+  static int cnt = 0;
+  top->clk = 0;
+  contextp->timeInc(1);
+  top->eval();
+  tfp->dump(contextp->time());
+  top->clk = 1;
+  contextp->timeInc(1);
+  top->eval();
+  tfp->dump(contextp->time());
+}
 
-int main() {
-  nvboard_bind_all_pins(&dut);
+int main(int argc, char **argv) {
+  contextp = new VerilatedContext;
+  contextp->commandArgs(argc, argv);
+  top = new Vtop{contextp};
+  tfp = new VerilatedFstC;
+  Verilated::traceEverOn(true);      // Trace enabled
+  top->trace(tfp, 99);               // Trace signals
+  tfp->open("./build/waveform.fst"); // Output FST file
+  nvboard_bind_all_pins(top);
   nvboard_init();
 
   while (1) {

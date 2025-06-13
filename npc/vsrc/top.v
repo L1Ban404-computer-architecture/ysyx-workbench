@@ -1,4 +1,5 @@
 module top(
+  input clk,
   input [9:0] sw,
   output [1:0] ledr
 );

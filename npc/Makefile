@@ -42,13 +42,11 @@ $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 all: default
 
 run: $(BIN)
-	@rm $(BUILD_DIR)/waveform.fst
+	@rm -f $(BUILD_DIR)/waveform.fst
 	@$^
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@if [ -f $(BUILD_DIR)/waveform.fst ]; then \
-		gtkwave $(BUILD_DIR)/waveform.fst; \
-	else \
-		echo "waveform not found."; \
+		@gtkwave $(BUILD_DIR)/waveform.fst; \
 	fi
 
 clean:
