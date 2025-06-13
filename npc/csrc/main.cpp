@@ -1,9 +1,9 @@
 #include "Vtop.h"
+#include "nvboard.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
 #include <assert.h>
 #include <iostream>
-#include <nvboard.h>
 #include <stdio.h>
 #include <stdlib.h>
 
