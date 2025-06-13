@@ -46,7 +46,7 @@ run: $(BIN)
 	@$^
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@if [ -f $(BUILD_DIR)/waveform.fst ]; then \
-		@gtkwave $(BUILD_DIR)/waveform.fst; \
+		gtkwave $(BUILD_DIR)/waveform.fst; \
 	fi
 
 clean:
