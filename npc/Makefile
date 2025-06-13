@@ -1,55 +1,55 @@
-TOP=top
-OBJ_DIR=build
+TOPNAME = top
+NXDC_FILES = constr/top.nxdc
+INC_PATH ?=
 
-VFLAGS=--trace-fst --top-module $(TOP) $(OPTVFLAGS) 
-V_SOURCES:=$(wildcard vsrc/**/*.v vsrc/*.v)
-V_TARGET:=$(OBJ_DIR)/V$(TOP)__ALL.a
+VERILATOR = verilator
+VERILATOR_CFLAGS += -MMD --build -cc  \
+				-O3 --x-assign fast --x-initial fast --noassert
 
-CC=g++
-CFLAGS=-std=c++17 -g -Wall $(OPTCFLAGS)
-C_SOURCES:=$(wildcard csrc/**/*.c csrc/*.c csrc/**/*.cpp csrc/*.cpp)
-INCLUDES:=-I$(OBJ_DIR) -I$(VERILATOR_ROOT)/include -I$(VERILATOR_ROOT)/include/vltstd
-C_OBJS:=$(patsubst csrc/%.cpp, $(OBJ_DIR)/%.o, $(filter %.cpp, $(C_SOURCES))) \
-        $(patsubst csrc/%.c, $(OBJ_DIR)/%.o, $(filter %.c, $(C_SOURCES)))
+BUILD_DIR = ./build
+OBJ_DIR = $(BUILD_DIR)/obj_dir
+BIN = $(BUILD_DIR)/$(TOPNAME)
 
-VERILATED_LIBS:=$(shell \
-  find ./csrc -type f \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) | \
-  xargs grep -hE '^\s*#\s*include' | \
-  sed -E 's/^\s*#\s*include\s*[<"]([^">]+)[">].*/\1/' | \
-  grep '^verilated.*\.h$$' | \
-  sed -E 's/\.h$$//' | \
-  sort -u | \
-  sed 's/^/-l/' \
-) -lz
+default: $(BIN)
 
-all: sim
+$(shell mkdir -p $(BUILD_DIR))
 
-$(OBJ_DIR)/V$(TOP).mk: $(V_SOURCES)
-	verilator --cc $(V_SOURCES) --Mdir $(OBJ_DIR) $(VFLAGS)
- 
-$(V_TARGET): $(OBJ_DIR)/V$(TOP).mk
-	make -C $(OBJ_DIR) -f V$(TOP).mk
+# constraint file
+SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
+$(SRC_AUTO_BIND): $(NXDC_FILES)
+	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
 
-$(OBJ_DIR)/%.o: csrc/%.cpp $(OBJ_DIR)/V$(TOP).mk
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+# project source
+VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
+CSRCS = $(shell find $(abspath ./csrc) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CSRCS += $(SRC_AUTO_BIND)
 
-$(OBJ_DIR)/%.o: csrc/%.c $(OBJ_DIR)/V$(TOP).mk
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+# rules for NVBoard
+include $(NVBOARD_HOME)/scripts/nvboard.mk
 
-verilate: $(OBJ_DIR)/V$(TOP).mk
+# rules for verilator
+INCFLAGS = $(addprefix -I, $(INC_PATH))
+CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
 
-sim: $(C_OBJS) $(V_TARGET)
-	$(CC) -o $@ $^ -L$(VERILATOR_ROOT)/lib $(VERILATED_LIBS)
+$(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
+	@rm -rf $(OBJ_DIR)
+	$(VERILATOR) $(VERILATOR_CFLAGS) \
+		--top-module $(TOPNAME) $^ \
+		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
+		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))
 
-run: sim
-	./$<
-	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
-	gtkwave waveform.fst
+all: default
+
+run: $(BIN)
+	@$^
 
 clean:
-	rm -rf build sim waveform.fst compile_commands.json 
+	rm -rf $(BUILD_DIR)
 
-include ../Makefile
+.PHONY: default all clean run sim
 
+sim:
+	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
+	@echo "Write this Makefile by yourself."
+
+-include ../Makefile
