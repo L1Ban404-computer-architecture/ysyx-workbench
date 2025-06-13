@@ -1,53 +1,37 @@
-TOP=top
-OBJ_DIR=build
+BUILD_DIR = ./build
 
-VFLAGS=--trace-fst --top-module $(TOP) $(OPTVFLAGS) 
-V_SOURCES:=$(wildcard vsrc/**/*.v vsrc/*.v)
-V_TARGET:=$(OBJ_DIR)/V$(TOP)__ALL.a
+PRJ = playground
 
-CC=g++
-CFLAGS=-std=c++17 -g -Wall $(OPTCFLAGS)
-C_SOURCES:=$(wildcard csrc/**/*.c csrc/*.c csrc/**/*.cpp csrc/*.cpp)
-INCLUDES:=-I$(OBJ_DIR) -I$(VERILATOR_ROOT)/include -I$(VERILATOR_ROOT)/include/vltstd
-C_OBJS:=$(patsubst csrc/%.cpp, $(OBJ_DIR)/%.o, $(filter %.cpp, $(C_SOURCES))) \
-        $(patsubst csrc/%.c, $(OBJ_DIR)/%.o, $(filter %.c, $(C_SOURCES)))
+test:
+	mill -i $(PRJ).test
 
-VERILATED_LIBS:=$(shell \
-  find ./csrc -type f \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) | \
-  xargs grep -hE '^\s*#\s*include' | \
-  sed -E 's/^\s*#\s*include\s*[<"]([^">]+)[">].*/\1/' | \
-  grep '^verilated.*\.h$$' | \
-  sed -E 's/\.h$$//' | \
-  sort -u | \
-  sed 's/^/-l/' \
-) -lz
+verilog:
+	$(call git_commit, "generate verilog")
+	mkdir -p $(BUILD_DIR)
+	mill -i $(PRJ).runMain Elaborate --target-dir $(BUILD_DIR)
 
-all: sim
+help:
+	mill -i $(PRJ).runMain Elaborate --help
 
-verilate:
-	verilator --cc $(V_SOURCES) --Mdir $(OBJ_DIR) $(VFLAGS)
- 
-$(V_TARGET): verilate
-	make -C $(OBJ_DIR) -f V$(TOP).mk
+reformat:
+	mill -i __.reformat
 
-$(OBJ_DIR)/%.o: csrc/%.cpp verilate
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+checkformat:
+	mill -i __.checkFormat
 
-$(OBJ_DIR)/%.o: csrc/%.c verilate
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+bsp:
+	mill -i mill.bsp.BSP/install
 
-sim: $(C_OBJS) $(V_TARGET)
-	$(CC) -o $@ $^ -L$(VERILATOR_ROOT)/lib $(VERILATED_LIBS)
-
-run: sim
-	./$<
-	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
-	gtkwave waveform.fst
+idea:
+	mill -i mill.idea.GenIdea/idea
 
 clean:
-	rm -rf build sim waveform.fst compile_commands.json 
+	-rm -rf $(BUILD_DIR)
 
-include ../Makefile
+.PHONY: test verilog help reformat checkformat clean
 
+sim:
+	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
+	@echo "Write this Makefile by yourself."
+
+-include ../Makefile
