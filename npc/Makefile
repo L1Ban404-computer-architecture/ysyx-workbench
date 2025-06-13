@@ -43,6 +43,7 @@ all: default
 
 run: $(BIN)
 	@$^
+	gtkwave $(BUILD_DIR)/waveform.fst
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@echo "Write this Makefile by yourself."
 
