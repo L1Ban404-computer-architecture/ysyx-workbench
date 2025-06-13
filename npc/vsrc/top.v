@@ -1,14 +1,15 @@
 module top(
-  input clk,
-  input rst,
-  output reg [15:0] led
+  input [9:0] sw,
+  output [1:0] ledr
 );
-  reg [31:0] count;
-  always @(posedge clk) begin
-    if(rst) begin led<=1; count<=0; end
-    else begin
-        if(count==0) led<={led[14:0], led[15]};
-        count<=(count>=5?32'b0:count+1);
-      end
-    end
+  MuxKey #(4,2,2) mux42(
+    ledr,
+    sw[1:0],
+    {
+      2'b00, sw[3:2],
+      2'b01, sw[5:4],
+      2'b10, sw[7:6],
+      2'b11, sw[9:8]
+    }
+  );
 endmodule
