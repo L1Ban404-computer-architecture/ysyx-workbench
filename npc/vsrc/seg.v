@@ -32,11 +32,10 @@ generate
   end
 endgenerate
 
-assign led[7:1] = digital[5];
-// MuxKey #(16,4,7) mux(
-//   led[7:1],
-//   data,
-//   lut
-// );
+MuxKey #(16,4,7) mux(
+  led[7:1],
+  data,
+  lut
+);
 
 endmodule
