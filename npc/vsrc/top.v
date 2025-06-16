@@ -8,5 +8,5 @@ module top(
 //  1'b0,
 //  seg0
 //);
-assign seg0 = 8'b00000000;
+assign seg0 = 8'b11111111;
 endmodule
