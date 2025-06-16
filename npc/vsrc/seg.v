@@ -34,7 +34,7 @@ endgenerate
 
 MuxKey #(16,4,7) mux(
   led[7:1],
-  data,
+  data[3:0],
   lut
 );
 

@@ -4,7 +4,7 @@ module top(
   output [7:0] seg0
 );
 seg SEG0(
-  4'd5,
+  4'b0101,
   1'b0,
   seg0
 );
