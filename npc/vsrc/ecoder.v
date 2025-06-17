@@ -4,7 +4,7 @@ module encoder (
   output       hit
 );
 
-  assign hit = ~|din;
+  assign hit = |din;
 
   assign dout = din[7] ? 3'd7 :
                 din[6] ? 3'd6 :
