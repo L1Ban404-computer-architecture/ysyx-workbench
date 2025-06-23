@@ -47,7 +47,7 @@ module seg_complement (
   wire [3:0] abs;
 
   assign sign = data[4];
-  assign abs = {4{sign}} ^ data[3:0] + {3'b0, sign};
+  assign abs = {4{sign}} ^ data[3:0] + 1;  //{3'b0, sign};
 
   assign led[15:8] = sign ? 8'b11111101 : 8'b11111111;
   seg i0 (
