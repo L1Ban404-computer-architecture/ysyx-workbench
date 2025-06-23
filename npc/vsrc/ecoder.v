@@ -1,7 +1,7 @@
 module encoder (
-  input  [7:0] din,
-  output [2:0] dout,
-  output       hit
+    input  [7:0] din,
+    output [2:0] dout,
+    output       hit
 );
 
   assign hit = |din;
