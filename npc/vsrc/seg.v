@@ -49,7 +49,7 @@ module seg_complement (
   assign sign = data[4];
   assign abs = {4{sign}} ^ data[3:0] + {3'b0, sign};
 
-  assign led[15:8] = sign ? 8'b01111111 : 8'b0;
+  assign led[15:8] = sign ? 8'b11111101 : 8'b11111111;
   seg i0 (
       abs,
       1'b0,
