@@ -39,9 +39,26 @@ int main(int argc, char **argv)
   nvboard_bind_all_pins(top);
   nvboard_init();
 
-  while (1)
+  while (0)
   {
     nvboard_update();
     single_cycle();
+  }
+  using namespace std::chrono;
+  auto last_exec = steady_clock::now();
+
+  while (true)
+  {
+    // 代码块1：每次循环都执行
+    nvboard_update();
+
+    // 检查是否已经过了1秒
+    auto now = steady_clock::now();
+    if (duration_cast<seconds>(now - last_exec).count() >= 1)
+    {
+      // 代码块2：每秒执行一次
+      single_cycle();
+      last_exec = now;
+    }
   }
 }
