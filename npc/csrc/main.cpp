@@ -34,6 +34,7 @@ int main(int argc, char **argv)
   tfp->open("./build/waveform.fst"); // Output FST file
   nvboard_bind_all_pins(top);
   nvboard_init();
+  top->clk = 0;
 
   using namespace std::chrono;
   auto last_exec = steady_clock::now();
