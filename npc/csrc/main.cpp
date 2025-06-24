@@ -19,7 +19,6 @@ static void single_cycle()
 {
   top->clk = ~top->clk;
   top->eval();
-  tfp->dump(contextp->time());
 }
 
 int main(int argc, char **argv)
@@ -42,6 +41,7 @@ int main(int argc, char **argv)
     // 代码块1：每次循环都执行
     nvboard_update();
     contextp->timeInc(1);
+    tfp->dump(contextp->time());
     // 检查是否已经过了1秒
     auto now = steady_clock::now();
     if (duration_cast<seconds>(now - last_exec).count() >= 1)
