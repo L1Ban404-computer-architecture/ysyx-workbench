@@ -17,7 +17,7 @@ void nvboard_bind_all_pins(TOP_NAME *top);
 
 static void single_cycle()
 {
-  top->clk = ~top->clk;
+  // top->clk = ~top->clk;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
@@ -40,5 +40,12 @@ int main(int argc, char **argv)
   {
     nvboard_update();
     single_cycle();
+    auto now = steady_clock::now();
+    if (duration_cast<seconds>(now - last_exec).count() >= 1)
+    {
+      // 代码块2：每秒执行一次
+      top->clk = ~top->clk;
+      last_exec = now;
+    }
   }
 }
