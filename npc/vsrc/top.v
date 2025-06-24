@@ -1,5 +1,6 @@
 module top (
     input clk,
+    input nothing,
     input [2:0] btn,
     input [12:0] sw,
     output [7:0] ledr,
