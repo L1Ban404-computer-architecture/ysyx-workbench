@@ -46,7 +46,7 @@ int main(int argc, char **argv)
     tfp->dump(contextp->time());
 
     auto now = steady_clock::now();
-    if (duration_cast<seconds>(now - last_exec).count() >= 0.5)
+    if (duration_cast<seconds>(now - last_exec).count() >= 0.2)
     {
       top->clk = ~top->clk;
       last_exec = now;
