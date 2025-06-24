@@ -19,9 +19,9 @@ static void single_cycle()
 {
   // top->clk = ~top->clk;
   top->nothing = ~top->nothing;
-  // contextp->timeInc(1);
-  // top->eval();
-  // tfp->dump(contextp->time());
+  contextp->timeInc(1);
+  top->eval();
+  tfp->dump(contextp->time());
 }
 
 int main(int argc, char **argv)
@@ -42,13 +42,10 @@ int main(int argc, char **argv)
     nvboard_update();
     single_cycle();
     auto now = steady_clock::now();
-    if (duration_cast<seconds>(now - last_exec).count() >= 0.01)
+    if (duration_cast<seconds>(now - last_exec).count() >= 0.25)
     {
       // 代码块2：每秒执行一次
       top->clk = ~top->clk;
-      contextp->timeInc(1);
-      top->eval();
-      tfp->dump(contextp->time());
       last_exec = now;
     }
   }
