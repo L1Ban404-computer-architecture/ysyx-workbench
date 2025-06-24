@@ -17,7 +17,7 @@ void nvboard_bind_all_pins(TOP_NAME *top);
 
 static void single_cycle()
 {
-  top->clk = !top->clk;
+  top->clk = ~top->clk;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
@@ -34,7 +34,6 @@ int main(int argc, char **argv)
   tfp->open("./build/waveform.fst"); // Output FST file
   nvboard_bind_all_pins(top);
   nvboard_init();
-  top->clk = 0;
 
   while (1)
   {
