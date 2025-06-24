@@ -40,14 +40,11 @@ int main(int argc, char **argv)
 
   while (true)
   {
-    // 代码块1：每次循环都执行
     nvboard_update();
 
-    // 检查是否已经过了1秒
     auto now = steady_clock::now();
-    if (duration_cast<seconds>(now - last_exec).count() >= 0.1)
+    if (duration_cast<seconds>(now - last_exec).count() >= 0)
     {
-      // 代码块2：每秒执行一次
       single_cycle();
       last_exec = now;
     }
