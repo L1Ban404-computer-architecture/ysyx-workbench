@@ -41,8 +41,8 @@ int main(int argc, char **argv)
   while (true)
   {
     nvboard_update();
-    top->eval();
     contextp->timeInc(1);
+    top->eval();
     tfp->dump(contextp->time());
 
     auto now = steady_clock::now();
