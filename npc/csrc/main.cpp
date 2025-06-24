@@ -17,11 +17,7 @@ void nvboard_bind_all_pins(TOP_NAME *top);
 
 static void single_cycle()
 {
-  top->clk = 0;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
-  top->clk = 1;
+  top->clk = ~top->clk;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
