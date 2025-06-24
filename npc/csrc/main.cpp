@@ -35,7 +35,7 @@ int main(int argc, char **argv)
   nvboard_bind_all_pins(top);
   nvboard_init();
 
-  while (0)
+  while (true)
   {
     nvboard_update();
     single_cycle();
