@@ -6,6 +6,8 @@
 #include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
+#include <chrono>
+#include <thread>
 
 VerilatedContext *contextp = nullptr;
 TOP_NAME *top = nullptr;
@@ -13,19 +15,17 @@ VerilatedFstC *tfp = nullptr;
 
 void nvboard_bind_all_pins(TOP_NAME *top);
 
-static void single_cycle() {
-  static int cnt = 0;
-  top->clk = 0;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
-  top->clk = 1;
+static void single_cycle()
+{
+  // top->clk = ~top->clk;
+  top->nothing = ~top->nothing;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
   top = new Vtop{contextp};
@@ -35,9 +35,18 @@ int main(int argc, char **argv) {
   tfp->open("./build/waveform.fst"); // Output FST file
   nvboard_bind_all_pins(top);
   nvboard_init();
-
-  while (1) {
+  using namespace std::chrono;
+  auto last_exec = steady_clock::now();
+  while (true)
+  {
     nvboard_update();
     single_cycle();
+    auto now = steady_clock::now();
+    if (duration_cast<seconds>(now - last_exec).count() >= 0.25)
+    {
+      // 代码块2：每秒执行一次
+      top->clk = ~top->clk;
+      last_exec = now;
+    }
   }
 }
