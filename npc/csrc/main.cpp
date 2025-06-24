@@ -20,7 +20,7 @@ static void single_cycle()
   // top->clk = ~top->clk;
   contextp->timeInc(1);
   top->eval();
-  tfp->dump(contextp->time());
+  // tfp->dump(contextp->time());
 }
 
 int main(int argc, char **argv)
@@ -46,6 +46,7 @@ int main(int argc, char **argv)
       // 代码块2：每秒执行一次
       top->clk = ~top->clk;
       last_exec = now;
+      tfp->dump(contextp->time());
     }
   }
 }
