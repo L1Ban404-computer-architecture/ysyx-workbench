@@ -41,12 +41,14 @@ int main(int argc, char **argv)
   while (true)
   {
     nvboard_update();
+    top->eval();
+    contextp->timeInc(1);
+    tfp->dump(contextp->time());
 
     auto now = steady_clock::now();
-    if (duration_cast<seconds>(now - last_exec).count() >= 0)
+    if (duration_cast<seconds>(now - last_exec).count() >= 0.1)
     {
-      single_cycle();
-      last_exec = now;
+      top->clk = ~top->clk;
     }
   }
 }
