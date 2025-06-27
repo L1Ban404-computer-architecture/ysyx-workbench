@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     if (duration_cast<seconds>(now - last_exec).count() >= 0.25)
     {
       // 代码块2：每秒执行一次
-      top->clk = ~top->clk;
+      // top->clk = ~top->clk;
       last_exec = now;
     }
   }
