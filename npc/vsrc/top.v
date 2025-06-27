@@ -17,7 +17,7 @@ module top (
       .ready(valid)
   );
 
-  wire [8*5-1:0] key_lut = {8'h16, 8'h1E, 8'h26, 8'h25, 8'h2E};  // 按键查找表
+  wire [8*5-1:0] key_lut = {8'h2E, 8'h25, 8'h26, 8'h1E, 8'h16};  // 按键查找表
   keyboard2key i1 (
       .rst(btn),
       .en(valid),
