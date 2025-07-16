@@ -44,7 +44,23 @@ static char *rl_gets()
 
   return line_read;
 }
+static int cmd_si(char *args)
+{
+  char *endptr;
+  long val = 1;
 
+  if (args)
+  {
+    val = strtol(args, &endptr, 10);
+    if (*endptr != '\0' || val <= 0)
+    {
+      printf("Please enter a positive integer.\n");
+      return 0;
+    }
+  }
+  cpu_exec(val);
+  return 0;
+}
 static int cmd_c(char *args)
 {
   cpu_exec(-1);
@@ -68,7 +84,7 @@ static struct
     {"help", "Display information about all supported commands", cmd_help},
     {"c", "Continue the execution of the program", cmd_c},
     {"q", "Exit NEMU", cmd_q},
-
+    {"si", "Lets the program pause after executing N instructions in a single step, when N is not given, the default is 1.", cmd_si},
     /* TODO: Add more commands */
 
 };
