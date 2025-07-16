@@ -26,7 +26,7 @@ void isa_reg_display()
 {
   for (size_t i = 0; i < 32; i++)
   {
-    printf("%3s  %#010X\n", regs[i], cpu.gpr[i]);
+    printf("%-4s: 0X%08X\n", regs[i], cpu.gpr[i]);
   }
 }
 
