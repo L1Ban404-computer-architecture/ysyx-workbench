@@ -44,14 +44,32 @@ static char *rl_gets()
 
   return line_read;
 }
+
+static int cmd_info(char *args)
+{
+  char *arg = strtok(NULL, " ");
+  switch (*arg)
+  {
+  case 'r':
+    isa_reg_display();
+    return 0;
+  case 'w':
+    break;
+  default:
+    break;
+  }
+  return 0;
+}
+
 static int cmd_si(char *args)
 {
   char *endptr;
   long val = 1;
+  char *arg = strtok(NULL, " ");
 
-  if (args)
+  if (arg)
   {
-    val = strtol(args, &endptr, 10);
+    val = strtol(arg, &endptr, 10);
     if (*endptr != '\0' || val <= 0)
     {
       printf("Please enter a positive integer.\n");
@@ -61,6 +79,7 @@ static int cmd_si(char *args)
   cpu_exec(val);
   return 0;
 }
+
 static int cmd_c(char *args)
 {
   cpu_exec(-1);
@@ -84,7 +103,8 @@ static struct
     {"help", "Display information about all supported commands", cmd_help},
     {"c", "Continue the execution of the program", cmd_c},
     {"q", "Exit NEMU", cmd_q},
-    {"si", "Lets the program pause after executing N instructions in a single step, when N is not given, the default is 1.", cmd_si},
+    {"si", "Single-step implementation", cmd_si},
+    {"info", "Print Program Status", cmd_info},
     /* TODO: Add more commands */
 
 };
