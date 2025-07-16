@@ -15,6 +15,7 @@
 
 #include <isa.h>
 #include <cpu/cpu.h>
+#include <memory/paddr.h>
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
@@ -44,7 +45,35 @@ static char *rl_gets()
 
   return line_read;
 }
+static int cmd_x(char *args)
+{
+  char *arg1 = strtok(NULL, " ");
+  char *arg2 = strtok(NULL, " ");
+  char *endptr1;
+  char *endptr2;
+  uint32_t val1 = strtoul(arg1, &endptr1, 0);
+  uint32_t val2 = strtoul(arg2, &endptr2, 0);
 
+  if (*endptr1 != '\0')
+  {
+    printf("Please enter a positive integer as arg1.\n");
+    return 0;
+  }
+  if (*endptr2 != '\0' || val2 < PMEM_LEFT || val2 > PMEM_RIGHT)
+  {
+    printf("Invalid address.\n");
+    return 0;
+  }
+
+  uint32_t *haddr;
+  for (int i = 0; i < val1; i++)
+  {
+    haddr = (uint32_t *)guest_to_host(val2);
+    printf("0X%08X: 0X%08X\n", val2, *haddr);
+    val2 = val2 + 4;
+  }
+  return 0;
+}
 static int cmd_info(char *args)
 {
   char *arg = strtok(NULL, " ");
@@ -64,13 +93,13 @@ static int cmd_info(char *args)
 static int cmd_si(char *args)
 {
   char *endptr;
-  long val = 1;
+  uint32_t val = 1;
   char *arg = strtok(NULL, " ");
 
   if (arg)
   {
-    val = strtol(arg, &endptr, 10);
-    if (*endptr != '\0' || val <= 0)
+    val = strtoul(arg, &endptr, 0);
+    if (*endptr != '\0')
     {
       printf("Please enter a positive integer.\n");
       return 0;
@@ -105,6 +134,7 @@ static struct
     {"q", "Exit NEMU", cmd_q},
     {"si", "Single-step implementation", cmd_si},
     {"info", "Print Program Status", cmd_info},
+    {"x", "Scan memory", cmd_x},
     /* TODO: Add more commands */
 
 };
