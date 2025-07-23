@@ -24,7 +24,7 @@ enum
 {
   TK_NOTYPE = 256,
   TK_EQ,
-
+  TK_INT
   /* TODO: Add more token types */
 
 };
@@ -46,6 +46,7 @@ static struct rule
     {"\\/", '-'},
     {"\\-", '-'},
     {"\\([^()]*\\)", '('},
+    {"^-?[0-9]+$", TK_INT},
     {"==", TK_EQ}, // equal
 };
 
