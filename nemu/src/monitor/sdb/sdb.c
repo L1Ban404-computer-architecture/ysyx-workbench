@@ -45,6 +45,12 @@ static char *rl_gets()
 
   return line_read;
 }
+static int cmd_p(char *args)
+{
+  bool success;
+  expr(args, &success);
+  return 0;
+}
 static int cmd_x(char *args)
 {
   char *arg1 = strtok(NULL, " ");
@@ -74,6 +80,7 @@ static int cmd_x(char *args)
   }
   return 0;
 }
+
 static int cmd_info(char *args)
 {
   char *arg = strtok(NULL, " ");
@@ -135,6 +142,7 @@ static struct
     {"si", "Single-step implementation", cmd_si},
     {"info", "Print Program Status", cmd_info},
     {"x", "Scan memory", cmd_x},
+    {"p", "Expression evaluation", cmd_p},
     /* TODO: Add more commands */
 
 };
