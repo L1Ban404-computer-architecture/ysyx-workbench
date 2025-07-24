@@ -77,7 +77,8 @@ void init_regex()
 typedef struct token
 {
   int type;
-  regmatch_t pmatch;
+  char *substr_start;
+  int substr_len;
 } Token;
 
 static Token tokens[32] __attribute__((used)) = {};
@@ -100,7 +101,7 @@ static bool make_token(char *e)
       {
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
-
+        printf("pmatch.rm_so:%d pmatch.rm_eo:%d", pmatch.rm_so, pmatch.rm_eo);
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
@@ -116,8 +117,8 @@ static bool make_token(char *e)
         default:
         {
           tokens[nr_token].type = rules[i].token_type;
-          tokens[nr_token].pmatch.rm_eo = position - substr_len;
-          tokens[nr_token].pmatch.rm_so = position;
+          tokens[nr_token].substr_start = substr_start;
+          tokens[nr_token].substr_len = substr_len;
           nr_token++;
         }
         }
