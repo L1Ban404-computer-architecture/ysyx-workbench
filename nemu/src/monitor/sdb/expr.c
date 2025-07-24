@@ -117,6 +117,11 @@ static bool make_token(char *e)
         {
         default:
         {
+          if (nr_token == 32)
+          {
+            printf("Too many tokens.");
+            return false;
+          }
           tokens[nr_token].type = rules[i].token_type;
           tokens[nr_token].substr_start = substr_start;
           tokens[nr_token].substr_len = substr_len;
