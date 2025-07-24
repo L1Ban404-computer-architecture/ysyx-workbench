@@ -45,7 +45,8 @@ static struct rule
     {"\\*", '-'},
     {"\\/", '-'},
     {"\\-", '-'},
-    {"\\([^()]*\\)", '('},
+    {"\\(", '('},
+    {"\\)", ')'},
     {"[0-9]+", TK_INT},
     {"==", TK_EQ}, // equal
 };
@@ -101,7 +102,7 @@ static bool make_token(char *e)
       {
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
-        printf("pmatch.rm_so:%d pmatch.rm_eo:%d", pmatch.rm_so, pmatch.rm_eo);
+
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
