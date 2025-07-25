@@ -119,7 +119,7 @@ static bool make_token(char *e)
         {
           if (nr_token == 32)
           {
-            printf("Too many tokens.");
+            printf("Too many tokens.\n");
             return false;
           }
           tokens[nr_token].type = rules[i].token_type;
@@ -156,3 +156,46 @@ word_t expr(char *e, bool *success)
 
   return 0;
 }
+/*
+static bool check_parentheses(int p, int q, int *err_code)
+{
+  int cnt = 0;
+  if ((tokens[p].type != '(') | (tokens[q].type != ')'))
+    return false;
+  for (size_t i = p + 1; i < q; i++)
+  {
+    cnt += tokens[p].type == '(';
+    cnt -= tokens[p].type == ')';
+    if (cnt < 0)
+      return false;
+  }
+  if (cnt > 0)
+    *err_code = p;
+  else if (cnt < 0)
+    *err_code = q;
+
+  return *err_code == -1;
+}
+
+static long eval(int p, int q, int *err_code)
+{
+  *err_code = -1;
+  Assert(p <= q, "Meaningless index\n");
+  if (p == q)
+  {
+    if (tokens[p].type != TK_INT)
+      *err_code = p;
+    else
+      return strtol(tokens[p].substr_start, NULL, 10);
+  }
+  else if (check_parentheses(p, q, err_code))
+  {
+    return eval(p + 1, q - 1, err_code);
+  }
+  else if (*err_code == -1)
+  {
+    //We should do more things here.
+}
+return 0;
+}
+*/
