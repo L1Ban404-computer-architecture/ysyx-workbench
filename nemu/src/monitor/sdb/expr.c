@@ -192,7 +192,11 @@ static int eval(int p, int q, int *err_code)
         continue;
       cnt += tokens[i].type == '(';
       cnt -= tokens[i].type == ')';
-      Assert(cnt >= 0, "Extra close brackets");
+      if (cnt < 0)
+      {
+        *err_code = i;
+        return 0;
+      }
       if ((cnt > 0) | (tokens[i].type == ')'))
         continue;
       if ((tokens[i].priority >= tokens[op].priority) | (op == -1))
