@@ -49,7 +49,7 @@ static int cmd_p(char *args)
 {
   bool success;
   int result = expr(args, &success);
-  if (1)
+  if (success)
     printf("The expression is calculated as: %d\n", result);
   return 0;
 }
