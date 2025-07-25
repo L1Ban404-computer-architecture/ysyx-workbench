@@ -147,7 +147,6 @@ static bool make_token(char *e)
 
 static bool check_parentheses(int p, int q, int *err_code)
 {
-  printf("tested check_parentheses");
   int cnt = 0;
   for (size_t i = p; i <= q; i++)
   {
@@ -186,7 +185,7 @@ static int eval(int p, int q, int *err_code)
   int val1, val2;
   *err_code = -1;
   Assert(p <= q, "meaningless index\n");
-
+  printf("tested 1\n");
   if (p == q)
   {
     if (tokens[p].type != TK_INT)
