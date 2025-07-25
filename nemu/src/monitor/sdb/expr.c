@@ -213,7 +213,9 @@ static int eval(int p, int q, int *err_code)
       cnt -= tokens[i].type == ')';
       if ((cnt > 0) | (tokens[i].type == ')'))
         continue;
-      if ((tokens[i].priority >= tokens[op].priority) | (op == -1))
+      if (op == -1)
+        op = i;
+      if (tokens[i].priority >= tokens[op].priority)
         op = i;
     }
     if (op == -1)
