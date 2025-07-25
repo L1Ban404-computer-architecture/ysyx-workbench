@@ -33,21 +33,21 @@ static struct rule
 {
   const char *regex;
   int token_type;
+  int priority;
 } rules[] = {
 
     /* TODO: Add more rules.
      * Pay attention to the precedence level of different rules.
      */
 
-    {" +", TK_NOTYPE}, // spaces
-    {"\\+", '+'},      // plus
-    {"\\-", '-'},
-    {"\\*", '-'},
-    {"\\/", '-'},
-    {"\\-", '-'},
-    {"\\(", '('},
-    {"\\)", ')'},
-    {"[0-9]+", TK_INT},
+    {" +", TK_NOTYPE, 0}, // spaces
+    {"\\+", '+', 4},      // plus
+    {"\\-", '-', 4},
+    {"\\*", '*', 3},
+    {"\\/", '/', 3},
+    {"\\(", '(', 1},
+    {"\\)", ')', 1},
+    {"[0-9]+", TK_INT, 0},
     {"==", TK_EQ}, // equal
 };
 
@@ -78,6 +78,7 @@ void init_regex()
 typedef struct token
 {
   int type;
+  int priority;
   char *substr_start;
   int substr_len;
 } Token;
@@ -123,6 +124,7 @@ static bool make_token(char *e)
             return false;
           }
           tokens[nr_token].type = rules[i].token_type;
+          tokens[nr_token].priority = rules[i].priority;
           tokens[nr_token].substr_start = substr_start;
           tokens[nr_token].substr_len = substr_len;
           nr_token++;
@@ -143,20 +145,6 @@ static bool make_token(char *e)
   return true;
 }
 
-word_t expr(char *e, bool *success)
-{
-  if (!make_token(e))
-  {
-    *success = false;
-    return 0;
-  }
-
-  /* TODO: Insert codes to evaluate the expression. */
-  // TODO();
-
-  return 0;
-}
-/*
 static bool check_parentheses(int p, int q, int *err_code)
 {
   int cnt = 0;
@@ -164,8 +152,8 @@ static bool check_parentheses(int p, int q, int *err_code)
     return false;
   for (size_t i = p + 1; i < q; i++)
   {
-    cnt += tokens[p].type == '(';
-    cnt -= tokens[p].type == ')';
+    cnt += tokens[i].type == '(';
+    cnt -= tokens[i].type == ')';
     if (cnt < 0)
       return false;
   }
@@ -177,8 +165,12 @@ static bool check_parentheses(int p, int q, int *err_code)
   return *err_code == -1;
 }
 
-static long eval(int p, int q, int *err_code)
+static int eval(int p, int q, int *err_code)
 {
+  int op = -1; // 主运算符
+  int cnt = 0;
+  int i;
+  int val1, val2;
   *err_code = -1;
   Assert(p <= q, "Meaningless index\n");
   if (p == q)
@@ -194,8 +186,56 @@ static long eval(int p, int q, int *err_code)
   }
   else if (*err_code == -1)
   {
-    //We should do more things here.
+    for (i = p + 1; i < q; i++)
+    {
+      if (tokens[i].type == TK_INT)
+        continue;
+      cnt += tokens[i].type == '(';
+      cnt -= tokens[i].type == ')';
+      Assert(cnt >= 0, "Extra close brackets");
+      if (cnt > 0)
+        continue;
+      if ((tokens[i].priority >= tokens[op].priority) | (op == -1))
+        op = i;
+    }
+
+    val1 = eval(p, op - 1, err_code);
+    val2 = eval(op + 1, q, err_code);
+    if (*err_code != -1)
+      return 0;
+    switch (tokens[op].type)
+    {
+    case '+':
+      return val1 + val2;
+    case '-':
+      return val1 - val2;
+    case '*':
+      return val1 * val2;
+    case '/':
+      return val1 / val2;
+    default:
+      assert(0);
+    }
+  }
+  return 0;
 }
-return 0;
+
+int expr(char *e, bool *success)
+{
+  if (!make_token(e))
+  {
+    *success = false;
+    return 0;
+  }
+
+  int err_code;
+  int result = eval(0, nr_token - 1, &err_code);
+  if (err_code != -1)
+  {
+    printf("Unable to calculate at position %d\n%s\n%*.s^\n", err_code, e, err_code, "");
+    *success = false;
+    return 0;
+  }
+
+  return result;
 }
-*/

@@ -48,7 +48,9 @@ static char *rl_gets()
 static int cmd_p(char *args)
 {
   bool success;
-  expr(args, &success);
+  int result = expr(args, &success);
+  if (success)
+    printf("The expression is calculated as: %d\n", result);
   return 0;
 }
 static int cmd_x(char *args)
