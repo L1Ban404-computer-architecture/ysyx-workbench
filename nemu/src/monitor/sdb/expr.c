@@ -258,7 +258,7 @@ int expr(char *e, bool *success)
   int result = eval(0, nr_token - 1, &err_code);
   if (err_code != -1)
   {
-    printf("%*.s^\n", err_code, "");
+    printf("%s\n%*.s^\n", e, err_code, "");
     *success = false;
     return 0;
   }
