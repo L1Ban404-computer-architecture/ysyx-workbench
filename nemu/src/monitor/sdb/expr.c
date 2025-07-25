@@ -148,7 +148,6 @@ static bool make_token(char *e)
 static bool check_parentheses(int p, int q, int *err_code)
 {
   int cnt = 0;
-  printf("tested 1\n");
   for (size_t i = p; i <= q; i++)
   {
     cnt += tokens[i].type == '(';
@@ -173,7 +172,10 @@ static bool check_parentheses(int p, int q, int *err_code)
     }
   }
   if ((tokens[p].type != '(') | (tokens[q].type != ')'))
+  {
+    printf("tested 1\n");
     return false;
+  }
   return true;
 }
 
