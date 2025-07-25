@@ -183,7 +183,7 @@ static int eval(int p, int q, int *err_code)
   int i;
   int val1, val2;
   *err_code = -1;
-  if (p <= q)
+  if (p > q)
   {
     printf("meaningless index\n");
     *err_code = 0;
