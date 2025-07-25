@@ -160,6 +160,7 @@ static bool check_parentheses(int p, int q, int *err_code)
     }
   }
   cnt = 0;
+  printf("tested 1\n");
   for (size_t i = q; i >= p; i++)
   {
     cnt += tokens[i].type == ')';
@@ -173,7 +174,7 @@ static bool check_parentheses(int p, int q, int *err_code)
   }
   if ((tokens[p].type != '(') | (tokens[q].type != ')'))
   {
-    printf("tested 1\n");
+
     return false;
   }
   return true;
