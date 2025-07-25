@@ -167,7 +167,7 @@ static bool check_parentheses(int p, int q, int *err_code)
 
 static int eval(int p, int q, int *err_code)
 {
-  printf("p:%d, q:%d", p, q);
+  printf("p:%d, q:%d\n", p, q);
   int op = -1; // 主运算符
   int cnt = 0;
   int i;
@@ -193,6 +193,7 @@ static int eval(int p, int q, int *err_code)
         continue;
       cnt += tokens[i].type == '(';
       cnt -= tokens[i].type == ')';
+      printf("第%d个token的类型编号为%d，此时cnt=%d\n", i, tokens[i].type, cnt);
       Assert(cnt >= 0, "Extra close brackets");
       if (cnt > 0)
         continue;
