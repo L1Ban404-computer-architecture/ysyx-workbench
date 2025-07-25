@@ -181,7 +181,6 @@ static bool check_parentheses(int p, int q, int *err_code)
 
 static int eval(int p, int q, int *err_code)
 {
-  printf("p:%d,q:%d\n", p, q);
   int op = -1; // 主运算符
   int cnt = 0;
   int i;
@@ -226,6 +225,8 @@ static int eval(int p, int q, int *err_code)
       return 0;
     }
     val1 = eval(p, op - 1, err_code);
+    if (*err_code != -1)
+      return 0;
     val2 = eval(op + 1, q, err_code);
     if (*err_code != -1)
       return 0;
