@@ -160,7 +160,7 @@ static bool check_parentheses(int p, int q, int *err_code)
     }
   }
   cnt = 0;
-  for (size_t i = q; i >= p; i--)
+  for (int i = q; i >= p; i--)
   {
     cnt += tokens[i].type == ')';
     cnt -= tokens[i].type == '(';
