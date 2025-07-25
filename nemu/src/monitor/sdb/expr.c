@@ -185,7 +185,6 @@ static int eval(int p, int q, int *err_code)
   int val1, val2;
   *err_code = -1;
   Assert(p <= q, "meaningless index\n");
-  printf("tested 1\n");
   if (p == q)
   {
     if (tokens[p].type != TK_INT)
@@ -197,7 +196,7 @@ static int eval(int p, int q, int *err_code)
     else
       return strtol(tokens[p].substr_start, NULL, 10);
   }
-
+  printf("tested 1\n");
   if (check_parentheses(p, q, err_code))
   {
     return eval(p + 1, q - 1, err_code);
