@@ -50,7 +50,7 @@ static int cmd_p(char *args)
   bool success;
   uint32_t result = expr(args, &success);
   if (success)
-    printf("The expression is calculated as: %d\n", result);
+    printf("The expression is calculated as: %u\n", result);
   return 0;
 }
 static int cmd_x(char *args)
