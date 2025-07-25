@@ -148,21 +148,32 @@ static bool make_token(char *e)
 static bool check_parentheses(int p, int q, int *err_code)
 {
   int cnt = 0;
-  if ((tokens[p].type != '(') | (tokens[q].type != ')'))
-    return false;
-  for (size_t i = p + 1; i < q; i++)
+  for (size_t i = p; i <= q; i++)
   {
     cnt += tokens[i].type == '(';
     cnt -= tokens[i].type == ')';
     if (cnt < 0)
+    {
+      *err_code = i;
+      printf("extra right brackets\n");
       return false;
+    }
   }
-  if (cnt > 0)
-    *err_code = p;
-  else if (cnt < 0)
-    *err_code = q;
-
-  return *err_code == -1;
+  cnt = 0;
+  for (size_t i = q; i >= p; i++)
+  {
+    cnt += tokens[i].type == ')';
+    cnt -= tokens[i].type == '(';
+    if (cnt < 0)
+    {
+      *err_code = i;
+      printf("extra left brackets\n");
+      return false;
+    }
+  }
+  if ((tokens[p].type != '(') | (tokens[q].type != ')'))
+    return false;
+  return true;
 }
 
 static int eval(int p, int q, int *err_code)
@@ -173,19 +184,26 @@ static int eval(int p, int q, int *err_code)
   int i;
   int val1, val2;
   *err_code = -1;
-  Assert(p <= q, "Meaningless index\n");
+  Assert(p <= q, "meaningless index\n");
+
   if (p == q)
   {
     if (tokens[p].type != TK_INT)
+    {
       *err_code = p;
+      printf("illegitimate token\n");
+      return 0;
+    }
     else
       return strtol(tokens[p].substr_start, NULL, 10);
   }
-  else if (check_parentheses(p, q, err_code))
+
+  if (check_parentheses(p, q, err_code))
   {
     return eval(p + 1, q - 1, err_code);
   }
-  else if (*err_code == -1)
+
+  if (*err_code == -1)
   {
     for (i = p; i <= q; i++)
     {
@@ -193,11 +211,6 @@ static int eval(int p, int q, int *err_code)
         continue;
       cnt += tokens[i].type == '(';
       cnt -= tokens[i].type == ')';
-      if (cnt < 0)
-      {
-        *err_code = i;
-        return 0;
-      }
       if ((cnt > 0) | (tokens[i].type == ')'))
         continue;
       if ((tokens[i].priority >= tokens[op].priority) | (op == -1))
@@ -206,7 +219,7 @@ static int eval(int p, int q, int *err_code)
     if (op == -1)
     {
       *err_code = 0;
-      printf("Missing main operator\n");
+      printf("missing main operator\n");
       return 0;
     }
     val1 = eval(p, op - 1, err_code);
