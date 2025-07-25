@@ -221,18 +221,21 @@ static int eval(int p, int q, int *err_code)
       if (tokens[i].priority >= tokens[op].priority)
         op = i;
     }
+
     if (op == -1)
     {
       *err_code = 0;
       printf("missing main operator\n");
       return 0;
     }
+
     val1 = eval(p, op - 1, err_code);
     if (*err_code != -1)
       return 0;
     val2 = eval(op + 1, q, err_code);
     if (*err_code != -1)
       return 0;
+
     switch (tokens[op].type)
     {
     case '+':
