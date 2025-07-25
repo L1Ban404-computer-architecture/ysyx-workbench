@@ -146,6 +146,7 @@ static bool make_token(char *e)
 static bool check_parentheses(int p, int q, int *err_code)
 {
   int cnt = 0;
+  bool result = true;
   for (int i = p; i <= q; i++)
   {
     cnt += tokens[i].type == '(';
@@ -156,6 +157,8 @@ static bool check_parentheses(int p, int q, int *err_code)
       printf("extra right brackets\n");
       return false;
     }
+    if ((cnt == 0) & (tokens[i].type != ')'))
+      result = false;
   }
   cnt = 0;
   for (int i = q; i >= p; i--)
@@ -169,12 +172,7 @@ static bool check_parentheses(int p, int q, int *err_code)
       return false;
     }
   }
-
-  if ((tokens[p].type != '(') | (tokens[q].type != ')'))
-  {
-    return false;
-  }
-  return true;
+  return result;
 }
 
 static int eval(int p, int q, int *err_code)
