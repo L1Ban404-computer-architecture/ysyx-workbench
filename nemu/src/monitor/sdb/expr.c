@@ -198,7 +198,12 @@ static int eval(int p, int q, int *err_code)
       if ((tokens[i].priority >= tokens[op].priority) | (op == -1))
         op = i;
     }
-
+    if (op == -1)
+    {
+      *err_code = 0;
+      printf("Missing main operator\n");
+      return 0;
+    }
     val1 = eval(p, op - 1, err_code);
     val2 = eval(op + 1, q, err_code);
     if (*err_code != -1)
