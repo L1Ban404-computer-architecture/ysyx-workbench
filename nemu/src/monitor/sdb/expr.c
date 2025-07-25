@@ -175,12 +175,12 @@ static bool check_parentheses(int p, int q, int *err_code)
   return result;
 }
 
-static int eval(int p, int q, int *err_code)
+static uint32_t eval(int p, int q, int *err_code)
 {
   int op = -1; // 主运算符
   int cnt = 0;
   int i;
-  int val1, val2;
+  uint32_t val1, val2;
   *err_code = -1;
   if (p > q)
   {
@@ -251,7 +251,7 @@ static int eval(int p, int q, int *err_code)
   return 0;
 }
 
-int expr(char *e, bool *success)
+uint32_t expr(char *e, bool *success)
 {
   if (!make_token(e))
   {
@@ -260,7 +260,7 @@ int expr(char *e, bool *success)
   }
 
   int err_code;
-  int result = eval(0, nr_token - 1, &err_code);
+  uint32_t result = eval(0, nr_token - 1, &err_code);
   if (err_code != -1)
   {
     printf("%s\n%*.s^\n", e, (int)(tokens[err_code].substr_start - e), "");
