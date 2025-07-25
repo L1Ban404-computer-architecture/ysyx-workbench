@@ -186,7 +186,7 @@ static int eval(int p, int q, int *err_code)
   }
   else if (*err_code == -1)
   {
-    for (i = p + 1; i < q; i++)
+    for (i = p; i <= q; i++)
     {
       if (tokens[i].type == TK_INT)
         continue;
