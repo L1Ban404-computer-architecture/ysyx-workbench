@@ -184,7 +184,12 @@ static int eval(int p, int q, int *err_code)
   int i;
   int val1, val2;
   *err_code = -1;
-  Assert(p <= q, "meaningless index\n");
+  if (p <= q)
+  {
+    printf("meaningless index\n");
+    *err_code = 0;
+    return 0;
+  };
   if (p == q)
   {
     if (tokens[p].type != TK_INT)
