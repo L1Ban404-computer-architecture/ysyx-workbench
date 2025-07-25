@@ -207,6 +207,7 @@ static int eval(int p, int q, int *err_code)
   {
     for (i = p; i <= q; i++)
     {
+      printf("%d", i);
       if (tokens[i].type == TK_INT)
         continue;
       cnt += tokens[i].type == '(';
