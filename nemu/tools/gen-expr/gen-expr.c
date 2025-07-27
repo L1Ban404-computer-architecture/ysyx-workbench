@@ -1,17 +1,17 @@
 /***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
+ * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
+ *
+ * NEMU is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *
+ * See the Mulan PSL v2 for more details.
+ ***************************************************************************************/
 
 #include <stdint.h>
 #include <stdio.h>
@@ -19,31 +19,95 @@
 #include <time.h>
 #include <assert.h>
 #include <string.h>
-
-// this should be enough
 static char buf[65536] = {};
 static char code_buf[65536 + 128] = {}; // a little larger than `buf`
+char *ptr = buf;
 static char *code_format =
-"#include <stdio.h>\n"
-"int main() { "
-"  unsigned result = %s; "
-"  printf(\"%%u\", result); "
-"  return 0; "
-"}";
+    "#include <stdio.h>\n"
+    "int main() { "
+    "  unsigned result = %s; "
+    "  printf(\"%%u\", result); "
+    "  return -1; "
+    "}";
 
-static void gen_rand_expr() {
-  buf[0] = '\0';
+uint32_t urand(uint32_t n)
+{
+  if (n == 0)
+    return 0;
+  uint32_t r, limit = UINT32_MAX - UINT32_MAX % n;
+  do
+  {
+    r = (uint32_t)(rand() << 16) | (uint32_t)rand();
+  } while (r >= limit);
+  return r % n;
 }
 
-int main(int argc, char *argv[]) {
+static void gen_rand_op()
+{
+  switch (urand(4))
+  {
+  case 0:
+    *ptr = '+';
+    break;
+  case 1:
+    *ptr = '-';
+    break;
+  case 2:
+    *ptr = '*';
+    break;
+  default:
+    *ptr = '/';
+    break;
+  }
+  ptr++;
+  return;
+}
+static void gen_rand_expr()
+{
+
+  if (ptr > buf + 65536 / 2)
+  {
+    *ptr = '1';
+    ptr++;
+    return;
+  }
+  switch (urand(3))
+  {
+  case 0:
+    int len = sprintf(ptr, "%u", urand(1 << 10));
+    ptr += len;
+    break;
+  case 1:
+    *ptr = '(';
+    ptr++;
+    gen_rand_expr();
+    *ptr = ')';
+    ptr++;
+    break;
+  default:
+    gen_rand_expr();
+    gen_rand_op();
+    gen_rand_expr();
+    break;
+  }
+  return;
+}
+
+int main(int argc, char *argv[])
+{
   int seed = time(0);
   srand(seed);
   int loop = 1;
-  if (argc > 1) {
+  if (argc > 1)
+  {
     sscanf(argv[1], "%d", &loop);
   }
   int i;
-  for (i = 0; i < loop; i ++) {
+  for (i = 0; i < loop; i++)
+  {
+    memset(buf, 0, sizeof(buf));
+    ptr = buf;
+
     gen_rand_expr();
 
     sprintf(code_buf, code_format, buf);
@@ -53,8 +117,9 @@ int main(int argc, char *argv[]) {
     fputs(code_buf, fp);
     fclose(fp);
 
-    int ret = system("gcc /tmp/.code.c -o /tmp/.expr");
-    if (ret != 0) continue;
+    int ret = system("gcc -Werror /tmp/.code.c -o /tmp/.expr > /dev/null 2>&1");
+    if (ret != 0)
+      continue;
 
     fp = popen("/tmp/.expr", "r");
     assert(fp != NULL);

@@ -45,6 +45,32 @@ static char *rl_gets()
 
   return line_read;
 }
+
+static int cmd_test(char *args)
+{
+  int i = 0;
+  FILE *f_input;
+  // FILE *f_output;
+  char buf[65536];
+
+  f_input = fopen("input", "r");
+  if (f_input == NULL)
+  {
+    printf("Unable to open the file.\n");
+    return -1;
+  }
+
+  while (fgets(buf, sizeof(buf), f_input) != NULL)
+  {
+    // fgets会包含换行符，除非是最后一行且没有换行符
+    printf("%s", buf);
+    i++;
+    if (i > 10)
+      break;
+  }
+  return 0;
+}
+
 static int cmd_p(char *args)
 {
   bool success;
@@ -145,6 +171,7 @@ static struct
     {"info", "Print Program Status", cmd_info},
     {"x", "Scan memory", cmd_x},
     {"p", "Expression evaluation", cmd_p},
+    {"test", "For testing", cmd_test}
     /* TODO: Add more commands */
 
 };
