@@ -20,10 +20,13 @@
 #include <assert.h>
 #include <string.h>
 static char buf[65536] = {};
+static char buf_u[65536] = {};
 static char code_buf[65536 + 128] = {}; // a little larger than `buf`
 char *ptr = buf;
+char *ptr_u = buf_u;
 static char *code_format =
     "#include <stdio.h>\n"
+    "#include <stdint.h>\n"
     "int main() { "
     "  unsigned result = %s; "
     "  printf(\"%%u\", result); "
@@ -38,7 +41,7 @@ uint32_t urand(uint32_t n)
   do
   {
     r = (uint32_t)(rand() << 16) | (uint32_t)rand();
-  } while (r >= limit);
+  } while (r > limit);
   return r % n;
 }
 
@@ -48,41 +51,56 @@ static void gen_rand_op()
   {
   case 0:
     *ptr = '+';
+    *ptr_u = '+';
     break;
   case 1:
     *ptr = '-';
+    *ptr_u = '-';
     break;
   case 2:
     *ptr = '*';
+    *ptr_u = '*';
     break;
   default:
     *ptr = '/';
+    *ptr_u = '/';
     break;
   }
   ptr++;
+  ptr_u++;
   return;
 }
+
 static void gen_rand_expr()
 {
-
-  if (ptr > buf + 65536 / 2)
+  int len;
+  if (ptr_u > buf_u + 65536 / 2)
   {
     *ptr = '1';
     ptr++;
+    *ptr_u = '1';
+    ptr_u++;
     return;
   }
   switch (urand(3))
   {
   case 0:
-    int len = sprintf(ptr, "%u", urand(1 << 10));
+    uint32_t tmp = urand(UINT32_MAX);
+    len = sprintf(ptr, "%u", tmp);
     ptr += len;
+    len = sprintf(ptr_u, "(uint32_t)%u", tmp);
+    ptr_u += len;
     break;
   case 1:
     *ptr = '(';
     ptr++;
+    *ptr_u = '(';
+    ptr_u++;
     gen_rand_expr();
     *ptr = ')';
     ptr++;
+    *ptr_u = ')';
+    ptr_u++;
     break;
   default:
     gen_rand_expr();
@@ -106,18 +124,19 @@ int main(int argc, char *argv[])
   for (i = 0; i < loop; i++)
   {
     memset(buf, 0, sizeof(buf));
+    memset(buf_u, 0, sizeof(buf_u));
     ptr = buf;
-
+    ptr_u = buf_u;
     gen_rand_expr();
 
-    sprintf(code_buf, code_format, buf);
+    sprintf(code_buf, code_format, buf_u);
 
     FILE *fp = fopen("/tmp/.code.c", "w");
     assert(fp != NULL);
     fputs(code_buf, fp);
     fclose(fp);
 
-    int ret = system("gcc -Werror /tmp/.code.c -o /tmp/.expr > /dev/null 2>&1");
+    int ret = system("gcc -Werror /tmp/.code.c -o /tmp/.expr");
     if (ret != 0)
       continue;
 
