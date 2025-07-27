@@ -89,7 +89,7 @@ static int cmd_test(char *args)
       printf("The expression is evaluated as: %u\n", result2);
     }
   }
-  printf("The number of inspections is%d, the number of passes is%d\n", i, j);
+  printf("The number of inspections is %d, the number of passes is %d\n", i, j);
   return 0;
 }
 
