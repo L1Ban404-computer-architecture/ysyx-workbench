@@ -136,7 +136,7 @@ int main(int argc, char *argv[])
     fputs(code_buf, fp);
     fclose(fp);
 
-    int ret = system("gcc -Werror /tmp/.code.c -o /tmp/.expr");
+    int ret = system("gcc -Wfatal-errors -Werror /tmp/.code.c -o /tmp/.expr 2>/dev/null");
     if (ret != 0)
       continue;
 
