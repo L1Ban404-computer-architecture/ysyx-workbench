@@ -49,9 +49,15 @@ static char *rl_gets()
 static int cmd_test(char *args)
 {
   int i = 0;
+  int j = 0;
+  int len;
   FILE *f_input;
-  // FILE *f_output;
   char buf[65536];
+  char *args1;
+  char *args2;
+  bool success;
+  uint32_t result1;
+  uint32_t result2;
 
   f_input = fopen("/home/ban/ysyx-workbench/nemu/build/input", "r");
   if (f_input == NULL)
@@ -62,12 +68,28 @@ static int cmd_test(char *args)
 
   while (fgets(buf, sizeof(buf), f_input) != NULL)
   {
-    // fgets会包含换行符，除非是最后一行且没有换行符
-    printf("%s", buf);
+    // delete newlines
+    len = strlen(buf);
+    buf[len - 1] = '\0';
     i++;
-    if (i > 10)
-      break;
+    args1 = strtok(buf, " ");
+    char *endptr;
+    result1 = strtoul(args1, &endptr, 0);
+    Assert(*endptr == '\0', "Pass the pre-calculated result non-number:%s", args1);
+    args2 = strtok(NULL, " ");
+    result2 = expr(args2, &success);
+    if (!success)
+      printf("======\nComputing expressions calculation failed: %s\n", args2);
+    else if (result1 == result2)
+      j++;
+    else
+    {
+      printf("======\nComputing expressions: %s\n", args2);
+      printf("The pre-calculated result is: %u\n", result1);
+      printf("The expression is evaluated as: %u\n", result2);
+    }
   }
+  printf("The number of inspections is%d, the number of passes is%d\n", i, j);
   return 0;
 }
 

@@ -18,6 +18,6 @@
 
 #include <common.h>
 
-int expr(char *e, bool *success);
+uint32_t expr(char *e, bool *success);
 
 #endif
