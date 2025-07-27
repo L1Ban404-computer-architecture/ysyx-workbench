@@ -53,7 +53,7 @@ static int cmd_test(char *args)
   // FILE *f_output;
   char buf[65536];
 
-  f_input = fopen("input", "r");
+  f_input = fopen("/home/ban/ysyx-workbench/nemu/build/input", "r");
   if (f_input == NULL)
   {
     printf("Unable to open the file.\n");
