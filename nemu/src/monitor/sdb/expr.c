@@ -83,7 +83,7 @@ typedef struct token
   int substr_len;
 } Token;
 
-static Token tokens[32] __attribute__((used)) = {};
+static Token tokens[10000] __attribute__((used)) = {};
 static int nr_token __attribute__((used)) = 0;
 
 static bool make_token(char *e)
