@@ -116,7 +116,7 @@ static bool make_token(char *e)
         {
         default:
         {
-          if (nr_token == 32)
+          if (nr_token == sizeof(tokens) / sizeof(tokens[0]))
           {
             printf("Too many tokens.\n");
             return false;
