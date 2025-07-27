@@ -79,12 +79,12 @@ static int cmd_test(char *args)
     args2 = strtok(NULL, " ");
     result2 = expr(args2, &success);
     if (!success)
-      printf("======\nComputing expressions calculation failed: %s\n", args2);
+      printf("======\nComputing expressions calculation failed:%d : %s\n", i, args2);
     else if (result1 == result2)
       j++;
     else
     {
-      printf("======\nComputing expressions: %s\n", args2);
+      printf("======\nComputing expressions:%d: %s\n", i, args2);
       printf("The pre-calculated result is: %u\n", result1);
       printf("The expression is evaluated as: %u\n", result2);
     }
