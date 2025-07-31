@@ -14,7 +14,7 @@
  ***************************************************************************************/
 
 #include <isa.h>
-
+#include <memory/paddr.h>
 /* We use the POSIX regex functions to process regular expressions.
  * Type 'man regex' for more information about POSIX regex functions.
  */
@@ -24,7 +24,9 @@ enum
 {
   TK_NOTYPE = 256,
   TK_EQ,
-  TK_INT
+  TK_INT,
+  TK_0X,
+  TK_PR
   /* TODO: Add more token types */
 
 };
@@ -48,6 +50,7 @@ static struct rule
     {"\\(", '(', 1},
     {"\\)", ')', 1},
     {"[0-9]+", TK_INT, 0},
+    {"0[xX][0-9a-fA-F]+", TK_0X, 0},
     {"==", TK_EQ}, // equal
 };
 
@@ -91,7 +94,7 @@ static bool make_token(char *e)
   int position = 0;
   int i;
   regmatch_t pmatch;
-
+  struct rule now_rule;
   nr_token = 0;
 
   while (e[position] != '\0')
@@ -111,24 +114,29 @@ static bool make_token(char *e)
          * to record the token in the array `tokens'. For certain types
          * of tokens, some extra actions should be performed.
          */
-
+        if (nr_token == sizeof(tokens) / sizeof(tokens[0]))
+        {
+          printf("Too many tokens.\n");
+          return false;
+        }
         switch (rules[i].token_type)
         {
-        default:
-        {
-          if (nr_token == sizeof(tokens) / sizeof(tokens[0]))
+        case '*':
+          if (i == 0 || rules[i - 1].priority > 2)
           {
-            printf("Too many tokens.\n");
-            return false;
+            now_rule.token_type = TK_PR;
+            now_rule.priority = 2;
+            break;
           }
-          tokens[nr_token].type = rules[i].token_type;
-          tokens[nr_token].priority = rules[i].priority;
-          tokens[nr_token].substr_start = substr_start;
-          tokens[nr_token].substr_len = substr_len;
+        default:
+          now_rule = rules[i];
+        }
+        tokens[nr_token].type = now_rule.token_type;
+        tokens[nr_token].priority = now_rule.priority;
+        tokens[nr_token].substr_start = substr_start;
+        tokens[nr_token].substr_len = substr_len;
+        if (tokens[nr_token].type != TK_NOTYPE)
           nr_token++;
-        }
-        }
-
         break;
       }
     }
@@ -177,76 +185,97 @@ static bool check_parentheses(int p, int q, int *err_code)
 
 static uint32_t eval(int p, int q, int *err_code)
 {
-  int op = -1; // 主运算符
+  int op = -1; // 主运算符位置
   int cnt = 0;
   int i;
   uint32_t val1, val2;
-  *err_code = -1;
+  *err_code = -1; // 错误token位置
   if (p > q)
   {
     printf("meaningless index\n");
     *err_code = 0;
     return 0;
   };
+  // 处理纯数字表达式
   if (p == q)
   {
-    if (tokens[p].type != TK_INT)
-    {
-      *err_code = p;
-      printf("illegitimate token\n");
-      return 0;
-    }
-    else
-      return strtol(tokens[p].substr_start, NULL, 10);
+    if (tokens[p].type == TK_INT && tokens[p].type == TK_0X)
+      return strtol(tokens[p].substr_start, NULL, 0);
+    *err_code = p;
+    printf("illegitimate token\n");
+    return 0;
   }
+  // 检验括号格式，处理括号包裹的表达式
   if (check_parentheses(p, q, err_code))
   {
     return eval(p + 1, q - 1, err_code);
   }
-
-  if (*err_code == -1)
+  if (*err_code != -1)
+    return 0;
+  // 处理无外圈括号的非数字表达式
+  // 寻找优先级最低的主运算符
+  for (i = p; i <= q; i++)
   {
-    for (i = p; i <= q; i++)
-    {
-      if (tokens[i].type == TK_INT)
-        continue;
-      cnt += tokens[i].type == '(';
-      cnt -= tokens[i].type == ')';
-      if ((cnt > 0) | (tokens[i].type == ')'))
-        continue;
-      if (op == -1)
-        op = i;
-      if (tokens[i].priority >= tokens[op].priority)
-        op = i;
-    }
-
+    if (tokens[i].type == TK_INT)
+      continue;
+    cnt += tokens[i].type == '(';
+    cnt -= tokens[i].type == ')';
+    if ((cnt > 0) | (tokens[i].type == ')'))
+      continue;
     if (op == -1)
-    {
-      *err_code = 0;
-      printf("missing main operator\n");
-      return 0;
-    }
-
-    val1 = eval(p, op - 1, err_code);
+      op = i;
+    if (tokens[i].priority >= tokens[op].priority)
+      op = i;
+  }
+  if (op == -1)
+  {
+    *err_code = 0;
+    printf("missing main operator\n");
+    return 0;
+  }
+  // 处理单目运算符
+  if (op == p) // 运算符在第一位的单目运算符
+  {
+    val1 = eval(p + 1, q, err_code);
     if (*err_code != -1)
       return 0;
-    val2 = eval(op + 1, q, err_code);
-    if (*err_code != -1)
-      return 0;
-
-    switch (tokens[op].type)
+    if (tokens[op].type == TK_PR) // 指针运算符
     {
-    case '+':
-      return val1 + val2;
-    case '-':
-      return val1 - val2;
-    case '*':
-      return val1 * val2;
-    case '/':
-      return val1 / val2;
-    default:
-      assert(0);
+      if (val1 < PMEM_LEFT || val1 > PMEM_RIGHT)
+      {
+        printf("pointer overflows: %#010x\n", val1);
+        *err_code = p;
+        return 0;
+      }
+      uint8_t *haddr = guest_to_host(val1);
+      assert(haddr != NULL);
+      uint32_t val;
+      memcpy(&val, haddr, 4);
+      return val;
     }
+    printf("Unidentified monocular operator\n");
+    *err_code = p;
+    return 0;
+  }
+  // 处理双目运算符
+  val1 = eval(p, op - 1, err_code);
+  if (*err_code != -1)
+    return 0;
+  val2 = eval(op + 1, q, err_code);
+  if (*err_code != -1)
+    return 0;
+  switch (tokens[op].type)
+  {
+  case '+':
+    return val1 + val2;
+  case '-':
+    return val1 - val2;
+  case '*':
+    return val1 * val2;
+  case '/':
+    return val1 / val2;
+  default:
+    assert(0);
   }
   return 0;
 }
