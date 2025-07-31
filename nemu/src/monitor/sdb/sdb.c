@@ -50,14 +50,9 @@ static int cmd_test(char *args)
 {
   int i = 0;
   int j = 0;
-  int len;
   FILE *f_input;
   char buf[65536];
-  char *args1;
-  char *args2;
   bool success;
-  uint32_t result1;
-  uint32_t result2;
 
   f_input = fopen("/home/ban/ysyx-workbench/nemu/build/input", "r");
   if (f_input == NULL)
@@ -69,15 +64,15 @@ static int cmd_test(char *args)
   while (fgets(buf, sizeof(buf), f_input) != NULL)
   {
     // delete newlines
-    len = strlen(buf);
+    const int len = strlen(buf);
     buf[len - 1] = '\0';
     i++;
-    args1 = strtok(buf, " ");
-    char *endptr;
-    result1 = strtoul(args1, &endptr, 0);
-    Assert(*endptr == '\0', "Pass the pre-calculated result non-number:%s", args1);
-    args2 = strtok(NULL, " ");
-    result2 = expr(args2, &success);
+    char* args1 = strtok(buf, " ");
+    char *endptr1;
+    uint32_t result1 = strtoul(args1, &endptr1, 0);
+    Assert(*endptr1 == '\0', "Pass the pre-calculated result non-number:%s", args1);
+    char* args2 = strtok(NULL, " ");
+    const uint32_t result2 = expr(args2, &success);
     if (!success)
       printf("======\nComputing expressions calculation failed:%d : %s\n", i, args2);
     else if (result1 == result2)
