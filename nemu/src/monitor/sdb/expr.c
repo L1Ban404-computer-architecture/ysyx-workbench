@@ -199,10 +199,10 @@ static uint32_t eval(int p, int q, int *err_code)
   // 处理纯数字表达式
   if (p == q)
   {
-    if (tokens[p].type == TK_INT && tokens[p].type == TK_0X)
+    if (tokens[p].type == TK_INT || tokens[p].type == TK_0X)
       return strtol(tokens[p].substr_start, NULL, 0);
     *err_code = p;
-    printf("illegitimate token\n");
+    printf("illegitimate token, the type is %d\n", tokens[p].type);
     return 0;
   }
   // 检验括号格式，处理括号包裹的表达式
