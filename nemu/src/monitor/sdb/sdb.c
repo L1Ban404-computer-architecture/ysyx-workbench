@@ -64,7 +64,7 @@ static int cmd_test(char *args)
   while (fgets(buf, sizeof(buf), f_input) != NULL)
   {
     // delete newlines
-    const int len = strlen(buf);
+    const uint32_t len = strlen(buf);
     buf[len - 1] = '\0';
     i++;
     char* args1 = strtok(buf, " ");
