@@ -98,7 +98,7 @@ typedef struct token
 {
   int type;
   int priority;
-  char *substr_start;
+  char* substr_start;
   int substr_len;
 } Token;
 
@@ -213,9 +213,8 @@ static uint32_t eval(int p, int q, int *err_code)
     {
       char str_reg[4];
       bool success;
-      uint32_t rst_reg;
       memcpy(str_reg, tokens[p].substr_start + 1, tokens[p].substr_len - 1);
-      rst_reg = isa_reg_str2val(str_reg, &success);
+      uint32_t rst_reg = isa_reg_str2val(str_reg, &success);
       if (success)
         return rst_reg;
     }
