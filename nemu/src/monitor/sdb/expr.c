@@ -28,7 +28,8 @@ enum
   TK_INT,
   TK_0X,
   TK_PR,
-  TK_REG
+  TK_REG,
+  TK_AND
   /* TODO: Add more token types */
 
 };
@@ -55,6 +56,7 @@ static struct rule
     {"0[xX][0-9a-fA-F]+", TK_0X, 0},
     {"[0-9]+", TK_INT, 0},
     {"\\$\\$0|\\$[a-zA-Z0-9]+", TK_REG, 0},
+    {"&&", TK_AND, 11},
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -295,6 +297,8 @@ static uint32_t eval(int p, int q, int *err_code)
     return val1 == val2;
   case TK_NEQ:
     return val1 != val2;
+  case TK_AND:
+    return val1 && val2;
   default:
     assert(0);
   }
