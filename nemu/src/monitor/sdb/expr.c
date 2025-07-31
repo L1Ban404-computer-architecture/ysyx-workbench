@@ -128,7 +128,7 @@ static bool make_token(char *e)
         switch (rules[i].token_type)
         {
         case '*':
-          if (i == 0 || tokens[i - 1].priority > 2)
+          if (nr_token == 0 || tokens[nr_token - 1].priority > 2)
           {
             now_rule.token_type = TK_PR;
             now_rule.priority = 2;
