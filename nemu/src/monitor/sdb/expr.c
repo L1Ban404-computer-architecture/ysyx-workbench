@@ -24,6 +24,7 @@
 enum
 {
   TK_EQ = 256,
+  TK_NEQ,
   TK_INT,
   TK_0X,
   TK_PR
@@ -50,7 +51,8 @@ static struct rule
     {"\\)", ')', 1},
     {"0[xX][0-9a-fA-F]+", TK_0X, 0},
     {"[0-9]+", TK_INT, 0},
-    {"==", TK_EQ}, // equal
+    {"==", TK_EQ, 7},
+    {"!=", TK_NEQ, 7},
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -277,6 +279,10 @@ static uint32_t eval(int p, int q, int *err_code)
     return val1 * val2;
   case '/':
     return val1 / val2;
+  case TK_EQ:
+    return val1 == val2;
+  case TK_NEQ:
+    return val1 != val2;
   default:
     assert(0);
   }
