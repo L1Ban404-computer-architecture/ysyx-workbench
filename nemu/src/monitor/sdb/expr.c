@@ -12,7 +12,8 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
-
+#include <stdio.h>
+#include <ctype.h>
 #include <isa.h>
 #include <memory/paddr.h>
 /* We use the POSIX regex functions to process regular expressions.
@@ -58,6 +59,18 @@ static struct rule
 
 static regex_t re[NR_REGEX] = {};
 
+void remove_spaces(char *str)
+{
+  char *src = str, *dst = str;
+  while (*src)
+  {
+    if (!isspace((unsigned char)*src))
+      *dst++ = *src;
+    src++;
+  }
+  *dst = '\0';
+}
+
 /* Rules are used for many times.
  * Therefore we compile them only once before any usage.
  */
@@ -96,7 +109,7 @@ static bool make_token(char *e)
   regmatch_t pmatch;
   struct rule now_rule;
   nr_token = 0;
-
+  remove_spaces(e);
   while (e[position] != '\0')
   {
     /* Try all rules one by one. */
@@ -106,14 +119,7 @@ static bool make_token(char *e)
       {
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
-        // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
-        //    i, rules[i].regex, position, substr_len, substr_len, substr_start);
         position += substr_len;
-
-        /* TODO: Now a new token is recognized with rules[i]. Add codes
-         * to record the token in the array `tokens'. For certain types
-         * of tokens, some extra actions should be performed.
-         */
         if (nr_token == sizeof(tokens) / sizeof(tokens[0]))
         {
           printf("Too many tokens.\n");
@@ -135,7 +141,6 @@ static bool make_token(char *e)
         tokens[nr_token].priority = now_rule.priority;
         tokens[nr_token].substr_start = substr_start;
         tokens[nr_token].substr_len = substr_len;
-        // if (tokens[nr_token].type != TK_NOTYPE)
         nr_token++;
         break;
       }
