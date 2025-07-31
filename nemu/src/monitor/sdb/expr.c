@@ -27,7 +27,8 @@ enum
   TK_NEQ,
   TK_INT,
   TK_0X,
-  TK_PR
+  TK_PR,
+  TK_REG
   /* TODO: Add more token types */
 
 };
@@ -49,10 +50,11 @@ static struct rule
     {"\\/", '/', 3},
     {"\\(", '(', 1},
     {"\\)", ')', 1},
-    {"0[xX][0-9a-fA-F]+", TK_0X, 0},
-    {"[0-9]+", TK_INT, 0},
     {"==", TK_EQ, 7},
     {"!=", TK_NEQ, 7},
+    {"0[xX][0-9a-fA-F]+", TK_0X, 0},
+    {"[0-9]+", TK_INT, 0},
+    {"\\$\\$0|\\$[a-zA-Z0-9]+", TK_REG, 0},
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -206,6 +208,16 @@ static uint32_t eval(int p, int q, int *err_code)
   {
     if (tokens[p].type == TK_INT || tokens[p].type == TK_0X)
       return strtol(tokens[p].substr_start, NULL, 0);
+    if (tokens[p].type == TK_REG)
+    {
+      char str_reg[4];
+      bool success;
+      uint32_t rst_reg;
+      memcpy(str_reg, tokens[p].substr_start + 1, tokens[p].substr_len - 1);
+      rst_reg = isa_reg_str2val(str_reg, &success);
+      if (success)
+        return rst_reg;
+    }
     *err_code = p;
     printf("illegitimate token, the type is %d\n", tokens[p].type);
     return 0;
