@@ -23,8 +23,7 @@
 
 enum
 {
-  TK_NOTYPE = 256,
-  TK_EQ,
+  TK_EQ = 256,
   TK_INT,
   TK_0X,
   TK_PR
@@ -43,8 +42,7 @@ static struct rule
      * Pay attention to the precedence level of different rules.
      */
 
-    {" +", TK_NOTYPE, 0}, // spaces
-    {"\\+", '+', 4},      // plus
+    {"\\+", '+', 4}, // plus
     {"\\-", '-', 4},
     {"\\*", '*', 3},
     {"\\/", '/', 3},
