@@ -258,7 +258,7 @@ static uint32_t eval(int p, int q, int *err_code)
       memcpy(&val, haddr, 4);
       return val;
     }
-    printf("Unidentified monocular operator\n");
+    printf("Unidentified monocular operator %d\n", tokens[op].type);
     *err_code = p;
     return 0;
   }
