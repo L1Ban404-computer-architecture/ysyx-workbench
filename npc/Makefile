@@ -1,4 +1,4 @@
-TOPNAME = ex2
+TOPNAME = ex1
 NXDC_FILES = constr/$(TOPNAME).nxdc
 INC_PATH ?=
 
@@ -11,6 +11,7 @@ OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(TOPNAME)
 
 default: $(BIN) filelist
+	ctags -R --append=yes .
 
 $(shell mkdir -p $(BUILD_DIR))
 
