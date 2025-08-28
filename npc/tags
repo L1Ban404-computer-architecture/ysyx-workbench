@@ -40,6 +40,12 @@
 !_TAG_KIND_DESCRIPTION!D	s,struct	/structure names/
 !_TAG_KIND_DESCRIPTION!D	u,union	/union names/
 !_TAG_KIND_DESCRIPTION!D	v,variable	/variable definitions/
+!_TAG_KIND_DESCRIPTION!JSON	a,array	/arrays/
+!_TAG_KIND_DESCRIPTION!JSON	b,boolean	/booleans/
+!_TAG_KIND_DESCRIPTION!JSON	n,number	/numbers/
+!_TAG_KIND_DESCRIPTION!JSON	o,object	/objects/
+!_TAG_KIND_DESCRIPTION!JSON	s,string	/strings/
+!_TAG_KIND_DESCRIPTION!JSON	z,null	/nulls/
 !_TAG_KIND_DESCRIPTION!Make	I,makefile	/makefiles/
 !_TAG_KIND_DESCRIPTION!Make	m,macro	/macros/
 !_TAG_KIND_DESCRIPTION!Make	t,target	/targets/
@@ -75,6 +81,7 @@
 !_TAG_OUTPUT_VERSION	1.1	/current.age/
 !_TAG_PARSER_VERSION!C++	1.1	/current.age/
 !_TAG_PARSER_VERSION!D	0.0	/current.age/
+!_TAG_PARSER_VERSION!JSON	0.0	/current.age/
 !_TAG_PARSER_VERSION!Make	1.1	/current.age/
 !_TAG_PARSER_VERSION!V	0.0	/current.age/
 !_TAG_PARSER_VERSION!Verilog	1.1	/current.age/
@@ -164,6 +171,7 @@ VM_USER_CFLAGS	build/obj_dir/Vtop.mk	/^VM_USER_CFLAGS = \\$/;"	m
 VM_USER_CLASSES	build/obj_dir/Vtop.mk	/^VM_USER_CLASSES = \\$/;"	m
 VM_USER_DIR	build/obj_dir/Vtop.mk	/^VM_USER_DIR = \\$/;"	m
 VM_USER_LDLIBS	build/obj_dir/Vtop.mk	/^VM_USER_LDLIBS = \\$/;"	m
+VSRCS	Makefile	/^VSRCS := $(filter-out $(abspath .\/vsrc)\/ex%.v, $(VSRCS))$/;"	m
 VSRCS	Makefile	/^VSRCS = $(shell find $(abspath .\/vsrc) -name "*.v")$/;"	m
 Vtop	build/obj_dir/Vtop.cpp	/^Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)$/;"	f	class:Vtop
 Vtop	build/obj_dir/Vtop.cpp	/^Vtop::Vtop(const char* _vcname__)$/;"	f	class:Vtop
@@ -449,6 +457,8 @@ trace	build/obj_dir/Vtop.cpp	/^VL_ATTR_COLD void Vtop::trace(VerilatedFstC* tfp,
 traceConfig	build/obj_dir/Vtop.cpp	/^std::unique_ptr<VerilatedTraceConfig> Vtop::traceConfig() const {$/;"	f	class:Vtop	typeref:typename:std::unique_ptr<VerilatedTraceConfig>
 trace_init	build/obj_dir/Vtop.cpp	/^VL_ATTR_COLD static void trace_init(void* voidSelf, VerilatedFst* tracep, uint32_t code) {$/;"	f	typeref:typename:VL_ATTR_COLD void	file:
 valid	vsrc/ex7.v	/^  wire valid;$/;"	n	module:ex7
+verilog.linting.verilator.arguments	.vscode/settings.json	/^    "verilog.linting.verilator.arguments": "--lint-only -f \/home\/ban\/ysyx-workbench\/npc\/bui/;"	s
+verilog.linting.verilator.useWSL	.vscode/settings.json	/^    "verilog.linting.verilator.useWSL": true,$/;"	b
 vlSymsp	build/obj_dir/Vtop.h	/^    Vtop__Syms* const vlSymsp;$/;"	m	class:VL_NOT_FINAL	typeref:typename:Vtop__Syms * const
 vlSymsp	build/obj_dir/Vtop___024root.h	/^    Vtop__Syms* const vlSymsp;$/;"	m	class:Vtop___024root	typeref:typename:Vtop__Syms * const
 zero	vsrc/alu.v	/^    output zero,$/;"	p	module:add_sub

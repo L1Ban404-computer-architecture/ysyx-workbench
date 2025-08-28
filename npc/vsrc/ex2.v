@@ -1,3 +1,8 @@
+// 8-3优先编码器
+// sw为编码器输入
+// ledr为优先编码器的编码结果
+// seg为优先编码器的数据输出
+
 module ex2 (
   input clk,
   input [7:0] sw,

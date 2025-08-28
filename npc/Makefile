@@ -1,4 +1,4 @@
-TOPNAME = ex1
+TOPNAME = ex2
 NXDC_FILES = constr/$(TOPNAME).nxdc
 INC_PATH ?=
 
@@ -22,6 +22,8 @@ $(SRC_AUTO_BIND): $(NXDC_FILES)
 
 # project source
 VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
+VSRCS := $(filter-out $(abspath ./vsrc)/ex%.v, $(VSRCS))
+VSRCS += $(abspath ./vsrc)/$(TOPNAME).v
 
 CSRCS = $(shell find $(abspath ./csrc) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CSRCS := $(filter-out $(abspath ./csrc)/main%.cpp, $(CSRCS))
