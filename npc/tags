@@ -109,6 +109,7 @@ $(BIN)	Makefile	/^$(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)$/;"	t
 $(SRC_AUTO_BIND)	Makefile	/^$(SRC_AUTO_BIND): $(NXDC_FILES)$/;"	t
 /home/ban/ysyx-workbench/npc/build/ex1	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex1: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 /home/ban/ysyx-workbench/npc/build/ex2	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex2: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
+/home/ban/ysyx-workbench/npc/build/ex3	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex3: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 BIN	Makefile	/^BIN = $(BUILD_DIR)\/$(TOPNAME)$/;"	m
 BUILD_DIR	Makefile	/^BUILD_DIR = .\/build$/;"	m
 CSRCS	Makefile	/^CSRCS := $(filter-out $(abspath .\/csrc)\/main%.cpp, $(CSRCS))$/;"	m
@@ -143,6 +144,7 @@ SYSTEMC_LIBDIR	build/obj_dir/Vtop.mk	/^SYSTEMC_LIBDIR ?= $/;"	m
 TOP	build/obj_dir/Vtop__Syms.h	/^    Vtop___024root                 TOP;$/;"	m	class:Vtop__Syms	typeref:typename:Vtop___024root
 TOPNAME	Makefile	/^TOPNAME = ex1$/;"	m
 TOPNAME	Makefile	/^TOPNAME = ex2$/;"	m
+TOPNAME	Makefile	/^TOPNAME = ex3$/;"	m
 VERILATED_VTOP_H_	build/obj_dir/Vtop.h	/^#define VERILATED_VTOP_H_ /;"	d
 VERILATED_VTOP__SYMS_H_	build/obj_dir/Vtop__Syms.h	/^#define VERILATED_VTOP__SYMS_H_ /;"	d
 VERILATED_VTOP___024ROOT_H_	build/obj_dir/Vtop___024root.h	/^#define VERILATED_VTOP___024ROOT_H_ /;"	d
@@ -248,6 +250,7 @@ clk	vsrc/ex1.v	/^  input  clk,$/;"	p	module:ex1
 clk	vsrc/ex1.v	/^  input clk,$/;"	p	module:ex1
 clk	vsrc/ex2.v	/^  input clk,$/;"	p	module:ex2
 clk	vsrc/ex3.v	/^    input clk,$/;"	p	module:ex3
+clk	vsrc/ex3.v	/^  input clk,$/;"	p	module:ex3
 clk	vsrc/ex6.v	/^    input clk,$/;"	p	module:ex6
 clk	vsrc/ex6.v	/^  input clk,$/;"	p	module:ex6
 clk	vsrc/ps2_keyboard.v	/^    input clk,$/;"	p	module:keyboard2key
@@ -275,6 +278,7 @@ data_list	vsrc/mux.v	/^  wire [DATA_LEN-1:0] data_list[NR_KEY-1:0];$/;"	n	module
 default	Makefile	/^default: $(BIN) filelist$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex1$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex2$/;"	t
+default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex3$/;"	t
 default_out	vsrc/mux.v	/^  input [DATA_LEN-1:0] default_out,$/;"	p	module:MuxKeyInternal
 default_out	vsrc/mux.v	/^  input [DATA_LEN-1:0] default_out,$/;"	p	module:MuxKeyWithDefault
 digital	vsrc/seg.v	/^  wire [6:0] digital[15:0];$/;"	n	module:seg
@@ -312,6 +316,34 @@ ex2__DOT__SEG0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	
 ex2__DOT__SEG0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex2__DOT__SEG0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
 ex2__DOT__SEG0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex2__DOT__SEG0__DOT__mux__DOT__i0__DOT__pair_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
 ex3	vsrc/ex3.v	/^module ex3 ($/;"	m
+ex3__DOT__alu0__DOT__add_result	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__alu0__DOT__add_result;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__alu0__DOT__cin	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex3__DOT__alu0__DOT__cin;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__alu0__DOT__i0__DOT__t	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__alu0__DOT__i0__DOT__t;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__result	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__result;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__sega__DOT__abs	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__sega__DOT__abs;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__sega__DOT__i0__DOT____Vcellout__mux____pinNumber1	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__sega__DOT__i0__DOT____Vcellout__mux____pinNumber1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__sega__DOT__i0__DOT__digital	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__sega__DOT__i0__DOT__digital;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__data_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__data_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__hit	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__hit;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*3:0*\/, 16> ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__key_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex3__DOT__sega__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
+ex3__DOT__segb__DOT__abs	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__segb__DOT__abs;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segb__DOT__i0__DOT____Vcellout__mux____pinNumber1	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__segb__DOT__i0__DOT____Vcellout__mux____pinNumber1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segb__DOT__i0__DOT__digital	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__segb__DOT__i0__DOT__digital;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__data_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__data_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__hit	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__hit;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*3:0*\/, 16> ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__key_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex3__DOT__segb__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
+ex3__DOT__segres__DOT__abs	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex3__DOT__segres__DOT__abs;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segres__DOT__i0__DOT____Vcellout__mux____pinNumber1	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__segres__DOT__i0__DOT____Vcellout__mux____pinNumber1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segres__DOT__i0__DOT__digital	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__segres__DOT__i0__DOT__digital;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__data_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__data_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__hit	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__hit;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*3:0*\/, 16> ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__key_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
 ex6	vsrc/ex6.v	/^module ex6 ($/;"	m
 ex7	vsrc/ex7.v	/^module ex7 ($/;"	m
 filelist	Makefile	/^filelist: $(VSRCS)$/;"	t
@@ -366,6 +398,7 @@ main	csrc/main_ex6.cpp	/^int main(int argc, char **argv)$/;"	f	typeref:typename:
 main	csrc/main_ex7.cpp	/^int main(int argc, char **argv)$/;"	f	typeref:typename:int
 main_ex1.o	build/obj_dir/Vtop.mk	/^main_ex1.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex1.cpp$/;"	t
 main_ex2.o	build/obj_dir/Vtop.mk	/^main_ex2.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex2.cpp$/;"	t
+main_ex3.o	build/obj_dir/Vtop.mk	/^main_ex3.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex3.cpp$/;"	t
 modelName	build/obj_dir/Vtop.cpp	/^const char* Vtop::modelName() const { return "Vtop"; }$/;"	f	class:Vtop	typeref:typename:const char *
 mux	vsrc/seg.v	/^  MuxKey #(16, 4, 7) mux ($/;"	i	module:seg	typeref:module:MuxKey
 name	build/obj_dir/Vtop.cpp	/^const char* Vtop::name() const {$/;"	f	class:Vtop	typeref:typename:const char *
@@ -404,15 +437,21 @@ s1	vsrc/ex6.v	/^  seg s1 ($/;"	i	module:ex6	typeref:module:seg
 seg	vsrc/seg.v	/^module seg ($/;"	m
 seg0	vsrc/ex2.v	/^  output [7:0] seg0,$/;"	p	module:ex2
 seg0	vsrc/ex3.v	/^    output [7:0] seg0,$/;"	p	module:ex3
+seg0	vsrc/ex3.v	/^  output [7:0] seg0,$/;"	p	module:ex3
 seg0	vsrc/ex6.v	/^    output [7:0] seg0,$/;"	p	module:ex6
 seg0	vsrc/ex6.v	/^  output [7:0] seg0,$/;"	p	module:ex6
 seg1	vsrc/ex3.v	/^    output [7:0] seg1,$/;"	p	module:ex3
+seg1	vsrc/ex3.v	/^  output [7:0] seg1,$/;"	p	module:ex3
 seg1	vsrc/ex6.v	/^    output [7:0] seg1$/;"	p	module:ex6
 seg1	vsrc/ex6.v	/^  output [7:0] seg1$/;"	p	module:ex6
 seg2	vsrc/ex3.v	/^    output [7:0] seg2,$/;"	p	module:ex3
+seg2	vsrc/ex3.v	/^  output [7:0] seg2,$/;"	p	module:ex3
 seg3	vsrc/ex3.v	/^    output [7:0] seg3,$/;"	p	module:ex3
+seg3	vsrc/ex3.v	/^  output [7:0] seg3,$/;"	p	module:ex3
 seg4	vsrc/ex3.v	/^    output [7:0] seg4,$/;"	p	module:ex3
+seg4	vsrc/ex3.v	/^  output [7:0] seg4,$/;"	p	module:ex3
 seg5	vsrc/ex3.v	/^    output [7:0] seg5$/;"	p	module:ex3
+seg5	vsrc/ex3.v	/^  output [7:0] seg5$/;"	p	module:ex3
 seg_complement	vsrc/seg.v	/^module seg_complement ($/;"	m
 sega	vsrc/ex3.v	/^  seg_complement sega ($/;"	i	module:ex3	typeref:module:seg_complement
 segb	vsrc/ex3.v	/^  seg_complement segb ($/;"	i	module:ex3	typeref:module:seg_complement
@@ -438,6 +477,7 @@ sw	vsrc/ex1.v	/^  input  sw  [9:0],$/;"	p	module:ex1
 sw	vsrc/ex1.v	/^  input [9:0] sw,$/;"	p	module:ex1
 sw	vsrc/ex2.v	/^  input [7:0] sw,$/;"	p	module:ex2
 sw	vsrc/ex3.v	/^    input [10:0] sw,$/;"	p	module:ex3
+sw	vsrc/ex3.v	/^  input [10:0] sw,$/;"	p	module:ex3
 sw	vsrc/ex6.v	/^    input [12:0] sw,$/;"	p	module:ex6
 sw	vsrc/ex6.v	/^  input [12:0] sw,$/;"	p	module:ex6
 t	vsrc/alu.v	/^  wire [3:0] t;$/;"	n	module:add_sub
