@@ -1,4 +1,3 @@
-
 module MuxKeyInternal #(
     NR_KEY = 2,
     KEY_LEN = 1,

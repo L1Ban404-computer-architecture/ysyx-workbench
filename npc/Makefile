@@ -1,5 +1,5 @@
-TOPNAME = top
-NXDC_FILES = constr/top.nxdc
+TOPNAME = ex2
+NXDC_FILES = constr/$(TOPNAME).nxdc
 INC_PATH ?=
 
 VERILATOR = verilator
@@ -21,7 +21,11 @@ $(SRC_AUTO_BIND): $(NXDC_FILES)
 
 # project source
 VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
+
 CSRCS = $(shell find $(abspath ./csrc) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CSRCS := $(filter-out $(abspath ./csrc)/main%.cpp, $(CSRCS))
+CSRCS += $(abspath ./csrc)/main_$(TOPNAME).cpp
+
 CSRCS += $(SRC_AUTO_BIND)
 
 # rules for NVBoard
@@ -29,7 +33,7 @@ include $(NVBOARD_HOME)/scripts/nvboard.mk
 
 # rules for verilator
 INCFLAGS = $(addprefix -I, $(INC_PATH))
-CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
+CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"Vtop\""
 
 $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 	@rm -rf $(OBJ_DIR)
@@ -37,7 +41,7 @@ $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 		--top-module $(TOPNAME) $^ \
 		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
-		--trace-fst
+		--trace-fst --prefix Vtop
 
 filelist: $(VSRCS)
 	@echo $(VSRCS) > $(BUILD_DIR)/filelist.vc
