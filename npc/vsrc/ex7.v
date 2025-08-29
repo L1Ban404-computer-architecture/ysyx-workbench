@@ -1,3 +1,9 @@
+// 基于PS2协议的键盘驱动模块
+// 在ps2_clk时钟下读取键盘信息
+// 对键盘信息解码
+// 支持数字键盘1-5，按下按键时对应编码led灯会发光
+
+
 module ex7 (
   input nothing,
   input ps2_clk,
