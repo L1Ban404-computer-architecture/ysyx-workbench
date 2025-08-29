@@ -68,4 +68,13 @@ clean:
 .PHONY: default all clean run sim
 
 
+# 生成时序分析结果
+O = $(BUILD_DIR)/result
+DESIGN = $(TOPNAME)
+SDC_FILE = constr/default.sdc
+RTL_FILES = $(VSRCS)
+export CLK_FREQ_MHZ = 1000
+export CLK_PORT_NAME = ps2_clk
+
+include $(YOSYS_STA_HOME)/Makefile
 -include ../Makefile
