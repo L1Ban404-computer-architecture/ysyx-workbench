@@ -1,4 +1,4 @@
-TOPNAME = ex7
+TOPNAME = ex6
 NXDC_FILES = constr/$(TOPNAME).nxdc
 INC_PATH ?=
 
