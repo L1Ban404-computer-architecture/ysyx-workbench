@@ -19,12 +19,12 @@ void nvboard_bind_all_pins(TOP_NAME *top);
 static void single_cycle() {
   static int cnt = 0;
   top->clk = 0;
-  contextp->timeInc(1);
+  contextp->timeInc(10);
   top->eval();
   tfp->dump(contextp->time());
   usleep(10);
   top->clk = 1;
-  contextp->timeInc(1);
+  contextp->timeInc(10);
   top->eval();
   tfp->dump(contextp->time());
   usleep(10);
