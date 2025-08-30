@@ -46,13 +46,13 @@ module ex7_new (
   seg_en s0 (
     .data(data_stable[3:0]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0])),
+    .en  (|ledr),
     .led (seg0)
   );
   seg_en s1 (
     .data(data_stable[7:4]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0])),
+    .en  (|ledr),
     .led (seg1)
   );
   // 显示当前按键的ASCII码
@@ -67,13 +67,13 @@ module ex7_new (
   seg_en s2 (
     .data(ascii_code[3:0]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0])),
+    .en  (|ledr),
     .led (seg2)
   );
   seg_en s3 (
     .data(ascii_code[7:4]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0])),
+    .en  (|ledr),
     .led (seg3)
   );
 
