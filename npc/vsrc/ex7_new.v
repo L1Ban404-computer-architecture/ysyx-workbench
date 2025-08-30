@@ -30,25 +30,27 @@ module ex7_new (
   wire [8*8-1:0] key_lut = {8'h16, 8'h1E, 8'h26, 8'h1C, 8'h32, 8'h21, 8'h12, 8'h14};
   wire [7:0] count;
   wire [7:0] key_code;
+  wire [7:0] data_stable;
   keyboard_decode i1 (
-    .rst     (btn),
-    .en      (ready),
-    .clk     (clk),
-    .din     (data),
-    .key_lut (key_lut),
-    .key     (ledr),
-    .key_code(key_code),
-    .count   (count)
+    .rst        (btn),
+    .en         (ready),
+    .clk        (clk),
+    .din        (data),
+    .key_lut    (key_lut),
+    .key        (ledr),
+    .key_code   (key_code),
+    .count      (count),
+    .data_stable(data_stable)
   );
   // 显示当前按键的键码
   seg_en s0 (
-    .data(data[3:0]),
+    .data(data_stable[3:0]),
     .dot (1'b0),
     .en  ((|ledr) && (!ledr[0])),
     .led (seg0)
   );
   seg_en s1 (
-    .data(data[7:4]),
+    .data(data_stable[7:4]),
     .dot (1'b0),
     .en  ((|ledr) && (!ledr[0])),
     .led (seg1)
@@ -169,7 +171,8 @@ module keyboard_decode #(
   input [8*KEY_NUM-1:0] key_lut,
   output reg [KEY_NUM-1:0] key,
   output reg [KEY_NUM-1:0] key_code,
-  output reg [7:0] count
+  output reg [7:0] count,
+  output reg [7:0] data_stable
 );
 
   reg state;  // 上一位是否为按键结束标识位
@@ -191,16 +194,19 @@ module keyboard_decode #(
       state <= 0;
       count <= 0;
       key_code <= 0;
+      data_stable <= 0;
     end else if (en) begin
       key <= key_new;
       state <= (din == 8'hF0);
       count <= {7'b0, key_add} + count;
       key_code <= key_code_new;
+      data_stable <= din;
     end else begin
       key <= key;
       state <= state;
       count <= count;
       key_code <= key_code;
+      data_stable <= data_stable;
     end
   end
 
