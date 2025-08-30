@@ -39,25 +39,17 @@ module ex7_new (
     .count   (count)
   );
 
-  // 检测当前是否有按键按下
-  wire high_detected;
-  ps2_high_detect i2 (
-    .ps2_clk (ps2_clk),
-    .ps2_data(ps2_data),
-    .high_out(high_detected)
-  );
-
   // 显示按键计数
   seg_en s0 (
     .data(count[3:0]),
-    .dot (1'b1),
-    .en_n(high_detected),
+    .dot (1'b0),
+    .en  (|ledr),
     .led (seg0)
   );
   seg_en s1 (
     .data(count[7:4]),
-    .dot (1'b1),
-    .en_n(high_detected),
+    .dot (1'b0),
+    .en  (|ledr),
     .led (seg1)
   );
 
@@ -72,14 +64,14 @@ module ex7_new (
   );
   seg_en s2 (
     .data(ascii_code[3:0]),
-    .dot (1'b1),
-    .en_n(high_detected || ledr[0] || ledr[1]),
+    .dot (1'b0),
+    .en  ((|ledr) && (!ledr[0]) && (!ledr[1])),
     .led (seg2)
   );
   seg_en s3 (
     .data(ascii_code[7:4]),
-    .dot (1'b1),
-    .en_n(high_detected || ledr[0] || ledr[1]),
+    .dot (1'b0),
+    .en  ((|ledr) && (!ledr[0]) && (!ledr[1])),
     .led (seg3)
   );
 endmodule

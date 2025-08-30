@@ -1,7 +1,7 @@
 module seg_en (
   input [3:0] data,
   input dot,
-  input en_n,
+  input en,
   output [7:0] led
 );
   assign led[0] = ~dot;
@@ -28,7 +28,7 @@ module seg_en (
   genvar i;
   generate
     for (i = 0; i < 16; i = i + 1) begin : lut_init
-      assign lut[i*11+6 : i*11]    = digital[i] | {7{en_n}};  // 低 4 位存 hex 值
+      assign lut[i*11+6 : i*11]    = digital[i] | {7{!en}};  // 低 4 位存 hex 值
       assign lut[i*11+10 : i*11+7] = i[3:0];  // 高 7 位存段码
     end
   endgenerate
