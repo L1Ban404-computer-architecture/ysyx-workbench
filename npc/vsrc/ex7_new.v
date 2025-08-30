@@ -65,13 +65,13 @@ module ex7_new (
   seg_en s2 (
     .data(ascii_code[3:0]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0]) && (!ledr[1])),
+    .en  ((|ledr) && (!ledr[0])),
     .led (seg2)
   );
   seg_en s3 (
     .data(ascii_code[7:4]),
     .dot (1'b0),
-    .en  ((|ledr) && (!ledr[0]) && (!ledr[1])),
+    .en  ((|ledr) && (!ledr[0])),
     .led (seg3)
   );
 endmodule
