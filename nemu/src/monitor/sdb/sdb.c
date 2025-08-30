@@ -248,7 +248,7 @@ static int cmd_test(char *args) {
   char buf[65536];
   bool success;
 
-  f_input = fopen("/home/ban/ysyx-workbench/nemu/build/input", "r");
+  f_input = fopen("/tmp/.expr", "r");
   if (f_input == NULL) {
     printf("Unable to open the file.\n");
     return -1;
