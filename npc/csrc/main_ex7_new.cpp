@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #include <iostream>
 
@@ -21,10 +22,12 @@ static void single_cycle() {
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
+  usleep(1000);
   top->clk = 1;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
+  usleep(1000);
 }
 
 int main(int argc, char **argv) {
