@@ -26,12 +26,11 @@ module ex7_new (
 
   // 按键查找表，从左到右以此为1,2,3,a,b,c,shift,ctrl
   wire [8*8-1:0] key_lut = {8'h16, 8'h1E, 8'h26, 8'h1C, 8'h32, 8'h21, 8'h12, 8'h14};
-  reg decode_en;
   wire [7:0] count;
   wire [7:0] key_code;
   keyboard_decode i1 (
     .rst     (btn),
-    .en      (decode_en),
+    .en      (ready),
     .clk     (clk),
     .din     (data),
     .key_lut (key_lut),
@@ -40,16 +39,6 @@ module ex7_new (
     .count   (count)
   );
 
-  // 当 ready=1 时，在下一周期取走数据并解码
-  always @(posedge clk or posedge btn) begin
-    if (btn) begin
-      decode_en <= 1'b0;
-    end else if (ready) begin
-      decode_en <= 1'b1;  // 下个时钟周期使能解码器
-    end else begin
-      decode_en <= 1'b0;
-    end
-  end
   // 检测当前是否有按键按下
   wire high_detected;
   ps2_high_detect i2 (
