@@ -248,7 +248,7 @@ static int cmd_test(char *args) {
   char buf[65536];
   bool success;
 
-  f_input = fopen("/tmp/.expr", "r");
+  f_input = fopen("./tools/gen-expr/build/input", "r");
   if (f_input == NULL) {
     printf("Unable to open the file.\n");
     return -1;
