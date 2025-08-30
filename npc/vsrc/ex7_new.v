@@ -11,7 +11,6 @@ module ex7_new (
 );
 
   wire ready;
-  reg nextdata_n;
   wire overflow;
   wire [7:0] data;
   ps2_keyboard i0 (
@@ -21,7 +20,7 @@ module ex7_new (
     .ps2_data(ps2_data),
     .data(data),
     .ready(ready),
-    .nextdata_n(nextdata_n),
+    .nextdata_n(!ready),
     .overflow(overflow)
   );
 
@@ -41,17 +40,14 @@ module ex7_new (
     .count   (count)
   );
 
-  // 处理控制信号，当 ready=1 时，拉低一个周期表示取走数据并解码
+  // 当 ready=1 时，在下一周期取走数据并解码
   always @(posedge clk or posedge btn) begin
     if (btn) begin
-      nextdata_n <= 1'b1;
-      decode_en  <= 1'b0;
+      decode_en <= 1'b0;
     end else if (ready) begin
-      nextdata_n <= 1'b0;  // 下个时钟周期取走数据
-      decode_en  <= 1'b1;  // 下个时钟周期使能解码器
+      decode_en <= 1'b1;  // 下个时钟周期使能解码器
     end else begin
-      nextdata_n <= 1'b1;
-      decode_en  <= 1'b0;
+      decode_en <= 1'b0;
     end
   end
   // 检测当前是否有按键按下
