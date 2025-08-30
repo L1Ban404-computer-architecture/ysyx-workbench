@@ -81,7 +81,7 @@ module ex7_new (
   wire [7:0] ascii_code;
   key2ascii i3 (
     .key_code(key_code),
-    .ctrl(ledr[0]),
+    .shift(ledr[1]),
     .ascii_lut(ascii_lut),
     .ascii_code(ascii_code)
   );
@@ -239,7 +239,7 @@ endmodule
 
 module key2ascii (
   input wire [7:0] key_code,
-  input wire ctrl,
+  input wire shift,
   input wire [8*9-1:0] ascii_lut,
   output reg [7:0] ascii_code
 );
@@ -248,9 +248,9 @@ module key2ascii (
       8'b10000000: ascii_code = ascii_lut[8*9-1:8*8];
       8'b01000000: ascii_code = ascii_lut[8*8-1:8*7];
       8'b00100000: ascii_code = ascii_lut[8*7-1:8*6];
-      8'b00010000: ascii_code = ctrl ? ascii_lut[8*3-1:8*2] : ascii_lut[8*6-1:8*5];
-      8'b00001000: ascii_code = ctrl ? ascii_lut[8*2-1:8*1] : ascii_lut[8*5-1:8*4];
-      8'b00000100: ascii_code = ctrl ? ascii_lut[8*1-1:8*0] : ascii_lut[8*4-1:8*3];
+      8'b00010000: ascii_code = shift ? ascii_lut[8*3-1:8*2] : ascii_lut[8*6-1:8*5];
+      8'b00001000: ascii_code = shift ? ascii_lut[8*2-1:8*1] : ascii_lut[8*5-1:8*4];
+      8'b00000100: ascii_code = shift ? ascii_lut[8*1-1:8*0] : ascii_lut[8*4-1:8*3];
       default: ascii_code = 8'h00;
     endcase
   end
