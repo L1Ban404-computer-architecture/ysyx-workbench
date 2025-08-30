@@ -22,12 +22,12 @@ static void single_cycle() {
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
-  usleep(1000);
+  usleep(10);
   top->clk = 1;
   contextp->timeInc(1);
   top->eval();
   tfp->dump(contextp->time());
-  usleep(1000);
+  usleep(10);
 }
 
 int main(int argc, char **argv) {
