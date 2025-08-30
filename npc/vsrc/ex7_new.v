@@ -7,7 +7,9 @@ module ex7_new (
   output [7:0] seg0,
   output [7:0] seg1,
   output [7:0] seg2,
-  output [7:0] seg3
+  output [7:0] seg3,
+  output [7:0] seg4,
+  output [7:0] seg5
 );
 
   wire ready;
@@ -38,21 +40,19 @@ module ex7_new (
     .key_code(key_code),
     .count   (count)
   );
-
-  // 显示按键计数
+  // 显示当前按键的键码
   seg_en s0 (
-    .data(count[3:0]),
+    .data(data[3:0]),
     .dot (1'b0),
-    .en  (|ledr),
+    .en  ((|ledr) && (!ledr[0])),
     .led (seg0)
   );
   seg_en s1 (
-    .data(count[7:4]),
+    .data(data[7:4]),
     .dot (1'b0),
-    .en  (|ledr),
+    .en  ((|ledr) && (!ledr[0])),
     .led (seg1)
   );
-
   // 显示当前按键的ASCII码
   wire [8*9-1:0] ascii_lut = {8'h31, 8'h32, 8'h33, 8'h61, 8'h62, 8'h63, 8'h41, 8'h42, 8'h43};
   wire [7:0] ascii_code;
@@ -74,6 +74,21 @@ module ex7_new (
     .en  ((|ledr) && (!ledr[0])),
     .led (seg3)
   );
+
+  // 显示按键计数
+  seg_en s4 (
+    .data(count[3:0]),
+    .dot (1'b0),
+    .en  (1'b1),
+    .led (seg4)
+  );
+  seg_en s5 (
+    .data(count[7:4]),
+    .dot (1'b0),
+    .en  (1'b1),
+    .led (seg5)
+  );
+
 endmodule
 
 module ps2_keyboard (
