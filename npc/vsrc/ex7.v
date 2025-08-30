@@ -15,7 +15,7 @@ module ex7 (
   wire [7:0] d_parallel;
   wire valid;
 
-  ps2_keyboard i0 (
+  ps2_keyboard_my i0 (
     .rst(btn),
     .clk(ps2_clk),
     .d_serial(ps2_data),

@@ -110,14 +110,18 @@ $(SRC_AUTO_BIND)	Makefile	/^$(SRC_AUTO_BIND): $(NXDC_FILES)$/;"	t
 /home/ban/ysyx-workbench/npc/build/ex1	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex1: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 /home/ban/ysyx-workbench/npc/build/ex2	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex2: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 /home/ban/ysyx-workbench/npc/build/ex3	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex3: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
+/home/ban/ysyx-workbench/npc/build/ex6	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex6: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 /home/ban/ysyx-workbench/npc/build/ex7	build/obj_dir/Vtop.mk	/^\/home\/ban\/ysyx-workbench\/npc\/build\/ex7: $(VK_USER_OBJS) $(VK_GLOBAL_OBJS) $(VM_PREFIX)__AL/;"	t
 BIN	Makefile	/^BIN = $(BUILD_DIR)\/$(TOPNAME)$/;"	m
 BUILD_DIR	Makefile	/^BUILD_DIR = .\/build$/;"	m
+CLK_FREQ_MHZ	Makefile	/^export CLK_FREQ_MHZ = 1000$/;"	m
+CLK_PORT_NAME	Makefile	/^export CLK_PORT_NAME = ps2_clk$/;"	m
 CSRCS	Makefile	/^CSRCS := $(filter-out $(abspath .\/csrc)\/main%.cpp, $(CSRCS))$/;"	m
 CSRCS	Makefile	/^CSRCS = $(shell find $(abspath .\/csrc) -name "*.c" -or -name "*.cc" -or -name "*.cpp")$/;"	m
 DATA_LEN	vsrc/mux.v	/^  DATA_LEN = 1$/;"	c	module:MuxKey
 DATA_LEN	vsrc/mux.v	/^  DATA_LEN = 1$/;"	c	module:MuxKeyWithDefault
 DATA_LEN	vsrc/mux.v	/^  DATA_LEN = 1,$/;"	c	module:MuxKeyInternal
+DESIGN	Makefile	/^DESIGN = $(TOPNAME)$/;"	m
 ENCODER1	vsrc/ex2.v	/^  encoder ENCODER1 ($/;"	i	module:ex2	typeref:module:encoder
 HAS_DEFAULT	vsrc/mux.v	/^  HAS_DEFAULT = 0$/;"	c	module:MuxKeyInternal
 INCFLAGS	Makefile	/^INCFLAGS = $(addprefix -I, $(INC_PATH))$/;"	m
@@ -135,28 +139,39 @@ NR_KEY	vsrc/mux.v	/^  NR_KEY   = 2,$/;"	c	module:MuxKey
 NR_KEY	vsrc/mux.v	/^  NR_KEY   = 2,$/;"	c	module:MuxKeyWithDefault
 NR_KEY	vsrc/mux.v	/^  NR_KEY = 2,$/;"	c	module:MuxKeyInternal
 NXDC_FILES	Makefile	/^NXDC_FILES = constr\/$(TOPNAME).nxdc$/;"	m
+O	Makefile	/^O = $(BUILD_DIR)\/result$/;"	m
 OBJ_DIR	Makefile	/^OBJ_DIR = $(BUILD_DIR)\/obj_dir$/;"	m
 PAIR_LEN	vsrc/mux.v	/^  localparam PAIR_LEN = KEY_LEN + DATA_LEN;$/;"	c	module:MuxKeyInternal
 PERL	build/obj_dir/Vtop.mk	/^PERL = perl$/;"	m
+PYTHON3	build/obj_dir/Vtop.mk	/^PYTHON3 = python3$/;"	m
+RTL_FILES	Makefile	/^RTL_FILES = $(VSRCS)$/;"	m
+SDC_FILE	Makefile	/^SDC_FILE = constr\/default.sdc$/;"	m
 SEG0	vsrc/ex2.v	/^  seg SEG0 ($/;"	i	module:ex2	typeref:module:seg
 SRC_AUTO_BIND	Makefile	/^SRC_AUTO_BIND = $(abspath $(BUILD_DIR)\/auto_bind.cpp)$/;"	m
 SYSTEMC_INCLUDE	build/obj_dir/Vtop.mk	/^SYSTEMC_INCLUDE ?= $/;"	m
+SYSTEMC_INCLUDE	build/obj_dir/Vtop.mk	/^SYSTEMC_INCLUDE ?=$/;"	m
 SYSTEMC_LIBDIR	build/obj_dir/Vtop.mk	/^SYSTEMC_LIBDIR ?= $/;"	m
+SYSTEMC_LIBDIR	build/obj_dir/Vtop.mk	/^SYSTEMC_LIBDIR ?=$/;"	m
 TOP	build/obj_dir/Vtop__Syms.h	/^    Vtop___024root                 TOP;$/;"	m	class:Vtop__Syms	typeref:typename:Vtop___024root
 TOPNAME	Makefile	/^TOPNAME = ex1$/;"	m
 TOPNAME	Makefile	/^TOPNAME = ex2$/;"	m
 TOPNAME	Makefile	/^TOPNAME = ex3$/;"	m
+TOPNAME	Makefile	/^TOPNAME = ex6$/;"	m
 TOPNAME	Makefile	/^TOPNAME = ex7$/;"	m
 VERILATED_VTOP_H_	build/obj_dir/Vtop.h	/^#define VERILATED_VTOP_H_ /;"	d
+VERILATED_VTOP__PCH_H_	build/obj_dir/Vtop__pch.h	/^#define VERILATED_VTOP__PCH_H_ /;"	d
 VERILATED_VTOP__SYMS_H_	build/obj_dir/Vtop__Syms.h	/^#define VERILATED_VTOP__SYMS_H_ /;"	d
 VERILATED_VTOP___024ROOT_H_	build/obj_dir/Vtop___024root.h	/^#define VERILATED_VTOP___024ROOT_H_ /;"	d
 VERILATOR	Makefile	/^VERILATOR = verilator$/;"	m
+VERILATOR_ROOT	build/obj_dir/Vtop.mk	/^VERILATOR_ROOT = \/home\/ban\/bin\/oss-cad-suite\/share\/verilator$/;"	m
 VERILATOR_ROOT	build/obj_dir/Vtop.mk	/^VERILATOR_ROOT = \/home\/ban\/bin\/verilator$/;"	m
 VL_ATTR_ALIGNED	build/obj_dir/Vtop.h	/^} VL_ATTR_ALIGNED(VL_CACHE_LINE_BYTES);$/;"	v	typeref:class:VL_NOT_FINAL
 VL_ATTR_ALIGNED	build/obj_dir/Vtop__Syms.h	/^} VL_ATTR_ALIGNED(VL_CACHE_LINE_BYTES);$/;"	v	typeref:class:Vtop__Syms
 VL_ATTR_ALIGNED	build/obj_dir/Vtop___024root.h	/^} VL_ATTR_ALIGNED(VL_CACHE_LINE_BYTES);$/;"	v	typeref:class:Vtop___024root
 VL_INCLUDE_OPT	build/obj_dir/Vtop__ALL.cpp	/^#define VL_INCLUDE_OPT /;"	d	file:
 VL_NOT_FINAL	build/obj_dir/Vtop.h	/^class Vtop VL_NOT_FINAL : public VerilatedModel {$/;"	c
+VL_NOT_FINAL	build/obj_dir/Vtop.h	/^class alignas(VL_CACHE_LINE_BYTES) Vtop VL_NOT_FINAL : public VerilatedModel {$/;"	c
+VL_PCH_INCLUDED	build/obj_dir/Vtop__pch.h	/^#define VL_PCH_INCLUDED$/;"	d
 VM_C11	build/obj_dir/Vtop_classes.mk	/^VM_C11 = 1$/;"	m
 VM_COVERAGE	build/obj_dir/Vtop_classes.mk	/^VM_COVERAGE = 0$/;"	m
 VM_MODPREFIX	build/obj_dir/Vtop.mk	/^VM_MODPREFIX = Vtop$/;"	m
@@ -170,6 +185,7 @@ VM_SP_OR_SC	build/obj_dir/Vtop.mk	/^VM_SP_OR_SC = $(VM_SC)$/;"	m
 VM_TIMING	build/obj_dir/Vtop_classes.mk	/^VM_TIMING = 0$/;"	m
 VM_TRACE	build/obj_dir/Vtop_classes.mk	/^VM_TRACE = 1$/;"	m
 VM_TRACE_FST	build/obj_dir/Vtop_classes.mk	/^VM_TRACE_FST = 1$/;"	m
+VM_TRACE_SAIF	build/obj_dir/Vtop_classes.mk	/^VM_TRACE_SAIF = 0$/;"	m
 VM_TRACE_VCD	build/obj_dir/Vtop_classes.mk	/^VM_TRACE_VCD = 0$/;"	m
 VM_USER_CFLAGS	build/obj_dir/Vtop.mk	/^VM_USER_CFLAGS = \\$/;"	m
 VM_USER_CLASSES	build/obj_dir/Vtop.mk	/^VM_USER_CLASSES = \\$/;"	m
@@ -181,8 +197,11 @@ Vtop	build/obj_dir/Vtop.cpp	/^Vtop::Vtop(VerilatedContext* _vcontextp__, const c
 Vtop	build/obj_dir/Vtop.cpp	/^Vtop::Vtop(const char* _vcname__)$/;"	f	class:Vtop
 Vtop__Syms	build/obj_dir/Vtop__Syms.cpp	/^Vtop__Syms::Vtop__Syms(VerilatedContext* contextp, const char* namep, Vtop* modelp)$/;"	f	class:Vtop__Syms
 Vtop__Syms	build/obj_dir/Vtop__Syms.h	/^class Vtop__Syms final : public VerilatedSyms {$/;"	c
+Vtop__Syms	build/obj_dir/Vtop__Syms.h	/^class alignas(VL_CACHE_LINE_BYTES)Vtop__Syms final : public VerilatedSyms {$/;"	c
 Vtop___024root	build/obj_dir/Vtop___024root.h	/^class Vtop___024root final : public VerilatedModule {$/;"	c
+Vtop___024root	build/obj_dir/Vtop___024root.h	/^class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final : public VerilatedModule {$/;"	c
 Vtop___024root	build/obj_dir/Vtop___024root__Slow.cpp	/^Vtop___024root::Vtop___024root(Vtop__Syms* symsp, const char* v__name)$/;"	f	class:Vtop___024root
+Vtop___024root____Vm_traceActivitySetAll	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root____Vm_traceActivitySetAll(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___ctor_var_reset	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___dump_triggers__act	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___dump_triggers__act(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___dump_triggers__ico	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___dump_triggers__ico(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
@@ -196,6 +215,10 @@ Vtop___024root___eval_ico	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	
 Vtop___024root___eval_initial	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___eval_initial(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___eval_initial__TOP	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___eval_initial__TOP(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___eval_nba	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^void Vtop___024root___eval_nba(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:void
+Vtop___024root___eval_phase__act	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^bool Vtop___024root___eval_phase__act(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:bool
+Vtop___024root___eval_phase__ico	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^bool Vtop___024root___eval_phase__ico(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:bool
+Vtop___024root___eval_phase__nba	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^bool Vtop___024root___eval_phase__nba(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:bool
+Vtop___024root___eval_phase__stl	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD bool Vtop___024root___eval_phase__stl(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD bool
 Vtop___024root___eval_settle	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___eval_settle(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___eval_static	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___eval_static(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root___eval_stl	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___eval_stl(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
@@ -207,9 +230,17 @@ Vtop___024root___nba_comb__TOP__0	build/obj_dir/Vtop___024root__DepSet_heccd7ead
 Vtop___024root___nba_sequent__TOP__0	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_INLINE_OPT void
 Vtop___024root___nba_sequent__TOP__1	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0.cpp	/^VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__1(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_INLINE_OPT void
 Vtop___024root___stl_sequent__TOP__0	build/obj_dir/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {$/;"	f	typeref:typename:VL_ATTR_COLD void
+Vtop___024root__traceDeclTypesSub0	build/obj_dir/Vtop__TraceDecls__0__Slow.cpp	/^void Vtop___024root__traceDeclTypesSub0(VerilatedFst* tracep) {$/;"	f	typeref:typename:void
+Vtop___024root__trace_chg_0	build/obj_dir/Vtop__Trace__0.cpp	/^void Vtop___024root__trace_chg_0(void* voidSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:void
+Vtop___024root__trace_chg_0_sub_0	build/obj_dir/Vtop__Trace__0.cpp	/^void Vtop___024root__trace_chg_0_sub_0(Vtop___024root* vlSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:void
 Vtop___024root__trace_chg_sub_0	build/obj_dir/Vtop__Trace__0.cpp	/^void Vtop___024root__trace_chg_sub_0(Vtop___024root* vlSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:void
 Vtop___024root__trace_chg_top_0	build/obj_dir/Vtop__Trace__0.cpp	/^void Vtop___024root__trace_chg_top_0(void* voidSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:void
 Vtop___024root__trace_cleanup	build/obj_dir/Vtop__Trace__0.cpp	/^void Vtop___024root__trace_cleanup(void* voidSelf, VerilatedFst* \/*unused*\/) {$/;"	f	typeref:typename:void
+Vtop___024root__trace_const_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_const_0(void* voidSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:VL_ATTR_COLD void
+Vtop___024root__trace_const_0_sub_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_const_0_sub_0(Vtop___024root* vlSelf, VerilatedFst::Buff/;"	f	typeref:typename:VL_ATTR_COLD void
+Vtop___024root__trace_decl_types	build/obj_dir/Vtop__TraceDecls__0__Slow.cpp	/^void Vtop___024root__trace_decl_types(VerilatedFst* tracep) {$/;"	f	typeref:typename:void
+Vtop___024root__trace_full_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_full_0(void* voidSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:VL_ATTR_COLD void
+Vtop___024root__trace_full_0_sub_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_full_0_sub_0(Vtop___024root* vlSelf, VerilatedFst::Buffe/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root__trace_full_sub_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_full_sub_0(Vtop___024root* vlSelf, VerilatedFst::Buffer*/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root__trace_full_top_0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_full_top_0(void* voidSelf, VerilatedFst::Buffer* bufp) {$/;"	f	typeref:typename:VL_ATTR_COLD void
 Vtop___024root__trace_init_sub__TOP__0	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_COLD void Vtop___024root__trace_init_sub__TOP__0(Vtop___024root* vlSelf, VerilatedFst* t/;"	f	typeref:typename:VL_ATTR_COLD void
@@ -218,8 +249,10 @@ Vtop___024root__trace_register	build/obj_dir/Vtop__Trace__0__Slow.cpp	/^VL_ATTR_
 __VactContinue	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ __VactContinue;$/;"	m	class:Vtop___024root	typeref:typename:CData
 __VactIterCount	build/obj_dir/Vtop___024root.h	/^    IData\/*31:0*\/ __VactIterCount;$/;"	m	class:Vtop___024root	typeref:typename:IData
 __VactTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<0> __VactTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<0>
+__VactTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<1> __VactTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<1>
 __VactTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<2> __VactTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<2>
 __Vconfigure	build/obj_dir/Vtop___024root__Slow.cpp	/^void Vtop___024root::__Vconfigure(bool first) {$/;"	f	class:Vtop___024root	typeref:typename:void
+__VicoFirstIteration	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ __VicoFirstIteration;$/;"	m	class:Vtop___024root	typeref:typename:CData
 __VicoIterCount	build/obj_dir/Vtop___024root.h	/^    IData\/*31:0*\/ __VicoIterCount;$/;"	m	class:Vtop___024root	typeref:typename:IData
 __VicoTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<1> __VicoTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<1>
 __Vm_activity	build/obj_dir/Vtop__Syms.h	/^    bool __Vm_activity = false;  \/\/\/< Used by trace routines to determine change occurred$/;"	m	class:Vtop__Syms	typeref:typename:bool
@@ -228,11 +261,16 @@ __Vm_deleter	build/obj_dir/Vtop__Syms.h	/^    VlDeleter __Vm_deleter;$/;"	m	clas
 __Vm_didInit	build/obj_dir/Vtop__Syms.h	/^    bool __Vm_didInit = false;$/;"	m	class:Vtop__Syms	typeref:typename:bool
 __Vm_modelp	build/obj_dir/Vtop__Syms.h	/^    Vtop* const __Vm_modelp;$/;"	m	class:Vtop__Syms	typeref:typename:Vtop * const
 __Vm_traceActivity	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*0:0*\/, 2> __Vm_traceActivity;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,2>
+__Vm_traceActivity	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*0:0*\/, 3> __Vm_traceActivity;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,3>
 __VnbaTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<0> __VnbaTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<0>
+__VnbaTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<1> __VnbaTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<1>
 __VnbaTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<2> __VnbaTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<2>
+__VstlFirstIteration	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ __VstlFirstIteration;$/;"	m	class:Vtop___024root	typeref:typename:CData
 __VstlIterCount	build/obj_dir/Vtop___024root.h	/^    IData\/*31:0*\/ __VstlIterCount;$/;"	m	class:Vtop___024root	typeref:typename:IData
 __VstlTriggered	build/obj_dir/Vtop___024root.h	/^    VlTriggerVec<1> __VstlTriggered;$/;"	m	class:Vtop___024root	typeref:typename:VlTriggerVec<1>
+__Vtrigprevexpr___TOP__clk__0	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ __Vtrigprevexpr___TOP__clk__0;$/;"	m	class:Vtop___024root	typeref:typename:CData
 __Vtrigrprev__TOP__ps2_clk	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ __Vtrigrprev__TOP__ps2_clk;$/;"	m	class:Vtop___024root	typeref:typename:CData
+__anona4274dc60102	build/obj_dir/Vtop.cpp	/^        [this](VerilatedTraceBaseC* tfp, int levels, int options) { traceBaseModel(tfp, levels, /;"	f	function:Vtop::Vtop	file:
 a	vsrc/alu.v	/^    input [N-1:0] a,$/;"	p	module:add_sub
 a	vsrc/alu.v	/^    input [N-1:0] a,$/;"	p	module:alu
 a_l	vsrc/shift.v	/^    input        a_l,$/;"	p	module:barrel_shifter
@@ -242,6 +280,8 @@ add_sub	vsrc/alu.v	/^module add_sub #($/;"	m
 all	Makefile	/^all: default$/;"	t
 alu	vsrc/alu.v	/^module alu #($/;"	m
 alu0	vsrc/ex3.v	/^  alu alu0 ($/;"	i	module:ex3	typeref:module:alu
+atClone	build/obj_dir/Vtop.cpp	/^void Vtop::atClone() const {$/;"	f	class:Vtop	typeref:typename:void
+auto_bind.o	build/obj_dir/Vtop.mk	/^auto_bind.o: \/home\/ban\/ysyx-workbench\/npc\/build\/auto_bind.cpp $/;"	t
 auto_bind.o	build/obj_dir/Vtop.mk	/^auto_bind.o: \/home\/ban\/ysyx-workbench\/npc\/build\/auto_bind.cpp$/;"	t
 b	vsrc/alu.v	/^    input [N-1:0] b,$/;"	p	module:add_sub
 b	vsrc/alu.v	/^    input [N-1:0] b,$/;"	p	module:alu
@@ -288,6 +328,7 @@ default	Makefile	/^default: $(BIN) filelist$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex1$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex2$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex3$/;"	t
+default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex6$/;"	t
 default	build/obj_dir/Vtop.mk	/^default: \/home\/ban\/ysyx-workbench\/npc\/build\/ex7$/;"	t
 default_out	vsrc/mux.v	/^  input [DATA_LEN-1:0] default_out,$/;"	p	module:MuxKeyInternal
 default_out	vsrc/mux.v	/^  input [DATA_LEN-1:0] default_out,$/;"	p	module:MuxKeyWithDefault
@@ -355,6 +396,29 @@ ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop__
 ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
 ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex3__DOT__segres__DOT__i0__DOT__mux__DOT__i0__DOT__pair_list/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
 ex6	vsrc/ex6.v	/^module ex6 ($/;"	m
+ex6__DOT__r0__DOT__reg_new	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r0__DOT__reg_new;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r0__DOT__reg_now	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r0__DOT__reg_now;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r1__DOT__repair	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex6__DOT__r1__DOT__repair;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r1__DOT__stage1	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r1__DOT__stage1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r1__DOT__stage2	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r1__DOT__stage2;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r2__DOT__i0__DOT__reg_new	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r2__DOT__i0__DOT__reg_new;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r2__DOT__i0__DOT__reg_now	build/obj_dir/Vtop___024root.h	/^    CData\/*7:0*\/ ex6__DOT__r2__DOT__i0__DOT__reg_now;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__r2__DOT__state	build/obj_dir/Vtop___024root.h	/^    CData\/*2:0*\/ ex6__DOT__r2__DOT__state;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s0__DOT____Vcellout__mux____pinNumber1	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex6__DOT__s0__DOT____Vcellout__mux____pinNumber1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s0__DOT__digital	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex6__DOT__s0__DOT__digital;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s0__DOT__mux__DOT__i0__DOT__data_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex6__DOT__s0__DOT__mux__DOT__i0__DOT__data_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s0__DOT__mux__DOT__i0__DOT__hit	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex6__DOT__s0__DOT__mux__DOT__i0__DOT__hit;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s0__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*3:0*\/, 16> ex6__DOT__s0__DOT__mux__DOT__i0__DOT__key_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s0__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex6__DOT__s0__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s0__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex6__DOT__s0__DOT__mux__DOT__i0__DOT__pair_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
+ex6__DOT__s1__DOT____Vcellout__mux____pinNumber1	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex6__DOT__s1__DOT____Vcellout__mux____pinNumber1;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s1__DOT__digital	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex6__DOT__s1__DOT__digital;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s1__DOT__mux__DOT__i0__DOT__data_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*6:0*\/, 16> ex6__DOT__s1__DOT__mux__DOT__i0__DOT__data_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s1__DOT__mux__DOT__i0__DOT__hit	build/obj_dir/Vtop___024root.h	/^    CData\/*0:0*\/ ex6__DOT__s1__DOT__mux__DOT__i0__DOT__hit;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s1__DOT__mux__DOT__i0__DOT__key_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<CData\/*3:0*\/, 16> ex6__DOT__s1__DOT__mux__DOT__i0__DOT__key_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<CData,16>
+ex6__DOT__s1__DOT__mux__DOT__i0__DOT__lut_out	build/obj_dir/Vtop___024root.h	/^    CData\/*6:0*\/ ex6__DOT__s1__DOT__mux__DOT__i0__DOT__lut_out;$/;"	m	class:Vtop___024root	typeref:typename:CData
+ex6__DOT__s1__DOT__mux__DOT__i0__DOT__pair_list	build/obj_dir/Vtop___024root.h	/^    VlUnpacked<SData\/*10:0*\/, 16> ex6__DOT__s1__DOT__mux__DOT__i0__DOT__pair_list;$/;"	m	class:Vtop___024root	typeref:typename:VlUnpacked<SData,16>
+ex6__DOT__state	build/obj_dir/Vtop___024root.h	/^    CData\/*2:0*\/ ex6__DOT__state;$/;"	m	class:Vtop___024root	typeref:typename:CData
 ex7	vsrc/ex7.v	/^module ex7 ($/;"	m
 ex7__DOT__i0__DOT__buffer	build/obj_dir/Vtop___024root.h	/^    SData\/*9:0*\/ ex7__DOT__i0__DOT__buffer;$/;"	m	class:Vtop___024root	typeref:typename:SData
 ex7__DOT__i0__DOT__cnt	build/obj_dir/Vtop___024root.h	/^    CData\/*3:0*\/ ex7__DOT__i0__DOT__cnt;$/;"	m	class:Vtop___024root	typeref:typename:CData
@@ -415,6 +479,7 @@ main	csrc/main_ex7.cpp	/^int main(int argc, char **argv)$/;"	f	typeref:typename:
 main_ex1.o	build/obj_dir/Vtop.mk	/^main_ex1.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex1.cpp$/;"	t
 main_ex2.o	build/obj_dir/Vtop.mk	/^main_ex2.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex2.cpp$/;"	t
 main_ex3.o	build/obj_dir/Vtop.mk	/^main_ex3.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex3.cpp$/;"	t
+main_ex6.o	build/obj_dir/Vtop.mk	/^main_ex6.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex6.cpp $/;"	t
 main_ex7.o	build/obj_dir/Vtop.mk	/^main_ex7.o: \/home\/ban\/ysyx-workbench\/npc\/csrc\/main_ex7.cpp$/;"	t
 modelName	build/obj_dir/Vtop.cpp	/^const char* Vtop::modelName() const { return "Vtop"; }$/;"	f	class:Vtop	typeref:typename:const char *
 mux	vsrc/seg.v	/^  MuxKey #(16, 4, 7) mux ($/;"	i	module:seg	typeref:module:MuxKey
@@ -431,6 +496,7 @@ out	vsrc/mux.v	/^  output reg [DATA_LEN-1:0] out,$/;"	p	module:MuxKeyInternal
 overflow	vsrc/alu.v	/^    output overflow,$/;"	p	module:add_sub
 overflow	vsrc/alu.v	/^  wire overflow;$/;"	n	module:alu
 pair_list	vsrc/mux.v	/^  wire [PAIR_LEN-1:0] pair_list[NR_KEY-1:0];$/;"	n	module:MuxKeyInternal
+prepareClone	build/obj_dir/Vtop.cpp	/^void Vtop::prepareClone() const { contextp()->prepareClone(); }$/;"	f	class:Vtop	typeref:typename:void
 ps2_clk	vsrc/ex7.v	/^  input ps2_clk,$/;"	p	module:ex7
 ps2_data	vsrc/ex7.v	/^  input ps2_data,$/;"	p	module:ex7
 ps2_keyboard	vsrc/ps2_keyboard.v	/^module ps2_keyboard ($/;"	m
@@ -511,6 +577,9 @@ top	csrc/main_ex3.cpp	/^TOP_NAME *top = nullptr;$/;"	v	typeref:typename:TOP_NAME
 top	csrc/main_ex6.cpp	/^TOP_NAME *top = nullptr;$/;"	v	typeref:typename:TOP_NAME *
 top	csrc/main_ex7.cpp	/^TOP_NAME *top = nullptr;$/;"	v	typeref:typename:TOP_NAME *
 trace	build/obj_dir/Vtop.cpp	/^VL_ATTR_COLD void Vtop::trace(VerilatedFstC* tfp, int levels, int options) {$/;"	f	class:Vtop	typeref:typename:VL_ATTR_COLD void
+trace	build/obj_dir/Vtop.h	/^    void trace(VerilatedTraceBaseC* tfp, int levels, int options = 0) { contextp()->trace(tfp, l/;"	f	class:VL_NOT_FINAL	typeref:typename:void
+traceBaseModel	build/obj_dir/Vtop.cpp	/^VL_ATTR_COLD void Vtop::traceBaseModel(VerilatedTraceBaseC* tfp, int levels, int options) {$/;"	f	class:Vtop	typeref:typename:VL_ATTR_COLD void
+traceCapable	build/obj_dir/Vtop.h	/^    static constexpr bool traceCapable = true;$/;"	m	class:VL_NOT_FINAL	typeref:typename:bool
 traceConfig	build/obj_dir/Vtop.cpp	/^std::unique_ptr<VerilatedTraceConfig> Vtop::traceConfig() const {$/;"	f	class:Vtop	typeref:typename:std::unique_ptr<VerilatedTraceConfig>
 trace_init	build/obj_dir/Vtop.cpp	/^VL_ATTR_COLD static void trace_init(void* voidSelf, VerilatedFst* tracep, uint32_t code) {$/;"	f	typeref:typename:VL_ATTR_COLD void	file:
 valid	vsrc/ex7.v	/^  wire valid;$/;"	n	module:ex7
