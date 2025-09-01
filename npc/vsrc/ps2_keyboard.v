@@ -1,10 +1,10 @@
 // ps2串行转并行
-module ps2_keyboard (
-    input rst,
-    input clk,
-    input d_serial,
-    output [7:0] data,
-    output ready
+module ps2_keyboard_my (
+  input rst,
+  input clk,
+  input d_serial,
+  output [7:0] data,
+  output ready
 );
 
   wire clk_n = ~clk;
@@ -31,14 +31,14 @@ endmodule
 
 //解码按键信息
 module keyboard2key #(
-    KEY_NUM = 5
+  KEY_NUM = 5
 ) (
-    input rst,
-    input en,
-    input clk,
-    input [7:0] din,
-    input [8*KEY_NUM-1:0] key_lut,
-    output reg [KEY_NUM-1:0] key
+  input rst,
+  input en,
+  input clk,
+  input [7:0] din,
+  input [8*KEY_NUM-1:0] key_lut,
+  output reg [KEY_NUM-1:0] key
 );
 
   reg state;  // 上一位是否为按键结束标识位
