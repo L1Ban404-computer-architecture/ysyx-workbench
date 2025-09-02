@@ -29,6 +29,7 @@ enum {
   TYPE_S,
   TYPE_J,
   TYPE_R,
+  TYPE_B,
   TYPE_N,  // none
 };
 
@@ -57,6 +58,11 @@ enum {
     *imm = (SEXT(BITS(i, 31, 31), 1) << 20) | (BITS(i, 19, 12) << 12) | (BITS(i, 20, 20) << 11) | \
            (BITS(i, 30, 21) << 1);                                                                \
   } while (0)
+#define immB()                                                                                 \
+  do {                                                                                         \
+    *imm = (SEXT(BITS(i, 31, 31), 1) << 12) | (BITS(i, 7, 7) << 11) | (BITS(i, 30, 25) << 5) | \
+           (BITS(i, 11, 8) << 1);                                                              \
+  } while (0)
 
 static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_t *imm, int type) {
   uint32_t i = s->isa.inst;
@@ -82,6 +88,11 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
     case TYPE_R:
       src1R();
       src2R();
+      break;
+    case TYPE_B:
+      src1R();
+      src2R();
+      immB();
       break;
     case TYPE_N:
       break;
@@ -117,6 +128,9 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? ??? ????? 11011 11", JAL, J, R(rd) = s->dnpc;
           s->dnpc = s->pc + imm;);
   // printf("JAL INS %x\n", INSTPAT_INST(s)); printf("JAL imm %x\n", imm););
+  INSTPAT("??????? ????? ????? 000 ????? 11000 11", BEQ, B,
+          s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;
+          printf("BEQ INS %x\n", INSTPAT_INST(s)); printf("BEQ imm %x\n", imm););
   INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->dnpc;
           s->dnpc = src1 + (imm & (word_t)-2););
 
