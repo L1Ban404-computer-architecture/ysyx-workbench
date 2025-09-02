@@ -129,8 +129,10 @@ static int decode_exec(Decode *s) {
           s->dnpc = s->pc + imm;);
   // printf("JAL INS %x\n", INSTPAT_INST(s)); printf("JAL imm %x\n", imm););
   INSTPAT("??????? ????? ????? 000 ????? 11000 11", BEQ, B,
-          s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;
-          printf("BEQ INS %x\n", INSTPAT_INST(s)); printf("BEQ imm %x\n", imm););
+          s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;);
+  //  printf("BEQ INS %x\n", INSTPAT_INST(s)); printf("BEQ imm %x\n", imm););
+  INSTPAT("??????? ????? ????? 001 ????? 11000 11", BNE, B,
+          s->dnpc = (src1 != src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->dnpc;
           s->dnpc = src1 + (imm & (word_t)-2););
 
