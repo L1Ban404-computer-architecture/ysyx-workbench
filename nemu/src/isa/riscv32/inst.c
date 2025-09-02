@@ -169,7 +169,7 @@ static int decode_exec(Decode *s) {
           NEMUTRAP(s->pc, R(10)));  // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
   INSTPAT_END();
-  Assert(s->dnpc << 30 == 0, "misaligned pc = " FMT_WORD, s->dnpc);
+  Assert(s->dnpc << 30 != 0, "misaligned pc = " FMT_WORD, s->dnpc);
   R(0) = 0;  // reset $zero to 0
 
   return 0;
