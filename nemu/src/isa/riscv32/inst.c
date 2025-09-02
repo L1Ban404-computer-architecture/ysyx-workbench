@@ -152,7 +152,7 @@ static int decode_exec(Decode *s) {
           s->dnpc = s->pc + imm;);
   // printf("JAL INS %x\n", INSTPAT_INST(s)); printf("JAL imm %x\n", imm););
   INSTPAT("??????? ????? ????? 000 ????? 11000 11", BEQ, B,
-          s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;);
+          s->dnpc = (src1 == src2) ? (s->pc + imm) & ~3 : s->snpc;);
   //  printf("BEQ INS %x\n", INSTPAT_INST(s)); printf("BEQ imm %x\n", imm););
   INSTPAT("??????? ????? ????? 001 ????? 11000 11", BNE, B,
           s->dnpc = (src1 != src2) ? s->pc + imm : s->snpc;);
@@ -163,7 +163,7 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 110 ????? 11000 11", BLTU, B,
           s->dnpc = (src1 < src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->snpc;
-          s->dnpc = (src1 + imm) & ~3;);
+          s->dnpc = (src1 + imm) & ~1;);
 
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
           NEMUTRAP(s->pc, R(10)));  // R(10) is $a0
