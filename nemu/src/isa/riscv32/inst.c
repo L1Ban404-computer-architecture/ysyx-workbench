@@ -163,7 +163,7 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 110 ????? 11000 11", BLTU, B,
           s->dnpc = (src1 < src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->snpc;
-          s->dnpc = src1 + (imm & (word_t)-2););
+          s->dnpc = (src1 + imm) & ~1;);
 
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
           NEMUTRAP(s->pc, R(10)));  // R(10) is $a0
