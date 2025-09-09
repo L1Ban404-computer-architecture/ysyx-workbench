@@ -126,6 +126,8 @@ endmenu
 
 menu "Testing and Debugging"
 
+config BATCH
+  bool "Application on BATCH mode"
 
 config TRACE
   bool "Enable tracer"
