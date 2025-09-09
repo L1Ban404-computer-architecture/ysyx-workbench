@@ -106,7 +106,8 @@ static int parse_args(int argc, char *argv[]) {
 
 void init_monitor(int argc, char *argv[]) {
   /* Perform some global initialization. */
-  printf("**************************");
+  printf("argc = %d\n", argc);
+  printf("argv = %s\n", argv[0]);
   /* Parse arguments. */
   parse_args(argc, argv);
 
