@@ -34,25 +34,20 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
       if (idx + 1 < n) out[idx] = *p;
       idx++;
       continue;
-    }
-    p++;
-    switch (*p) {
-      case 'c': {
+    } else {
+      p++;
+      if (*p == 'c') {
         char ch = va_arg(ap, int);
         if (idx + 1 < n) out[idx] = ch;
         idx++;
-        break;
-      }
-      case 's': {
+      } else if (*p == 's') {
         const char *str = va_arg(ap, const char *);
         while (*str != '\0') {
           if (idx + 1 < n) out[idx] = *str;
           idx++;
           str++;
         }
-        break;
-      }
-      case 'd': {
+      } else if (*p == 'd') {
         int num = va_arg(ap, int);
         char buf[12];
         int len = 0;
@@ -69,9 +64,7 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
           if (idx + 1 < n) out[idx] = buf[i];
           idx++;
         }
-        break;
-      }
-      case 'x': {
+      } else if (*p == 'x') {
         unsigned int num = va_arg(ap, unsigned int);
         char buf[9];
         int len = 0;
@@ -87,32 +80,28 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
           if (idx + 1 < n) out[idx] = buf[i];
           idx++;
         }
-        break;
-      }
-      case '%': {
+      } else if (*p == '%') {
         if (idx + 1 < n) out[idx] = '%';
         idx++;
-        break;
-      }
-      default: {
+      } else {
         if (idx + 1 < n) out[idx] = '%';
         idx++;
         if (*p != '\0') {
           if (idx + 1 < n) out[idx] = *p;
           idx++;
-        } else
+        } else {
           break;
+        }
       }
     }
-    if (n > 0) {
-      if (idx < n) {
-        out[idx] = '\0';
-      } else {
-        out[n - 1] = '\0';
-      }
+  }
+  if (n > 0) {
+    if (idx < n) {
+      out[idx] = '\0';
+    } else {
+      out[n - 1] = '\0';
     }
   }
   return idx;
 }
-
 #endif
