@@ -36,60 +36,72 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
       continue;
     }
     p++;
-    if (*p == 'c') {
-      char ch = va_arg(ap, int);
-      if (idx + 1 < n) out[idx] = ch;
-      idx++;
-    } else if (*p == 's') {
-      const char *str = va_arg(ap, const char *);
-      while (*str != '\0') {
-        if (idx + 1 < n) out[idx] = *str;
+    switch (*p) {
+      case 'c': {
+        char ch = va_arg(ap, int);
+        if (idx + 1 < n) out[idx] = ch;
         idx++;
-        str++;
+        break;
       }
-    } else if (*p == 'd') {
-      int num = va_arg(ap, int);
-      char buf[12];
-      int len = 0;
-      if (num < 0) {
-        if (idx + 1 < n) out[idx] = '-';
-        idx++;
-        num = -num;
+      case 's': {
+        const char *str = va_arg(ap, const char *);
+        while (*str != '\0') {
+          if (idx + 1 < n) out[idx] = *str;
+          idx++;
+          str++;
+        }
+        break;
       }
-      do {
-        buf[len++] = (num % 10) + '0';
-        num /= 10;
-      } while (num > 0);
-      for (int i = len - 1; i >= 0; i--) {
-        if (idx + 1 < n) out[idx] = buf[i];
-        idx++;
+      case 'd': {
+        int num = va_arg(ap, int);
+        char buf[12];
+        int len = 0;
+        if (num < 0) {
+          if (idx + 1 < n) out[idx] = '-';
+          idx++;
+          num = -num;
+        }
+        do {
+          buf[len++] = (num % 10) + '0';
+          num /= 10;
+        } while (num > 0);
+        for (int i = len - 1; i >= 0; i--) {
+          if (idx + 1 < n) out[idx] = buf[i];
+          idx++;
+        }
+        break;
       }
-    } else if (*p == 'x') {
-      unsigned int num = va_arg(ap, unsigned int);
-      char buf[9];
-      int len = 0;
-      do {
-        int digit = num % 16;
-        if (digit < 10)
-          buf[len++] = digit + '0';
-        else
-          buf[len++] = digit - 10 + 'a';
-        num /= 16;
-      } while (num > 0);
-      for (int i = len - 1; i >= 0; i--) {
-        if (idx + 1 < n) out[idx] = buf[i];
-        idx++;
+      case 'x': {
+        unsigned int num = va_arg(ap, unsigned int);
+        char buf[9];
+        int len = 0;
+        do {
+          int digit = num % 16;
+          if (digit < 10)
+            buf[len++] = digit + '0';
+          else
+            buf[len++] = digit - 10 + 'a';
+          num /= 16;
+        } while (num > 0);
+        for (int i = len - 1; i >= 0; i--) {
+          if (idx + 1 < n) out[idx] = buf[i];
+          idx++;
+        }
+        break;
       }
-    } else if (*p == '%') {
-      if (idx + 1 < n) out[idx] = '%';
-      idx++;
-    } else {
-      if (idx + 1 < n) out[idx] = '%';
-      idx++;
-      if (*p != '\0') {
-        if (idx + 1 < n) out[idx] = *p;
+      case '%': {
+        if (idx + 1 < n) out[idx] = '%';
         idx++;
-      } else {
+        break;
+      }
+      default: {
+        if (idx + 1 < n) out[idx] = '%';
+        idx++;
+        if (*p != '\0') {
+          if (idx + 1 < n) out[idx] = *p;
+          idx++;
+        } else
+          p--;
         break;
       }
     }
