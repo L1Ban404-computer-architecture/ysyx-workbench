@@ -94,6 +94,7 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
         idx++;
         break;
       }
+      // 未定义情况保持原样
       default: {
         if (idx + 1 < n) out[idx] = '%';
         idx++;
