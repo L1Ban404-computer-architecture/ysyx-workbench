@@ -1,6 +1,6 @@
 PRJ = Core
 BUILD_DIR = ./build
-
+VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
 VERILATOR_CFLAGS += -MMD --build -cc  \
 				-O3 --x-assign fast --x-initial fast --noassert
@@ -8,33 +8,32 @@ OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(PRJ)
 VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
 CSRCS = $(shell find $(abspath ./src/c/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CXXFLAGS += -MMD -O3 
 
-$(BIN): $(VSRCS) $(CSRCS)
-	$(call verilog)
+$(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
-	$(VERILATOR) $(VERILATOR_CFLAGS) \
-		--top-module $(PRJ) $^ \
-		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
+	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
+		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
+		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
 
-default: $(BIN)
-	ctags -R --append=yes .
-
-verilog:
+$(VLIST):
 	$(call git_commit, "generate verilog")
 	mkdir -p $(BUILD_DIR)
-	mill -i $(PRJ).run
+	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).run
+
 test:
-	mill -i $(PRJ).test
+	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).test
 
 clean:
-	-rm -rf $(BUILD_DIR) out
+	-rm -rf $(BUILD_DIR)
 
-sim:
+run:
+	@rm -f $(BUILD_DIR)/waveform.fst
+	@$^
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
-	@echo "Write this Makefile by yourself."
 
-.PHONY: test verilog clean sim
+.PHONY: test verilog clean sim $(VLIST)
 
 -include ../Makefile
