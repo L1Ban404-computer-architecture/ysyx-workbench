@@ -1,4 +1,4 @@
-PRJ = main
+PRJ = Core
 BUILD_DIR = ./build
 
 VERILATOR = verilator
