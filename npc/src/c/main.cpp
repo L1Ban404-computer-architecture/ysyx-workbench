@@ -1,8 +1,5 @@
 #include <assert.h>
-#include <stdio.h>
 #include <stdlib.h>
-
-#include <iostream>
 
 #include "Vtop.h"
 #include "verilated.h"
@@ -29,9 +26,9 @@ int main(int argc, char **argv) {
   contextp->commandArgs(argc, argv);
   top = new Vtop{contextp};
   tfp = new VerilatedFstC;
-  Verilated::traceEverOn(true);       // Trace enabled
-  top->trace(tfp, 99);                // Trace signals
-  tfp->open("./build/waveform.fst");  // Output FST file
+  Verilated::traceEverOn(true);      // Trace enabled
+  top->trace(tfp, 99);               // Trace signals
+  tfp->open("./build/waveform.fst"); // Output FST file
   top->reset = 1;
   single_cycle();
   top->reset = 0;
