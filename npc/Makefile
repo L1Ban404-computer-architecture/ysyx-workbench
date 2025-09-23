@@ -1,8 +1,7 @@
-default: $(BIN)
 
 PRJ = Core
 BUILD_DIR = ./build
-
+VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
 VERILATOR_CFLAGS += -MMD --build -cc  \
 				-O3 --x-assign fast --x-initial fast --noassert
@@ -12,7 +11,7 @@ VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
 CSRCS = $(shell find $(abspath ./src/c/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
-$(BIN): verilog $(VSRCS) $(CSRCS)
+$(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
@@ -20,20 +19,21 @@ $(BIN): verilog $(VSRCS) $(CSRCS)
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
 
-verilog:
+$(VLIST):
 	$(call git_commit, "generate verilog")
 	mkdir -p $(BUILD_DIR)
 	mill -i $(PRJ).run
+
 test:
 	mill -i $(PRJ).test
 
 clean:
 	-rm -rf $(BUILD_DIR) out
 
-sim:
+run:
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@echo "Write this Makefile by yourself."
 
-.PHONY: test verilog clean sim
+.PHONY: test verilog clean sim $(VLIST) default
 
 -include ../Makefile
