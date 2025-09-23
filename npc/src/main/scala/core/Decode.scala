@@ -1,6 +1,7 @@
-package main.scala
+package core
 
 import chisel3._
+import chisel3.util._
 
 class Imms extends Bundle {
   val I = UInt(32.W)
@@ -39,10 +40,8 @@ class ImmGen extends Module {
     0.U(1.W)                // imm[0]
   )
 
-  io.imm := MuxLookup(
-    opcode,
-    imms.I,
-    Array(
+  io.imm := MuxLookup(io.opcode, imms.I)(
+    Seq(
       "b0100011".U -> imms.S, // store
       "b1100011".U -> imms.B, // branch
       "b0110111".U -> imms.U, // lui
@@ -71,14 +70,10 @@ class AluOpGen extends Module {
   val SRA  = "b0111".U
   val SLT  = "b1000".U
   val SLTU = "b1001".U
-  io.alu_op := MuxLookup(
-    io.opcode,
-    ADD, // default to ADD
-    Array(
-      "b0110011".U -> MuxLookup( // R-type
-        Cat(io.funct7, io.funct3),
-        ADD,
-        Array(
+  io.alu_op := MuxLookup(io.opcode, ADD)(
+    Seq(
+      "b0110011".U -> MuxLookup(Cat(io.funct7, io.funct3), ADD)( // R-type
+        Seq(
           Cat("b0000000".U, "b000".U) -> ADD, // ADD
           Cat("b0100000".U, "b000".U) -> SUB, // SUB
           Cat("b0000000".U, "b111".U) -> AND, // AND
@@ -91,10 +86,8 @@ class AluOpGen extends Module {
           Cat("b0000000".U, "b011".U) -> SLTU // SLTU
         )
       ),
-      "b0010011".U -> MuxLookup( // I-type arithmetic
-        io.funct3,
-        ADD,
-        Array(
+      "b0010011".U -> MuxLookup(io.funct3, ADD)(                 // I-type arithmetic
+        Seq(
           "b000".U -> ADD, // ADDI
           "b111".U -> AND, // ANDI
           "b110".U -> OR,  // ORI
@@ -109,10 +102,10 @@ class AluOpGen extends Module {
           "b011".U -> SLTU // SLTIU
         )
       ),
-      "b0000011".U -> ADD,       // load (e.g., LW)
-      "b0100011".U -> ADD,       // store (e.g., SW)
-      "b1100111".U -> ADD,       // jalr
-      "b1101111".U -> ADD        // jal
+      "b0000011".U -> ADD,                                       // load (e.g., LW)
+      "b0100011".U -> ADD,                                       // store (e.g., SW)
+      "b1100111".U -> ADD,                                       // jalr
+      "b1101111".U -> ADD                                        // jal
     )
   )
 }
@@ -146,27 +139,23 @@ class Decode extends Module {
   io.rd  := io.instruction(11, 7)
 
   // immediate generation
-  val imm    = wire(UInt(32.W))
+  val imm    = Wire(UInt(32.W))
   val immGen = Module(new ImmGen)
   immGen.io.instruction := io.instruction
   immGen.io.opcode      := io.instruction(6, 0)
-  imm                   := immGen.imm
+  imm                   := immGen.io.imm
 
   // operand A selection
-  io.operand_a := MuxLookup(
-    opcode,
-    io.rsc1, // default to rs1
-    Array(
+  io.operand_a := MuxLookup(opcode, io.rsc1)(
+    Seq(
       "b0110111".U -> 0.U,  // lui
       "b0010111".U -> io.pc // auipc
     )
   )
 
   // operand B selection
-  io.operand_b := MuxLookup(
-    opcode,
-    io.rsc2, // default to rs2
-    Array(
+  io.operand_b := MuxLookup(opcode, io.rsc2)(
+    Seq(
       "b0000011".U -> imm, // load
       "b0010011".U -> imm, // immediate arithmetic
       "b1100111".U -> imm, // jalr
@@ -186,10 +175,8 @@ class Decode extends Module {
 
   // control signals
   io.mem_wen  := (opcode === "b0100011".U) // store
-  io.reg_wen  := MuxLookup(
-    opcode,
-    false.B, // default to false
-    Array(
+  io.reg_wen  := MuxLookup(opcode, false.B)(
+    Seq(
       "b0110011".U -> true.B, // R-type
       "b0010011".U -> true.B, // I-type arithmetic
       "b0000011".U -> true.B, // load
@@ -201,10 +188,8 @@ class Decode extends Module {
   )
   io.reg_sel  := (opcode === "b0000011".U) // load
   io.pc_sel   := (opcode === "b1100011".U) // branch/jump
-  io.byte_sel := MuxLookup(
-    io.instruction(14, 12),
-    "b00".U, // default to word
-    Array(
+  io.byte_sel := MuxLookup(io.instruction(14, 12), "b00".U)(
+    Seq(
       "b000".U -> "b00".U, // SB
       "b001".U -> "b01".U, // SH
       "b010".U -> "b10".U  // SW
