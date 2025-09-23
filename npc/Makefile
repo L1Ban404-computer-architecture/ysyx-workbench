@@ -1,3 +1,7 @@
+default: $(BIN)
+
+$(call verilog)
+
 PRJ = Core
 BUILD_DIR = ./build
 
@@ -8,17 +12,15 @@ OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(PRJ)
 VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
 CSRCS = $(shell find $(abspath ./src/c/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CXXFLAGS += -MMD -O3 
 
-$(BIN): $(VSRCS) $(CSRCS) verilog
+$(BIN): $(VSRCS) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(PRJ) $^ \
-		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
+		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
-
-default: $(BIN)
-	ctags -R --append=yes .
 
 verilog:
 	$(call git_commit, "generate verilog")
