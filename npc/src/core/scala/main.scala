@@ -1,12 +1,12 @@
-import core.NPC
+import core.Core
 
 import chisel3._
 import chisel3.util._
 import _root_.circt.stage.ChiselStage
 
-object main extends App {
+object Core extends App {
   ChiselStage.emitSystemVerilogFile(
-    new NPC,
+    new Core,
     Array(
       "--target-dir",
       "./build/generate/",

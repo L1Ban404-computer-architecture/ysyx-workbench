@@ -3,7 +3,7 @@ package core
 import chisel3._
 import chisel3.util._
 
-class NPC extends Module {
+class Core extends Module {
   val io        = IO(new Bundle {
     val wen_cpp       = Output(Bool())
     val byte_sel_cpp  = Output(UInt(2.W))
