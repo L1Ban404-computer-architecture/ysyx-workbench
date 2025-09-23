@@ -12,7 +12,7 @@ CXXFLAGS += -MMD -O3
 
 $(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
-	$(VERILATOR) $(VERILATOR_CFLAGS) \
+	bear -- $(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
