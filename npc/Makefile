@@ -1,4 +1,3 @@
-
 PRJ = Core
 BUILD_DIR = ./build
 VLIST = $(BUILD_DIR)/generate/filelist.f
@@ -34,6 +33,6 @@ run:
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@echo "Write this Makefile by yourself."
 
-.PHONY: test verilog clean sim $(VLIST) default
+.PHONY: test verilog clean sim $(VLIST)
 
 -include ../Makefile
