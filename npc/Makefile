@@ -27,7 +27,7 @@ test:
 	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).test
 
 clean:
-	-rm -rf $(BUILD_DIR) out
+	-rm -rf $(BUILD_DIR)
 
 run:
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
