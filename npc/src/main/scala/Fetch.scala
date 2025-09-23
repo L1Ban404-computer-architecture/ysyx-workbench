@@ -1,3 +1,5 @@
+package main.scala
+
 import chisel3._
 
 class Fetch extends Module {
