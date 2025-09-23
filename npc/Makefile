@@ -21,10 +21,10 @@ $(BIN): $(VLIST) $(CSRCS)
 $(VLIST):
 	$(call git_commit, "generate verilog")
 	mkdir -p $(BUILD_DIR)
-	mill -i $(PRJ).run
+	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).run
 
 test:
-	mill -i $(PRJ).test
+	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).test
 
 clean:
 	-rm -rf $(BUILD_DIR) out
