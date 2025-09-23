@@ -1,7 +1,5 @@
 default: $(BIN)
 
-$(call verilog)
-
 PRJ = Core
 BUILD_DIR = ./build
 
@@ -14,10 +12,10 @@ VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
 CSRCS = $(shell find $(abspath ./src/c/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
-$(BIN): $(VSRCS) $(CSRCS)
+$(BIN): verilog $(VSRCS) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
-		--top-module $(PRJ) $^ \
+		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
