@@ -41,11 +41,12 @@ int main(int argc, char **argv) {
   dump_memory("./build/image_old.txt");
   top->reset = 1;
   single_cycle();
+  update_memory();
   top->reset = 0;
   int cycle = 0;
   while (1) {
-    update_memory();
     single_cycle();
+    update_memory();
     if (top->io_halt_cpp) {
       printf("Halt at cycle %d\n", cycle);
       break;
