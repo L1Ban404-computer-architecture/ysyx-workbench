@@ -8,7 +8,7 @@ OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(PRJ)
 SCALASRCS = $(shell find $(abspath ./src/) -name "*.scala")
 VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
-CSRCS = $(shell find $(abspath ./src/c/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CSRCS = $(shell find $(abspath ./test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
 $(BIN): $(VLIST) $(CSRCS)

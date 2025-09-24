@@ -1,30 +1,43 @@
 #include "Vtop.h"
 #include <cassert>
+#include <cstdlib>
+#include <iostream>
+#include <sys/wait.h>
+#include <unistd.h>
 
 extern Vtop *top;
 // 64KB memory
-static uint8_t memory[0x10000];
+#define ADDR_MAX 0x10000
+static uint8_t memory[ADDR_MAX];
 
 void init_memory(const char *file) {
-  FILE *fp = fopen(file, "rb");
-  assert(fp != NULL);
+  // Generate the binary file using the script
+  pid_t pid = fork();
+  if (pid == 0) {
+    execl("/bin/bash", "bash", "./image_gen.sh", file, (char *)nullptr);
+    _exit(127);
+  } else if (pid > 0) {
+    int status;
+    waitpid(pid, &status, 0);
+    if (WIFEXITED(status)) {
+      std::cout << "Script exited with code: " << WEXITSTATUS(status)
+                << std::endl;
+    }
+  } else
+    assert(!"fork() failed");
 
-  // Get file size
+  // Load the binary file into memory
+  FILE *fp = fopen("./test/tmp.bin", "rb");
+  assert(fp != NULL);
   fseek(fp, 0, SEEK_END);
   size_t file_size = ftell(fp);
   fseek(fp, 0, SEEK_SET);
-
-  // Make sure the file does not exceed the memory size
   assert(file_size <= 0x10000);
-
   size_t ret = fread(memory, 1, file_size, fp);
-  assert(ret == file_size); // Ensure complete reading
-
-  // Clear remaining memory
+  assert(ret == file_size);
   if (ret < 0x10000) {
     memset(memory + ret, 0, 0x10000 - ret);
   }
-
   fclose(fp);
 }
 
@@ -60,9 +73,12 @@ void update_memory() {
 }
 
 void dump_memory(const char *file) {
-  FILE *fp = fopen(file, "wb");
+  FILE *fp = std::fopen(file, "w");
   assert(fp != NULL);
-  size_t ret = fwrite(memory, 1, sizeof(memory), fp);
-  assert(ret == sizeof(memory));
-  fclose(fp);
+  for (uint32_t addr = 0; addr < ADDR_MAX; addr += 4) {
+    uint32_t value = *(uint32_t *)(memory + addr);
+    if (value != 0)
+      std::fprintf(fp, "%08X: %08X\n", addr, value);
+  }
+  std::fclose(fp);
 }
