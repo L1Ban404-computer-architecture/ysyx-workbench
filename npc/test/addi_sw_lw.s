@@ -6,6 +6,6 @@
     addi     x3, x1, 2   # x3 = 116
     sw       x2, 0(x3)   # mem[x3] = x2 = 514
     lw       x4, 0(x3)   # x4 = mem[x3] = 514
-    addi     x5, x4, 2   # x5 = x4 + 2 = 516
+    addi     x5, x4, -2  # x5 = x4 - 2 = 512
     sw       x3, 0(x5)   # mem[x5] = x3 = 116
     jal      x0, 0       # halt
