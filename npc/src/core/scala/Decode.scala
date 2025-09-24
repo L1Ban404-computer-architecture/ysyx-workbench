@@ -128,6 +128,7 @@ class Decode extends Module {
       val reg_sel     = Output(Bool())     // reg selection for load
       val pc_sel      = Output(Bool())     // pc selection for branch/jump
       val byte_sel    = Output(UInt(2.W))  // byte selection for store
+      val halt        = Output(Bool())     // halt signal
     }
   )
   // opcode extraction
@@ -174,7 +175,7 @@ class Decode extends Module {
   io.alu_op          := aluOpGen.io.alu_op
 
   // control signals
-  io.mem_wen  := (opcode === "b0100011".U) // store
+  io.mem_wen  := (opcode === "b0100011".U)          // store
   io.reg_wen  := MuxLookup(opcode, false.B)(
     Seq(
       "b0110011".U -> true.B, // R-type
@@ -186,8 +187,8 @@ class Decode extends Module {
       "b0010111".U -> true.B  // auipc
     )
   )
-  io.reg_sel  := (opcode === "b0000011".U) // load
-  io.pc_sel   := (opcode === "b1100011".U) // branch/jump
+  io.reg_sel  := (opcode === "b0000011".U)          // load
+  io.pc_sel   := (opcode === "b1100011".U)          // branch/jump
   io.byte_sel := MuxLookup(io.instruction(14, 12), "b00".U)(
     Seq(
       "b000".U -> "b00".U, // SB
@@ -195,4 +196,5 @@ class Decode extends Module {
       "b010".U -> "b10".U  // SW
     )
   )
+  io.halt     := (io.instruction === "h0000006f".U) // jal to self
 }
