@@ -6,13 +6,15 @@
 #include <stdlib.h>
 
 void init_memory(const char *file);
-void update_memory();
 void dump_memory(const char *file);
+void read_memory();
+void write_memory();
 
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 static void res_update(int i) {
+  read_memory();
   for (; i > 0; i--) {
     contextp->timeInc(1);
     top->eval();
@@ -22,7 +24,7 @@ static void res_update(int i) {
 static void single_cycle() {
   top->clock = 0;
   res_update(5);
-  update_memory();
+  write_memory();
   top->clock = 1;
   res_update(5);
 }
