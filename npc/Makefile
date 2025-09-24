@@ -12,7 +12,7 @@ CXXFLAGS += -MMD -O3
 
 $(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
-	bear -- $(VERILATOR) $(VERILATOR_CFLAGS) \
+	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
@@ -27,11 +27,12 @@ test:
 	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).test
 
 clean:
-	-rm -rf $(BUILD_DIR)
+	-rm -rf $(BUILD_DIR) out
 
 run:
+	@rm -f $(BUILD_DIR)/waveform.fst
+	@$^
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
-	@echo "Write this Makefile by yourself."
 
 .PHONY: test verilog clean sim $(VLIST)
 
