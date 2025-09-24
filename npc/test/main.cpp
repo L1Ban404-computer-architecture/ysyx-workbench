@@ -14,11 +14,11 @@ VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 static void res_update(int i) {
-  read_memory();
   for (; i > 0; i--) {
     contextp->timeInc(1);
     top->eval();
     tfp->dump(contextp->time());
+    read_memory();
   }
 }
 static void single_cycle() {
