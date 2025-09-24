@@ -1,9 +1,9 @@
-#include <assert.h>
-#include <stdlib.h>
-
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include <assert.h>
+#include <iostream>
+#include <stdlib.h>
 
 void init_memory(const char *file);
 void update_memory();
@@ -26,6 +26,9 @@ static void single_cycle() {
 }
 
 int main(int argc, char **argv) {
+  if (argc < 2) {
+    std::cout << "No assembly code provided." << std::endl;
+  }
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
   top = new Vtop{contextp};
@@ -33,7 +36,8 @@ int main(int argc, char **argv) {
   Verilated::traceEverOn(true);      // Trace enabled
   top->trace(tfp, 99);               // Trace signals
   tfp->open("./build/waveform.fst"); // Output FST file
-  init_memory("./build/image.elf");
+  init_memory(argv[1]);
+  dump_memory("./build/image_old.txt");
   top->reset = 1;
   single_cycle();
   top->reset = 0;
@@ -46,10 +50,10 @@ int main(int argc, char **argv) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle++ > 100) {
+    if (cycle++ > 1) {
       printf("Time out at cycle %d\n", cycle);
       break;
     }
   }
-  dump_memory("./build/image_new.elf");
+  dump_memory("./build/image_new.txt");
 }

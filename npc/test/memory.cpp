@@ -14,7 +14,7 @@ void init_memory(const char *file) {
   // Generate the binary file using the script
   pid_t pid = fork();
   if (pid == 0) {
-    execl("/bin/bash", "bash", "./image_gen.sh", file, (char *)nullptr);
+    execl("/bin/bash", "bash", "./test/image_gen.sh", file, (char *)nullptr);
     _exit(127);
   } else if (pid > 0) {
     int status;
@@ -27,7 +27,7 @@ void init_memory(const char *file) {
     assert(!"fork() failed");
 
   // Load the binary file into memory
-  FILE *fp = fopen("./test/tmp.bin", "rb");
+  FILE *fp = fopen("./build/tmp.bin", "rb");
   assert(fp != NULL);
   fseek(fp, 0, SEEK_END);
   size_t file_size = ftell(fp);
@@ -46,20 +46,22 @@ void update_memory() {
   assert(top->io_addr_inst_cpp < 0x10000);
   top->io_inst_cpp = *(uint32_t *)(memory + top->io_addr_inst_cpp);
   // Read data
-  assert(top->io_addr_cpp < 0x10000);
-  switch (top->io_byte_sel_cpp) {
-  case 0:
-    top->io_rdata_cpp = *(uint8_t *)(memory + top->io_addr_cpp);
-    break;
-  case 1:
-    top->io_rdata_cpp = *(uint16_t *)(memory + top->io_addr_cpp);
-    break;
-  default:
-    top->io_rdata_cpp = *(uint32_t *)(memory + top->io_addr_cpp);
+  if (top->io_addr_cpp < 0x10000) {
+    switch (top->io_byte_sel_cpp) {
+    case 0:
+      top->io_rdata_cpp = *(uint8_t *)(memory + top->io_addr_cpp);
+      break;
+    case 1:
+      top->io_rdata_cpp = *(uint16_t *)(memory + top->io_addr_cpp);
+      break;
+    default:
+      top->io_rdata_cpp = *(uint32_t *)(memory + top->io_addr_cpp);
+    }
   }
   // Write data
-  if (!top->io_wen_cpp)
+  if (top->io_wen_cpp == 0)
     return;
+  assert(top->io_addr_cpp < 0x10000);
   switch (top->io_byte_sel_cpp) {
   case 0:
     *(uint8_t *)(memory + top->io_addr_cpp) = top->io_wdata_cpp;

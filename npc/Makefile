@@ -30,9 +30,9 @@ test:
 clean:
 	-rm -rf $(BUILD_DIR) out
 
-run:
+run: $(BIN)
 	@rm -f $(BUILD_DIR)/waveform.fst
-	@$^
+	$^ ./test/addi_sw_lw.s
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 .PHONY: test verilog clean sim run
