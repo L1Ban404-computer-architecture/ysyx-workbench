@@ -10,7 +10,7 @@ class Core extends Module {
     val addr_cpp      = Output(UInt(32.W))
     val addr_inst_cpp = Output(UInt(32.W))
     val wdata_cpp     = Output(UInt(32.W))
-    val halt_cpp      = Output(UInt(32.W))
+    val halt_cpp      = Output(Bool())
     val rdata_cpp     = Input(UInt(32.W))
     val inst_cpp      = Input(UInt(32.W))
   })
