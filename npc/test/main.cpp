@@ -12,17 +12,18 @@ void dump_memory(const char *file);
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
-
+static void res_update(int i) {
+  for (; i > 0; i--) {
+    contextp->timeInc(1);
+    top->eval();
+    tfp->dump(contextp->time());
+  }
+}
 static void single_cycle() {
-  static int cnt = 0;
   top->clock = 0;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
+  res_update(5);
   top->clock = 1;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
+  res_update(5);
 }
 
 int main(int argc, char **argv) {
