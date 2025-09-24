@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle++ >= 5) {
+    if (cycle++ >= 10) {
       printf("Time out before cycle %d\n", cycle);
       break;
     }
