@@ -41,7 +41,7 @@ void init_memory(const char *file) {
   fclose(fp);
 }
 
-void read_memory() {
+void update_memory() {
   // Read instruction
   assert(top->io_addr_inst_cpp < 0x10000);
   top->io_inst_cpp = *(uint32_t *)(memory + top->io_addr_inst_cpp);
@@ -58,8 +58,6 @@ void read_memory() {
       top->io_rdata_cpp = *(uint32_t *)(memory + top->io_addr_cpp);
     }
   }
-}
-void write_memory() {
   // Write data
   if (top->io_wen_cpp == 0)
     return;

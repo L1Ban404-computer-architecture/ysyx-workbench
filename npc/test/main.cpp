@@ -7,16 +7,16 @@
 
 void init_memory(const char *file);
 void dump_memory(const char *file);
-void read_memory();
-void write_memory();
+void update_memory();
 
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 static void res_update(int i) {
+  top->eval();
+  update_memory();
   for (; i > 0; i--) {
     top->eval();
-    read_memory();
     contextp->timeInc(1);
     tfp->dump(contextp->time());
   }
@@ -24,7 +24,6 @@ static void res_update(int i) {
 static void single_cycle() {
   top->clock = 0;
   res_update(5);
-  write_memory();
   top->clock = 1;
   res_update(5);
 }
