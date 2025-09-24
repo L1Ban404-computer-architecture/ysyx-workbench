@@ -14,8 +14,8 @@ class Execute extends Module {
   )
   io.alu_result := MuxLookup(io.alu_op, 0.U)(
     Seq(
-      "b0000".U -> (io.operand_a + io.operand_b),                            // ADD
-      "b0001".U -> (io.operand_a - io.operand_b),                            // SUB
+      "b0000".U -> (io.operand_a.asSInt + io.operand_b.asSInt).asUInt,       // ADD
+      "b0001".U -> (io.operand_a.asSInt - io.operand_b.asSInt).asUInt,       // SUB
       "b0010".U -> (io.operand_a & io.operand_b),                            // AND
       "b0011".U -> (io.operand_a | io.operand_b),                            // OR
       "b0100".U -> (io.operand_a ^ io.operand_b),                            // XOR
