@@ -41,7 +41,6 @@ int main(int argc, char **argv) {
   top->reset = 1;
   single_cycle();
   top->reset = 0;
-  single_cycle();
   int cycle = 0;
   while (1) {
     update_memory();
