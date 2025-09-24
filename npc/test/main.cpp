@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle++ > 1) {
+    if (cycle++ >= 0) {
       printf("Time out at cycle %d\n", cycle);
       break;
     }
