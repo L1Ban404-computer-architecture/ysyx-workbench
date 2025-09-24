@@ -50,8 +50,8 @@ int main(int argc, char **argv) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle++ >= 0) {
-      printf("Time out at cycle %d\n", cycle);
+    if (cycle++ >= 3) {
+      printf("Time out before cycle %d\n", cycle);
       break;
     }
   }
