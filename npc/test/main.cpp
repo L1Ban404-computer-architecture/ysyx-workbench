@@ -1,31 +1,38 @@
-#include <assert.h>
-#include <stdlib.h>
-
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include <assert.h>
+#include <iostream>
+#include <stdlib.h>
 
 void init_memory(const char *file);
-void update_memory();
 void dump_memory(const char *file);
+void read_memory();
+void write_memory();
 
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
-
+static void res_update(int i) {
+  for (; i > 0; i--) {
+    top->eval();
+    read_memory();
+    contextp->timeInc(1);
+    tfp->dump(contextp->time());
+  }
+}
 static void single_cycle() {
-  static int cnt = 0;
   top->clock = 0;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
+  res_update(5);
+  write_memory();
   top->clock = 1;
-  contextp->timeInc(1);
-  top->eval();
-  tfp->dump(contextp->time());
+  res_update(5);
 }
 
 int main(int argc, char **argv) {
+  if (argc < 2) {
+    std::cout << "No assembly code provided." << std::endl;
+  }
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
   top = new Vtop{contextp};
@@ -33,23 +40,23 @@ int main(int argc, char **argv) {
   Verilated::traceEverOn(true);      // Trace enabled
   top->trace(tfp, 99);               // Trace signals
   tfp->open("./build/waveform.fst"); // Output FST file
-  init_memory("./build/image.elf");
+  init_memory(argv[1]);
+  dump_memory("./build/image_old.txt");
   top->reset = 1;
   single_cycle();
   top->reset = 0;
-  single_cycle();
   int cycle = 0;
   while (1) {
-    update_memory();
     single_cycle();
     if (top->io_halt_cpp) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle++ > 100) {
-      printf("Time out at cycle %d\n", cycle);
+    if (cycle++ >= 10) {
+      printf("Time out before cycle %d\n", cycle);
       break;
     }
   }
-  dump_memory("./build/image_new.elf");
+  tfp->close();
+  dump_memory("./build/image_new.txt");
 }
