@@ -22,6 +22,7 @@ static void res_update(int i) {
 static void single_cycle() {
   top->clock = 0;
   res_update(5);
+  update_memory();
   top->clock = 1;
   res_update(5);
 }
@@ -41,12 +42,10 @@ int main(int argc, char **argv) {
   dump_memory("./build/image_old.txt");
   top->reset = 1;
   single_cycle();
-  update_memory();
   top->reset = 0;
   int cycle = 0;
   while (1) {
     single_cycle();
-    update_memory();
     if (top->io_halt_cpp) {
       printf("Halt at cycle %d\n", cycle);
       break;
