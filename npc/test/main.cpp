@@ -55,5 +55,6 @@ int main(int argc, char **argv) {
       break;
     }
   }
+  tfp->close();
   dump_memory("./build/image_new.txt");
 }
