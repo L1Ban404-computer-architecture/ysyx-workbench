@@ -17,6 +17,8 @@ static void res_update(int i) {
   top->eval();
   read_memory();
   for (; i > 0; i--) {
+    if (Verilated::gotFinish())
+      return;
     top->eval();
     contextp->timeInc(1);
     tfp->dump(contextp->time());
@@ -50,14 +52,6 @@ int main(int argc, char **argv) {
   while (!Verilated::gotFinish() || cycle < 15) {
     single_cycle();
     cycle++;
-    // if (top->io_halt_cpp) {
-    //   printf("Halt after executing %d insts\n", cycle);
-    //   break;
-    // }
-    // if (cycle >= 100) {
-    //   printf("Time out after executing %d insts\n", cycle);
-    //   break;
-    // }
   }
   if (Verilated::gotFinish())
     printf("Halt after executing %d insts\n", cycle);
