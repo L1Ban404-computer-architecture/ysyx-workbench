@@ -10,9 +10,7 @@ import mill.scalalib._
 // support BSP
 import mill.bsp._
 
-object Core extends ScalaModule with ScalafmtModule { m =>
-  override def millSourcePath = super.millSourcePath / os.up
-
+object core extends ScalaModule with ScalafmtModule { m =>
   override def scalaVersion = "2.13.15"
 
   override def scalacOptions = Seq(

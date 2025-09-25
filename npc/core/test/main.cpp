@@ -13,21 +13,19 @@ void write_memory();
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
-static void res_update(int i) {
-  top->eval();
-  read_memory();
-  for (; i > 0; i--) {
-    top->eval();
-    contextp->timeInc(1);
-    tfp->dump(contextp->time());
-  }
-}
+
 static void single_cycle() {
   top->clock = 0;
-  res_update(5);
-  write_memory();
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
   top->clock = 1;
-  res_update(5);
+  write_memory();
+  top->eval();
+  read_memory();
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
 }
 
 int main(int argc, char **argv) {
@@ -47,18 +45,15 @@ int main(int argc, char **argv) {
   single_cycle();
   top->reset = 0;
   int cycle = 0;
-  while (1) {
+  while (!Verilated::gotFinish() && cycle < 20) {
     single_cycle();
     cycle++;
-    if (top->io_halt_cpp) {
-      printf("Halt after executing %d insts\n", cycle);
-      break;
-    }
-    if (cycle >= 100) {
-      printf("Time out after executing %d insts\n", cycle);
-      break;
-    }
   }
+  if (Verilated::gotFinish())
+    printf("Halt after executing %d insts\n", cycle);
+  else
+    printf("Time out after executing %d insts\n", cycle);
+
   tfp->close();
   dump_memory("./build/image_new.txt");
 }

@@ -2,7 +2,6 @@ package core
 
 import chisel3._
 import chisel3.util._
-import codes._
 
 class ImmGen extends Module {
   import Opcodes._
@@ -91,6 +90,13 @@ class AluOpGen extends Module {
   )
 }
 
+class FinishBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val instruction = Input(UInt(32.W))
+  })
+  addResource("FinishBox.v")
+}
+
 class Decode extends Module {
   import Opcodes._
   import Funct3._
@@ -111,7 +117,6 @@ class Decode extends Module {
       val reg_sel     = Output(UInt(2.W))  // 0: from ALU, 1: from memory, 2: from pc+4
       val pc_sel      = Output(Bool())     // 0: pc+4, 1: branch target
       val byte_sel    = Output(UInt(2.W))  // 0: byte, 1: helf word, 2:word
-      val halt        = Output(Bool())     // 0: continue, 1: halt
     }
   )
   // opcode extraction
@@ -185,11 +190,12 @@ class Decode extends Module {
     (opcode === OP_AUIPC) | // auipc
     (opcode === OP_JAL)     // jal
   // 0: byte, 1: helf word, 2:word
-  io.byte_sel := MuxLookup(io.instruction(14, 12), "b00".U)(
+  io.byte_sel              := MuxLookup(io.instruction(14, 12), "b00".U)(
     Seq(
       F3_LH_SH -> "b01".U, // SH/LH
       F3_LW_SW -> "b10".U  // SW/LW
     )
   )
-  io.halt     := (io.instruction === "h0000006f".U) // jal to self
+  val finishBox = Module(new FinishBox)
+  finishBox.io.instruction := io.instruction
 }
