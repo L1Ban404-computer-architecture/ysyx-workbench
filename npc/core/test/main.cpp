@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
   single_cycle();
   top->reset = 0;
   int cycle = 0;
-  while (!Verilated::gotFinish() || cycle < 15) {
+  while (!Verilated::gotFinish() || cycle < 20) {
     single_cycle();
     cycle++;
   }
