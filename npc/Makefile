@@ -1,4 +1,4 @@
-PRJ = Core
+PRJ = core
 BUILD_DIR = ./build
 VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
