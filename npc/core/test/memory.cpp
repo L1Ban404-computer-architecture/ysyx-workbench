@@ -14,7 +14,8 @@ void init_memory(const char *file) {
   // Generate the binary file using the script
   pid_t pid = fork();
   if (pid == 0) {
-    execl("/bin/bash", "bash", "./test/image_gen.sh", file, (char *)nullptr);
+    execl("/bin/bash", "bash", "./core/test/image_gen.sh", file,
+          (char *)nullptr);
     _exit(127);
   } else if (pid > 0) {
     int status;

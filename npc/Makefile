@@ -6,9 +6,9 @@ VERILATOR_CFLAGS += -MMD --build -cc  \
 				-O3 --x-assign fast --x-initial fast --noassert
 OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(PRJ)
-SCALASRCS = $(shell find $(abspath ./src/) -name "*.scala")
+SCALASRCS = $(shell find $(abspath ./core/src/) -name "*.scala")
 VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
-CSRCS = $(shell find $(abspath ./test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CSRCS = $(shell find $(abspath ./core/test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
 $(BIN): $(VLIST) $(CSRCS)
@@ -32,7 +32,7 @@ clean:
 
 run: $(BIN)
 	@rm -f $(BUILD_DIR)/waveform.fst
-	$^ ./test/addi_sw_lw.s
+	$^ ./core/test/addi_sw_lw.s
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 .PHONY: test verilog clean sim run
