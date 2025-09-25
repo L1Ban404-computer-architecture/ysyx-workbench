@@ -1,5 +1,4 @@
 PRJ = core
-TOP_NAME = Core
 BUILD_DIR = ./build
 VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
@@ -16,7 +15,7 @@ CXXFLAGS += -MMD -O3
 $(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
 	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
-		--top-module $(TOP_NAME) $(VSRCS) $(CSRCS) \
+		$(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
