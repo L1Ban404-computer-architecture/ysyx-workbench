@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
       printf("Halt after executing %d insts\n", cycle);
       break;
     }
-    if (cycle >= 10) {
+    if (cycle >= 100) {
       printf("Time out after executing %d insts\n", cycle);
       break;
     }

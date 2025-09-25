@@ -27,7 +27,7 @@ void init_memory(const char *file) {
     assert(!"fork() failed");
 
   // Load the binary file into memory
-  FILE *fp = fopen("./build/tmp.bin", "rb");
+  FILE *fp = fopen("./build/img.bin", "rb");
   assert(fp != NULL);
   fseek(fp, 0, SEEK_END);
   size_t file_size = ftell(fp);

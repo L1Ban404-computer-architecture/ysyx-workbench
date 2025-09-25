@@ -8,7 +8,8 @@ fi
 
 input_file="$1"
 
-riscv64-unknown-elf-as --march=rv32i -mabi=ilp32 -o ./build/tmp.o "$input_file"
-riscv64-unknown-elf-objcopy --change-section-vma .text=0x0 -O binary --only-section=.text ./build/tmp.o ./build/tmp.bin
+riscv64-unknown-elf-as -march=rv32i -mabi=ilp32 -o ./build/img.o "$input_file"
+riscv64-unknown-elf-ld -Ttext=0x0 --oformat=elf32-littleriscv -o ./build/img.elf ./build/img.o
+riscv64-unknown-elf-objcopy -O binary ./build/img.elf ./build/img.bin
 echo "======Execution image======"
-riscv64-unknown-elf-objdump -d ./build/tmp.o
+riscv64-unknown-elf-objdump -d ./build/img.o
