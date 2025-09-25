@@ -13,19 +13,18 @@ void write_memory();
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
-static void res_update(int i) {
+
+static void single_cycle() {
+  top->clock = 0;
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
+  top->clock = 1;
+  write_memory();
   top->eval();
   read_memory();
   top->eval();
-  contextp->timeInc(i);
+  contextp->timeInc(5);
   tfp->dump(contextp->time());
-}
-static void single_cycle() {
-  top->clock = 0;
-  res_update(5);
-  write_memory();
-  top->clock = 1;
-  res_update(5);
 }
 
 int main(int argc, char **argv) {
