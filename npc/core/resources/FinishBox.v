@@ -1,4 +1,4 @@
-module MyBlackBox (
+module FinishBox (
   input [31:0] instruction
 );
   always @* begin

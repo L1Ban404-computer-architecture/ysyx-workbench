@@ -1,4 +1,5 @@
 PRJ = core
+TOP_NAME = Core
 BUILD_DIR = ./build
 VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
@@ -8,13 +9,14 @@ OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(PRJ)
 SCALASRCS = $(shell find $(abspath ./core/src/) -name "*.scala")
 VSRCS = $(addprefix ./build/generate/,$(shell cat ./build/generate/filelist.f))
+VSRCS += $(shell find $(abspath ./core/resources/) -name "*.v" -or -name "*.sv")
 CSRCS = $(shell find $(abspath ./core/test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
 $(BIN): $(VLIST) $(CSRCS)
 	@rm -rf $(OBJ_DIR)
 	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
-		--top-module $(PRJ) $(VSRCS) $(CSRCS) \
+		--top-module $(TOP_NAME) $(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
 		--trace-fst --prefix Vtop
