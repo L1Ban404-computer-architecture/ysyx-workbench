@@ -49,12 +49,11 @@ int main(int argc, char **argv) {
   int cycle = 0;
   while (1) {
     single_cycle();
-    cycle++;
     if (top->io_halt_cpp) {
       printf("Halt at cycle %d\n", cycle);
       break;
     }
-    if (cycle >= 10) {
+    if (++cycle >= 10) {
       printf("Time out before cycle %d\n", cycle);
       break;
     }
