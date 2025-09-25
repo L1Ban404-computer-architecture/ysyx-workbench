@@ -2,7 +2,6 @@ package core
 
 import chisel3._
 import chisel3.util._
-import codes._
 
 class ImmGen extends Module {
   import Opcodes._
