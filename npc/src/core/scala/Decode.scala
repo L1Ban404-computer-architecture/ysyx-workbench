@@ -90,7 +90,7 @@ class AluOpGen extends Module {
   )
 }
 
-class MyBlackBox extends BlackBox with HasBlackBoxResource {
+class FinishBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val instruction = Input(UInt(32.W))
   })
@@ -198,6 +198,6 @@ class Decode extends Module {
     )
   )
   io.halt     := 0.U // (io.instruction === "h0000006f".U) // jal to self
-  val finish = Module(new Finish)
-  finish.io.instruction := io.instruction
+  val finishBox = Module(new FinishBox)
+  finishBox.io.instruction := io.instruction
 }
