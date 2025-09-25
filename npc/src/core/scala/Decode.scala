@@ -142,8 +142,9 @@ class Decode extends Module {
   // operand A selection
   io.operand_a := MuxLookup(opcode, io.rsc1)(
     Seq(
-      "b0110111".U -> 0.U,  // lui
-      "b0010111".U -> io.pc // auipc
+      "b0110111".U -> 0.U,   // lui
+      "b0010111".U -> io.pc, // auipc
+      "b1101111".U -> io.pc  // jal
     )
   )
 
