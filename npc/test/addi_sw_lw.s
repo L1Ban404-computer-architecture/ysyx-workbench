@@ -20,6 +20,4 @@ _start:
     jalr     x0, x5, 0    # 无返回地址 (rd = x0)
 
 done:
-# 无限循环防止退出
-    addi     x0, x0, 0
     jal      x0, 0        # halt
