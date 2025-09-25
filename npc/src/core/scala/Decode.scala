@@ -94,7 +94,7 @@ class FinishBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val instruction = Input(UInt(32.W))
   })
-  addResource("/Finish.v")
+  addResource("Finish.v")
 }
 
 class Decode extends Module {
