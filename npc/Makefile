@@ -12,7 +12,7 @@ VSRCS += $(shell find $(abspath ./core/resources/) -name "*.v" -or -name "*.sv")
 CSRCS = $(shell find $(abspath ./core/test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 CXXFLAGS += -MMD -O3 
 
-$(BIN): $(VLIST) $(CSRCS)
+$(BIN): $(VLIST) $(CSRCS) $(VSRCS)
 	@rm -rf $(OBJ_DIR)
 	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
 		$(VSRCS) $(CSRCS) \
