@@ -51,11 +51,11 @@ int main(int argc, char **argv) {
     single_cycle();
     cycle++;
     if (top->io_halt_cpp) {
-      printf("Halt at cycle %d\n", cycle);
+      printf("Halt after executing %d insts\n", cycle);
       break;
     }
     if (cycle >= 10) {
-      printf("Time out before cycle %d\n", cycle);
+      printf("Time out after executing %d insts\n", cycle);
       break;
     }
   }
