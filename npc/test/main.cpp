@@ -47,18 +47,23 @@ int main(int argc, char **argv) {
   single_cycle();
   top->reset = 0;
   int cycle = 0;
-  while (1) {
+  while (!Verilated::gotFinish() || cycle < 100) {
     single_cycle();
     cycle++;
-    if (top->io_halt_cpp) {
-      printf("Halt after executing %d insts\n", cycle);
-      break;
-    }
-    if (cycle >= 100) {
-      printf("Time out after executing %d insts\n", cycle);
-      break;
-    }
+    // if (top->io_halt_cpp) {
+    //   printf("Halt after executing %d insts\n", cycle);
+    //   break;
+    // }
+    // if (cycle >= 100) {
+    //   printf("Time out after executing %d insts\n", cycle);
+    //   break;
+    // }
   }
+  if (Verilated::gotFinish())
+    printf("Halt after executing %d insts\n", cycle);
+  else
+    printf("Time out after executing %d insts\n", cycle);
+
   tfp->close();
   dump_memory("./build/image_new.txt");
 }
