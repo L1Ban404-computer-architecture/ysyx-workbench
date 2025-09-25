@@ -11,7 +11,7 @@ import mill.scalalib._
 import mill.bsp._
 
 object Core extends ScalaModule with ScalafmtModule { m =>
-  //override def millSourcePath = super.millSourcePath / os.up
+  override def millSourcePath = super.millSourcePath / os.up
 
   override def scalaVersion = "2.13.15"
 
