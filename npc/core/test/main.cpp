@@ -16,13 +16,9 @@ VerilatedFstC *tfp = nullptr;
 static void res_update(int i) {
   top->eval();
   read_memory();
-  for (; i > 0; i--) {
-    if (Verilated::gotFinish())
-      return;
-    top->eval();
-    contextp->timeInc(1);
-    tfp->dump(contextp->time());
-  }
+  top->eval();
+  contextp->timeInc(i);
+  tfp->dump(contextp->time());
 }
 static void single_cycle() {
   top->clock = 0;
