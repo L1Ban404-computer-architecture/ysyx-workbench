@@ -74,7 +74,6 @@ class AluOpGen extends Module {
     Seq(
       "b0110011".U -> MuxLookup(Cat(io.funct7, io.funct3), ADD)( // R-type
         Seq(
-          Cat("b0000000".U, "b000".U) -> ADD, // ADD
           Cat("b0100000".U, "b000".U) -> SUB, // SUB
           Cat("b0000000".U, "b111".U) -> AND, // AND
           Cat("b0000000".U, "b110".U) -> OR,  // OR
@@ -88,8 +87,6 @@ class AluOpGen extends Module {
       ),
       "b0010011".U -> MuxLookup(io.funct3, ADD)(                 // I-type arithmetic
         Seq(
-          "b000".U -> ADD, // ADDI
-          "b111".U -> AND, // ANDI
           "b110".U -> OR,  // ORI
           "b100".U -> XOR, // XORI
           "b001".U -> SLL, // SLLI
@@ -101,11 +98,7 @@ class AluOpGen extends Module {
           "b010".U -> SLT, // SLTI
           "b011".U -> SLTU // SLTIU
         )
-      ),
-      "b0000011".U -> ADD,                                       // load (e.g., LW)
-      "b0100011".U -> ADD,                                       // store (e.g., SW)
-      "b1100111".U -> ADD,                                       // jalr
-      "b1101111".U -> ADD                                        // jal
+      )
     )
   )
 }
@@ -123,12 +116,12 @@ class Decode extends Module {
       val operand_a   = Output(UInt(32.W)) // operand A for ALU
       val operand_b   = Output(UInt(32.W)) // operand B for ALU
       val alu_op      = Output(UInt(4.W))  // ALU operation
-      val mem_wen     = Output(Bool())     // write enable for memory
-      val reg_wen     = Output(Bool())     // write enable for register file
-      val reg_sel     = Output(Bool())     // reg selection for load
-      val pc_sel      = Output(Bool())     // pc selection for branch/jump
-      val byte_sel    = Output(UInt(2.W))  // byte selection for store
-      val halt        = Output(Bool())     // halt signal
+      val mem_wen     = Output(Bool())     // 0: disable, 1: enable
+      val reg_wen     = Output(Bool())     // 0: disable, 1: enable
+      val reg_sel     = Output(UInt(2.W))  // 0: from ALU, 1: from memory, 2: from pc+4
+      val pc_sel      = Output(Bool())     // 0: pc+4, 1: branch target
+      val byte_sel    = Output(UInt(2.W))  // 0: byte, 1: helf word, 2:word
+      val halt        = Output(Bool())     // 0: continue, 1: halt
     }
   )
   // opcode extraction
@@ -175,8 +168,8 @@ class Decode extends Module {
   io.alu_op          := aluOpGen.io.alu_op
 
   // control signals
-  io.mem_wen  := (opcode === "b0100011".U)          // store
-  io.reg_wen  := MuxLookup(opcode, false.B)(
+  io.mem_wen := (opcode === "b0100011".U)   // store
+  io.reg_wen := MuxLookup(opcode, false.B)(
     Seq(
       "b0110011".U -> true.B, // R-type
       "b0010011".U -> true.B, // I-type arithmetic
@@ -187,13 +180,21 @@ class Decode extends Module {
       "b0010111".U -> true.B  // auipc
     )
   )
-  io.reg_sel  := (opcode === "b0000011".U)          // load
-  io.pc_sel   := (opcode === "b1100011".U)          // branch/jump
+  io.reg_sel := MuxLookup(opcode, "b00".U)(
+    Seq(
+      "b0000011".U -> "b01".U, // load
+      "b1101111".U -> "b10".U, // jal
+      "b1100111".U -> "b10".U  // jalr
+    )
+  )
+  io.pc_sel  := (opcode === "b1100011".U) | // branch
+    (opcode === "b1100111".U) | // jalr
+    (opcode === "b0010111".U) | // auipc
+    (opcode === "b1101111".U)   // jal
   io.byte_sel := MuxLookup(io.instruction(14, 12), "b00".U)(
     Seq(
-      "b000".U -> "b00".U, // SB
-      "b001".U -> "b01".U, // SH
-      "b010".U -> "b10".U  // SW
+      "b001".U -> "b01".U, // SH/LH
+      "b010".U -> "b10".U  // SW/LW
     )
   )
   io.halt     := (io.instruction === "h0000006f".U) // jal to self
