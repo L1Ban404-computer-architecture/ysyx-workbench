@@ -1,4 +1,5 @@
 PRJ = cpu
+TEST_FILE ?= ./$(PRJ)/test/image.s
 BUILD_DIR = ./build
 VLIST = $(BUILD_DIR)/generate/filelist.f
 VERILATOR = verilator
@@ -14,7 +15,8 @@ CXXFLAGS += -MMD -O3
 
 $(BIN): $(VLIST) $(CSRCS) $(VSRCS)
 	@rm -rf $(OBJ_DIR)
-	bear --output build/compile_commands.json -- $(VERILATOR) $(VERILATOR_CFLAGS) \
+	bear --output build/compile_commands.json --\
+		$(VERILATOR) $(VERILATOR_CFLAGS) \
 		$(VSRCS) $(CSRCS) \
 		$(addprefix -CFLAGS , $(CXXFLAGS))\
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
@@ -33,7 +35,7 @@ clean:
 
 run: $(BIN)
 	@rm -f $(BUILD_DIR)/waveform.fst
-	$^ ./$(PRJ)/test/addi_sw_lw.s
+	$^ $(TEST_FILE)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 .PHONY: test verilog clean sim run
