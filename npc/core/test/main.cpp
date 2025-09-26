@@ -25,7 +25,7 @@ static void single_cycle() {
   top->eval();    // get address
   read_memory();  // get data
   top->eval();    // Final status
-  write_memory(); // write data
+  write_memory(); // write data after read
   contextp->timeInc(5);
   tfp->dump(contextp->time());
 }
