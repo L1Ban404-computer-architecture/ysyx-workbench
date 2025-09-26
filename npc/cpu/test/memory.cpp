@@ -107,7 +107,7 @@ extern "C" void mem_write(int waddr, int wdata, char wmask) {
   }
   for (int i = 0; i < 4; i++) {
     if (wmask & (1 << i)) {
-      *(uint8_t *)(memory + waddr + i) = wdata & 0xFF;
+      *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;
     }
   }
 }
