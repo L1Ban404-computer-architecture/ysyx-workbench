@@ -19,6 +19,7 @@ static void single_cycle() {
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
+  read_memory();
   top->clock = 1;
   write_memory();
   read_memory();
