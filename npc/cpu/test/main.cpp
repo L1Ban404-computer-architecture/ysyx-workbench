@@ -8,6 +8,8 @@
 void init_memory(const char *file);
 void dump_memory(const char *file);
 
+#define MAX_CYCLES 10000
+int cycle = 0;
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
@@ -19,6 +21,17 @@ static void single_cycle() {
     contextp->timeInc(5);
     tfp->dump(contextp->time());
   }
+}
+
+void exit() {
+  if (Verilated::gotFinish())
+    printf("Halt after executing %d insts\n", cycle);
+  else if (cycle >= MAX_CYCLES)
+    printf("Time out after executing %d insts\n", cycle);
+  else
+    printf("Unknown exit after executing %d insts\n", cycle);
+  tfp->close();
+  dump_memory("./build/image_new.txt");
 }
 
 int main(int argc, char **argv) {
@@ -38,16 +51,9 @@ int main(int argc, char **argv) {
   top->clock = 0;
   single_cycle();
   top->reset = 0;
-  int cycle = 0;
-  while (!Verilated::gotFinish() && cycle < 20) {
+  while (!Verilated::gotFinish() && cycle < MAX_CYCLES) {
     single_cycle();
     cycle++;
   }
-  if (Verilated::gotFinish())
-    printf("Halt after executing %d insts\n", cycle);
-  else
-    printf("Time out after executing %d insts\n", cycle);
-
-  tfp->close();
-  dump_memory("./build/image_new.txt");
+  exit();
 }

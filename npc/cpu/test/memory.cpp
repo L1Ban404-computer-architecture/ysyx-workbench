@@ -1,15 +1,50 @@
 #include "Vtop.h"
 #include <cassert>
 #include <cstdlib>
-#include <iostream>
 #include <sys/wait.h>
 #include <unistd.h>
 
 extern Vtop *top;
+void exit();
 // 64KB memory
-#define ADDR_MAX 0x10000
+#define ADDR_MAX 0x100000
 static uint8_t memory[ADDR_MAX];
 
+#ifdef USE_HEX
+void init_memory(const char *file) {
+  // Load the hex file into memory
+  FILE *fp = fopen(file, "r");
+  assert(fp != NULL);
+  // 跳过.hex文件的第一行
+  char line[256];
+  fgets(line, sizeof(line), fp);
+  // 逐行读取
+  uint32_t addr = 0;
+  while (fgets(line, sizeof(line), fp) != NULL) {
+    assert(addr < ADDR_MAX && "Hex file is too large to fit in memory");
+    // 舍弃前7个字符
+    char *ptr = line + 7;
+    // 读取8个32位16进制数，hex文件中不同数字之间用空格分隔
+    for (int i = 0; i < 8; i++) {
+      uint32_t value;
+      if (sscanf(ptr, "%x", &value) != 1) {
+        break; // 读取失败，跳出循环
+      }
+      *(uint32_t *)(memory + addr) = value;
+      addr += 4;
+      // 移动指针到下一个数字
+      while (*ptr != ' ' && *ptr != '\0' && *ptr != '\n') {
+        ptr++;
+      }
+      while (*ptr == ' ') {
+        ptr++;
+      }
+    }
+  }
+  fclose(fp);
+}
+#else
+#include <iostream>
 void init_memory(const char *file) {
   // Generate the binary file using the script
   pid_t pid = fork();
@@ -40,7 +75,13 @@ void init_memory(const char *file) {
     memset(memory + ret, 0, 0x10000 - ret);
   }
   fclose(fp);
+
+  // remove img.*
+  std::remove("./build/img.bin");
+  std::remove("./build/img.o");
+  std::remove("./build/img.elf");
 }
+#endif
 
 void dump_memory(const char *file) {
   FILE *fp = std::fopen(file, "w");
@@ -54,12 +95,17 @@ void dump_memory(const char *file) {
 }
 
 extern "C" int mem_read(int raddr) {
-  assert(raddr >= 0 && raddr < ADDR_MAX);
-  return *(uint32_t *)(memory + raddr);
+  if (raddr >= 0 && raddr < ADDR_MAX)
+    return *(uint32_t *)(memory + (raddr & ~0x3));
+  return 0;
 }
 
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
-  assert(waddr >= 0 && waddr < ADDR_MAX);
+  if (waddr < 0 || waddr >= ADDR_MAX) {
+    exit();
+    assert(!"Memory write address out of range");
+  }
+  waddr = waddr & ~0x3; // 4字节对齐
   for (int i = 0; i < 4; i++) {
     if (wmask & (1 << i)) {
       *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;

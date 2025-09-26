@@ -9,6 +9,7 @@
 !*.v
 !*.cpp
 !*.cc
+!*.hex
 !.gitignore
 !.scalafmt.conf
 !README.md
