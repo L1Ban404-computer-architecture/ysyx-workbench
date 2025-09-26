@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
   single_cycle();
   top->reset = 0;
   int cycle = 0;
-  while (!Verilated::gotFinish() && cycle < 20) {
+  while (!Verilated::gotFinish() && cycle < 10000) {
     single_cycle();
     cycle++;
   }
