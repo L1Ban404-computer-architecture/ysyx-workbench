@@ -16,6 +16,7 @@ VerilatedFstC *tfp = nullptr;
 
 static void single_cycle() {
   top->clock = 0;
+  top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
   top->clock = 1;
