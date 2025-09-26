@@ -1,5 +1,5 @@
 import "DPI-C" function int mem_read(input int raddr);
-module MemRead (
+module MemReadBox (
   input  [ 1:0] byte_sel,
   input  [31:0] addr,
   input  [31:0] addr_inst,

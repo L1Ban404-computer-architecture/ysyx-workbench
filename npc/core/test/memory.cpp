@@ -53,12 +53,12 @@ void dump_memory(const char *file) {
   std::fclose(fp);
 }
 
-extern "C" int pmem_read(int raddr) {
+extern "C" int mem_read(int raddr) {
   assert(raddr >= 0 && raddr < ADDR_MAX);
   return *(uint32_t *)(memory + raddr);
 }
 
-extern "C" void pmem_write(input int waddr, input int wdata, input byte wmask) {
+extern "C" void mem_write(int waddr, int wdata, char wmask) {
   assert(waddr >= 0 && waddr < ADDR_MAX);
   for (int i = 0; i < 4; i++) {
     if (wmask & (1 << i)) {
