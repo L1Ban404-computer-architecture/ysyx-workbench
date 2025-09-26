@@ -37,7 +37,12 @@ static void single_cycle() {
   top->eval();
   /////////////////
   top->clock = 1;
-  write_memory();
+  top->eval();    // update pc
+  read_memory();  // get instruction
+  top->eval();    // get address
+  read_memory();  // get data
+  top->eval();    // Final status
+  write_memory(); // write data
   ///////////////////
   read_memory();
   top->eval();
