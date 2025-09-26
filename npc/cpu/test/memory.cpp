@@ -96,7 +96,7 @@ void dump_memory(const char *file) {
 
 extern "C" int mem_read(int raddr) {
   if (raddr >= 0 && raddr < ADDR_MAX)
-    return *(uint32_t *)(memory + raddr);
+    return *(uint32_t *)(memory + (raddr & ~0x3));
   return 0;
 }
 
