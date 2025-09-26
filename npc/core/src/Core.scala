@@ -4,30 +4,13 @@ import chisel3._
 import chisel3.util._
 
 class Core extends Module {
-  val io        = IO(new Bundle {
-    val wen_cpp       = Output(Bool())
-    val byte_sel_cpp  = Output(UInt(2.W))
-    val addr_cpp      = Output(UInt(32.W))
-    val addr_inst_cpp = Output(UInt(32.W))
-    val wdata_cpp     = Output(UInt(32.W))
-    val rdata_cpp     = Input(UInt(32.W))
-    val inst_cpp      = Input(UInt(32.W))
-  })
+
   // Instantiate 5 modules respectively
   val fetch     = Module(new Fetch)
   val decode    = Module(new Decode)
   val execute   = Module(new Execute)
   val memory    = Module(new Memory)
   val writeback = Module(new WriteBack)
-
-  // Connect the output signal to the cpp interface
-  io.wen_cpp          := memory.io.wen_cpp
-  io.byte_sel_cpp     := memory.io.byte_sel_cpp
-  io.addr_cpp         := memory.io.addr_cpp
-  io.addr_inst_cpp    := memory.io.addr_inst_cpp
-  io.wdata_cpp        := memory.io.wdata_cpp
-  memory.io.rdata_cpp := io.rdata_cpp
-  memory.io.inst_cpp  := io.inst_cpp
 
   // Connect Fetch and Decode
   decode.io.instruction := fetch.io.instruction
@@ -44,6 +27,7 @@ class Core extends Module {
   // Connect Decode and Memory
   memory.io.wen        := decode.io.mem_wen
   memory.io.byte_sel   := decode.io.byte_sel
+  memory.io.sign_sel   := decode.io.sign_sel
   // Connect Decode and WriteBack
   decode.io.pc         := writeback.io.pc
   decode.io.rsc1       := writeback.io.rsc1
