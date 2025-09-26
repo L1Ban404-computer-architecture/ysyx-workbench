@@ -15,9 +15,27 @@ Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
 static void single_cycle() {
+  ////////////////
+  read_memory();
+  top->eval();
+  read_memory();
+  top->eval();
+  /////////////////
   top->clock = 0;
+  ////////////////
+  read_memory();
+  top->eval();
+  read_memory();
+  top->eval();
+  /////////////////
   contextp->timeInc(5);
   tfp->dump(contextp->time());
+  ////////////////
+  read_memory();
+  top->eval();
+  read_memory();
+  top->eval();
+  /////////////////
   top->clock = 1;
   top->eval();    // update pc
   read_memory();  // get instruction
@@ -25,6 +43,12 @@ static void single_cycle() {
   read_memory();  // get data
   top->eval();    // Final status
   write_memory(); // write data
+  ///////////////////
+  read_memory();
+  top->eval();
+  read_memory();
+  top->eval();
+  //////////////////
   contextp->timeInc(5);
   tfp->dump(contextp->time());
 }
