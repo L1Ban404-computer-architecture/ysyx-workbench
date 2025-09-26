@@ -16,6 +16,7 @@ class MemReadBox  extends BlackBox with HasBlackBoxResource {
 }
 class MemWriteBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
+    val clock      = Input(Clock())
     val mem_wen    = Input(Bool())
     val byte_sel   = Input(UInt(2.W))
     val data_addr  = Input(UInt(32.W))
@@ -45,6 +46,7 @@ class Memory extends Module {
   memReadBox.io.data_addr   := io.addr
   io.inst                   := memReadBox.io.inst_data
   io.rdata                  := memReadBox.io.data_rdata
+  memWriteBox.io.clock      := this.clock
   memWriteBox.io.mem_wen    := io.wen
   memWriteBox.io.byte_sel   := io.byte_sel
   memWriteBox.io.data_addr  := io.addr
