@@ -34,20 +34,22 @@ int main(int argc, char **argv) {
   tfp->open("./build/waveform.fst"); // Output FST file
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
+
   top->reset = 1;
   top->clock = 0;
   single_cycle();
   top->reset = 0;
+
   int cycle = 0;
   while (!Verilated::gotFinish() && cycle < 20) {
     single_cycle();
     cycle++;
   }
+
   if (Verilated::gotFinish())
     printf("Halt after executing %d insts\n", cycle);
   else
     printf("Time out after executing %d insts\n", cycle);
-
   tfp->close();
   dump_memory("./build/image_new.txt");
 }
