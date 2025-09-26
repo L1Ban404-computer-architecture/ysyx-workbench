@@ -40,6 +40,11 @@ void init_memory(const char *file) {
     memset(memory + ret, 0, 0x10000 - ret);
   }
   fclose(fp);
+
+  // remove img.*
+  std::remove("./build/img.bin");
+  std::remove("./build/img.o");
+  std::remove("./build/img.elf");
 }
 
 void dump_memory(const char *file) {
