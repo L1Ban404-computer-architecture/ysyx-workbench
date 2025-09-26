@@ -14,7 +14,7 @@ _start:
     sw       x1, 0(x2)
 
 # 再做一次测试，把 x1 的低 8 位存储到 x2+1
-    lbu      x3, 0(x2)
+    lbu      x3, 1(x2)
     sw       x3, 4(x2)
 # 用 ebreak 退出
     ebreak
