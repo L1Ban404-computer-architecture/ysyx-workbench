@@ -62,7 +62,7 @@ class AluOpGen extends Module {
       OP_OP     -> MuxLookup(Cat(io.funct7, io.funct3), ALU_ADD)( // R-type
         Seq(
           Cat(F7_SUB, F3_ADD_SUB)  -> ALU_SUB, // SUB
-          Cat(F7_ZERO, F3_ADD_SUB) -> ALU_AND, // AND
+          Cat(F7_ZERO, F3_AND)     -> ALU_AND, // AND
           Cat(F7_ZERO, F3_OR)      -> ALU_OR,  // OR
           Cat(F7_ZERO, F3_XOR)     -> ALU_XOR, // XOR
           Cat(F7_ZERO, F3_SLL)     -> ALU_SLL, // SLL

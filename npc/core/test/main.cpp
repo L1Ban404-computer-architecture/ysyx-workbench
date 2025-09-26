@@ -20,10 +20,12 @@ static void single_cycle() {
   contextp->timeInc(5);
   tfp->dump(contextp->time());
   top->clock = 1;
-  write_memory();
-  top->eval();
-  read_memory();
-  top->eval();
+  top->eval();    // update pc
+  read_memory();  // get instruction
+  top->eval();    // get address
+  read_memory();  // get data
+  top->eval();    // get final status
+  write_memory(); // write data after read
   contextp->timeInc(5);
   tfp->dump(contextp->time());
 }
