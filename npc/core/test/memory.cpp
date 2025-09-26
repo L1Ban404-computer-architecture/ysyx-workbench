@@ -87,3 +87,16 @@ void dump_memory(const char *file) {
   }
   std::fclose(fp);
 }
+
+extern "C" int mem_read(int raddr) {
+  raddr = raddr & ~0x3u;
+  return *(uint32_t *)(memory + raddr);
+}
+extern "C" void mem_write(int waddr, int wdata, char wmask) {
+  waddr = waddr & ~0x3u;
+  for (int i = 0; i < 4; i++) {
+    if ((wmask >> i) & 0x1) {
+      *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xff;
+    }
+  }
+}
