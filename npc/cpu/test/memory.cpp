@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 extern Vtop *top;
+void exit();
 // 64KB memory
 #define ADDR_MAX 0x100000
 static uint8_t memory[ADDR_MAX];
@@ -100,7 +101,10 @@ extern "C" int mem_read(int raddr) {
 }
 
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
-  assert(waddr >= 0 && waddr < ADDR_MAX);
+  if (waddr < 0 || waddr >= ADDR_MAX) {
+    exit();
+    assert(!"Memory write address out of range");
+  }
   for (int i = 0; i < 4; i++) {
     if (wmask & (1 << i)) {
       *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;
