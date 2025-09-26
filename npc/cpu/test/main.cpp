@@ -7,27 +7,18 @@
 
 void init_memory(const char *file);
 void dump_memory(const char *file);
-void read_memory();
-void write_memory();
 
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
 static void single_cycle() {
-  top->clock = 0;
-  top->eval();
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-  top->clock = 1;
-  top->eval();    // update pc
-  read_memory();  // get instruction
-  top->eval();    // get address
-  read_memory();  // get data
-  top->eval();    // get final status
-  write_memory(); // write data after read
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
+  for (int i = 0; i < 2; i++) {
+    top->clock = ~top->clock;
+    top->eval();
+    contextp->timeInc(5);
+    tfp->dump(contextp->time());
+  }
 }
 
 int main(int argc, char **argv) {
@@ -44,6 +35,7 @@ int main(int argc, char **argv) {
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
   top->reset = 1;
+  top->clock = 0;
   single_cycle();
   top->reset = 0;
   int cycle = 0;

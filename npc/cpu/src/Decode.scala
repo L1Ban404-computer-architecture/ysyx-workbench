@@ -117,6 +117,7 @@ class Decode extends Module {
       val reg_sel     = Output(UInt(2.W))  // 0: from ALU, 1: from memory, 2: from pc+4
       val pc_sel      = Output(Bool())     // 0: pc+4, 1: branch target
       val byte_sel    = Output(UInt(2.W))  // 0: byte, 1: helf word, 2:word
+      val sign_sel    = Output(Bool())     // 0: load unsigned, 1: load signed
     }
   )
   // opcode extraction
@@ -194,6 +195,12 @@ class Decode extends Module {
     Seq(
       F3_LH_SH -> "b01".U, // SH/LH
       F3_LW_SW -> "b10".U  // SW/LW
+    )
+  )
+  io.sign_sel              := MuxLookup(io.instruction(14, 12), true.B)(
+    Seq(
+      F3_LBU -> false.B, // LBU
+      F3_LHU -> false.B  // LHU
     )
   )
   val finishBox = Module(new FinishBox)
