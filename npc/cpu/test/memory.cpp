@@ -105,6 +105,7 @@ extern "C" void mem_write(int waddr, int wdata, char wmask) {
     exit();
     assert(!"Memory write address out of range");
   }
+  waddr = waddr & ~0x3; // 4字节对齐
   for (int i = 0; i < 4; i++) {
     if (wmask & (1 << i)) {
       *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;
