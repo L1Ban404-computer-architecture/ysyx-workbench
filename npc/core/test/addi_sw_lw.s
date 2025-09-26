@@ -1,29 +1,26 @@
     .section .text
     .globl   _start
 _start:
-    addi     x2, x0, 0x100 # x2 = 0, 作为基址
+# 初始化寄存器
+    addi     x1, x0, 10    # x1 = 10
+    addi     x2, x0, 20    # x2 = 20
+    addi     sp, x0, 0x100 # 设置sp = 0x100 (简化)
 
-# 写入数据 memory[0x20] = 5, memory[0x24] = 7
-    addi     x3, x0, 5
-    sw       x3, 0x20(x2)
+# 调用子程序，计算 x1 + x2，并返回
+    sw       x1 , 0(sp)    # 保存 x1 到内存
+    sw       x2 , 4(sp)    # 保存 x2 到内存
+    jal      x3, add_func  # 跳转到 add_func，x3保存返回地址
 
-    addi     x4, x0, 7
-    sw       x4, 0x24(x2)
+# 将结果存入内存[sp]
 
-# PC 相对调用 func
-    jal      x1, func      # 保存返回地址到 x1
+    sw       x5, 8(sp)     # 保存结果到内存
 
-# 函数返回后，程序结束
+# 程序结束
     ebreak
 
-
-#-----------------------------------
-# 子函数: 从0x20和0x24取数相加，写回0x40
-func:
-    lw       x6, 0x20(x2)
-    lw       x7, 0x24(x2)
-    addi     x6, x6, 7     # 直接加 7（因为x7=7）
-    sw       x6, 0x40(x2)
-
-# 返回
-    jalr     x0, x1, 0
+# 子程序：x1 + x2 -> x5
+add_func:
+    lw       x4, 0(sp)     # 从内存加载 x1
+    lw       x5, 4(sp)     # 从内存加载 x2
+    add      x5, x4, x5    # x5 = x1 + x2
+    jalr     x0, 0(x3)     # 返回调用点
