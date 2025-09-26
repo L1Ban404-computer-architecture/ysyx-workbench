@@ -15,12 +15,6 @@ Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
 static void single_cycle() {
-  ////////////////
-  read_memory();
-  top->eval();
-  read_memory();
-  top->eval();
-  /////////////////
   top->clock = 0;
   ////////////////
   read_memory();
