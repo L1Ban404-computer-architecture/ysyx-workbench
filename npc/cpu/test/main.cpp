@@ -1,6 +1,10 @@
 #include "main.h"
 #include <iostream>
 
+VerilatedContext *contextp = nullptr;
+Vtop *top = nullptr;
+VerilatedFstC *tfp = nullptr;
+
 void init_memory(const char *file);
 void dump_memory(const char *file);
 

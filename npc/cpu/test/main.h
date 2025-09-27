@@ -28,7 +28,3 @@
 
 #define MAX_CYCLES 10000
 extern int cycle;
-
-extern VerilatedContext *contextp;
-extern Vtop *top;
-extern VerilatedFstC *tfp;

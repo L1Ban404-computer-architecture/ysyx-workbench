@@ -1,5 +1,8 @@
 #include "main.h"
 
+extern Vtop *top;
+extern VerilatedFstC *tfp;
+
 // 64KB memory
 #define ADDR_MAX 0x100000
 #define ADDR_OFFSET 0x80000000
