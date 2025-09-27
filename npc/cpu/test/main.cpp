@@ -1,6 +1,8 @@
 #include "main.h"
+#include "Vtop.h"
+#include "verilated.h"
+#include "verilated_fst_c.h"
 #include <iostream>
-
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;

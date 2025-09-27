@@ -1,5 +1,7 @@
+#include "Vtop.h"
 #include "main.h"
-
+#include "verilated.h"
+#include "verilated_fst_c.h"
 extern Vtop *top;
 extern VerilatedFstC *tfp;
 
