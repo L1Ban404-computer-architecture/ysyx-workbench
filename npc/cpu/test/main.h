@@ -27,4 +27,3 @@
 #define ANSI_FMT(str, fmt) fmt str ANSI_NONE
 
 #define MAX_CYCLES 10000
-extern int cycle;

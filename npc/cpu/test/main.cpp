@@ -4,6 +4,7 @@
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
+int cycle = 0;
 
 void init_memory(const char *file);
 void dump_memory(const char *file);
@@ -46,7 +47,6 @@ int main(int argc, char **argv) {
   top->reset = 1;
   single_cycle();
   top->reset = 0;
-  cycle = 0;
   while (cycle < MAX_CYCLES) {
     single_cycle();
     cycle++;
