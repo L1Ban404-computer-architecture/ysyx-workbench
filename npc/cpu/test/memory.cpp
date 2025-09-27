@@ -43,6 +43,22 @@ void init_memory(const char *file) {
   }
   fclose(fp);
 }
+#elif defined(USE_BIN)
+void init_memory(const char *file) {
+  // Load the binary file into memory
+  FILE *fp = fopen(file, "rb");
+  assert(fp != NULL);
+  fseek(fp, 0, SEEK_END);
+  size_t file_size = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+  assert(file_size <= ADDR_MAX);
+  size_t ret = fread(memory, 1, file_size, fp);
+  assert(ret == file_size);
+  if (ret < ADDR_MAX) {
+    memset(memory + ret, 0, ADDR_MAX - ret);
+  }
+  fclose(fp);
+}
 #else
 #include <iostream>
 void init_memory(const char *file) {
