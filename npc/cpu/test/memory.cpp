@@ -8,6 +8,7 @@ extern Vtop *top;
 void exit();
 // 64KB memory
 #define ADDR_MAX 0x100000
+#define ADDR_OFFSET 0x80000000
 static uint8_t memory[ADDR_MAX];
 
 #ifdef USE_HEX
@@ -40,6 +41,22 @@ void init_memory(const char *file) {
         ptr++;
       }
     }
+  }
+  fclose(fp);
+}
+#elif defined(USE_BIN)
+void init_memory(const char *file) {
+  // Load the binary file into memory
+  FILE *fp = fopen(file, "rb");
+  assert(fp != NULL);
+  fseek(fp, 0, SEEK_END);
+  size_t file_size = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+  assert(file_size <= ADDR_MAX);
+  size_t ret = fread(memory, 1, file_size, fp);
+  assert(ret == file_size);
+  if (ret < ADDR_MAX) {
+    memset(memory + ret, 0, ADDR_MAX - ret);
   }
   fclose(fp);
 }
@@ -89,18 +106,20 @@ void dump_memory(const char *file) {
   for (uint32_t addr = 0; addr < ADDR_MAX; addr += 4) {
     uint32_t value = *(uint32_t *)(memory + addr);
     if (value != 0)
-      std::fprintf(fp, "%08X: %08X\n", addr, value);
+      std::fprintf(fp, "%08X: %08X\n", addr + ADDR_OFFSET, value);
   }
   std::fclose(fp);
 }
 
 extern "C" int mem_read(int raddr) {
+  raddr = raddr - ADDR_OFFSET;
   if (raddr >= 0 && raddr < ADDR_MAX)
     return *(uint32_t *)(memory + (raddr & ~0x3));
   return 0;
 }
 
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
+  waddr = waddr - ADDR_OFFSET;
   if (waddr < 0 || waddr >= ADDR_MAX) {
     exit();
     assert(!"Memory write address out of range");

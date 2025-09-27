@@ -15,12 +15,14 @@ Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
 static void single_cycle() {
-  for (int i = 0; i < 2; i++) {
-    top->clock = ~top->clock;
-    top->eval();
-    contextp->timeInc(5);
-    tfp->dump(contextp->time());
-  }
+  top->clock = 0;
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
+  top->clock = 1;
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
 }
 
 void exit() {
@@ -48,7 +50,6 @@ int main(int argc, char **argv) {
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
   top->reset = 1;
-  top->clock = 0;
   single_cycle();
   top->reset = 0;
   while (!Verilated::gotFinish() && cycle < MAX_CYCLES) {

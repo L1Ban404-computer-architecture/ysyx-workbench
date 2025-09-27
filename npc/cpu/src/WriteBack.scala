@@ -20,7 +20,7 @@ class WriteBack extends Module {
     }
   )
   // PC update logic
-  val pcReg   = RegInit(0.U(32.W))
+  val pcReg   = RegInit("h80000000".U(32.W))
   val pc_alu  = Wire(UInt(32.W))
   val pc_plus = Wire(UInt(32.W))
   pc_alu  := Cat(io.alu_result(31, 2), 0.U(2.W))
