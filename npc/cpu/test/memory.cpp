@@ -1,11 +1,10 @@
 #include "Vtop.h"
-#include <cassert>
-#include <cstdlib>
-#include <sys/wait.h>
-#include <unistd.h>
-
+#include "main.h"
+#include "verilated.h"
+#include "verilated_fst_c.h"
 extern Vtop *top;
-void exit();
+extern VerilatedFstC *tfp;
+
 // 64KB memory
 #define ADDR_MAX 0x100000
 #define ADDR_OFFSET 0x80000000
@@ -121,8 +120,11 @@ extern "C" int mem_read(int raddr) {
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
   waddr = waddr - ADDR_OFFSET;
   if (waddr < 0 || waddr >= ADDR_MAX) {
-    exit();
-    assert(!"Memory write address out of range");
+    printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
+    printf("The addr %d overload\n", waddr);
+    tfp->close();
+    dump_memory("./build/image_new.txt");
+    exit(-1);
   }
   waddr = waddr & ~0x3; // 4字节对齐
   for (int i = 0; i < 4; i++) {

@@ -38,6 +38,7 @@ class Core extends Module {
   writeback.io.rs1     := decode.io.rs1
   writeback.io.rs2     := decode.io.rs2
   writeback.io.rd      := decode.io.rd
+  writeback.io.finish  := decode.io.finish
 
   // Connect Execute and Memory
   memory.io.addr          := execute.io.alu_result

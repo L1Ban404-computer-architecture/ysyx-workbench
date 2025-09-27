@@ -1,18 +1,15 @@
+#include "main.h"
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
-#include <assert.h>
 #include <iostream>
-#include <stdlib.h>
-
-void init_memory(const char *file);
-void dump_memory(const char *file);
-
-#define MAX_CYCLES 10000
-int cycle = 0;
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
+int cycle = 0;
+
+void init_memory(const char *file);
+void dump_memory(const char *file);
 
 static void single_cycle() {
   top->clock = 0;
@@ -25,15 +22,15 @@ static void single_cycle() {
   tfp->dump(contextp->time());
 }
 
-void exit() {
-  if (Verilated::gotFinish())
-    printf("Halt after executing %d insts\n", cycle);
-  else if (cycle >= MAX_CYCLES)
-    printf("Time out after executing %d insts\n", cycle);
-  else
-    printf("Unknown exit after executing %d insts\n", cycle);
+extern "C" void halt(int ret) {
   tfp->close();
   dump_memory("./build/image_new.txt");
+  if (ret == 0)
+    printf(ANSI_FMT("HIT GOOD TRAP: ", ANSI_FG_GREEN));
+  else
+    printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
+  printf("Halt after executing %d cycles!\n", cycle);
+  exit(ret);
 }
 
 int main(int argc, char **argv) {
@@ -52,9 +49,13 @@ int main(int argc, char **argv) {
   top->reset = 1;
   single_cycle();
   top->reset = 0;
-  while (!Verilated::gotFinish() && cycle < MAX_CYCLES) {
+  while (cycle < MAX_CYCLES) {
     single_cycle();
     cycle++;
   }
-  exit();
+  printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
+  printf("Time out after executing %d cycles!\n", cycle);
+  tfp->close();
+  dump_memory("./build/image_new.txt");
+  return -1;
 }

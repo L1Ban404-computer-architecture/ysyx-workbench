@@ -27,5 +27,4 @@ class Execute extends Module {
       ALU_SLTU -> Mux(io.operand_a < io.operand_b, 1.U, 0.U)                // SLTU
     )
   )
-
 }
