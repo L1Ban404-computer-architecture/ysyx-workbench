@@ -134,7 +134,7 @@ $(foreach lib, $(LIBS), $(eval $(call LIB_TEMPLATE,$(lib))))
 endif
 
 ### Rule (link): objects (`*.o`) and libraries (`*.a`) -> `IMAGE.elf`, the final ELF binary to be packed into image (ld)
-$(IMAGE).elf: $(LINKAGE) $(LDSCRIPTS) $(SRCS)
+$(IMAGE).elf: $(LINKAGE) $(LDSCRIPTS)
 	@echo \# Creating image [$(ARCH)]
 	@echo + LD "->" $(IMAGE_REL).elf
 ifneq ($(filter $(ARCH),native),)
@@ -153,6 +153,10 @@ image: image-dep
 archive: $(ARCHIVE)
 image-dep: $(IMAGE).elf
 .PHONY: image image-dep archive run
+
+### Force to rebuild a rule
+force:
+.PHONY: force
 
 ### Clean a single project (remove `build/`)
 clean:
