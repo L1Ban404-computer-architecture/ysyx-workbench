@@ -1,7 +1,11 @@
+import "DPI-C" function void halt(input int ret);
 module FinishBox (
-  input [31:0] instruction
+  input finish,
+  input [31:0] ret
 );
   always @* begin
-    if (instruction == 32'h00100073) $finish;
+    if (finish) begin
+      halt(ret);
+    end
   end
 endmodule

@@ -3,6 +3,14 @@ package core
 import chisel3._
 import chisel3.util._
 
+class FinishBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val finish = Input(Bool())
+    val ret    = Input(UInt(32.W))
+  })
+  addResource("FinishBox.v")
+}
+
 class WriteBack extends Module {
   val io      = IO(
     new Bundle {
@@ -17,6 +25,7 @@ class WriteBack extends Module {
       val pc         = Output(UInt(32.W)) // pc register
       val rsc1       = Output(UInt(32.W)) // value of source register 1
       val rsc2       = Output(UInt(32.W)) // value of source register 2
+      val finish     = Input(Bool())      // high when the instruction is ebreak
     }
   )
   // PC update logic
@@ -31,8 +40,8 @@ class WriteBack extends Module {
   // Registers initialization
   val regs = RegInit(VecInit(Seq.fill(32)(0.U(32.W))))
   // Registers read
-  io.rsc1 := Mux(io.rs1 === 0.U, 0.U, regs(io.rs1))
-  io.rsc2 := Mux(io.rs2 === 0.U, 0.U, regs(io.rs2))
+  io.rsc1          := Mux(io.rs1 === 0.U, 0.U, regs(io.rs1))
+  io.rsc2          := Mux(io.rs2 === 0.U, 0.U, regs(io.rs2))
   // Registers write
   when(io.reg_wen) {
     regs(io.rd) := MuxLookup(io.reg_sel, io.alu_result)(
@@ -42,4 +51,8 @@ class WriteBack extends Module {
       )
     )
   }
+  // Finish signal handling
+  val finBox = Module(new FinishBox)
+  finBox.io.finish := io.finish
+  finBox.io.ret    := regs(10) // a0 is x10
 }

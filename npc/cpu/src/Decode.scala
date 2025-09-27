@@ -90,13 +90,6 @@ class AluOpGen extends Module {
   )
 }
 
-class FinishBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val instruction = Input(UInt(32.W))
-  })
-  addResource("FinishBox.v")
-}
-
 class Decode extends Module {
   import Opcodes._
   import Funct3._
@@ -118,13 +111,14 @@ class Decode extends Module {
       val pc_sel      = Output(Bool())     // 0: pc+4, 1: branch target
       val byte_sel    = Output(UInt(2.W))  // 0: byte, 1: helf word, 2:word
       val sign_sel    = Output(Bool())     // 0: load unsigned, 1: load signed
+      val finish      = Output(Bool())     // high when the instruction is ebreak
     }
   )
   // opcode extraction
   val opcode = io.instruction(6, 0)
 
   // register read and write address
-  io.rs1 := io.instruction(19, 15)
+  io.rs1 := io.instruction(19, 15) // ebreak uses x10 as a dummy rs1
   io.rs2 := io.instruction(24, 20)
   io.rd  := io.instruction(11, 7)
 
@@ -191,18 +185,17 @@ class Decode extends Module {
     (opcode === OP_AUIPC) | // auipc
     (opcode === OP_JAL)     // jal
   // 0: byte, 1: helf word, 2:word
-  io.byte_sel              := MuxLookup(io.instruction(14, 12), "b00".U)(
+  io.byte_sel := MuxLookup(io.instruction(14, 12), "b00".U)(
     Seq(
       F3_LH_SH -> "b01".U, // SH/LH
       F3_LW_SW -> "b10".U  // SW/LW
     )
   )
-  io.sign_sel              := MuxLookup(io.instruction(14, 12), true.B)(
+  io.sign_sel := MuxLookup(io.instruction(14, 12), true.B)(
     Seq(
       F3_LBU -> false.B, // LBU
       F3_LHU -> false.B  // LHU
     )
   )
-  val finishBox = Module(new FinishBox)
-  finishBox.io.instruction := io.instruction
+  io.finish   := (io.instruction === "h00100073".U) // ebreak
 }
