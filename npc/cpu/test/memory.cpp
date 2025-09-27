@@ -1,11 +1,4 @@
-#include "Vtop.h"
 #include "main.h"
-#include <cassert>
-#include <cstdlib>
-#include <sys/wait.h>
-#include <unistd.h>
-
-extern Vtop *top;
 
 // 64KB memory
 #define ADDR_MAX 0x100000
