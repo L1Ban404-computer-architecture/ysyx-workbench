@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
   top->reset = 1;
-  top->clock = 0;
+  top->clock = 1;
   single_cycle();
   top->reset = 0;
   while (!Verilated::gotFinish() && cycle < MAX_CYCLES) {
