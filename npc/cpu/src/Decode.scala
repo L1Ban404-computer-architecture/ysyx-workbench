@@ -215,6 +215,7 @@ class Decode extends Module {
       OP_AUIPC  -> true.B  // auipc
     )
   )
+  io.wBackConBus.wdata   := DontCare // wdata from other module
 
   // Finish signal handling
   val finBox = Module(new FinishBox)

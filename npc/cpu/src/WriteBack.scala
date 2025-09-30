@@ -22,4 +22,6 @@ class WriteBack extends Module {
     )
   )
   io.wBackDataBus.wen := io.wBackConBus.wen
+  io.wBackDataBus.waddr   := io.wBackConBus.waddr
+  io.wBackDataBus.reg_sel := DontCare
 }
