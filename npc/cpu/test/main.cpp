@@ -18,10 +18,10 @@ static void update(int n = 1) {
     contextp->timeInc(5);
     tfp->dump(contextp->time());
     top->clock = 1;
-    cycle++;
     top->eval();
     contextp->timeInc(5);
     tfp->dump(contextp->time());
+    cycle++;
   }
 }
 
