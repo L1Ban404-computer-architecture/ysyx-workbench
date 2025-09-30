@@ -11,15 +11,18 @@ int cycle = 0;
 void init_memory(const char *file);
 void dump_memory(const char *file);
 
-static void single_cycle() {
-  top->clock = 0;
-  top->eval();
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-  top->clock = 1;
-  top->eval();
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
+static void update(int n = 1) {
+  for (int i = 0; i < n; i++) {
+    top->clock = 0;
+    top->eval();
+    contextp->timeInc(5);
+    tfp->dump(contextp->time());
+    top->clock = 1;
+    cycle++;
+    top->eval();
+    contextp->timeInc(5);
+    tfp->dump(contextp->time());
+  }
 }
 
 extern "C" void halt(int ret) {
@@ -49,12 +52,9 @@ int main(int argc, char **argv) {
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
   top->reset = 1;
-  single_cycle();
+  update();
   top->reset = 0;
-  while (cycle < MAX_CYCLES) {
-    single_cycle();
-    cycle++;
-  }
+  update(MAX_CYCLES);
   printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
   printf("Time out after executing %d cycles!\n", cycle);
   tfp->close();
