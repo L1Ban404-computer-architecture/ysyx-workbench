@@ -13,25 +13,39 @@ class Core extends Module {
   val writeback = Module(new WriteBack)
 
   // Connect Fetch and Decode
-  decode.io.instBus    := fetch.io.instBus
-  // Connect Fetch and Execute
-  fetch.io.pcConBus    := execute.io.pcConBus
+  decode.io.instruction := fetch.io.instruction
+  // Connect Fetch and Memory
+  fetch.io.data_addr1   := memory.io.inst
+  memory.io.addr_inst   := fetch.io.addr_inst
   // Connect Fetch and WriteBack
-  writeback.io.instBus := fetch.io.instBus
+  fetch.io.pc           := writeback.io.pc
 
   // Connect Decode and Execute
-  execute.io.aluConBus     := decode.io.aluConBus
+  execute.io.operand_a := decode.io.operand_a
+  execute.io.operand_b := decode.io.operand_b
+  execute.io.alu_op    := decode.io.alu_op
   // Connect Decode and Memory
-  memory.io.memConBus      := decode.io.memConBus
+  memory.io.wen        := decode.io.mem_wen
+  memory.io.byte_sel   := decode.io.byte_sel
+  memory.io.sign_sel   := decode.io.sign_sel
   // Connect Decode and WriteBack
-  writeback.io.wBackConBus := decode.io.wBackConBus
-  decode.io.wBackDataBus   := writeback.io.wBackDataBus
+  decode.io.pc         := writeback.io.pc
+  decode.io.rsc1       := writeback.io.rsc1
+  decode.io.rsc2       := writeback.io.rsc2
+  writeback.io.reg_wen := decode.io.reg_wen
+  writeback.io.reg_sel := decode.io.reg_sel
+  writeback.io.pc_sel  := decode.io.pc_sel
+  writeback.io.rs1     := decode.io.rs1
+  writeback.io.rs2     := decode.io.rs2
+  writeback.io.rd      := decode.io.rd
+  writeback.io.finish  := decode.io.finish
 
   // Connect Execute and Memory
-  memory.io.resultBus    := execute.io.resultBus
+  memory.io.addr          := execute.io.alu_result
   // Connect Execute and WriteBack
-  writeback.io.resultBus := execute.io.resultBus
+  writeback.io.alu_result := execute.io.alu_result
 
   // Connect Memory and WriteBack
-  writeback.io.memRead := memory.io.rdata
+  memory.io.wdata        := writeback.io.rsc2
+  writeback.io.mem_rdata := memory.io.rdata
 }
