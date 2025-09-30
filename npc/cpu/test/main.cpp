@@ -26,9 +26,7 @@ static void update(int n = 1) {
 }
 
 extern "C" void halt(int ret) {
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-  tfp->close();
+  haltflag = 1;
   ret_data = ret;
 }
 
@@ -62,5 +60,5 @@ int main(int argc, char **argv) {
   }
   tfp->close();
   dump_memory("./build/image_new.txt");
-  return -1;
+  return ret_data;
 }
