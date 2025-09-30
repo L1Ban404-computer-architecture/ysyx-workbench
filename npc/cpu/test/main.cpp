@@ -13,7 +13,7 @@ void init_memory(const char *file);
 void dump_memory(const char *file);
 
 static void update(int n = 1) {
-  for (; (cycle < n) & (!haltflag); cycle++) {
+  do {
     top->clock = 0;
     top->eval();
     contextp->timeInc(5);
@@ -22,7 +22,7 @@ static void update(int n = 1) {
     top->eval();
     contextp->timeInc(5);
     tfp->dump(contextp->time());
-  }
+  } while ((cycle++ < n) & (!haltflag));
 }
 
 extern "C" void halt(int ret) {
@@ -48,9 +48,7 @@ int main(int argc, char **argv) {
   top->reset = 0;
   cycle = 0;
   update(MAX_CYCLES);
-  top->clock = 0;
-  top->eval();
-  contextp->timeInc(5);
+  update();
   if (haltflag) {
     if (ret_data == 0)
       printf(ANSI_FMT("HIT GOOD TRAP: ", ANSI_FG_GREEN));
