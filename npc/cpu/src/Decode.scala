@@ -102,7 +102,7 @@ class RegsFile extends Module {
     new Bundle {
       val rs1   = Input(UInt(5.W))   // source register 1 address
       val rs2   = Input(UInt(5.W))   // source register 2 address
-      val rd    = Input(UInt(5.W))   // destination register address
+      val waddr = Input(UInt(5.W))   // destination register address
       val wData = Input(UInt(32.W))  // data to write back to register file
       val wen   = Input(Bool())      // write enable
       val rsc1  = Output(UInt(32.W)) // value of source register 1
@@ -117,7 +117,7 @@ class RegsFile extends Module {
   io.rsc2 := Mux(io.rs2 === 0.U, 0.U, regs(io.rs2))
   // Registers write
   when(io.wen) {
-    regs(io.rd) := io.wData
+    regs(io.waddr) := io.wData
   }
   io.a0   := regs(10) // a0 is x10
 }
@@ -143,7 +143,7 @@ class Decode extends Module {
   val regsFile = Module(new RegsFile)
   regsFile.io.rs1   := inst(19, 15)
   regsFile.io.rs2   := inst(24, 20)
-  regsFile.io.rd    := inst(11, 7)
+  regsFile.io.waddr := io.wBackDataBus.waddr
   regsFile.io.wData := io.wBackDataBus.wdata
   regsFile.io.wen   := io.wBackDataBus.wen
   io.aluConBus.src1 := regsFile.io.rsc1
@@ -195,6 +195,7 @@ class Decode extends Module {
   io.memConBus.wdata    := regsFile.io.rsc2
 
   // Write-back control signals
+  io.wBackConBus.waddr   := inst(11, 7)
   io.wBackConBus.reg_sel := MuxLookup(opcode, 0.U)(
     Seq(
       OP_LOAD  -> 1.U, // load
