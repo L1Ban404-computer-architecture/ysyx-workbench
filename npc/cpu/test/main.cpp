@@ -12,7 +12,7 @@ void init_memory(const char *file);
 void dump_memory(const char *file);
 
 static void update(int n = 1) {
-  for (int i = 0; i < n; i++) {
+  for (; cycle < n; cycle++) {
     top->clock = 0;
     top->eval();
     contextp->timeInc(5);
@@ -21,7 +21,6 @@ static void update(int n = 1) {
     top->eval();
     contextp->timeInc(5);
     tfp->dump(contextp->time());
-    cycle++;
   }
 }
 
