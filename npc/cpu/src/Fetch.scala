@@ -8,7 +8,7 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
     val pc   = Input(UInt(32.W))
     val inst = Output(UInt(32.W))
   })
-  addResource("InstReadBox.v")
+  addResource("MemReadBox.v")
 }
 
 class Fetch extends Module {
