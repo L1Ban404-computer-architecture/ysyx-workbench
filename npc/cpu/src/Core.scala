@@ -15,7 +15,7 @@ class Core extends Module {
   // Connect Fetch and Decode
   decode.io.instBus    := fetch.io.instBus
   // Connect Fetch and Execute
-  execute.io.pcConBus  := fetch.io.pcConBus
+  fetch.io.pcConBus    := execute.io.pcConBus
   // Connect Fetch and WriteBack
   writeback.io.instBus := fetch.io.instBus
 
