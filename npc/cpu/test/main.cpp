@@ -46,6 +46,7 @@ int main(int argc, char **argv) {
   top->reset = 1;
   update();
   top->reset = 0;
+  cycle = 0;
   update(MAX_CYCLES);
   if (haltflag) {
     if (ret_data == 0)
