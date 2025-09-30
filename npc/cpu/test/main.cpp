@@ -48,6 +48,9 @@ int main(int argc, char **argv) {
   top->reset = 0;
   cycle = 0;
   update(MAX_CYCLES);
+  top->clock = 0;
+  top->eval();
+  contextp->timeInc(5);
   if (haltflag) {
     if (ret_data == 0)
       printf(ANSI_FMT("HIT GOOD TRAP: ", ANSI_FG_GREEN));
