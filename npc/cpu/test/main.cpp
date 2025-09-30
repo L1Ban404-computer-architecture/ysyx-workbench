@@ -23,6 +23,8 @@ static void single_cycle() {
 }
 
 extern "C" void halt(int ret) {
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
   tfp->close();
   dump_memory("./build/image_new.txt");
   if (ret == 0)
