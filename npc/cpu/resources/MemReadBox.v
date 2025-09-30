@@ -2,12 +2,9 @@ import "DPI-C" function int mem_read(input int raddr);
 module MemReadBox (
   input  [ 1:0] byte_sel,
   input  [31:0] addr,
-  input  [31:0] addr_inst,
   output [31:0] rdata,
-  output [31:0] inst,
   input         sign_sel
 );
-  assign inst = mem_read(addr_inst);
   wire [31:0] data_w;
   wire [15:0] data_h;
   wire [ 7:0] data_b;
