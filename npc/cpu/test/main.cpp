@@ -12,11 +12,11 @@ void init_memory(const char *file);
 void dump_memory(const char *file);
 
 static void single_cycle() {
-  top->clock = 1;
+  top->clock = 0;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
-  top->clock = 0;
+  top->clock = 1;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
@@ -50,9 +50,8 @@ int main(int argc, char **argv) {
   dump_memory("./build/image_old.txt");
   top->reset = 1;
   single_cycle();
-  single_cycle();
   top->reset = 0;
-  while (cycle < 5) {
+  while (cycle < MAX_CYCLES) {
     single_cycle();
     cycle++;
   }
