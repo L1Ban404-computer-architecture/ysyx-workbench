@@ -145,17 +145,7 @@ class Decode extends Module {
   regsFile.io.rs2   := inst(24, 20)
   regsFile.io.rd    := inst(11, 7)
   regsFile.io.wData := io.wBackDataBus.wdata
-  regsFile.io.wen   := MuxLookup(opcode, false.B)(
-    Seq(
-      OP_OP     -> true.B, // R-type
-      OP_OP_IMM -> true.B, // I-type arithmetic
-      OP_LOAD   -> true.B, // load
-      OP_JALR   -> true.B, // jalr
-      OP_JAL    -> true.B, // jal
-      OP_LUI    -> true.B, // lui
-      OP_AUIPC  -> true.B  // auipc
-    )
-  )
+  regsFile.io.wen   := io.wBackDataBus.wen
   io.aluConBus.src1 := regsFile.io.rsc1
   io.aluConBus.src2 := regsFile.io.rsc2
   // immediate generation
@@ -213,7 +203,7 @@ class Decode extends Module {
       OP_AUIPC -> 3.U  // auipc
     )
   )
-  regsFile.io.wen        := MuxLookup(opcode, false.B)(
+  io.wBackConBus.wen     := MuxLookup(opcode, false.B)(
     Seq(
       OP_OP     -> true.B, // R-type
       OP_OP_IMM -> true.B, // I-type arithmetic

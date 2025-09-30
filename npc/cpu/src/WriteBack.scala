@@ -21,4 +21,5 @@ class WriteBack extends Module {
       3.U -> io.resultBus.auipcResult // from AUIPC result
     )
   )
+  io.wBackDataBus.wen := io.wBackConBus.wen
 }
