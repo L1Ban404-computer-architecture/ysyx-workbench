@@ -103,7 +103,7 @@ class RegBackBus extends Bundle {
   val wen     = Bool()     // write enable for register file
   val waddr   = UInt(32.W) // write address for register file
   val reg_sel = UInt(2.W)  // Write-back control signal
-  val wdata   = UInt(2.W)  // Write data for register file
+  val wdata   = UInt(32.W) // Write data for register file
 }
 
 class ResultBus extends Bundle {
