@@ -160,11 +160,13 @@ class Decode extends Module {
   aluOpGen.io.opcode       := opcode
   io.aluConBus.alu_op      := aluOpGen.io.alu_op
   // ALU operand selection
+  io.aluConBus.data1_sel   := (opcode === OP_LUI)   // lui
   io.aluConBus.data2_sel   := MuxLookup(opcode, false.B)(
     Seq(
       OP_OP_IMM -> true.B, // I-type arithmetic
       OP_LOAD   -> true.B, // load
-      OP_JALR   -> true.B  // jalr
+      OP_JALR   -> true.B, // jalr
+      OP_LUI    -> true.B  // lui
     )
   )
   // current PC

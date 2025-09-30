@@ -82,6 +82,7 @@ class InstBus extends Bundle {
 
 class AluConBus extends Bundle {
   val alu_op      = UInt(4.W)  // ALU operation code
+  val data1_sel   = Bool()     // 0: from register1, 1: from zero
   val data2_sel   = Bool()     // 0: from register2, 1: from immediate
   val auipc       = Bool()     // is auipc instruction
   val src1        = UInt(32.W) // source operand 1

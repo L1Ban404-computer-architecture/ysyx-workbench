@@ -12,7 +12,7 @@ class Execute extends Module {
       val resultBus = Output(new ResultBus) // Write-back data bus
     }
   )
-  val operand_a    = io.aluConBus.src1
+  val operand_a    = Mux(io.aluConBus.data1_sel, 0.U, io.aluConBus.src1)
   val operand_b    = Mux(io.aluConBus.data2_sel, io.aluConBus.imm, io.aluConBus.src2)
   // ALU operation
   val alu_result   = MuxLookup(io.aluConBus.alu_op, 0.U)(
