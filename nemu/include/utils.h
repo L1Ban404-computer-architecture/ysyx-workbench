@@ -70,10 +70,10 @@ uint64_t get_time();
 #define ring_log_write(...)                                                    \
   IFDEF(                                                                       \
       CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern char **ring_log;                                                \
+        extern char ring_log[32][256];                                         \
         extern int ring_log_now;                                               \
         extern bool log_enable();                                              \
-        if (log_enable()) {                                                    \
+        if (log_enable() && ring_log != NULL) {                                \
           snprintf(ring_log[ring_log_now], 255, __VA_ARGS__);                  \
           printf("!!!!!%s", ring_log[ring_log_now]);                           \
           ring_log_now = (ring_log_now + 1) % 32;                              \
