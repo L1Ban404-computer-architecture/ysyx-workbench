@@ -37,7 +37,7 @@ void ring_log_output() {
   if (ring_log_fp != NULL) {
     int i;
     for (i = 1; i <= 32; i++) {
-      fprintf(ring_log_fp, "%s\n", ring_log[(ring_log_now + i) % 32]);
+      fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % 32]);
     }
     fflush(ring_log_fp);
     if (ring_log_fp != stdout) {
