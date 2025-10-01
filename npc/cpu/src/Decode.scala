@@ -165,6 +165,7 @@ class Decode extends Module {
     Seq(
       OP_OP_IMM -> true.B, // I-type arithmetic
       OP_LOAD   -> true.B, // load
+      OP_STORE  -> true.B, // store
       OP_JALR   -> true.B, // jalr
       OP_LUI    -> true.B  // lui
     )
