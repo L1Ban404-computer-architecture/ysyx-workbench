@@ -125,7 +125,7 @@ else
 # $(1): library name
 define LIB_TEMPLATE =
 $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a:
-	@$$(BEAR) --append --output $$(AM_HOME)/build/compile_commands.json -- $$(MAKE) -s -C $$(AM_HOME)/$(1) archive
+	@$$(BEAR) --output $$(AM_HOME)/build/compile_commands.json -- $$(MAKE) -s -C $$(AM_HOME)/$(1) archive
 LINKAGE += $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
 .PHONY: $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
 endef
