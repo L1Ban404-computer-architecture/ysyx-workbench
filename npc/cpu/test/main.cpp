@@ -7,27 +7,30 @@ VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 int cycle = 0;
-bool haltflag = false;
-int ret_data = 0;
+
 void init_memory(const char *file);
 void dump_memory(const char *file);
 
-static void update(int n = 1) {
-  do {
-    top->clock = 0;
-    top->eval();
-    contextp->timeInc(5);
-    tfp->dump(contextp->time());
-    top->clock = 1;
-    top->eval();
-    contextp->timeInc(5);
-    tfp->dump(contextp->time());
-  } while ((++cycle < n) & (!haltflag));
+static void single_cycle() {
+  top->clock = 0;
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
+  top->clock = 1;
+  top->eval();
+  contextp->timeInc(5);
+  tfp->dump(contextp->time());
 }
 
 extern "C" void halt(int ret) {
-  haltflag = 1;
-  ret_data = ret;
+  tfp->close();
+  dump_memory("./build/image_new.txt");
+  if (ret == 0)
+    printf(ANSI_FMT("HIT GOOD TRAP: ", ANSI_FG_GREEN));
+  else
+    printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
+  printf("Halt after executing %d cycles!\n", cycle);
+  exit(ret);
 }
 
 int main(int argc, char **argv) {
@@ -44,23 +47,15 @@ int main(int argc, char **argv) {
   init_memory(argv[1]);
   dump_memory("./build/image_old.txt");
   top->reset = 1;
-  update();
+  single_cycle();
   top->reset = 0;
-  cycle = 0;
-  update(MAX_CYCLES);
-  update();
-  if (haltflag) {
-    if (ret_data == 0)
-      printf(ANSI_FMT("HIT GOOD TRAP: ", ANSI_FG_GREEN));
-    else
-      printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
-    printf("Halt after executing %d cycles!\n", cycle);
-  } else {
-    printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
-    printf("Time out after executing %d cycles!\n", cycle);
-    ret_data = -1;
+  while (cycle < MAX_CYCLES) {
+    single_cycle();
+    cycle++;
   }
+  printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
+  printf("Time out after executing %d cycles!\n", cycle);
   tfp->close();
   dump_memory("./build/image_new.txt");
-  return ret_data;
+  return -1;
 }
