@@ -2,6 +2,7 @@
 #include "main.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include <sys/wait.h>
 extern Vtop *top;
 extern VerilatedFstC *tfp;
 

@@ -67,3 +67,46 @@ object AluOp {
   val ALU_SLT  = "b1000".U
   val ALU_SLTU = "b1001".U
 }
+
+class PcConBus extends Bundle {
+  val pc_sel    = UInt(2.W)  // pc selection for branch/jump
+  val pc_offset = UInt(32.W) // target pc from pc + offset
+  val pc_alu    = UInt(32.W) // target pc from jalr
+}
+
+class InstBus extends Bundle {
+  val inst     = UInt(32.W) // instruction
+  val pc       = UInt(32.W) // current PC
+  val pc_plus4 = UInt(32.W) // current PC + 4
+}
+
+class AluConBus extends Bundle {
+  val alu_op      = UInt(4.W)  // ALU operation code
+  val data1_sel   = Bool()     // 0: from register1, 1: from zero
+  val data2_sel   = Bool()     // 0: from register2, 1: from immediate
+  val auipc       = Bool()     // is auipc instruction
+  val src1        = UInt(32.W) // source operand 1
+  val src2        = UInt(32.W) // source operand 2
+  val imm         = UInt(32.W) // immediate value
+  val pc          = UInt(32.W) // current PC
+  val jump_branch = UInt(2.W)  // is jump instruction
+}
+
+class MemConBus extends Bundle {
+  val mem_wen  = Bool()     // memory write enable
+  val wdata    = UInt(32.W) // data to write to memory
+  val byte_sel = UInt(2.W)  // byte selection for load/store
+  val sign_sel = Bool()     // sign extension for load
+}
+
+class RegBackBus extends Bundle {
+  val wen     = Bool()     // write enable for register file
+  val waddr   = UInt(32.W) // write address for register file
+  val reg_sel = UInt(2.W)  // Write-back control signal
+  val wdata   = UInt(32.W) // Write data for register file
+}
+
+class ResultBus extends Bundle {
+  val auipcResult = UInt(32.W) // AUIPC result
+  val aluResult   = UInt(32.W) // write enable for register file
+}
