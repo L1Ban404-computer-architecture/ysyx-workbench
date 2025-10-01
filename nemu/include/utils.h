@@ -75,7 +75,6 @@ uint64_t get_time();
         extern bool log_enable();                                              \
         if (log_enable() && ring_log != NULL) {                                \
           snprintf(ring_log[ring_log_now], 255, __VA_ARGS__);                  \
-          printf("!!!!!%s", ring_log[ring_log_now]);                           \
           ring_log_now = (ring_log_now + 1) % 32;                              \
         }                                                                      \
       } while (0))
