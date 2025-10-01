@@ -57,8 +57,13 @@ void init_log(const char *log_file) {
   Log("Log is written to %s", log_file ? log_file : "stdout");
   // ring log file is "ring_"+log_file
   char ring_log_file[256];
-  if (log_file != NULL) {
-    snprintf(ring_log_file, 256, "ring_%s", log_file);
+  char *dot = strrchr(log_file, '.');
+  if (dot != NULL) {
+    int prefix_len = dot - log_file;
+    strncpy(ring_log_file, log_file, prefix_len);
+    ring_log_file[prefix_len] = '\0';
+    strcat(ring_log_file, "_ring");
+    strcat(ring_log_file, dot);
     init_ring_log_file(ring_log_file);
   } else {
     init_ring_log_file(NULL);
