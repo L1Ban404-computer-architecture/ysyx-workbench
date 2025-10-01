@@ -1,17 +1,17 @@
 /***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
+ * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
+ *
+ * NEMU is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan
+ *PSL v2. You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
+ *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+ *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *
+ * See the Mulan PSL v2 for more details.
+ ***************************************************************************************/
 
 #include <common.h>
 
@@ -19,6 +19,33 @@ extern uint64_t g_nr_guest_inst;
 
 #ifndef CONFIG_TARGET_AM
 FILE *log_fp = NULL;
+FILE *ring_log_fp = NULL;
+char ring_log[32][256];
+int ring_log_now = 0;
+
+void init_ring_log_file(const char *ring_log_file) {
+  ring_log_fp = stdout;
+  if (ring_log_file != NULL) {
+    FILE *fp = fopen(ring_log_file, "w");
+    Assert(fp, "Can not open '%s'", ring_log_file);
+    ring_log_fp = fp;
+  }
+  Log("Ring log is written to %s", ring_log_file ? ring_log_file : "stdout");
+}
+
+void ring_log_output() {
+  if (ring_log_fp != NULL) {
+    int i;
+    for (i = 1; i <= 32; i++) {
+      fprintf(ring_log_fp, "%s\n", ring_log[(ring_log_now + i) % 32]);
+    }
+    fflush(ring_log_fp);
+    if (ring_log_fp != stdout) {
+      fclose(ring_log_fp);
+      ring_log_fp = NULL;
+    }
+  }
+}
 
 void init_log(const char *log_file) {
   log_fp = stdout;
@@ -28,10 +55,20 @@ void init_log(const char *log_file) {
     log_fp = fp;
   }
   Log("Log is written to %s", log_file ? log_file : "stdout");
+  // ring log file is "ring_"+log_file
+  char ring_log_file[256];
+  if (log_file != NULL) {
+    snprintf(ring_log_file, 256, "ring_%s", log_file);
+    init_ring_log_file(ring_log_file);
+  } else {
+    init_ring_log_file(NULL);
+  }
 }
 
 bool log_enable() {
-  return MUXDEF(CONFIG_TRACE, (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-         (g_nr_guest_inst <= CONFIG_TRACE_END), false);
+  return MUXDEF(CONFIG_TRACE,
+                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
+                    (g_nr_guest_inst <= CONFIG_TRACE_END),
+                false);
 }
 #endif
