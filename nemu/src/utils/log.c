@@ -94,5 +94,5 @@ bool log_enable() {
                 false);
 }
 
-bool mem_log_enable() { return MUXDEF(CONFIG_MEM_TRACE, true, false); }
+bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
 #endif
