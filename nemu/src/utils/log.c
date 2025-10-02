@@ -14,23 +14,63 @@
  ***************************************************************************************/
 
 #include <common.h>
+#include <stdio.h>
 
 extern uint64_t g_nr_guest_inst;
 
 #ifndef CONFIG_TARGET_AM
 FILE *log_fp = NULL;
+FILE *mem_log_fp = NULL;
 FILE *ring_log_fp = NULL;
 char ring_log[32][256];
 int ring_log_now = 0;
 
-void init_ring_log_file(const char *ring_log_file) {
-  ring_log_fp = stdout;
-  if (ring_log_file != NULL) {
-    FILE *fp = fopen(ring_log_file, "w");
-    Assert(fp, "Can not open '%s'", ring_log_file);
-    ring_log_fp = fp;
+void init_log(const char *log_file) {
+  log_fp = stdout;
+  if (log_file != NULL) {
+    FILE *fp = fopen(log_file, "w");
+    Assert(fp, "Can not open '%s'", log_file);
+    log_fp = fp;
   }
-  Log("Ring log is written to %s", ring_log_file ? ring_log_file : "stdout");
+  Log("Log is written to %s", log_file ? log_file : "stdout");
+}
+
+void init_ring_log_file(const char *log_file) {
+  ring_log_fp = stdout;
+  char ring_log_file[256];
+  if (log_file != NULL) {
+    char *dot = strrchr(log_file, '.');
+    if (dot != NULL) {
+      int prefix_len = dot - log_file;
+      strncpy(ring_log_file, log_file, prefix_len);
+      ring_log_file[prefix_len] = '\0';
+      strcat(ring_log_file, "-ring");
+      strcat(ring_log_file, dot);
+      FILE *fp = fopen(ring_log_file, "w");
+      Assert(fp, "Can not open '%s'", ring_log_file);
+      ring_log_fp = fp;
+    }
+  }
+  Log("Ring log is written to %s", log_file ? ring_log_file : "stdout");
+}
+
+void init_mem_log_file(const char *log_file) {
+  mem_log_fp = stdout;
+  char mem_log_file[256];
+  if (log_file != NULL) {
+    char *dot = strrchr(log_file, '.');
+    if (dot != NULL) {
+      int prefix_len = dot - log_file;
+      strncpy(mem_log_file, log_file, prefix_len);
+      mem_log_file[prefix_len] = '\0';
+      strcat(mem_log_file, "-mem");
+      strcat(mem_log_file, dot);
+      FILE *fp = fopen(mem_log_file, "w");
+      Assert(fp, "Can not open '%s'", mem_log_file);
+      mem_log_fp = fp;
+    }
+  }
+  Log("Memory log is written to %s", log_file ? mem_log_file : "stdout");
 }
 
 void ring_log_output() {
@@ -47,33 +87,12 @@ void ring_log_output() {
   }
 }
 
-void init_log(const char *log_file) {
-  log_fp = stdout;
-  if (log_file != NULL) {
-    FILE *fp = fopen(log_file, "w");
-    Assert(fp, "Can not open '%s'", log_file);
-    log_fp = fp;
-  }
-  Log("Log is written to %s", log_file ? log_file : "stdout");
-  // ring log file is "ring_"+log_file
-  char ring_log_file[256];
-  char *dot = strrchr(log_file, '.');
-  if (dot != NULL) {
-    int prefix_len = dot - log_file;
-    strncpy(ring_log_file, log_file, prefix_len);
-    ring_log_file[prefix_len] = '\0';
-    strcat(ring_log_file, "_ring");
-    strcat(ring_log_file, dot);
-    init_ring_log_file(ring_log_file);
-  } else {
-    init_ring_log_file(NULL);
-  }
-}
-
 bool log_enable() {
   return MUXDEF(CONFIG_TRACE,
                 (g_nr_guest_inst >= CONFIG_TRACE_START) &&
                     (g_nr_guest_inst <= CONFIG_TRACE_END),
                 false);
 }
+
+bool mem_log_enable() { return MUXDEF(CONFIG_MEM_TRACE, true, false); }
 #endif
