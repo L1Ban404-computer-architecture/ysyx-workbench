@@ -61,11 +61,11 @@ word_t paddr_read(paddr_t addr, int len) {
     Memlog("READ PMEM:  pc = %d, addr = " FMT_PADDR ", len = %d, data = %d",
            cpu.pc, addr, len, ret);
     return ret;
-  } else
-    IFDEF(CONFIG_DEVICE, ret = mmio_read(addr, len); Memlog(
-              "READ MMIO:  pc = %d, addr = " FMT_PADDR ", len = %d, data = %d",
-              cpu.pc, addr, len, ret);
-          return ret;);
+  }
+  IFDEF(CONFIG_DEVICE, ret = mmio_read(addr, len);
+        Memlog("READ MMIO:  pc = %d, addr = " FMT_PADDR ", len = %d, data = %d",
+               cpu.pc, addr, len, ret);
+        return ret;);
   out_of_bound(addr);
   return ret;
 }
