@@ -55,33 +55,19 @@ void init_mem() {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-  word_t ret = 0;
   if (likely(in_pmem(addr))) {
-    ret = pmem_read(addr, len);
-    Memlog_write("READ PMEM:  pc = %d, addr = " FMT_PADDR
-                 ", len = %d, data = %d\n",
-                 cpu.pc, addr, len, ret);
-    return ret;
+    return pmem_read(addr, len);
   }
-  IFDEF(CONFIG_DEVICE, ret = mmio_read(addr, len); Memlog_write(
-            "READ MMIO:  pc = %d, addr = " FMT_PADDR ", len = %d, data = %d\n",
-            cpu.pc, addr, len, ret);
-        return ret;);
+  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
-  return ret;
+  return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) {
     pmem_write(addr, len, data);
-    Memlog_write("WRITE PMEM: pc = %d, addr = " FMT_PADDR
-                 ", len = %d, data = %d\n",
-                 cpu.pc, addr, len, data);
     return;
   }
-  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); Memlog_write(
-            "WRITE MMIO: pc = %d, addr = " FMT_PADDR ", len = %d, data = %d\n",
-            cpu.pc, addr, len, data);
-        return);
+  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
 }
