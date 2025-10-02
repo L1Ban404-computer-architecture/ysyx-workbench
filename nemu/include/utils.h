@@ -88,6 +88,7 @@ uint64_t get_time();
           snprintf(ring_log[ring_log_now], 255, __VA_ARGS__);                  \
           ring_log_now = (ring_log_now + 1) % 32;                              \
         }                                                                      \
+        printf(__VA_ARGS__);                                                   \
       } while (0))
 
 #define _Log(...)                                                              \
