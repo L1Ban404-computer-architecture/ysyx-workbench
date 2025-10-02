@@ -67,6 +67,17 @@ uint64_t get_time();
         }                                                                      \
       } while (0))
 
+#define Memlog_write(...)                                                      \
+  IFDEF(                                                                       \
+      CONFIG_TARGET_NATIVE_ELF, do {                                           \
+        extern FILE *mem_log_fp;                                               \
+        extern bool mem_log_enable();                                          \
+        if (mem_log_enable() && mem_log_fp != NULL) {                          \
+          fprintf(mem_log_fp, __VA_ARGS__);                                    \
+          fflush(mem_log_fp);                                                  \
+        }                                                                      \
+      } while (0))
+
 #define ring_log_write(...)                                                    \
   IFDEF(                                                                       \
       CONFIG_TARGET_NATIVE_ELF, do {                                           \
