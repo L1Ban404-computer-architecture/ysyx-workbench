@@ -20,7 +20,7 @@ word_t vaddr_ifetch(vaddr_t addr, int len) { return paddr_read(addr, len); }
 
 word_t vaddr_read(vaddr_t addr, int len) {
   word_t ret = paddr_read(addr, len);
-  Memlog_write("READ PMEM:  pc = " FMT_WORD ", addr = " FMT_PADDR
+  Memlog_write("READ  PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
                ", len = %d, data = %d\n",
                cpu.pc, addr, len, ret);
   return ret;
