@@ -14,6 +14,8 @@
  ***************************************************************************************/
 
 #include <common.h>
+#include <cpu/decode.h>
+#include <log.h>
 #include <stdio.h>
 
 extern uint64_t g_nr_guest_inst;
@@ -22,8 +24,11 @@ extern uint64_t g_nr_guest_inst;
 FILE *log_fp = NULL;
 FILE *mem_log_fp = NULL;
 FILE *ring_log_fp = NULL;
+FILE *fun_log_fp = NULL;
 char ring_log[32][256];
 int ring_log_now = 0;
+fun_list *funs = NULL;
+char fun_mes[512];
 
 void init_log(const char *log_file) {
   log_fp = stdout;
@@ -73,6 +78,28 @@ void init_mem_log_file(const char *log_file) {
   Log("Memory log is written to %s", log_file ? mem_log_file : "stdout");
 }
 
+void init_fun_log_file(const char *log_file, const char *elf_file) {
+#ifdef CONFIG_FTRACE
+  fun_log_fp = stdout;
+  char fun_log_file[256];
+  if (log_file != NULL) {
+    char *dot = strrchr(log_file, '.');
+    if (dot != NULL) {
+      int prefix_len = dot - log_file;
+      strncpy(fun_log_file, log_file, prefix_len);
+      fun_log_file[prefix_len] = '\0';
+      strcat(fun_log_file, "-mem");
+      strcat(fun_log_file, dot);
+      FILE *fp = fopen(fun_log_file, "w");
+      Assert(fp, "Can not open '%s'", fun_log_file);
+      fun_log_fp = fp;
+    }
+  }
+  funs = elf_decode(elf_file);
+  Log("Memory log is written to %s", log_file ? fun_log_file : "stdout");
+#endif
+}
+
 void ring_log_output() {
   if (ring_log_fp != NULL) {
     int i;
@@ -87,12 +114,27 @@ void ring_log_output() {
   }
 }
 
+void get_fun_mes(Decode *s, bool type) {
+  static int call_cnt = 0;
+  fun_list *cur = funs;
+  while (cur) {
+    if (s->dnpc == cur->pc)
+      break;
+    cur = cur->next;
+  }
+  snprintf(fun_mes, sizeof(fun_mes), "0x%08X:%*s%s[%s@0x%08X]\n", cpu.pc,
+           call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, cur->pc);
+  return;
+}
+
 bool log_enable() {
   return MUXDEF(CONFIG_TRACE,
                 (g_nr_guest_inst >= CONFIG_TRACE_START) &&
                     (g_nr_guest_inst <= CONFIG_TRACE_END),
                 false);
 }
+
+bool fun_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
 
 bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
 #endif

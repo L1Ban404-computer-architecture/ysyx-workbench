@@ -20,6 +20,7 @@ void init_rand();
 void init_log(const char *log_file);
 void init_ring_log_file(const char *log_file);
 void init_mem_log_file(const char *log_file);
+void init_fun_log_file(const char *log_file, const char *elf_file);
 void init_mem();
 void init_difftest(char *ref_so_file, long img_size, int port);
 void init_device();
@@ -45,6 +46,7 @@ static void welcome() {
 void sdb_set_batch_mode();
 
 static char *log_file = NULL;
+static char *elf_file = NULL;
 static char *diff_so_file = NULL;
 static char *img_file = NULL;
 static int difftest_port = 1234;
@@ -78,6 +80,7 @@ static int parse_args(int argc, char *argv[]) {
       {"diff", required_argument, NULL, 'd'},
       {"port", required_argument, NULL, 'p'},
       {"help", no_argument, NULL, 'h'},
+      {"elf", required_argument, NULL, 'e'},
       {0, 0, NULL, 0},
   };
   int o;
@@ -95,6 +98,9 @@ static int parse_args(int argc, char *argv[]) {
     case 'd':
       diff_so_file = optarg;
       break;
+    case 'e':
+      elf_file = optarg;
+      break;
     case 1:
       img_file = optarg;
       return 0;
@@ -104,6 +110,7 @@ static int parse_args(int argc, char *argv[]) {
       printf("\t-l,--log=FILE           output log to FILE\n");
       printf("\t-d,--diff=REF_SO        run DiffTest with reference REF_SO\n");
       printf("\t-p,--port=PORT          run DiffTest with port PORT\n");
+      printf("\t-e,--elf=FILE           ftrace base on FILE\n");
       printf("\n");
       exit(0);
     }
@@ -123,6 +130,7 @@ void init_monitor(int argc, char *argv[]) {
   init_log(log_file);
   init_ring_log_file(log_file);
   init_mem_log_file(log_file);
+  init_fun_log_file(log_file, elf_file);
 
   /* Initialize memory. */
   init_mem();
