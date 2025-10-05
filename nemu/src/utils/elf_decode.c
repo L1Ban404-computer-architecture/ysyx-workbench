@@ -33,7 +33,8 @@ static Elf_Word shdr_init() {
   shdr = malloc(ehdr->e_shentsize * shnum);
   assert(shdr);
   fseek(elf_fp, ehdr->e_shoff, SEEK_SET);
-  assert(fread(shdr, ehdr->e_shentsize, shnum, elf_fp) == sizeof(shdr));
+  assert(fread(shdr, ehdr->e_shentsize, shnum, elf_fp) ==
+         ehdr->e_shentsize * shnum);
   return shnum;
 }
 /* Shdr entry initialization */
@@ -41,7 +42,7 @@ static void *shdr_entry_init(Elf_Shdr *entry) {
   void *section = malloc(entry->sh_size);
   assert(section);
   fseek(elf_fp, entry->sh_offset, SEEK_SET);
-  assert(fread(section, 1, entry->sh_size, elf_fp) == sizeof(section));
+  assert(fread(section, 1, entry->sh_size, elf_fp) == entry->sh_size);
   return section;
 }
 /* Shdr entry with type initialization */
