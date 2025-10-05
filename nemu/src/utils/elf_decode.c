@@ -33,8 +33,7 @@ static Elf_Word shdr_init() {
   shdr = malloc(ehdr->e_shentsize * shnum);
   assert(shdr);
   fseek(elf_fp, ehdr->e_shoff, SEEK_SET);
-  assert(fread(shdr, ehdr->e_shentsize, shnum, elf_fp) ==
-         ehdr->e_shentsize * shnum);
+  assert(fread(shdr, ehdr->e_shentsize, shnum, elf_fp));
   return shnum;
 }
 /* Shdr entry initialization */
