@@ -123,9 +123,12 @@ void get_fun_mes(Decode *s, bool type) {
     cur = cur->next;
   }
   assert(cur);
+  if (!type)
+    call_cnt--;
   snprintf(fun_mes, sizeof(fun_mes), "0x%08X:%*s%s[%s@0x%08X]\n", cpu.pc,
            call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, cur->pc);
-  call_cnt += type ? 1 : -1;
+  if (type)
+    call_cnt++;
   assert(call_cnt >= 0);
   return;
 }
