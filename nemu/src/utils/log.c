@@ -115,8 +115,6 @@ void ring_log_output() {
 }
 
 void get_fun_mes(Decode *s, bool type) {
-  if (type)
-    return;
   static int call_cnt = 0;
   fun_list *cur = funs;
   while (cur) {
@@ -127,6 +125,7 @@ void get_fun_mes(Decode *s, bool type) {
   snprintf(fun_mes, sizeof(fun_mes), "0x%08X:%*s%s[%s@0x%08X]\n", cpu.pc,
            call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, cur->pc);
   call_cnt += type ? 1 : -1;
+  assert(call_cnt >= 0);
   return;
 }
 
