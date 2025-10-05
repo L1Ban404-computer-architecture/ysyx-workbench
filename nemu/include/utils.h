@@ -90,6 +90,19 @@ uint64_t get_time();
         }                                                                      \
       } while (0))
 
+#define fun_log_write(dnpc, type)                                              \
+  IFDEF(                                                                       \
+      CONFIG_TARGET_NATIVE_ELF, do {                                           \
+        extern FILE *fun_log_fp;                                               \
+        extern char fun_mes[256];                                              \
+        extern bool fun_log_enable();                                          \
+        if (fun_log_enable() && fun_log_fp != NULL) {                          \
+          get_fun_mes((dnpc), (type));                                         \
+          fprintf(fun_log_fp, "%s", fun_mes);                                  \
+          fflush(fun_log_fp);                                                  \
+        }                                                                      \
+      } while (0))
+
 #define _Log(...)                                                              \
   do {                                                                         \
     printf(__VA_ARGS__);                                                       \
