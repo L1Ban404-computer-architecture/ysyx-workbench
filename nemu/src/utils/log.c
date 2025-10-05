@@ -126,7 +126,7 @@ void get_fun_mes(Decode *s, bool type) {
   if (!type)
     call_cnt--;
   snprintf(fun_mes, sizeof(fun_mes), "0x%08X:%*s%s[%s@0x%08X]\n", cpu.pc,
-           call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, cur->pc);
+           call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, s->dnpc);
   if (type)
     call_cnt++;
   assert(call_cnt >= 0);
