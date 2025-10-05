@@ -118,7 +118,7 @@ void get_fun_mes(Decode *s, bool type) {
   static int call_cnt = 0;
   fun_list *cur = funs;
   while (cur) {
-    if (s->dnpc == cur->pc)
+    if ((s->dnpc >= cur->pc) && (s->dnpc < cur->pc + cur->size))
       break;
     cur = cur->next;
   }
