@@ -115,8 +115,6 @@ void ring_log_output() {
 }
 
 void get_fun_mes(Decode *s, bool type) {
-  if (type)
-    return;
   static int call_cnt = 0;
   fun_list *cur = funs;
   while (cur) {
