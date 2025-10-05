@@ -88,7 +88,7 @@ void init_fun_log_file(const char *log_file, const char *elf_file) {
       int prefix_len = dot - log_file;
       strncpy(fun_log_file, log_file, prefix_len);
       fun_log_file[prefix_len] = '\0';
-      strcat(fun_log_file, "-mem");
+      strcat(fun_log_file, "-fun");
       strcat(fun_log_file, dot);
       FILE *fp = fopen(fun_log_file, "w");
       Assert(fp, "Can not open '%s'", fun_log_file);
