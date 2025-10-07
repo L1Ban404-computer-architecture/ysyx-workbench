@@ -1,0 +1,6 @@
+[submodule "am-kernels/tests/riscv-arch-test-am"]
+	path = am-kernels/tests/riscv-arch-test-am
+	url = https://github.com/NJU-ProjectN/riscv-arch-test-am.git
+[submodule "am-kernels/tests/riscv-tests-am"]
+	path = am-kernels/tests/riscv-tests-am
+	url = https://github.com/NJU-ProjectN/riscv-tests-am.git
