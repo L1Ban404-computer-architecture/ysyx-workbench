@@ -71,7 +71,6 @@ AR        = $(CROSS_COMPILE)ar
 OBJDUMP   = $(CROSS_COMPILE)objdump
 OBJCOPY   = $(CROSS_COMPILE)objcopy
 READELF   = $(CROSS_COMPILE)readelf
-BEAR      = bear
 
 ### Compilation flags
 INC_PATH += $(WORK_DIR)/include $(addsuffix /include/, $(addprefix $(AM_HOME)/, $(LIBS)))
@@ -125,7 +124,7 @@ else
 # $(1): library name
 define LIB_TEMPLATE =
 $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a:
-	@$$(BEAR) --output $$(AM_HOME)/build/compile_commands.json -- $$(MAKE) -s -C $$(AM_HOME)/$(1) archive
+	@$$(MAKE) -s -C $$(AM_HOME)/$(1) archive
 LINKAGE += $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
 .PHONY: $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
 endef
