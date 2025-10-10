@@ -173,7 +173,7 @@ void test_string() {
   test_memset();
   test_strcpy();
   test_memcmp();
-  halt(0);
   test_strlen();
+  halt(0);
   test_sprintf();
 }
