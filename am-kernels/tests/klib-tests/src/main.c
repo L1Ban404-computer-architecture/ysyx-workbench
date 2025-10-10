@@ -7,8 +7,9 @@ static const char *tests[256] = {
 };
 
 int main(const char *args) {
+  // printf("ARGS:%s\n", args);
   switch (args[0]) {
-    CASE('s', string_test);
+    CASE('s', test_string);
   case 'h':
   default:
     printf("Usage: make run mainargs=*\n");
