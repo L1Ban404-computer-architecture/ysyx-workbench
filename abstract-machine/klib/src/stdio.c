@@ -65,7 +65,7 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
       char buf[12];
       int len = 0;
       // 用 long 保存，防止溢出
-      long val = num;
+      long long val = num;
       // 处理负号
       if (val < 0) {
         if (idx + 1 < n)
