@@ -175,5 +175,5 @@ void test_string() {
   test_memcmp();
   test_strlen();
   test_sprintf();
-  halt(0);
+  // halt(0);
 }
