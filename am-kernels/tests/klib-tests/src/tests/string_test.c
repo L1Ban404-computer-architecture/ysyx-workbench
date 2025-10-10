@@ -171,8 +171,8 @@ void test_sprintf() {
 void test_string() {
 
   test_memset();
-  halt(0);
   test_strcpy();
+  halt(0);
   test_memcmp();
   test_strlen();
   test_sprintf();
