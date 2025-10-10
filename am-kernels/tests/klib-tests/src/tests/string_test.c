@@ -157,7 +157,7 @@ void test_sprintf() {
   for (int i = 0; i < 16; i++)
     generate_random_string(data_str[i], pseudo_rand() % 100);
 
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 4; i++) {
     printf("%d %x %c %s\n", data_int[i], data_int[i], data_char[i],
            data_str[i]);
     char myrst[200];
