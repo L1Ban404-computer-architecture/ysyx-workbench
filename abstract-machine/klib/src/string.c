@@ -14,8 +14,9 @@ size_t strlen(const char *s) {
 size_t strnlen(const char *s, size_t maxlen) {
   size_t len = 0;
   for (; *(s + len); len++)
-    ;
-  return len < maxlen ? len : maxlen;
+    if (len == maxlen)
+      return maxlen;
+  return len;
 }
 
 char *stpcpy(char *dst, const char *src) {
