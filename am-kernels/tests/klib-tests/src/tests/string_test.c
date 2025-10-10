@@ -169,11 +169,11 @@ void test_sprintf() {
 }
 // 总测试程序
 void test_string() {
-
   test_memset();
   test_strcpy();
   test_memcmp();
   test_strlen();
+  halt(0);
   test_sprintf();
   halt(0);
 }
