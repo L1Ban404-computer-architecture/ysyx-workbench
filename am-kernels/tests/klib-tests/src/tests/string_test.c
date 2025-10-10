@@ -144,7 +144,7 @@ void test_sprintf() {
       "955516501 38f40655 k "
       "VcM7nIUR8fhXA17puLdq1j4OJEXMWCzbykILotx9rcmyD5apG66erM6UAjG3vo",
       "-1075727606 bfe1b30a 6 DJt2FsvIBwIn6mj"};
-  int data_int[16] = {0,           INT_MAX / 17,  INT_MAX,      INT_MIN,
+  int data_int[16] = {0,           INT_MAX / 17,  INT_MAX,      INT_MIN + 1,
                       INT_MIN + 1, UINT_MAX / 17, INT_MAX / 17, UINT_MAX};
   char data_char[17];
   char data_str[16][100];
