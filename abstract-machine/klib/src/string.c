@@ -6,13 +6,15 @@
 
 size_t strlen(const char *s) {
   size_t len = 0;
-  for (; *(s + len); len++);
+  for (; *(s + len); len++)
+    ;
   return len;
 }
 
 size_t strnlen(const char *s, size_t maxlen) {
   size_t len = 0;
-  for (; *(s + len); len++);
+  for (; *(s + len); len++)
+    ;
   return len < maxlen ? len : maxlen;
 }
 
@@ -59,7 +61,8 @@ int strncmp(const char *s1, const char *s2, size_t n) {
     s2++;
     i++;
   }
-  if (i == n) return 0;
+  if (i == n)
+    return 0;
   return *(unsigned char *)s1 - *(unsigned char *)s2;
 }
 
@@ -73,7 +76,8 @@ void *memset(void *s, int c, size_t n) {
 void *memmove(void *dst, const void *src, size_t n) {
   unsigned char *d = (unsigned char *)dst;
   const unsigned char *s = (const unsigned char *)src;
-  if (d == s || n == 0) return dst;
+  if (d == s || n == 0)
+    return dst;
   if (d < s) {
     for (size_t i = 0; i < n; i++) {
       d[i] = s[i];
@@ -109,7 +113,8 @@ int memcmp(const void *s1, const void *s2, size_t n) {
     c2++;
     i++;
   }
-  if (i == n) return 0;
+  if (i == n)
+    return 0;
   return *(unsigned char *)c1 - *(unsigned char *)c2;
 }
 
