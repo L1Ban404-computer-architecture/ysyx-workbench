@@ -13,8 +13,8 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "cpu/decode.h"
 #include "sdb.h"
-
 typedef struct watchpoint {
   int NO;
   struct watchpoint *next;
@@ -64,7 +64,8 @@ bool new_wp(char *expr) {
   }
 
   WP *wp = head;
-  while (wp->next) wp = wp->next;
+  while (wp->next)
+    wp = wp->next;
   wp->next = free_;
   free_ = free_->next;
   wp = wp->next;
@@ -105,17 +106,17 @@ bool free_wp(int NO) {
   return false;
 }
 
-void difftest_wp(char *log, bool diff) {
+void difftest_wp(Decode *_this) {
   WP *wp = head;
   bool success;
   while (wp != NULL) {
     uint32_t result0 = result[wp->NO];
     result[wp->NO] = expr(wp->expr, &success);
-    if (diff && result0 != result[wp->NO]) {
+    if (_this && result0 != result[wp->NO]) {
       nemu_state.state = NEMU_STOP;
       printf("Pauses due to triggering the watchpoint\n");
       printf("%s : %u->%u\n", wp->expr, result0, result[wp->NO]);
-      puts(log);
+      IFDEF(CONFIG_ITRACE, puts(_this->logbuf));
     }
     wp = wp->next;
   }
@@ -123,7 +124,7 @@ void difftest_wp(char *log, bool diff) {
 }
 
 void watchpoint_display() {
-  difftest_wp(NULL, false);
+  difftest_wp(NULL);
   printf("%-*s%-*s%s\n", 5, "NO", 10, "Value", "expr");
   WP *wp = head;
   while (wp) {

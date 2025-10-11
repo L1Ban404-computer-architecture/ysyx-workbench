@@ -37,7 +37,7 @@ static inline void difftest_attach() {}
 
 #define CONFIG_WATCHPOINT 1
 #ifdef CONFIG_WATCHPOINT
-void difftest_wp(char *log, bool diff);
+
 #endif
 
 extern void (*ref_difftest_memcpy)(paddr_t addr, void *buf, size_t n,
