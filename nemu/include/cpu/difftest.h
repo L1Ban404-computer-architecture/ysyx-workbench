@@ -37,18 +37,20 @@ static inline void difftest_attach() {}
 
 #define CONFIG_WATCHPOINT 1
 #ifdef CONFIG_WATCHPOINT
-void difftest_wp(char *log, bool diff);
+
 #endif
 
-extern void (*ref_difftest_memcpy)(paddr_t addr, void *buf, size_t n, bool direction);
+extern void (*ref_difftest_memcpy)(paddr_t addr, void *buf, size_t n,
+                                   bool direction);
 extern void (*ref_difftest_regcpy)(void *dut, bool direction);
 extern void (*ref_difftest_exec)(uint64_t n);
 extern void (*ref_difftest_raise_intr)(uint64_t NO);
 
-static inline bool difftest_check_reg(const char *name, vaddr_t pc, word_t ref, word_t dut) {
+static inline bool difftest_check_reg(const char *name, vaddr_t pc, word_t ref,
+                                      word_t dut) {
   if (ref != dut) {
-    Log("%s is different after executing instruction at pc = " FMT_WORD ", right = " FMT_WORD
-        ", wrong = " FMT_WORD ", diff = " FMT_WORD,
+    Log("%s is different after executing instruction at pc = " FMT_WORD
+        ", right = " FMT_WORD ", wrong = " FMT_WORD ", diff = " FMT_WORD,
         name, pc, ref, dut, ref ^ dut);
     return false;
   }
