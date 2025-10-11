@@ -23,6 +23,8 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
       return false;
     }
   }
+  if (!difftest_check_reg("pc", pc, ref_r->pc, cpu.pc))
+    return false;
   return true;
 }
 
