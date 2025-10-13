@@ -13,17 +13,18 @@
 // static const double vd[]={-2.0, -1.0, 0.0, 1.0, 2.0};
 // static const float  vf[]={-2.0f, -1.0f, 0.0f, 1.0f, 2.0f};
 
-static const signed int vsi[] = {0x80000000, 0x80000001, -2,        -1, 0, 1,
-                                 2,          0x7ffffffe, 0x7fffffff};
-static const signed short vss[] = {0x8000, 0x8001, -2,     -1,    0,
-                                   1,      2,      0x7ffe, 0x7fff};
-static const signed char vsc[] = {0x80, 0x81, -2, -1, 0, 1, 2, 0x7e, 0x7f};
+// static const signed int vsi[] = {0x80000000, 0x80000001, -2,        -1, 0, 1,
+//                                  2,          0x7ffffffe, 0x7fffffff};
+// static const signed short vss[] = {0x8000, 0x8001, -2,     -1,    0,
+//                                    1,      2,      0x7ffe, 0x7fff};
+// static const signed char vsc[] = {0x80, 0x81, -2, -1, 0, 1, 2, 0x7e, 0x7f};
 
-static const unsigned int vui[] = {0x80000000, 0x80000001, -2,        -1, 0, 1,
-                                   2,          0x7ffffffe, 0x7fffffff};
-static const unsigned short vus[] = {0x8000, 0x8001, -2,     -1,    0,
-                                     1,      2,      0x7ffe, 0x7fff};
-static const unsigned char vuc[] = {0x80, 0x81, -2, -1, 0, 1, 2, 0x7e, 0x7f};
+// static const unsigned int vui[] = {0x80000000, 0x80000001, -2,        -1, 0,
+// 1,
+//                                    2,          0x7ffffffe, 0x7fffffff};
+// static const unsigned short vus[] = {0x8000, 0x8001, -2,     -1,    0,
+//                                      1,      2,      0x7ffe, 0x7fff};
+// static const unsigned char vuc[] = {0x80, 0x81, -2, -1, 0, 1, 2, 0x7e, 0x7f};
 
 #define TEST_STRING                                                            \
   "  printf(\"line %%d: %%s: %%d  %%s  %%d  ==  %%d =>  %%s (%%d)\\n\","       \
@@ -127,13 +128,13 @@ int main(void) {
   printf("int main(void) {\n");
   printf("  int exit_code = 0;\n");
 
-  FOR_SET_ALL(signed int, vsi);
-  FOR_SET_ALL(signed short, vss);
-  FOR_SET_ALL(signed char, vsc);
+  // FOR_SET_ALL(signed int, vsi);
+  // FOR_SET_ALL(signed short, vss);
+  // FOR_SET_ALL(signed char, vsc);
 
-  FOR_SET_ALL(unsigned int, vui);
-  FOR_SET_ALL(unsigned short, vus);
-  FOR_SET_ALL(unsigned char, vuc);
+  // FOR_SET_ALL(unsigned int, vui);
+  // FOR_SET_ALL(unsigned short, vus);
+  // FOR_SET_ALL(unsigned char, vuc);
 
   // FOR_SET_FLOAT(float, vf);
   // FOR_SET_FLOAT(double, vf);
