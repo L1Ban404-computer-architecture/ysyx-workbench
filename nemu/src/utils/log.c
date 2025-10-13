@@ -139,7 +139,7 @@ bool log_enable() {
                 false);
 }
 
-bool fun_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
+bool fun_log_enable() { return MUXDEF(CONFIG_FTRACE, true, false); }
 
 bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
 #endif
