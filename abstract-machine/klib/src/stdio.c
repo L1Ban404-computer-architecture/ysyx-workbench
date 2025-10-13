@@ -6,12 +6,13 @@
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
 int printf(const char *fmt, ...) {
+  panic("run function printf!");
   char buffer[1024];
   va_list ap;
   va_start(ap, fmt);
   int len = vsnprintf(buffer, sizeof(buffer), fmt, ap);
   va_end(ap);
-  for (int i = 0; i < len; i++) {
+  for (int i = 0; i < len && buffer[i]; i++) {
     putch(buffer[i]);
   }
   return 0;
