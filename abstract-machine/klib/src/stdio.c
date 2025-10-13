@@ -11,7 +11,7 @@ int printf(const char *fmt, ...) {
   va_start(ap, fmt);
   int len = vsnprintf(buffer, sizeof(buffer), fmt, ap);
   va_end(ap);
-  for (int i = 0; i < len && buffer[i]; i++) {
+  for (int i = 0; i < len; i++) {
     putch(buffer[i]);
   }
   return 0;
