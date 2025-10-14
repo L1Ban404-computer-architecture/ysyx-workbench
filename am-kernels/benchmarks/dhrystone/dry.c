@@ -819,19 +819,9 @@ int main()
     /**************/
     /* Stop timer */
     /**************/
-    int sec = 1;
-    while (1) {
-      while (uptime_ms() / 1000 < sec)
-        ;
-      if (sec == 1) {
-        printf("%d second).\n", sec);
-      } else {
-        printf("%d seconds).\n", sec);
-      }
-      sec++;
-    }
-    /////////////////////////////////////
     Stop_Timer();
+    printf("Begin_Time %d second.\n", Begin_Time);
+    printf("End_Time %d second.\n", End_Time);
 
     User_Time = End_Time - Begin_Time;
 
