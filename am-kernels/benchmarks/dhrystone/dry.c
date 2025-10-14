@@ -820,9 +820,9 @@ int main()
     /* Stop timer */
     /**************/
     Stop_Timer();
-    printf("Begin_Time %d second.\n", Begin_Time);
-    printf("End_Time %d second.\n", End_Time);
-
+    printf("Begin_Time %d msecond.\n", Begin_Time);
+    printf("End_Time %d msecond.\n", End_Time);
+    printf("NOW——TIME %d msecond.\n", uptime_ms());
     User_Time = End_Time - Begin_Time;
 
     Done = true;
