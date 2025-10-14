@@ -770,6 +770,7 @@ int main()
     /***************/
 
     Start_Timer();
+    printf("NOW——TIME %d msecond.\n", uptime_ms());
 
     for (Run_Index = 1; Run_Index <= Number_Of_Runs; ++Run_Index) {
 
