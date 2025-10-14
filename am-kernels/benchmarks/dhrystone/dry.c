@@ -726,22 +726,6 @@ int main()
 /* main program, corresponds to procedures        */
 /* Main and Proc_0 in the Ada version             */
 {
-  AM_TIMER_RTC_T rtc;
-  int sec = 1;
-  while (1) {
-    while (io_read(AM_TIMER_UPTIME).us / 1000000 < sec)
-      ;
-    rtc = io_read(AM_TIMER_RTC);
-    printf("%d-%d-%d %02d:%02d:%02d GMT (", rtc.year, rtc.month, rtc.day,
-           rtc.hour, rtc.minute, rtc.second);
-    if (sec == 1) {
-      printf("%d second).\n", sec);
-    } else {
-      printf("%d seconds).\n", sec);
-    }
-    sec++;
-  }
-  /////////////////////////////////////
   One_Fifty Int_1_Loc;
   REG One_Fifty Int_2_Loc;
   One_Fifty Int_3_Loc;
@@ -835,7 +819,22 @@ int main()
     /**************/
     /* Stop timer */
     /**************/
-
+    AM_TIMER_RTC_T rtc;
+    int sec = 1;
+    while (1) {
+      while (io_read(AM_TIMER_UPTIME).us / 1000000 < sec)
+        ;
+      rtc = io_read(AM_TIMER_RTC);
+      printf("%d-%d-%d %02d:%02d:%02d GMT (", rtc.year, rtc.month, rtc.day,
+             rtc.hour, rtc.minute, rtc.second);
+      if (sec == 1) {
+        printf("%d second).\n", sec);
+      } else {
+        printf("%d seconds).\n", sec);
+      }
+      sec++;
+    }
+    /////////////////////////////////////
     Stop_Timer();
 
     User_Time = End_Time - Begin_Time;
