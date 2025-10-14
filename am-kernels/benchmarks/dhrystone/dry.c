@@ -770,7 +770,7 @@ int main()
     /***************/
 
     Start_Timer();
-    printf("NOW——TIME %d msecond.\n", uptime_ms());
+    printf("TIME0 %d msecond.\n", uptime_ms());
 
     for (Run_Index = 1; Run_Index <= Number_Of_Runs; ++Run_Index) {
 
@@ -821,9 +821,9 @@ int main()
     /* Stop timer */
     /**************/
 
-    printf("NOW——TIME %d msecond.\n", uptime_ms());
-    End_Time = uptime_ms();
-    printf("End_Time %d msecond.\n", End_Time);
+    printf("TIME1 %d msecond.\n", uptime_ms());
+    printf("TIME2 %d msecond.\n", uptime_ms());
+    Stop_Timer();
 
     User_Time = End_Time - Begin_Time;
 
