@@ -354,7 +354,7 @@
 #include <klib-macros.h>
 #include <klib.h>
 
-static uint32_t uptime_ms() { return io_read(AM_TIMER_UPTIME).us / 1000; }
+static uint32_t uptime_ms() { return io_read(AM_TIMER_UPTIME).us * 1000; }
 #define Start_Timer() Begin_Time = uptime_ms()
 #define Stop_Timer() End_Time = uptime_ms()
 
