@@ -820,7 +820,7 @@ int main()
     /**************/
     /* Stop timer */
     /**************/
-
+    /*bug在这里，第二次读取时恒为0*/
     printf("TIME1 %d msecond.\n", uptime_ms());
     printf("TIME2 %d msecond.\n", uptime_ms());
     Stop_Timer();
