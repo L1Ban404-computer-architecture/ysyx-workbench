@@ -726,7 +726,6 @@ int main()
 /* main program, corresponds to procedures        */
 /* Main and Proc_0 in the Ada version             */
 {
-  return 0;
   One_Fifty Int_1_Loc;
   REG One_Fifty Int_2_Loc;
   One_Fifty Int_3_Loc;
@@ -827,6 +826,7 @@ int main()
 
     Done = true;
   }
+  return 0;
 
   if (!check(Int_Glob == 5)) {
     printf("Int_Glob:            %d\n", Int_Glob);
