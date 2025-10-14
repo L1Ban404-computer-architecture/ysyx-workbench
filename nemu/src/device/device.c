@@ -41,7 +41,7 @@ void device_update() {
     return;
   }
   last = now;
-  printf("device_update!");
+  // printf("device_update!");
   IFDEF(CONFIG_HAS_VGA, vga_update_screen());
 
 #ifndef CONFIG_TARGET_AM
