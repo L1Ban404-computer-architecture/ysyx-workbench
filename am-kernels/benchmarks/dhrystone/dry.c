@@ -872,7 +872,6 @@ int main()
            Ptr_Glob->variant.var_1.Str_Comp);
     printf("        should be:   DHRYSTONE PROGRAM, SOME STRING\n");
   }
-  return 0;
 
   if (!check((int)Next_Ptr_Glob->Discr == 0)) {
     printf("Next_Ptr_Glob->Discr:             %d\n", Next_Ptr_Glob->Discr);
@@ -920,6 +919,7 @@ int main()
     printf("Str_2_Loc:           %s\n", Str_2_Loc);
     printf("        should be:   DHRYSTONE PROGRAM, 2'ND STRING\n");
   }
+  return 0;
 
   printf("Finished in %d ms\n", (int)User_Time);
   printf("==================================================\n");
