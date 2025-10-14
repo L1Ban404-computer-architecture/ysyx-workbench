@@ -826,7 +826,6 @@ int main()
 
     Done = true;
   }
-  return 0;
 
   if (!check(Int_Glob == 5)) {
     printf("Int_Glob:            %d\n", Int_Glob);
@@ -873,6 +872,7 @@ int main()
            Ptr_Glob->variant.var_1.Str_Comp);
     printf("        should be:   DHRYSTONE PROGRAM, SOME STRING\n");
   }
+  return 0;
 
   if (!check((int)Next_Ptr_Glob->Discr == 0)) {
     printf("Next_Ptr_Glob->Discr:             %d\n", Next_Ptr_Glob->Discr);
