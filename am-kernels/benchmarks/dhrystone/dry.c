@@ -919,13 +919,13 @@ int main()
     printf("Str_2_Loc:           %s\n", Str_2_Loc);
     printf("        should be:   DHRYSTONE PROGRAM, 2'ND STRING\n");
   }
-  return 0;
 
   printf("Finished in %d ms\n", (int)User_Time);
   printf("==================================================\n");
   printf("Dhrystone %s         %d Marks\n", pass ? "PASS" : "FAIL",
          880900 / (int)User_Time * NUMBER_OF_RUNS / 500000);
   printf("                   vs. 100000 Marks (i7-7700K @ 4.20GHz)\n");
+  return 0;
 
   return (pass ? 0 : 1);
 }
