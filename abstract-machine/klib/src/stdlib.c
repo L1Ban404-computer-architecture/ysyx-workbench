@@ -1,45 +1,44 @@
 #include <am.h>
-#include <klib.h>
 #include <klib-macros.h>
-
+#include <klib.h>
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
+
 static unsigned long int next = 1;
+#define XLEN MUXDEF(__ISA_NATIVE__, 64, __riscv_xlen)
 
 int rand(void) {
   // RAND_MAX assumed to be 32767
   next = next * 1103515245 + 12345;
-  return (unsigned int)(next/65536) % 32768;
+  return (unsigned int)(next / 65536) % 32768;
 }
 
-void srand(unsigned int seed) {
-  next = seed;
-}
+void srand(unsigned int seed) { next = seed; }
 
-int abs(int x) {
-  return (x < 0 ? -x : x);
-}
+int abs(int x) { return (x < 0 ? -x : x); }
 
-int atoi(const char* nptr) {
+int atoi(const char *nptr) {
   int x = 0;
-  while (*nptr == ' ') { nptr ++; }
+  while (*nptr == ' ') {
+    nptr++;
+  }
   while (*nptr >= '0' && *nptr <= '9') {
     x = x * 10 + *nptr - '0';
-    nptr ++;
+    nptr++;
   }
   return x;
 }
 
 void *malloc(size_t size) {
-  // On native, malloc() will be called during initializaion of C runtime.
-  // Therefore do not call panic() here, else it will yield a dead recursion:
-  //   panic() -> putchar() -> (glibc) -> malloc() -> panic()
-#if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
-  panic("Not implemented");
-#endif
-  return NULL;
+  static char *brk = NULL;
+  char *old_brk;
+  if (brk == NULL)
+    old_brk = (char *)heap.start;
+  else
+    old_brk = brk;
+  brk = (char *)ROUNDUP(old_brk + size, 8);
+  return (IN_RANGE((void *)brk, heap)) ? old_brk : NULL;
 }
 
-void free(void *ptr) {
-}
+void free(void *ptr) {}
 
 #endif
