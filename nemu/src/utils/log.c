@@ -17,6 +17,7 @@
 #include <common.h>
 #include <cpu/decode.h>
 #include <log.h>
+#include <stdbool.h>
 #include <stdio.h>
 
 extern uint64_t g_nr_guest_inst;
@@ -141,6 +142,8 @@ bool log_enable() {
 bool fun_log_enable() { return MUXDEF(CONFIG_FTRACE, true, false); }
 
 bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
+
+bool dev_log_enable() { return MUXDEF(CONFIG_DTRACE, true, false); }
 
 void close_log_files() {
 #ifdef CONFIG_ITRACE
