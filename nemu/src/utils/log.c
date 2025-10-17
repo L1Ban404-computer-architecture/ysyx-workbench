@@ -38,16 +38,13 @@ char fun_mes[512];
 FILE *open_log_with_suffix(const char *log_file, const char *suffix) {
   if (log_file == NULL)
     return NULL;
-
   char log_file_name[256];
   char *dot = strrchr(log_file, '.');
   if (dot == NULL)
     return NULL;
-
   size_t prefix_len = dot - log_file;
   snprintf(log_file_name, sizeof(log_file_name), "%.*s%s%s", (int)prefix_len,
            log_file, suffix, dot);
-
   FILE *fp = fopen(log_file_name, "w");
   Assert(fp, "Can not open '%s'", log_file_name);
   return fp;
