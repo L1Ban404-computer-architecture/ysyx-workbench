@@ -17,6 +17,7 @@
 
 void sdb_mainloop();
 void ring_log_output();
+void close_log_files();
 
 void engine_start() {
 #ifdef CONFIG_TARGET_AM
@@ -26,4 +27,5 @@ void engine_start() {
   sdb_mainloop();
 #endif
   ring_log_output();
+  close_log_files();
 }

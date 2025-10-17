@@ -15,7 +15,6 @@
 
 #include <common.h>
 #include <device/alarm.h>
-#include <stdio.h>
 #include <utils.h>
 #ifndef CONFIG_TARGET_AM
 #include <SDL2/SDL.h>

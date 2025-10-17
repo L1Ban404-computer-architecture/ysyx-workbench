@@ -78,6 +78,17 @@ uint64_t get_time();
         }                                                                      \
       } while (0))
 
+#define Devlog_write(...)                                                      \
+  IFDEF(                                                                       \
+      CONFIG_TARGET_NATIVE_ELF, do {                                           \
+        extern FILE *dev_log_fp;                                               \
+        extern bool dev_log_enable();                                          \
+        if (dev_log_enable() && dev_log_fp != NULL) {                          \
+          fprintf(dev_log_fp, __VA_ARGS__);                                    \
+          fflush(dev_log_fp);                                                  \
+        }                                                                      \
+      } while (0))
+
 #define ring_log_write(...)                                                    \
   IFDEF(                                                                       \
       CONFIG_TARGET_NATIVE_ELF, do {                                           \
