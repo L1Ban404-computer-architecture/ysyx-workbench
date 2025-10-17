@@ -13,6 +13,7 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "debug.h"
 #include <common.h>
 #include <cpu/decode.h>
 #include <log.h>
@@ -103,17 +104,13 @@ void init_dev_log_file(const char *log_file) {
 }
 
 void ring_log_output() {
-  if (ring_log_fp != NULL) {
-    int i;
-    for (i = 1; i <= 32; i++) {
-      fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % 32]);
-    }
-    fflush(ring_log_fp);
-    if (ring_log_fp != stdout) {
-      fclose(ring_log_fp);
-      ring_log_fp = NULL;
-    }
+#ifdef CONFIG_ITRACE
+  assert(ring_log_fp);
+  for (int i = 0; i < 32; i++) {
+    fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % 32]);
   }
+  fflush(ring_log_fp);
+#endif
 }
 
 void get_fun_mes(Decode *s, bool type) {
@@ -144,4 +141,31 @@ bool log_enable() {
 bool fun_log_enable() { return MUXDEF(CONFIG_FTRACE, true, false); }
 
 bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
+
+void close_log_files() {
+#ifdef CONFIG_ITRACE
+  if (ring_log_fp && ring_log_fp != stdout) {
+    fclose(ring_log_fp);
+    ring_log_fp = NULL;
+  }
+#endif
+#ifdef CONFIG_MTRACE
+  if (mem_log_fp && mem_log_fp != stdout) {
+    fclose(mem_log_fp);
+    mem_log_fp = NULL;
+  }
+#endif
+#ifdef CONFIG_FTRACE
+  if (fun_log_fp && fun_log_fp != stdout) {
+    fclose(fun_log_fp);
+    fun_log_fp = NULL;
+  }
+#endif
+#ifdef CONFIG_DTRACE
+  if (dev_log_fp && dev_log_fp != stdout) {
+    fclose(dev_log_fp);
+    dev_log_fp = NULL;
+  }
+#endif
+}
 #endif
