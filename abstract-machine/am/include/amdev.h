@@ -1,6 +1,6 @@
 #ifndef __AMDEV_H__
 #define __AMDEV_H__
-#include <amapi.h>
+// #include <am.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
