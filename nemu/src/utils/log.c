@@ -32,32 +32,24 @@ int ring_log_now = 0;
 fun_list *funs = NULL;
 char fun_mes[512];
 
-/* helper: create a filename by inserting `suffix` before the last dot of
-   `log_file`, open it for writing and return the FILE*. The chosen filename
-   is stored in mem_log_file for later logging. */
 FILE *open_log_with_suffix(const char *log_file, const char *suffix) {
-  char log_file_name[256] = "";
   if (log_file == NULL)
     return NULL;
-  strncpy(log_file_name, log_file, sizeof(log_file_name) - 1);
-  log_file_name[sizeof(log_file_name) - 1] = '\0';
-  char *dot = strrchr(log_file_name, '.');
-  if (dot != NULL) {
-    int prefix_len = dot - log_file_name;
-    char tmp[256];
-    if (prefix_len >= (int)sizeof(tmp))
-      prefix_len = sizeof(tmp) - 1;
-    strncpy(tmp, log_file_name, prefix_len);
-    tmp[prefix_len] = '\0';
-    strncat(tmp, suffix, sizeof(tmp) - strlen(tmp) - 1);
-    strncat(tmp, dot, sizeof(tmp) - strlen(tmp) - 1);
-    snprintf(log_file_name, sizeof(log_file_name), "%s", tmp);
-    log_file_name[sizeof(log_file_name) - 1] = '\0';
-    FILE *fp = fopen(log_file_name, "w");
-    Assert(fp, "Can not open '%s'", log_file_name);
-    return fp;
-  }
-  return NULL;
+
+  char log_file_name[256];
+  char *dot =
+      strrchr(strncpy(log_file_name, log_file, sizeof(log_file_name) - 1), '.');
+
+  if (dot == NULL)
+    return NULL;
+
+  int prefix_len = dot - log_file_name;
+  snprintf(log_file_name, sizeof(log_file_name), "%.*s%s%s", prefix_len,
+           log_file, suffix, dot);
+
+  FILE *fp = fopen(log_file_name, "w");
+  Assert(fp, "Can not open '%s'", log_file_name);
+  return fp;
 }
 
 void init_log(const char *log_file) {
