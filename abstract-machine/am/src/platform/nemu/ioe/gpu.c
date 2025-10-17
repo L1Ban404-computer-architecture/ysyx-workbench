@@ -30,9 +30,10 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   uint32_t *pixels = ctl->pixels;
   uintptr_t addr0 = FB_ADDR + ctl->y * w * 4 + ctl->x * 4;
   for (int i = 0; i < ctl->h; i++) {
-    uintptr_t addr = addr0 + i * w;
+    uintptr_t addr = addr0 + i * w * 4;
     for (int j = 0; j < ctl->w; j++) {
-      outl(addr++, *(pixels++));
+      outl(addr, *(pixels++));
+      addr += 4;
     }
   }
 }
