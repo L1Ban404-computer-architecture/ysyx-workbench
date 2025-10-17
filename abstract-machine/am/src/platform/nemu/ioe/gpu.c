@@ -26,15 +26,15 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
   }
-  int w = inw(VGACTL_ADDR + 2);
-  uint32_t *pixels = ctl->pixels;
-  uintptr_t addr0 = FB_ADDR + ctl->y * w + ctl->x;
-  for (int i = 0; i < ctl->h; i++) {
-    uintptr_t addr = addr0 + i * w;
-    for (int j = 0; j < ctl->w; j++) {
-      outl(addr++, *(pixels++));
-    }
-  }
+  // int w = inw(VGACTL_ADDR + 2);
+  // uint32_t *pixels = ctl->pixels;
+  // uintptr_t addr0 = FB_ADDR + ctl->y * w + ctl->x;
+  // for (int i = 0; i < ctl->h; i++) {
+  //   uintptr_t addr = addr0 + i * w;
+  //   for (int j = 0; j < ctl->w; j++) {
+  //     outl(addr++, *(pixels++));
+  //   }
+  // }
 }
 
 void __am_gpu_status(AM_GPU_STATUS_T *status) { status->ready = true; }
