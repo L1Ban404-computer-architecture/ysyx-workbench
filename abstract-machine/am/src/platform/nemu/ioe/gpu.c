@@ -28,7 +28,7 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   }
   int w = inw(VGACTL_ADDR + 2);
   uint32_t *pixels = ctl->pixels;
-  uintptr_t addr0 = FB_ADDR + ctl->y * w + ctl->x;
+  uintptr_t addr0 = FB_ADDR + ctl->y * w * 4 + ctl->x * 4;
   for (int i = 0; i < ctl->h; i++) {
     uintptr_t addr = addr0 + i * w;
     for (int j = 0; j < ctl->w; j++) {
