@@ -29,7 +29,7 @@ enum {
 };
 
 static uint8_t *sbuf = NULL;
-static uint32_t *audio_base = NULL;
+static volatile uint32_t *audio_base = NULL;
 
 void audio_callback(void *userdata, Uint8 *stream, int len) {
   while (audio_base[reg_init] != 1)
@@ -78,7 +78,7 @@ void init_audio() {
   add_pio_map("audio", CONFIG_AUDIO_CTL_PORT, audio_base, space_size,
               audio_io_handler);
 #else
-  add_mmio_map("audio", CONFIG_AUDIO_CTL_MMIO, audio_base, space_size,
+  add_mmio_map("audio", CONFIG_AUDIO_CTL_MMIO, (void *)audio_base, space_size,
                audio_io_handler);
 #endif
 
