@@ -29,7 +29,7 @@ enum {
 };
 
 static uint8_t *sbuf = NULL;
-static volatile uint32_t *audio_base = NULL;
+static uint32_t *audio_base = NULL;
 
 void audio_callback(void *userdata, Uint8 *stream, int len) {
   while (audio_base[reg_init] != 1)
