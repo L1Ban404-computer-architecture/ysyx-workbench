@@ -73,7 +73,6 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
     audio_base[reg_init] = 1;
   } else if (!is_write && offset == sizeof(uint32_t) * reg_count) {
     SDL_PauseAudio(0);
-    printf("READ reg_count: %d\n", audio_base[reg_count]);
   }
 }
 
