@@ -32,12 +32,15 @@ static uint8_t *sbuf = NULL;
 static volatile uint32_t *audio_base = NULL;
 
 void audio_callback(void *userdata, Uint8 *stream, int len) {
+  while (1)
+    ;
   while (audio_base[reg_init] != 1) // 等待初始化完成
     ;
   static uint32_t stream_start = 0;
   memset(stream, 0, len);
-  while (audio_base[reg_count] == 0) // 缓冲区为空时等待
-    ;
+  if (audio_base[reg_count] == 0) { // 缓冲区为空时返回
+    return;
+  }
   len = (len > audio_base[reg_count] ? audio_base[reg_count] : len);
   uint32_t stream_end = stream_start + len;
   audio_base[reg_init] = 0;          // 阻塞队列写入
