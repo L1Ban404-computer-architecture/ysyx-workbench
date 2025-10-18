@@ -47,10 +47,11 @@ void audio_callback(void *userdata, Uint8 *stream, int len) {
     int len2 = stream_end - CONFIG_SB_SIZE;
     memcpy(stream, sbuf + stream_start, len1);
     memcpy(stream + len1, sbuf, len2);
+    stream_start = len2;
   } else {
     memcpy(stream, sbuf + stream_start, len);
+    stream_start = stream_end;
   }
-  stream_start = stream_end % CONFIG_SB_SIZE;
   audio_base[reg_count] = audio_base[reg_count] - len;
   audio_base[reg_init] = 1; // 启动队列写入
 }

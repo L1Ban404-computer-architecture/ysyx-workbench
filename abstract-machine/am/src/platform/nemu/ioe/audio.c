@@ -48,10 +48,11 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
     uint32_t len2 = new_offset - size;
     memcpy((void *)AUDIO_SBUF_ADDR + offset, ctl->buf.start, len1);
     memcpy((void *)AUDIO_SBUF_ADDR, ctl->buf.start + len1, len2);
+    offset = len2;
   } else {
     memcpy((void *)AUDIO_SBUF_ADDR + offset, ctl->buf.start, len);
+    offset = new_offset;
   }
-  offset = new_offset % size;
   outl(AUDIO_COUNT_ADDR, count + len);
   outl(AUDIO_INIT_ADDR, 1); // 启动队列读取
 }
