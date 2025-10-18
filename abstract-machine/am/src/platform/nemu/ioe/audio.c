@@ -39,10 +39,10 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   uint32_t new_offset = offset + len;
   // 等待缓冲区满时等待
   volatile uint32_t count = inl(AUDIO_COUNT_ADDR);
-  while (count + len > size) {
-    count = inl(AUDIO_COUNT_ADDR);
-  }
-  // outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
+  // while (count + len > size) {
+  //   count = inl(AUDIO_COUNT_ADDR);
+  // }
+  outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
   if (new_offset > size) {
     uint32_t len1 = size - offset;
     uint32_t len2 = new_offset - size;
