@@ -16,6 +16,7 @@
 #include <SDL2/SDL.h>
 #include <common.h>
 #include <device/map.h>
+#include <stdint.h>
 
 enum {
   reg_freq,
@@ -30,21 +31,42 @@ enum {
 static uint8_t *sbuf = NULL;
 static uint32_t *audio_base = NULL;
 
-void audio_callback(void *userdata, Uint8 *stream, int len) {}
+void audio_callback(void *userdata, Uint8 *stream, int len) {
+  while (audio_base[reg_init] != 1)
+    ;
+  static uint32_t stream_start = 0;
+  memset(stream, 0, len);
+  if (audio_base[reg_count] == 0)
+    return;
+  len = (len > audio_base[reg_count] ? audio_base[reg_count] : len);
+  uint32_t stream_end = stream_start + len;
+  if (stream_end > CONFIG_SB_SIZE) { // 跨越缓冲区边缘，分两段写入
+    int len1 = CONFIG_SB_SIZE - stream_start;
+    int len2 = stream_end - CONFIG_SB_SIZE;
+    memcpy(stream, sbuf + stream_start, len1);
+    memcpy(stream + len1, sbuf, len2);
+  } else {
+    memcpy(stream, sbuf + stream_start, len);
+  }
+  stream_start = stream_end % CONFIG_SB_SIZE;
+  audio_base[reg_count] -= len;
+}
 
 static void audio_io_handler(uint32_t offset, int len, bool is_write) {
-  SDL_AudioSpec s = {
-      .freq = audio_base[reg_freq],
-      .format =
-          AUDIO_S16SYS, // 假设系统中音频数据的格式总是使用16位有符号数来表示
-      .channels = audio_base[reg_channels],
-      .samples = audio_base[reg_samples],
-      .callback = (SDL_AudioCallback)audio_callback,
-      .userdata = NULL, // 不使用
-  };
-  SDL_InitSubSystem(SDL_INIT_AUDIO);
-  SDL_OpenAudio(&s, NULL);
-  SDL_PauseAudio(0);
+  if (is_write && offset == sizeof(uint32_t) * reg_samples) {
+    SDL_AudioSpec s = {
+        .freq = audio_base[reg_freq],
+        .format = AUDIO_S16SYS, // 使用16位有符号数
+        .channels = audio_base[reg_channels],
+        .samples = audio_base[reg_samples],
+        .callback = (SDL_AudioCallback)audio_callback,
+        .userdata = NULL, // 不使用
+    };
+    SDL_InitSubSystem(SDL_INIT_AUDIO);
+    SDL_OpenAudio(&s, NULL);
+    SDL_PauseAudio(0);
+    audio_base[reg_init] = 1;
+  }
 }
 
 void init_audio() {
@@ -60,4 +82,7 @@ void init_audio() {
 
   sbuf = (uint8_t *)new_space(CONFIG_SB_SIZE);
   add_mmio_map("audio-sbuf", CONFIG_SB_ADDR, sbuf, CONFIG_SB_SIZE, NULL);
+
+  audio_base[reg_sbuf_size] = CONFIG_SB_SIZE;
+  audio_base[reg_count] = 0;
 }
