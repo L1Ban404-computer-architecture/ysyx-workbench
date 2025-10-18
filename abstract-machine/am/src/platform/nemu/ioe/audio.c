@@ -31,7 +31,6 @@ void __am_audio_status(AM_AUDIO_STATUS_T *stat) {
 void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   while (inl(AUDIO_INIT_ADDR) != 1)
     ;
-  outl(AUDIO_INIT_ADDR, 0);
   static uint32_t offset = 0;
   uint32_t size = inl(AUDIO_SBUF_SIZE_ADDR);
   uint32_t len = ctl->buf.end - ctl->buf.start;
@@ -40,6 +39,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   while (count + len > size) {
     count = inl(AUDIO_COUNT_ADDR);
   }
+  outl(AUDIO_INIT_ADDR, 0);
   if (new_offset > size) {
     uint32_t len1 = size - offset;
     uint32_t len2 = new_offset - size;
