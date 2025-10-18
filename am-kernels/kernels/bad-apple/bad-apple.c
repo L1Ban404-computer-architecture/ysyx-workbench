@@ -1,6 +1,6 @@
 #include <am.h>
-#include <stdio.h>
 #include <klib-macros.h>
+#include <stdio.h>
 
 #define FPS 30
 #define CHAR_WHITE '.'
@@ -11,7 +11,8 @@ typedef struct {
 } frame_t;
 
 static void sleep_until(uint64_t next) {
-  while (io_read(AM_TIMER_UPTIME).us < next) ;
+  while (io_read(AM_TIMER_UPTIME).us < next)
+    ;
 }
 
 static uint8_t getbit(uint8_t *p, int idx) {
@@ -33,7 +34,7 @@ int main() {
 
   frame_t *f = (void *)&video_payload;
   frame_t *fend = (void *)&video_payload_end;
-  printf("\033[H\033[J");  // screan_clear
+  printf("\033[H\033[J"); // screan_clear
 
   bool has_audio = io_read(AM_AUDIO_CONFIG).present;
   if (has_audio) {
@@ -41,34 +42,35 @@ int main() {
     audio_left = audio_len = &audio_payload_end - &audio_payload;
     sbuf.start = &audio_payload;
   }
-  
+
   uint64_t now = io_read(AM_TIMER_UPTIME).us;
-  for (; f < fend; f ++) {
-     printf("\033[0;0H");  // reset cursor
-     for (int y = 0; y < VIDEO_ROW; y++) {
-       for (int x = 0; x < VIDEO_COL; x++) {
-         uint8_t p = getbit(f->pixel, y * VIDEO_COL + x);
-         putch(p ? CHAR_BLACK : CHAR_WHITE);
-       }
-       putch('\n');
-     }
+  for (; f < fend; f++) {
+    printf("\033[0;0H"); // reset cursor
+    for (int y = 0; y < VIDEO_ROW; y++) {
+      for (int x = 0; x < VIDEO_COL; x++) {
+        uint8_t p = getbit(f->pixel, y * VIDEO_COL + x);
+        putch(p ? CHAR_BLACK : CHAR_WHITE);
+      }
+      putch('\n');
+    }
 
-     if (has_audio) {
-       int should_play = (AUDIO_FREQ / FPS) * sizeof(int16_t) * AUDIO_CHANNEL;
-       if (should_play > audio_left) should_play = audio_left;
-       audio_left -= should_play;
-       while (should_play > 0) {
-         int len = (should_play > 4096 ? 4096 : should_play);
-         sbuf.end = sbuf.start + len;
-         io_write(AM_AUDIO_PLAY, sbuf);
-         sbuf.start += len;
-         should_play -= len;
-       }
-     }
+    if (has_audio) {
+      int should_play = (AUDIO_FREQ / FPS) * sizeof(int16_t) * AUDIO_CHANNEL;
+      if (should_play > audio_left)
+        should_play = audio_left;
+      audio_left -= should_play;
+      while (should_play > 0) {
+        int len = (should_play > 4096 ? 4096 : should_play);
+        sbuf.end = sbuf.start + len;
+        io_write(AM_AUDIO_PLAY, sbuf);
+        sbuf.start += len;
+        should_play -= len;
+      }
+    }
 
-     uint64_t next = now + (1000 * 1000 / FPS);
-     sleep_until(next);
-     now = next;
+    uint64_t next = now + (1000 * 1000 / FPS);
+    sleep_until(next);
+    now = next;
   }
   return 0;
 }

@@ -88,3 +88,5 @@ void init_device() {
 
   IFNDEF(CONFIG_TARGET_AM, init_alarm());
 }
+
+void close_device() { IFDEF(CONFIG_HAS_AUDIO, SDL_Quit()); }
