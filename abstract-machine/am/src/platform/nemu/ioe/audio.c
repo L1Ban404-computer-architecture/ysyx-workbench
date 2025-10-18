@@ -42,7 +42,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   volatile uint32_t count = inl(AUDIO_COUNT_ADDR);
   while (count + len > size) {
     count = inl(AUDIO_COUNT_ADDR);
-    printf("FULL\n");
+    // printf("FULL\n");
     // break;
   }
   outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
