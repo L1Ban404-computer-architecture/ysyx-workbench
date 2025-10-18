@@ -44,7 +44,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
     count = inl(AUDIO_COUNT_ADDR);
     int cnt = 0;
     cnt++;
-    if (cnt % 100 == 0)
+    if (cnt % 10 == 0)
       printf("READ reg_count: %d\n", count);
     // break;
   }
