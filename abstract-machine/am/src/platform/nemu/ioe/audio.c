@@ -45,7 +45,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
     int cnt = 0;
     cnt++;
     if (cnt % 10 == 0)
-      printf("READ reg_count: %d\n", count);
+      printf("FULL\n");
     // break;
   }
   outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
