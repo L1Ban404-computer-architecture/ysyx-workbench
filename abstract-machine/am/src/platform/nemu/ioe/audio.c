@@ -33,7 +33,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   volatile bool init = inl(AUDIO_INIT_ADDR);
   while (!init)
     init = inl(AUDIO_INIT_ADDR);
-
+  outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
   static uint32_t offset = 0;
   uint32_t size = inl(AUDIO_SBUF_SIZE_ADDR);
   uint32_t len = ctl->buf.end - ctl->buf.start;
@@ -41,10 +41,10 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   // 等待缓冲区出现空位
   volatile uint32_t count = inl(AUDIO_COUNT_ADDR);
   while (count + len > size) {
+    outl(AUDIO_INIT_ADDR, 1); // 启动队列读取
     count = inl(AUDIO_COUNT_ADDR);
   }
-  // 阻塞队列读取
-  outl(AUDIO_INIT_ADDR, 0);
+  outl(AUDIO_INIT_ADDR, 0); // 阻塞队列读取
   if (new_offset > size) {
     uint32_t len1 = size - offset;
     uint32_t len2 = new_offset - size;
@@ -55,6 +55,5 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   }
   offset = new_offset % size;
   outl(AUDIO_COUNT_ADDR, count + len);
-  // 启动队列读取
-  outl(AUDIO_INIT_ADDR, 1);
+  outl(AUDIO_INIT_ADDR, 1); // 启动队列读取
 }
