@@ -40,6 +40,7 @@ void audio_callback(void *userdata, Uint8 *stream, int len) {
     return;
   len = (len > audio_base[reg_count] ? audio_base[reg_count] : len);
   uint32_t stream_end = stream_start + len;
+  audio_base[reg_init] = 0;
   if (stream_end > CONFIG_SB_SIZE) { // 跨越缓冲区边缘，分两段写入
     int len1 = CONFIG_SB_SIZE - stream_start;
     int len2 = stream_end - CONFIG_SB_SIZE;
@@ -50,6 +51,7 @@ void audio_callback(void *userdata, Uint8 *stream, int len) {
   }
   stream_start = stream_end % CONFIG_SB_SIZE;
   audio_base[reg_count] -= len;
+  audio_base[reg_init] = 1;
 }
 
 static void audio_io_handler(uint32_t offset, int len, bool is_write) {

@@ -39,7 +39,7 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
   while (count + len > size) {
     count = inl(AUDIO_COUNT_ADDR);
   }
-  // outl(AUDIO_INIT_ADDR, 0);
+  outl(AUDIO_INIT_ADDR, 0);
   if (new_offset > size) {
     uint32_t len1 = size - offset;
     uint32_t len2 = new_offset - size;
