@@ -23,4 +23,4 @@
 
 #define ANSI_FMT(str, fmt) fmt str ANSI_NONE
 
-#define MAX_CYCLES 100000000
+#define MAX_CYCLES -1 // 100000000

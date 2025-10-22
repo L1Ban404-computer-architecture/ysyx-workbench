@@ -7,7 +7,7 @@ extern Vtop *top;
 extern VerilatedFstC *tfp;
 
 // 64KB memory
-#define ADDR_MAX 0x100000
+#define ADDR_MAX 0x1000000
 #define ADDR_OFFSET 0x80000000
 static uint8_t memory[ADDR_MAX];
 
