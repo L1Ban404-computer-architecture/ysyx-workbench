@@ -5,7 +5,7 @@ import chisel3.util._
 
 class MemReadBox  extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val byte_sel = Input(UInt(2.W))
+    val byteCon  = Input(UInt(2.W))
     val sign_sel = Input(Bool())
     val addr     = Input(UInt(32.W))
     val rdata    = Output(UInt(32.W))
@@ -14,11 +14,11 @@ class MemReadBox  extends BlackBox with HasBlackBoxResource {
 }
 class MemWriteBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val clk      = Input(Clock())
-    val wen      = Input(Bool())
-    val byte_sel = Input(UInt(2.W))
-    val addr     = Input(UInt(32.W))
-    val wdata    = Input(UInt(32.W))
+    val clk     = Input(Clock())
+    val wen     = Input(Bool())
+    val byteCon = Input(UInt(2.W))
+    val addr    = Input(UInt(32.W))
+    val wdata   = Input(UInt(32.W))
   })
   addResource("MemWriteBox.v")
 }
@@ -26,21 +26,22 @@ class MemWriteBox extends BlackBox with HasBlackBoxResource {
 class Memory extends Module {
   val io          = IO(
     new Bundle {
-      val memConBus = Input(new MemConBus) // Memory control bus to Memory stage
-      val resultBus = Input(new ResultBus)
-      val rdata     = Output(UInt(32.W))   // Data read from memory
+      val conSignals = Input(new ConSignals)
+      val rs2data    = Input(UInt(32.W))
+      val aluResult  = Input(UInt(32.W))
+      val memRdata   = Output(UInt(32.W))
     }
   )
   val memReadBox  = Module(new MemReadBox)
   val memWriteBox = Module(new MemWriteBox)
-  memReadBox.io.byte_sel := io.memConBus.byte_sel
-  memReadBox.io.sign_sel := io.memConBus.sign_sel
-  memReadBox.io.addr     := io.resultBus.aluResult
-  io.rdata               := memReadBox.io.rdata
+  memReadBox.io.byteCon  := io.conSignals.byteCon
+  memReadBox.io.sign_sel := io.conSignals.signCon
+  memReadBox.io.addr     := io.aluResult
+  io.memRdata            := memReadBox.io.rdata
 
-  memWriteBox.io.clk      := this.clock
-  memWriteBox.io.wen      := io.memConBus.mem_wen
-  memWriteBox.io.byte_sel := io.memConBus.byte_sel
-  memWriteBox.io.addr     := io.resultBus.aluResult
-  memWriteBox.io.wdata    := io.memConBus.wdata
+  memWriteBox.io.clk     := this.clock
+  memWriteBox.io.wen     := io.conSignals.memWen
+  memWriteBox.io.byteCon := io.conSignals.byteCon
+  memWriteBox.io.addr    := io.aluResult
+  memWriteBox.io.wdata   := io.rs2data
 }

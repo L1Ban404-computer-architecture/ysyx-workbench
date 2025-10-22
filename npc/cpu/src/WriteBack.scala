@@ -6,22 +6,20 @@ import chisel3.util._
 class WriteBack extends Module {
   val io = IO(
     new Bundle {
-      val instBus      = Input(new InstBus)     // Instruction bus from Fetch stage
-      val resultBus    = Input(new ResultBus)   // Write-back data bus from Execute stage
-      val memRead      = Input(UInt(32.W))      // Data read from memory
-      val wBackConBus  = Input(new RegBackBus)  // Write-back control signal
-      val wBackDataBus = Output(new RegBackBus) // data to write back to register file
+      val conSignals = Input(new ConSignals)
+      val pcPlus4    = Input(UInt(32.W))
+      val aluResult  = Input(UInt(32.W))
+      val pcOffset   = Input(UInt(32.W))
+      val memRdata   = Input(UInt(32.W))
+      val regWdata   = Output(UInt(32.W))
     }
   )
-  io.wBackDataBus.wdata := MuxLookup(io.wBackConBus.reg_sel, 0.U)(
+  io.regWdata := MuxLookup(io.conSignals.regCon, 0.U)(
     Seq(
-      0.U -> io.resultBus.aluResult,  // from ALU result
-      1.U -> io.memRead,              // from memory read data
-      2.U -> io.instBus.pc_plus4,     // from pc + 4
-      3.U -> io.resultBus.auipcResult // from AUIPC result
+      ConFlags.RC_ALU.U(2.W)   -> io.aluResult, // from ALU result
+      ConFlags.RC_MEM.U(2.W)   -> io.memRdata,  // from memory read data
+      ConFlags.RC_PC4.U(2.W)   -> io.pcPlus4,   // from pc + 4
+      ConFlags.RC_AUIPC.U(2.W) -> io.pcOffset   // from AUIPC result
     )
   )
-  io.wBackDataBus.wen := io.wBackConBus.wen
-  io.wBackDataBus.waddr   := io.wBackConBus.waddr
-  io.wBackDataBus.reg_sel := DontCare
 }

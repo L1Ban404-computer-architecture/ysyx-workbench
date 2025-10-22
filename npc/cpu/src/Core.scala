@@ -7,31 +7,27 @@ class Core extends Module {
 
   // Instantiate 5 modules respectively
   val fetch     = Module(new Fetch)
-  val decode    = Module(new Decode)
+  val decode    = Module(new Decoder)
   val execute   = Module(new Execute)
   val memory    = Module(new Memory)
   val writeback = Module(new WriteBack)
 
-  // Connect Fetch and Decode
-  decode.io.instBus    := fetch.io.instBus
-  // Connect Fetch and Execute
-  fetch.io.pcConBus    := execute.io.pcConBus
-  // Connect Fetch and WriteBack
-  writeback.io.instBus := fetch.io.instBus
-
-  // Connect Decode and Execute
-  execute.io.aluConBus     := decode.io.aluConBus
-  // Connect Decode and Memory
-  memory.io.memConBus      := decode.io.memConBus
-  // Connect Decode and WriteBack
-  writeback.io.wBackConBus := decode.io.wBackConBus
-  decode.io.wBackDataBus   := writeback.io.wBackDataBus
-
-  // Connect Execute and Memory
-  memory.io.resultBus    := execute.io.resultBus
-  // Connect Execute and WriteBack
-  writeback.io.resultBus := execute.io.resultBus
-
-  // Connect Memory and WriteBack
-  writeback.io.memRead := memory.io.rdata
+  fetch.io.conSignals     := decode.io.conSignals
+  fetch.io.aluResult      := execute.io.aluResult
+  fetch.io.pcOffset       := execute.io.pcOffset
+  decode.io.inst          := fetch.io.inst
+  decode.io.regWdata      := writeback.io.regWdata
+  execute.io.conSignals   := decode.io.conSignals
+  execute.io.pc           := fetch.io.pc
+  execute.io.rs1data      := decode.io.rs1data
+  execute.io.rs2data      := decode.io.rs2data
+  execute.io.imm          := decode.io.imm
+  memory.io.conSignals    := decode.io.conSignals
+  memory.io.aluResult     := execute.io.aluResult
+  memory.io.rs2data       := decode.io.rs2data
+  writeback.io.conSignals := decode.io.conSignals
+  writeback.io.pcPlus4    := fetch.io.pcPlus4
+  writeback.io.aluResult  := execute.io.aluResult
+  writeback.io.pcOffset   := execute.io.pcOffset
+  writeback.io.memRdata   := memory.io.memRdata
 }
