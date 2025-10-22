@@ -24,3 +24,4 @@
 #define ANSI_FMT(str, fmt) fmt str ANSI_NONE
 
 #define MAX_CYCLES 100000000
+#define USE_HEX
