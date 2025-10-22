@@ -12,23 +12,30 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
 }
 
 class Fetch extends Module {
-  val io    = IO(new Bundle {
-    val pcConBus = Input(new PcConBus)
-    val instBus  = Output(new InstBus)
+  val io = IO(new Bundle {
+    val pcOffset   = Input(UInt(32.W))     // target pc from pc + offset
+    val aluResult  = Input(UInt(32.W))     // target pc from ALU
+    val conSignals = Input(new ConSignals) // PC select signal
+    val inst       = Output(UInt(32.W))    // instruction
+    val pc         = Output(UInt(32.W))    // current pc
+    val pcPlus4    = Output(UInt(32.W))    // pc + 4
   })
+
   // PC register and update logic
   val pcReg = RegInit("h80000000".U(32.W))
-  pcReg := MuxLookup(io.pcConBus.pc_sel, pcReg + 4.U(32.W))(
+  io.pc      := pcReg
+  io.pcPlus4 := pcReg + 4.U(32.W)
+  val pcAlu = io.aluResult & ~1.U(32.W)
+  pcReg := MuxLookup(io.conSignals.pcCon, io.pcPlus4)(
     Seq(
-      1.U -> io.pcConBus.pc_offset, // branch/jal
-      2.U -> io.pcConBus.pc_alu     // jalr
+      ConFlags.PC_PLUS4.U(2.W)  -> io.pcPlus4,  // sequential
+      ConFlags.PC_OFFSET.U(2.W) -> io.pcOffset, // branch/jal
+      ConFlags.PC_ALU.U(2.W)    -> pcAlu        // jalr
     )
   )
 
   // Instruction fetch
   val instReadBox = Module(new InstReadBox)
-  instReadBox.io.pc   := pcReg
-  io.instBus.inst     := instReadBox.io.inst
-  io.instBus.pc       := pcReg
-  io.instBus.pc_plus4 := pcReg + 4.U(32.W)
+  instReadBox.io.pc := pcReg
+  io.inst           := instReadBox.io.inst
 }
