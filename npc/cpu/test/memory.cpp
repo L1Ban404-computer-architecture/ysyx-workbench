@@ -1,8 +1,8 @@
 #include "Vtop.h"
+#include "dev.h"
 #include "main.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
-#include <sys/wait.h>
 extern Vtop *top;
 extern VerilatedFstC *tfp;
 
@@ -112,6 +112,13 @@ void dump_memory(const char *file) {
 }
 
 extern "C" int mem_read(int raddr) {
+  if (raddr == 0x20000000 || raddr == 0x20000004) { // 读取当前时间
+    uint64_t us = get_time();
+    if (raddr == 0x20000000)
+      return (uint32_t)us;
+    else
+      return (uint32_t)(us >> 32);
+  }
   raddr = raddr - ADDR_OFFSET;
   if (raddr >= 0 && raddr < ADDR_MAX)
     return *(uint32_t *)(memory + (raddr & ~0x3));
@@ -119,6 +126,12 @@ extern "C" int mem_read(int raddr) {
 }
 
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
+  if (waddr == 0x10000000) { // 串口输出
+    // 输出字符到控制台
+    putchar(wdata & 0xFF);
+    fflush(stdout);
+    return;
+  }
   waddr = waddr - ADDR_OFFSET;
   if (waddr < 0 || waddr >= ADDR_MAX) {
     printf(ANSI_FMT("HIT BAD TRAP: ", ANSI_FG_RED));
