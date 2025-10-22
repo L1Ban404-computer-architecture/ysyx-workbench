@@ -22,7 +22,7 @@ static void update(int n = 1) {
     top->eval();
     contextp->timeInc(5);
     tfp->dump(contextp->time());
-  } while ((++cycle < n) & (!haltflag));
+  } while ((++cycle < n || n < 0) & (!haltflag));
 }
 
 extern "C" void halt(int ret) {
