@@ -8,5 +8,5 @@ _start:
     add      x4, x2, x3  # x4 = 42 + 7 = 49
     sw       x4, 0(x1)   # MEM[0x10000000] = 49
     lw       x5, 0(x1)   # x5 = MEM[0x10000000] = 49
-    lui      a0, 0
+    lui      a0, 1
     ebreak               # 模拟退出程序
