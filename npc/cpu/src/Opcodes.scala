@@ -73,22 +73,18 @@ class ConSignals extends Bundle {
   val regCon   = UInt(2.W)
 }
 
-object BitExpand {
-  def zero(width:     Int): String = "b" + "0" * width
-  def one(width:      Int): String = "b" + "1" * width
-  def dontCare(width: Int): String = "b" + "?" * width
-}
+import ConFlags._
 case class ConPatterns(
-  immCon:   String = BitExpand.zero(3),
-  data1Con: String = BitExpand.zero(1),
-  data2Con: String = BitExpand.zero(1),
-  aluCon:   String = BitExpand.zero(4),
-  pcCon:    String = BitExpand.zero(2),
-  memWen:   String = BitExpand.zero(1),
-  byteCon:  String = BitExpand.dontCare(2), // Only for load/store instructions
-  signCon:  String = BitExpand.dontCare(1), // Only for load instructions
-  regWen:   String = BitExpand.zero(1),
-  regCon: String = BitExpand.zero(2)) {
+  immCon:   String = IMM_I,
+  data1Con: String = DATA1_RS1,
+  data2Con: String = DATA2_RS2,
+  aluCon:   String = ALU_ADD,
+  pcCon:    String = PC_PLUS4,
+  memWen:   String = "b0",
+  byteCon:  String = "b??", // Only for load/store instructions
+  signCon:  String = "b?",  // Only for load instructions
+  regWen:   String = "b1",
+  regCon: String = RC_ALU) {
   val allFields: Seq[String] = Seq(
     immCon,
     data1Con,
@@ -111,29 +107,19 @@ case class DecoderEntry(
 
 object DecoderTable {
   import ConFlags._
-  val table:               Seq[DecoderEntry]       = Seq(
+  val table: Seq[DecoderEntry] = Seq(
     DecoderEntry(
       "add",
       "b0000000_?????_?????_000_?????_0110011",
       ConPatterns(
-        immCon = IMM_R,
-        data1Con = DATA1_RS1,
-        data2Con = DATA2_RS2,
-        aluCon = ALU_ADD,
-        regWen = "b1",
-        regCon = RC_ALU
+        immCon = IMM_R
       )
     ),
     DecoderEntry(
       "addi",
       "b???????_?????_?????_000_?????_0010011",
       ConPatterns(
-        immCon = IMM_I,
-        data1Con = DATA1_RS1,
-        data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
-        regWen = "b1",
-        regCon = RC_ALU
+        data2Con = DATA2_IMM
       )
     ),
     DecoderEntry(
@@ -142,21 +128,14 @@ object DecoderTable {
       ConPatterns(
         immCon = IMM_U,
         data1Con = DATA1_ZERO,
-        data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
-        regWen = "b1",
-        regCon = RC_ALU
+        data2Con = DATA2_IMM
       )
     ),
     DecoderEntry(
       "lw",
       "b???????_?????_?????_010_?????_0000011",
       ConPatterns(
-        immCon = IMM_I,
-        data1Con = DATA1_RS1,
         data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
-        regWen = "b1",
         regCon = RC_MEM,
         byteCon = BY_W
       )
@@ -165,11 +144,7 @@ object DecoderTable {
       "lbu",
       "b???????_?????_?????_100_?????_0000011",
       ConPatterns(
-        immCon = IMM_I,
-        data1Con = DATA1_RS1,
         data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
-        regWen = "b1",
         regCon = RC_MEM,
         byteCon = BY_B,
         signCon = SG_U
@@ -180,12 +155,11 @@ object DecoderTable {
       "b???????_?????_?????_010_?????_0100011",
       ConPatterns(
         immCon = IMM_S,
-        data1Con = DATA1_RS1,
         data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
+        regWen = "b0",
         memWen = "b1",
         byteCon = BY_W,
-        regCon = BitExpand.dontCare(2)
+        regCon = "b??"
       )
     ),
     DecoderEntry(
@@ -193,33 +167,31 @@ object DecoderTable {
       "b???????_?????_?????_000_?????_0100011",
       ConPatterns(
         immCon = IMM_S,
-        data1Con = DATA1_RS1,
         data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
+        regWen = "b0",
         memWen = "b1",
         byteCon = BY_B,
-        regCon = BitExpand.dontCare(2)
+        regCon = "b??"
       )
     ),
     DecoderEntry(
       "jalr",
       "b???????_?????_?????_000_?????_1100111",
       ConPatterns(
-        immCon = IMM_I,
-        data1Con = DATA1_RS1,
         data2Con = DATA2_IMM,
-        aluCon = ALU_ADD,
         pcCon = PC_ALU,
-        regWen = "b1",
         regCon = RC_PC4
       )
     ),
     DecoderEntry(
-      "break",
+      "ebreak",
       "b0000000_00001_00000_000_00000_1110011",
-      ConPatterns()
+      ConPatterns(
+        regWen = "b0"
+      )
     )
   )
+
   val instructionPatterns: Seq[InstructionPattern] = {
     DecoderTable.table.map { entry =>
       InstructionPattern(entry)
