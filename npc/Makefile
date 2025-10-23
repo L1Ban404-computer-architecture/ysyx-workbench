@@ -1,44 +1,53 @@
-PRJ = cpu
-TEST_FILE ?= $(NPC_HOME)/$(PRJ)/test/image.s
+# Makefile for NPC RTL simulation using Verilator
+BIN = $(BUILD_DIR)/npc
+IMAGE ?= $(NPC_HOME)/test/image/image.s
 BUILD_DIR = $(NPC_HOME)/build
-SRC_DIR = $(NPC_HOME)/$(PRJ)
+$(shell mkdir -p $(BUILD_DIR))
+.DEFAULT_GOAL := all
+
+# Generate VSRC from Chisel sources
+RTL_DIR = $(NPC_HOME)/rtl
+SCALASRCS = $(shell find $(abspath $(RTL_DIR)/src/) -name "*.scala")
 VLIST = $(BUILD_DIR)/generate/filelist.f
-VERILATOR = verilator
-VERILATOR_CFLAGS += -MMD --build -cc  \
-				-O3 --x-assign fast --x-initial fast --noassert
-OBJ_DIR = $(BUILD_DIR)/obj_dir
-BIN = $(BUILD_DIR)/$(PRJ)
-SCALASRCS = $(shell find $(abspath $(SRC_DIR)/src/) -name "*.scala")
-VSRCS = $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))
-VSRCS += $(shell find $(abspath $(SRC_DIR)/resources/) -name "*.v" -or -name "*.sv")
-CSRCS = $(shell find $(abspath $(SRC_DIR)/test/) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
-CXXFLAGS += -MMD -O3 
-
-$(BIN): $(VLIST) $(CSRCS) $(VSRCS)
-	@rm -rf $(OBJ_DIR)
-	bear --output $(BUILD_DIR)/compile_commands.json --\
-		$(VERILATOR) $(VERILATOR_CFLAGS) \
-		$(VSRCS) $(CSRCS) \
-		$(addprefix -CFLAGS , $(CXXFLAGS))\
-		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))\
-		--trace-fst --prefix Vtop
-
 $(VLIST):$(SCALASRCS)
 	$(call git_commit, "generate verilog")
-	mkdir -p $(BUILD_DIR)
-	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).run
+	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i rtl.run
 
-test:
-	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(PRJ).test
+# Generate ARCHIVES from Verilog sources
+VERILATOR_DIR = $(BUILD_DIR)/verilator
+VERILATOR_CXXFLAGS += --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
+RTL_ARCHIVES = $(VERILATOR_DIR)/libVtop.a
+$(RTL_ARCHIVES): $(VLIST)
+	@verilator $(VERILATOR_CXXFLAGS)\
+	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
+	    $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
+
+# Build NPC binary
+TEST_DIR = $(NPC_HOME)/test
+CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
+OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
+CXXFLAGS = -std=c++17 -MMD -O3 $(INCXXFLAGS)
+$(BIN): $(RTL_ARCHIVES) $(OBJS)
+	@echo + LINK "->" $(shell realpath $@ --relative-to .)
+	@g++ -pthread -o $@ $(OBJS) -L$(VERILATOR_DIR) -lVtop -lverilated -lz $(CXXFLAGS)
+$(BUILD_DIR)/%.o: $(NPC_HOME)/%.c
+	@mkdir -p $(dir $@) && echo + CC $<
+	@g++ $(CXXFLAGS) -c -o $@ $(realpath $<)
+$(BUILD_DIR)/%.o: $(NPC_HOME)/%.cpp
+	@mkdir -p $(dir $@) && echo + CXX $<
+	@g++ $(CXXFLAGS) -c -o $@ $(realpath $<)
+
+all: $(BIN)
+
+rtl: $(VLIST)
+
+run: $(BIN)
+	@rm -f $(BUILD_DIR)/waveform.fst
+	$^ $(IMAGE)
+	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 clean:
 	-rm -rf $(BUILD_DIR) out
 
-run: $(BIN)
-	@rm -f $(BUILD_DIR)/waveform.fst
-	$^ $(TEST_FILE)
-	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
-
-.PHONY: test verilog clean sim run
-
--include ../Makefile
+.PHONY: archive all run clean
