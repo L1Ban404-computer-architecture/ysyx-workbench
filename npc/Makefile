@@ -27,7 +27,7 @@ TEST_DIR = $(NPC_HOME)/test
 CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
 OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
-CXXFLAGS = -MMD -O3 $(INCXXFLAGS)
+override CXXFLAGS += -MMD -O3 $(INCXXFLAGS)
 $(BIN): $(RTL_ARCHIVES) $(OBJS)
 	@echo + LINK "->" $(shell realpath $@ --relative-to .)
 	@g++ -pthread -o $@ $(OBJS) -L$(VERILATOR_DIR) -lVtop -lverilated -lz $(CXXFLAGS)
@@ -53,4 +53,4 @@ bear:
 clean:
 	-rm -rf $(BUILD_DIR) out
 
-.PHONY: archive all run clean
+.PHONY: all run clean bear rtl
