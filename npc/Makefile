@@ -27,7 +27,7 @@ TEST_DIR = $(NPC_HOME)/test
 CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp")
 INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
 OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
-CXXFLAGS = -std=c++17 -MMD -O3 $(INCXXFLAGS)
+CXXFLAGS = -MMD -O3 $(INCXXFLAGS)
 $(BIN): $(RTL_ARCHIVES) $(OBJS)
 	@echo + LINK "->" $(shell realpath $@ --relative-to .)
 	@g++ -pthread -o $@ $(OBJS) -L$(VERILATOR_DIR) -lVtop -lverilated -lz $(CXXFLAGS)
@@ -47,6 +47,9 @@ run: $(BIN)
 	$^ $(IMAGE)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
+bear: 
+	-rm -rf $(BUILD_DIR)/test
+	@bear --output $(BUILD_DIR)/compile_commands.json -- make
 clean:
 	-rm -rf $(BUILD_DIR) out
 
