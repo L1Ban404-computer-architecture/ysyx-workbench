@@ -24,12 +24,11 @@ BIN = $(BUILD_DIR)/npc
 # Generate Verilog from Chisel sources
 $(VLIST):$(SCALASRCS)
 	$(call git_commit, "generate verilog")
-	mkdir -p $(BUILD_DIR)
-	MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i rtl.run
+	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i rtl.run
 
 # Generate CSRCS from Verilog sources
 verilog: $(VLIST)
-	$(VERILATOR) $(VERILATOR_CFLAGS) \
+	@$(VERILATOR) $(VERILATOR_CFLAGS) \
         $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST))) \
         $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
 
