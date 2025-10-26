@@ -1,5 +1,4 @@
 module GprUpdateBox (
-  input clock,
   input [31:0] regs_0,
   input [31:0] regs_1,
   input [31:0] regs_2,
@@ -34,43 +33,46 @@ module GprUpdateBox (
   input [31:0] regs_31
 );
 
-  import "DPI-C" function void cpu_gpr_update(input int regs[]);
+  import "DPI-C" function void cpu_gpr_update(
+    input int r0,
+    input int r1,
+    input int r2,
+    input int r3,
+    input int r4,
+    input int r5,
+    input int r6,
+    input int r7,
+    input int r8,
+    input int r9,
+    input int r10,
+    input int r11,
+    input int r12,
+    input int r13,
+    input int r14,
+    input int r15,
+    input int r16,
+    input int r17,
+    input int r18,
+    input int r19,
+    input int r20,
+    input int r21,
+    input int r22,
+    input int r23,
+    input int r24,
+    input int r25,
+    input int r26,
+    input int r27,
+    input int r28,
+    input int r29,
+    input int r30,
+    input int r31
+  );
 
-  always @(posedge clock) begin
-    automatic int regs_array[32];
-    regs_array[0]  = regs_0;
-    regs_array[1]  = regs_1;
-    regs_array[2]  = regs_2;
-    regs_array[3]  = regs_3;
-    regs_array[4]  = regs_4;
-    regs_array[5]  = regs_5;
-    regs_array[6]  = regs_6;
-    regs_array[7]  = regs_7;
-    regs_array[8]  = regs_8;
-    regs_array[9]  = regs_9;
-    regs_array[10] = regs_10;
-    regs_array[11] = regs_11;
-    regs_array[12] = regs_12;
-    regs_array[13] = regs_13;
-    regs_array[14] = regs_14;
-    regs_array[15] = regs_15;
-    regs_array[16] = regs_16;
-    regs_array[17] = regs_17;
-    regs_array[18] = regs_18;
-    regs_array[19] = regs_19;
-    regs_array[20] = regs_20;
-    regs_array[21] = regs_21;
-    regs_array[22] = regs_22;
-    regs_array[23] = regs_23;
-    regs_array[24] = regs_24;
-    regs_array[25] = regs_25;
-    regs_array[26] = regs_26;
-    regs_array[27] = regs_27;
-    regs_array[28] = regs_28;
-    regs_array[29] = regs_29;
-    regs_array[30] = regs_30;
-    regs_array[31] = regs_31;
-    cpu_gpr_update(regs_array);
+  always @(*) begin
+    cpu_gpr_update(regs_0, regs_1, regs_2, regs_3, regs_4, regs_5, regs_6, regs_7, regs_8, regs_9,
+                   regs_10, regs_11, regs_12, regs_13, regs_14, regs_15, regs_16, regs_17, regs_18,
+                   regs_19, regs_20, regs_21, regs_22, regs_23, regs_24, regs_25, regs_26, regs_27,
+                   regs_28, regs_29, regs_30, regs_31);
   end
 
 endmodule

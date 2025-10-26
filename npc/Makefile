@@ -48,7 +48,7 @@ verilate: $(RTL_ARCHIVES)
 run: $(BIN)
 	@rm -f $(BUILD_DIR)/waveform.fst
 	$^ $(IMAGE)
-	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
+	$(call git_commit, "sim RTL")
 
 bear:
 	-rm -rf $(BUILD_DIR)/testbench

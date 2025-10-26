@@ -5,7 +5,8 @@ module PcUpdateBox (
 
   import "DPI-C" function void cpu_pc_update(input int pc_value);
 
-  always @(posedge clock) begin
+  // Call cpu_pc_update combinationally to ensure latest PC value is read
+  always @(*) begin
     cpu_pc_update(pc);
   end
 

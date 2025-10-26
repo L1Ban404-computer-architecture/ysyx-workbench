@@ -14,15 +14,16 @@ class FinishBox extends BlackBox with HasBlackBoxResource {
 
 class InvalidInstBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
+    val clock   = Input(Clock())
     val invFlag = Input(Bool())
+    val reset   = Input(Bool())
   })
   addResource("InvalidInstBox.v")
 }
 
 class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val clock = Input(Clock())
-    val regs  = Input(Vec(32, UInt(32.W)))
+    val regs = Input(Vec(32, UInt(32.W)))
   })
   addResource("GprUpdateBox.v")
 }
@@ -53,8 +54,7 @@ class RegsFile extends Module {
 
   // Connect GprUpdateBox BlackBox to sync registers to cpu.cpp
   val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.clock := clock
-  cpuGprUpdate.io.regs  := regs
+  cpuGprUpdate.io.regs := regs
 }
 
 class Decoder extends Module {
@@ -122,5 +122,7 @@ class Decoder extends Module {
 
   // InvalidInst handling
   val invalidInstBox = Module(new InvalidInstBox)
+  invalidInstBox.io.clock   := clock
+  invalidInstBox.io.reset   := reset
   invalidInstBox.io.invFlag := io.conSignals.invalidInst
 }
