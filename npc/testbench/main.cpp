@@ -11,7 +11,7 @@ bool haltflag = false;
 int ret_data = 0;
 void init_memory(const char *file);
 void dump_memory(const char *file);
-
+extern "C" void invalid_inst() {};
 static void update(int n = 1) {
   do {
     top->clock = 0;

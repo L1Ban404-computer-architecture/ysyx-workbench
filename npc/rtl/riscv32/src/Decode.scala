@@ -12,6 +12,13 @@ class FinishBox extends BlackBox with HasBlackBoxResource {
   addResource("FinishBox.v")
 }
 
+class InvalidInstBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val invalid = Input(Bool())
+  })
+  addResource("InvalidInstBox.v")
+}
+
 class RegsFile extends Module {
   val io   = IO(
     new Bundle {
@@ -99,4 +106,8 @@ class Decoder extends Module {
   val finBox = Module(new FinishBox)
   finBox.io.finish := (io.inst === "h00100073".U) // ebreak
   finBox.io.ret    := regsFile.io.a0              // a0 is x10
+
+  // InvalidInst handling
+  val invalidInstBox = Module(new InvalidInstBox)
+  invalidInstBox.io.invalid := io.conSignals.invalidInst
 }
