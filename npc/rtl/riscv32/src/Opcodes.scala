@@ -70,6 +70,7 @@ class ConSignals extends Bundle {
   val aluCon      = UInt(4.W)
   val pcCon       = UInt(2.W)
   val memWen      = Bool()
+  val memRen      = Bool()
   val byteCon     = UInt(2.W)
   val signCon     = Bool()
   val regWen      = Bool()
@@ -85,6 +86,7 @@ case class ConPatterns(
   aluCon:   String = ALU_ADD,
   pcCon:    String = PC_PLUS4,
   memWen:   String = "b0",
+  memRen:   String = "b0",
   byteCon:  String = "b??", // Only for load/store instructions
   signCon:  String = "b?",  // Only for load instructions
   regWen:   String = "b1",
@@ -97,6 +99,7 @@ case class ConPatterns(
     aluCon,
     pcCon,
     memWen,
+    memRen,
     byteCon,
     signCon,
     regWen,
@@ -118,14 +121,16 @@ object DecoderTable {
       "add",
       "b0000000_?????_?????_000_?????_0110011",
       ConPatterns(
-        immCon = IMM_R
+        immCon = IMM_R,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
       "addi",
       "b???????_?????_?????_000_?????_0010011",
       ConPatterns(
-        data2Con = DATA2_IMM
+        data2Con = DATA2_IMM,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -134,7 +139,8 @@ object DecoderTable {
       ConPatterns(
         immCon = IMM_U,
         data1Con = DATA1_ZERO,
-        data2Con = DATA2_IMM
+        data2Con = DATA2_IMM,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -143,7 +149,9 @@ object DecoderTable {
       ConPatterns(
         data2Con = DATA2_IMM,
         regCon = RC_MEM,
-        byteCon = BY_W
+        memRen = "b1",
+        byteCon = BY_W,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -152,8 +160,10 @@ object DecoderTable {
       ConPatterns(
         data2Con = DATA2_IMM,
         regCon = RC_MEM,
+        memRen = "b1",
         byteCon = BY_B,
-        signCon = SG_U
+        signCon = SG_U,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -165,7 +175,8 @@ object DecoderTable {
         regWen = "b0",
         memWen = "b1",
         byteCon = BY_W,
-        regCon = "b??"
+        regCon = "b??",
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -177,7 +188,8 @@ object DecoderTable {
         regWen = "b0",
         memWen = "b1",
         byteCon = BY_B,
-        regCon = "b??"
+        regCon = "b??",
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
@@ -186,14 +198,16 @@ object DecoderTable {
       ConPatterns(
         data2Con = DATA2_IMM,
         pcCon = PC_ALU,
-        regCon = RC_PC4
+        regCon = RC_PC4,
+        invalidInst = "b0"
       )
     ),
     DecoderEntry(
       "ebreak",
       "b0000000_00001_00000_000_00000_1110011",
       ConPatterns(
-        regWen = "b0"
+        regWen = "b0",
+        invalidInst = "b0"
       )
     )
   )

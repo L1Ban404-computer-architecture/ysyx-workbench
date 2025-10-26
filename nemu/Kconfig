@@ -33,6 +33,29 @@ source "src/isa/riscv32/Kconfig"
 endif
 
 choice
+  prompt "Core Implementation"
+  default CORE_NPC
+  help
+    Select the core implementation backend for NEMU.
+
+config CORE_NEMU
+  bool "nemu"
+  help
+    Original NEMU interpreter implementation.
+
+config CORE_NPC
+  bool "npc"
+  help
+    NPC based implementation, call the static library file compiled by verilator.
+endchoice
+
+config CORE
+  string
+  default "nemu" if CORE_NEMU
+  default "npc" if CORE_NPC
+  default "none"
+
+choice
   prompt "NEMU execution engine"
   default ENGINE_INTERPRETER
 

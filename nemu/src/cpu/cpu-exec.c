@@ -33,7 +33,7 @@ static bool g_print_step = false;
 void device_update();
 void difftest_wp(Decode *_this);
 
-static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
+static void trace_and_difftest(Decode *_this) {
 #ifdef CONFIG_ITRACE_COND
   if (ITRACE_COND) {
     log_write("%s\n", _this->logbuf);
@@ -43,14 +43,15 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
   if (g_print_step) {
     IFDEF(CONFIG_ITRACE, puts(_this->logbuf));
   }
-  IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
+  IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, _this->dnpc));
   IFDEF(CONFIG_WATCHPOINT, difftest_wp(_this));
 }
 
-static void exec_once(Decode *s, vaddr_t pc) {
-  s->pc = pc;
-  s->snpc = pc;
+static void exec_once(Decode *s) {
+  s->pc = cpu.pc;
+  s->snpc = cpu.pc;
   isa_exec_once(s);
+
   cpu.pc = s->dnpc;
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
@@ -83,9 +84,9 @@ static void exec_once(Decode *s, vaddr_t pc) {
 static void execute(uint64_t n) {
   Decode s;
   for (; n > 0; n--) {
-    exec_once(&s, cpu.pc);
+    exec_once(&s);
     g_nr_guest_inst++;
-    trace_and_difftest(&s, cpu.pc);
+    trace_and_difftest(&s);
     if (nemu_state.state != NEMU_RUNNING)
       break;
     IFDEF(CONFIG_DEVICE, device_update());
