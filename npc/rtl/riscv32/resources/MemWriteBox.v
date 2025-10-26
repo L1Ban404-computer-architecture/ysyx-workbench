@@ -1,7 +1,7 @@
 import "DPI-C" function void mem_write(
   input int  waddr,
   input int  wdata,
-  input byte wmask
+  input byte bytenum
 );
 
 module MemWriteBox (
@@ -11,9 +11,8 @@ module MemWriteBox (
   input [31:0] addr,
   input [31:0] wdata
 );
-  wire [7:0]
-    wmask = ((byteCon == 2'b10) ? 8'b1111 : (byteCon == 2'b01) ? 8'b0011 : 8'b0001) << addr[1:0];
+  wire [7:0] bytenum = (byteCon == 2'b10) ? 4 : (byteCon == 2'b01) ? 2 : 1;
   always @(posedge clk) begin
-    if (wen) mem_write(addr, wdata << (addr[1:0] * 8), wmask);
+    if (wen) mem_write(addr, wdata, bytenum);
   end
 endmodule

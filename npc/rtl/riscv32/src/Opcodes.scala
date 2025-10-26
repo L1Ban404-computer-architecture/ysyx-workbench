@@ -70,6 +70,7 @@ class ConSignals extends Bundle {
   val aluCon      = UInt(4.W)
   val pcCon       = UInt(2.W)
   val memWen      = Bool()
+  val memRen      = Bool()
   val byteCon     = UInt(2.W)
   val signCon     = Bool()
   val regWen      = Bool()
@@ -85,6 +86,7 @@ case class ConPatterns(
   aluCon:   String = ALU_ADD,
   pcCon:    String = PC_PLUS4,
   memWen:   String = "b0",
+  memRen:   String = "b0",
   byteCon:  String = "b??", // Only for load/store instructions
   signCon:  String = "b?",  // Only for load instructions
   regWen:   String = "b1",
@@ -97,6 +99,7 @@ case class ConPatterns(
     aluCon,
     pcCon,
     memWen,
+    memRen,
     byteCon,
     signCon,
     regWen,
@@ -143,6 +146,7 @@ object DecoderTable {
       ConPatterns(
         data2Con = DATA2_IMM,
         regCon = RC_MEM,
+        memRen = "b1",
         byteCon = BY_W
       )
     ),
@@ -152,6 +156,7 @@ object DecoderTable {
       ConPatterns(
         data2Con = DATA2_IMM,
         regCon = RC_MEM,
+        memRen = "b1",
         byteCon = BY_B,
         signCon = SG_U
       )

@@ -11,6 +11,14 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
   addResource("MemReadBox.v")
 }
 
+class PcUpdateBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val clock = Input(Clock())
+    val pc    = Input(UInt(32.W))
+  })
+  addResource("CpuUpdateBox.v")
+}
+
 class Fetch extends Module {
   val io = IO(new Bundle {
     val pcOffset   = Input(UInt(32.W))     // target pc from pc + offset
@@ -38,4 +46,9 @@ class Fetch extends Module {
   val instReadBox = Module(new InstReadBox)
   instReadBox.io.pc := pcReg
   io.inst           := instReadBox.io.inst
+
+  // Connect PcUpdateBox to sync PC to cpu.cpp
+  val pcUpdateBox = Module(new PcUpdateBox)
+  pcUpdateBox.io.clock := clock
+  pcUpdateBox.io.pc    := pcReg
 }

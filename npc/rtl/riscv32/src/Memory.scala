@@ -6,6 +6,7 @@ import chisel3.util._
 class MemReadBox  extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val byteCon  = Input(UInt(2.W))
+    val ren      = Input(Bool())
     val sign_sel = Input(Bool())
     val addr     = Input(UInt(32.W))
     val rdata    = Output(UInt(32.W))
@@ -35,6 +36,7 @@ class Memory extends Module {
   val memReadBox  = Module(new MemReadBox)
   val memWriteBox = Module(new MemWriteBox)
   memReadBox.io.byteCon  := io.conSignals.byteCon
+  memReadBox.io.ren      := io.conSignals.memRen
   memReadBox.io.sign_sel := io.conSignals.signCon
   memReadBox.io.addr     := io.aluResult
   io.memRdata            := memReadBox.io.rdata

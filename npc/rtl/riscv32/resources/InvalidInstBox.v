@@ -1,10 +1,10 @@
-import "DPI-C" function void invalid_inst();
+import "DPI-C" function void invalid();
 module InvalidInstBox (
-  input invalid
+  input invFlag
 );
   always @* begin
-    if (invalid) begin
-      invalid_inst();
+    if (invFlag) begin
+      invalid();
     end
   end
 endmodule
