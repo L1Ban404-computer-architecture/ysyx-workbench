@@ -1,16 +1,15 @@
 package build
 
-// import Mill dependency
 import mill._
 import mill.define.Sources
 import mill.modules.Util
 import mill.scalalib.scalafmt.ScalafmtModule
 import mill.scalalib.TestModule.ScalaTest
 import mill.scalalib._
-// support BSP
 import mill.bsp._
 
-object rtl extends ScalaModule with ScalafmtModule { m =>
+trait ChiselModule extends ScalaModule with ScalafmtModule { m =>
+  
   override def scalaVersion = "2.13.15"
 
   override def scalacOptions = Seq(
@@ -36,4 +35,8 @@ object rtl extends ScalaModule with ScalafmtModule { m =>
       coursier.MavenRepository("https://oss.sonatype.org/content/repositories/snapshots")
     ) ++ super.repositoriesTask()
   }
+}
+
+object riscv32 extends ChiselModule {
+  override def millSourcePath = super.millSourcePath / os.up / "rtl" / "riscv32"
 }

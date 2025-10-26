@@ -1,7 +1,7 @@
 #include "main.h"
+#include <stddef.h>
 #include <stdint.h>
 #include <sys/time.h>
-
 static uint64_t get_time_internal() {
   struct timeval now;
   gettimeofday(&now, NULL);

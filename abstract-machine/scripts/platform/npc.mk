@@ -26,6 +26,6 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NPC_HOME) run CXXFLAGS=-DUSE_BIN TEST_FILE=$(IMAGE).bin
+	$(MAKE) -C $(NPC_HOME) run CXXFLAGS=-DUSE_BIN IMAGE=$(IMAGE).bin
 
 .PHONY: insert-arg

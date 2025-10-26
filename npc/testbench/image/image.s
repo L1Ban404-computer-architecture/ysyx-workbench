@@ -14,5 +14,5 @@ _start:
     lui      x8, 0x80000  # x8 = 0x12345000
     jalr     x1, 48(x8)   # 跳转到地址 0x12345000 (模拟调用)
     lui      a0, 0
-    addi     a0,x0,-1
+    addi     a0,x0,0
     ebreak                # 模拟退出程序
