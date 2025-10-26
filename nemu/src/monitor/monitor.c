@@ -141,11 +141,7 @@ void init_monitor(int argc, char *argv[]) {
   IFDEF(CONFIG_DEVICE, init_device());
 
   /* Perform ISA dependent initialization. */
-#ifdef CONFIG_CORE_NEMU
   init_isa();
-#else
-  init_npc();
-#endif
 
   /* Load the image to memory. This will overwrite the built-in image. */
   long img_size = load_img();

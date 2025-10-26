@@ -24,7 +24,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
     val clock = Input(Clock())
     val regs  = Input(Vec(32, UInt(32.W)))
   })
-  addResource("CpuUpdateBox.v")
+  addResource("GprUpdateBox.v")
 }
 
 class RegsFile extends Module {

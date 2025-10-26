@@ -53,5 +53,10 @@ $(BINARY):: $(OBJS) $(ARCHIVES)
 	@echo + LD $@
 	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
 
+ifdef CONFIG_CORE_NPC
+$(ARCHIVES): 
+	@$(MAKE) -C $(NPC_HOME) verilate
+endif
+
 clean:
 	-rm -rf $(BUILD_DIR)

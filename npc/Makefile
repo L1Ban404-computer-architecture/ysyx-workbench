@@ -43,6 +43,8 @@ all: $(BIN)
 
 rtl: $(VLIST)
 
+verilate: $(RTL_ARCHIVES)
+
 run: $(BIN)
 	@rm -f $(BUILD_DIR)/waveform.fst
 	$^ $(IMAGE)

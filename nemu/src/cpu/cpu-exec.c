@@ -50,11 +50,8 @@ static void trace_and_difftest(Decode *_this) {
 static void exec_once(Decode *s) {
   s->pc = cpu.pc;
   s->snpc = cpu.pc;
-#ifdef CONFIG_CORE_NEMU
   isa_exec_once(s);
-#else
-  npc_exec_once(s);
-#endif
+
   cpu.pc = s->dnpc;
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;

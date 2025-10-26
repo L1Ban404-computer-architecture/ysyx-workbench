@@ -16,7 +16,7 @@ class PcUpdateBox extends BlackBox with HasBlackBoxResource {
     val clock = Input(Clock())
     val pc    = Input(UInt(32.W))
   })
-  addResource("CpuUpdateBox.v")
+  addResource("PcUpdateBox.v")
 }
 
 class Fetch extends Module {
