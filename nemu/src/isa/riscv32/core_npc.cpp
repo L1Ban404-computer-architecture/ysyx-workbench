@@ -19,6 +19,7 @@ VerilatedFstC *tfp = nullptr;
 extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
 
+  s->isa.inst = inst;
   s->pc = cpu.pc;
   top->clock = 0;
   top->eval();
@@ -30,7 +31,6 @@ extern "C" int isa_exec_once(Decode *s) {
   tfp->dump(contextp->time());
   cycles++;
   s->dnpc = cpu.pc;
-  s->isa.inst = inst;
 
   if (haltflag)
     NEMUTRAP(s->pc, cpu.gpr[10]);
