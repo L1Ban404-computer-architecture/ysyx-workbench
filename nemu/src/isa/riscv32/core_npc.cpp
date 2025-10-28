@@ -18,6 +18,7 @@ extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
 
   s->pc = cpu.pc;
+  s->isa.inst = vaddr_ifetch(cpu.pc, 4);
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
