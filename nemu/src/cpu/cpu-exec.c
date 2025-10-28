@@ -63,6 +63,7 @@ static void exec_once(Decode *s) {
 #else
   for (i = ilen - 1; i >= 0; i--) {
 #endif
+    printf("!");
     p += snprintf(p, 4, " %02x", inst[i]);
   }
   int ilen_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
