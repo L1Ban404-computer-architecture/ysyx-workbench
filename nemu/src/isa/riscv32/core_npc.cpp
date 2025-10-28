@@ -20,16 +20,20 @@ extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
 
   s->snpc = s->pc + 4;
+
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
+
   s->isa.inst = inst;
+
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
   cycles++;
+
   s->dnpc = cpu.pc;
 
   if (haltflag)
