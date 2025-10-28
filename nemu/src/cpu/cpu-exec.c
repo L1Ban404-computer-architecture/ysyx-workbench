@@ -49,9 +49,7 @@ static void trace_and_difftest(Decode *_this) {
 
 static void exec_once(Decode *s) {
   s->pc = cpu.pc;
-  s->snpc = cpu.pc;
   isa_exec_once(s);
-
   cpu.pc = s->dnpc;
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
@@ -65,7 +63,6 @@ static void exec_once(Decode *s) {
 #else
   for (i = ilen - 1; i >= 0; i--) {
 #endif
-    printf(p, 4, " %02x", inst[i]);
     p += snprintf(p, 4, " %02x", inst[i]);
   }
   int ilen_max = MUXDEF(CONFIG_ISA_x86, 8, 4);

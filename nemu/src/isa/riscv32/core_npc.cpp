@@ -19,8 +19,8 @@ VerilatedFstC *tfp = nullptr;
 extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
 
+  s->snpc = s->pc + 4;
   s->isa.inst = inst;
-  s->pc = cpu.pc;
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
