@@ -58,7 +58,7 @@ extern "C" int inst_read(int raddr) {
   return inst;
 }
 extern "C" void mem_write(int waddr, int wdata, char bytenum) {
-  vaddr_write(waddr, wdata, bytenum);
+  vaddr_write(waddr, bytenum, wdata);
 }
 extern "C" void cpu_gpr_update(int r0, int r1, int r2, int r3, int r4, int r5,
                                int r6, int r7, int r8, int r9, int r10, int r11,
