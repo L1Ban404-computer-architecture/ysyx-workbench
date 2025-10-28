@@ -3,6 +3,7 @@
 #include "main.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include <stdio.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -115,6 +116,7 @@ void dump_memory(const char *file) {
 }
 
 extern "C" int mem_read(int raddr) {
+  printf("READ MEM:")
   if (raddr == 0x20000000 || raddr == 0x20000004) { // 读取当前时间
     uint64_t us = get_time();
     if (raddr == 0x20000000)
