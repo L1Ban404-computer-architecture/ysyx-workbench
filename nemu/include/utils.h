@@ -18,6 +18,10 @@
 
 #include <common.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // ----------- state -----------
 
 enum { NEMU_RUNNING, NEMU_STOP, NEMU_END, NEMU_ABORT, NEMU_QUIT };
@@ -33,6 +37,10 @@ extern NEMUState nemu_state;
 // ----------- timer -----------
 
 uint64_t get_time();
+
+#ifdef __cplusplus
+}
+#endif
 
 // ----------- log -----------
 
