@@ -23,8 +23,9 @@ module MemReadBox (
 endmodule
 
 module InstReadBox (
-  input  [31:0] pc,
+  input [31:0] pc,
+  input ren,
   output [31:0] inst
 );
-  assign inst = mem_read(pc);
+  assign inst = ren ? mem_read(pc) : 32'b0;
 endmodule
