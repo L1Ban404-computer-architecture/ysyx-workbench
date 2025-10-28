@@ -1,6 +1,7 @@
 #include <Vtop.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
+#include <cstdint>
 #include <isa.h>
 #include <memory/vaddr.h>
 #include <sys/types.h>
@@ -10,15 +11,15 @@
 
 bool haltflag = false;
 bool invflag = false;
+uint32_t inst = 0;
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
 extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
-
+  s->isa.inst = inst;
   s->pc = cpu.pc;
-  s->isa.inst = vaddr_ifetch(cpu.pc, 4);
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
@@ -47,6 +48,10 @@ extern "C" void invalid() { invflag = true; };
 extern "C" void halt() { haltflag = true; }
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
 extern "C" int mem_read(int raddr) { return vaddr_read(raddr, 4); }
+extern "C" int inst_read(int raddr) {
+  inst = vaddr_ifetch(raddr, 4);
+  return inst;
+}
 extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   vaddr_write(waddr, wdata, bytenum);
 }

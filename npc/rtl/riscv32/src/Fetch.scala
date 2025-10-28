@@ -9,7 +9,7 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
     val ren  = Input(Bool())
     val inst = Output(UInt(32.W))
   })
-  addResource("MemReadBox.v")
+  addResource("InstReadBox.v")
 }
 
 class PcUpdateBox extends BlackBox with HasBlackBoxResource {

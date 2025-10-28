@@ -128,7 +128,7 @@ extern "C" int mem_read(int raddr) {
     return *(uint32_t *)(memory + (raddr & ~0x3));
   return 0;
 }
-
+extern "C" int inst_read(int raddr) { return mem_read(raddr); }
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
   if (waddr == 0x10000000) { // 串口输出
     // 输出字符到控制台
