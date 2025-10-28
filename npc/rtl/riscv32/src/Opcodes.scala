@@ -203,6 +203,19 @@ object DecoderTable {
       )
     ),
     DecoderEntry(
+      "auipc",
+      "b???????_?????_?????_???_?????_0010111",
+      ConPatterns(
+        immCon = IMM_U,
+        data1Con = "b?",
+        data2Con = "b?",
+        aluCon = "b????",
+        pcCon = "b??",
+        regCon = RC_AUIPC,
+        invalidInst = "b0"
+      )
+    ),
+    DecoderEntry(
       "ebreak",
       "b0000000_00001_00000_000_00000_1110011",
       ConPatterns(

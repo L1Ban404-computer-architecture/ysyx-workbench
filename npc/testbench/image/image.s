@@ -2,7 +2,7 @@
     .globl   _start
 
 _start:
-    lui      x1, 0x80001  # x1 = 0x10000000 (基址)
+    auipc    x1, 0x00001  # x1 = 0x10000000 (基址)
     addi     x2, x0, 42   # x2 = 42
     addi     x3, x0, 7    # x3 = 7
     add      x4, x2, x3   # x4 = 42 + 7 = 49
