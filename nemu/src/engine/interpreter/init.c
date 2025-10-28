@@ -29,5 +29,5 @@ void engine_start() {
 #endif
   ring_log_output();
   close_log_files();
-  close_device();
+  IFDEF(CONFIG_HAS_AUDIO, close_device());
 }
