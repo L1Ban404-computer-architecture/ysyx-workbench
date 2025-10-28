@@ -6,9 +6,10 @@ import chisel3.util._
 class InstReadBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val pc   = Input(UInt(32.W))
+    val ren  = Input(Bool())
     val inst = Output(UInt(32.W))
   })
-  addResource("MemReadBox.v")
+  addResource("InstReadBox.v")
 }
 
 class PcUpdateBox extends BlackBox with HasBlackBoxResource {
@@ -44,8 +45,9 @@ class Fetch extends Module {
 
   // Instruction fetch
   val instReadBox = Module(new InstReadBox)
-  instReadBox.io.pc := pcReg
-  io.inst           := instReadBox.io.inst
+  instReadBox.io.ren := !reset.asBool
+  instReadBox.io.pc  := pcReg
+  io.inst            := instReadBox.io.inst
 
   // Connect PcUpdateBox to sync PC to cpu.cpp
   val pcUpdateBox = Module(new PcUpdateBox)

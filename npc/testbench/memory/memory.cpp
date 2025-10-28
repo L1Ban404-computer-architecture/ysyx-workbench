@@ -3,6 +3,7 @@
 #include "main.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include <stdio.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -10,7 +11,7 @@ extern Vtop *top;
 extern VerilatedFstC *tfp;
 
 // 64KB memory
-#define ADDR_MAX 0x1000000
+#define ADDR_MAX 0x8000000
 #define ADDR_OFFSET 0x80000000
 static uint8_t memory[ADDR_MAX];
 
@@ -127,7 +128,7 @@ extern "C" int mem_read(int raddr) {
     return *(uint32_t *)(memory + (raddr & ~0x3));
   return 0;
 }
-
+extern "C" int inst_read(int raddr) { return mem_read(raddr); }
 extern "C" void mem_write(int waddr, int wdata, char wmask) {
   if (waddr == 0x10000000) { // 串口输出
     // 输出字符到控制台
@@ -143,10 +144,7 @@ extern "C" void mem_write(int waddr, int wdata, char wmask) {
     dump_memory("./build/image_new.txt");
     exit(-1);
   }
-  waddr = waddr & ~0x3; // 4字节对齐
-  for (int i = 0; i < 4; i++) {
-    if (wmask & (1 << i)) {
-      *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;
-    }
+  for (int i = 0; i < wmask; i++) {
+    *(uint8_t *)(memory + waddr + i) = (wdata >> (i * 8)) & 0xFF;
   }
 }

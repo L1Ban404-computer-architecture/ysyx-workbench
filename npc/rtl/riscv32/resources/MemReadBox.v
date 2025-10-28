@@ -22,9 +22,3 @@ module MemReadBox (
     (sign_sel ? data_h_s : data_h_u) : (sign_sel ? data_b_s : data_b_u);
 endmodule
 
-module InstReadBox (
-  input  [31:0] pc,
-  output [31:0] inst
-);
-  assign inst = mem_read(pc);
-endmodule

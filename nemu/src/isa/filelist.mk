@@ -18,11 +18,11 @@ DIRS-y += src/isa/$(GUEST_ISA)
 
 ifdef CONFIG_CORE_NPC
 INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-SRCS-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/init_npc.cpp
-SRCS-BLACKLIST-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/core_nemu.c
-SRCS-BLACKLIST-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/init_nemu.c
+SRCS-y += src/isa/$(GUEST_ISA)/core_npc.cpp
+SRCS-y += src/isa/$(GUEST_ISA)/init_npc.cpp
+SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/core_nemu.c
+SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/init_nemu.c
 else
-SRCS-BLACKLIST-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-BLACKLIST-y += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/init_npc.cpp
+SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/core_npc.cpp
+SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/init_npc.cpp
 endif

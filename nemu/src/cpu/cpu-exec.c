@@ -49,9 +49,7 @@ static void trace_and_difftest(Decode *_this) {
 
 static void exec_once(Decode *s) {
   s->pc = cpu.pc;
-  s->snpc = cpu.pc;
   isa_exec_once(s);
-
   cpu.pc = s->dnpc;
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
@@ -59,6 +57,7 @@ static void exec_once(Decode *s) {
   int ilen = s->snpc - s->pc;
   int i;
   uint8_t *inst = (uint8_t *)&s->isa.inst;
+
 #ifdef CONFIG_ISA_x86
   for (i = 0; i < ilen; i++) {
 #else
