@@ -36,15 +36,20 @@ extern "C" int isa_exec_once(Decode *s) {
 
   s->dnpc = cpu.pc;
 
-  if (haltflag)
+  if (haltflag) {
     NEMUTRAP(s->pc, cpu.gpr[10]);
-  if (invflag)
+    tfp->close();
+  }
+  if (invflag) {
     INV(s->pc);
+    tfp->close();
+  }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %d cycles!\n", cycles);
     NEMUTRAP(s->pc, cpu.gpr[10]);
+    tfp->close();
   }
-  tfp->close();
+
   return 0;
 }
 
