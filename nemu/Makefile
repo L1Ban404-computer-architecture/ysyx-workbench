@@ -49,12 +49,8 @@ CFLAGS_BUILD += $(if $(CONFIG_CC_DEBUG),-Og -ggdb3,)
 CFLAGS_BUILD += $(if $(CONFIG_CC_ASAN),-fsanitize=address,)
 CFLAGS_TRACE += -DITRACE_COND=$(if $(CONFIG_ITRACE_COND),$(call remove_quote,$(CONFIG_ITRACE_COND)),true)
 CFLAGS  += $(CFLAGS_BUILD) $(CFLAGS_TRACE) -D__GUEST_ISA__=$(GUEST_ISA)
-LDFLAGS += $(CFLAGS_BUILD)
 
-# Add zlib library for NPC core
-ifdef CONFIG_CORE_NPC
-LIBS += -lz
-endif
+LDFLAGS += $(CFLAGS_BUILD)
 
 # Include rules for menuconfig
 include $(NEMU_HOME)/scripts/config.mk
@@ -65,8 +61,4 @@ LINKAGE += $(ARCHIVES)
 else
 # Include rules to build NEMU
 include $(NEMU_HOME)/scripts/native.mk
-endif
-
-ifdef CONFIG_CORE_NPC
-ARCHIVES = $(NPC_HOME)/build/verilator/libverilated.a $(NPC_HOME)/build/verilator/libVtop.a
 endif

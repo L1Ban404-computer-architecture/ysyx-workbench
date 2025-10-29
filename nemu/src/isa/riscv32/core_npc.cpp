@@ -1,3 +1,4 @@
+#include "utils.h"
 #include <Vtop.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
@@ -7,7 +8,7 @@
 #include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#define MAX_CYCLES 1000000
+#define MAX_CYCLES -1
 
 bool haltflag = false;
 bool invflag = false;
@@ -38,26 +39,30 @@ extern "C" int isa_exec_once(Decode *s) {
 
   if (haltflag) {
     NEMUTRAP(s->pc, cpu.gpr[10]);
-    tfp->close();
   }
   if (invflag) {
     INV(s->pc);
-    tfp->close();
   }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %d cycles!\n", cycles);
-    NEMUTRAP(s->pc, cpu.gpr[10]);
-    tfp->close();
+    set_nemu_state(NEMU_ABORT, s->pc, cpu.gpr[10]);
   }
 
   return 0;
+}
+
+extern "C" void close_npc() {
+  isa_exec_once(new Decode);
+  tfp->close();
+  delete top;
+  delete contextp;
 }
 
 // DPI-C
 extern "C" void invalid() { invflag = true; };
 extern "C" void halt() { haltflag = true; }
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
-extern "C" int mem_read(int raddr) { return vaddr_read(raddr, 4); }
+extern "C" int mem_read(int raddr) { return vaddr_read(raddr & ~0x3, 4); }
 extern "C" int inst_read(int raddr) {
   inst = vaddr_ifetch(raddr, 4);
   return inst;

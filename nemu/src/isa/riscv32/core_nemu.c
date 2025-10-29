@@ -220,6 +220,5 @@ static int decode_exec(Decode *s) {
 int isa_exec_once(Decode *s) {
   s->snpc = s->pc;
   s->isa.inst = inst_fetch(&s->snpc, 4);
-  printf("666!\n");
   return decode_exec(s);
 }

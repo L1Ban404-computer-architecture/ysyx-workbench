@@ -16,7 +16,7 @@
 INC_PATH += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/include
 DIRS-y += src/isa/$(GUEST_ISA)
 
-ifdef CONFIG_CORE_NPC
+ifeq ($(CORE),NPC)
 INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
 SRCS-y += src/isa/$(GUEST_ISA)/core_npc.cpp
 SRCS-y += src/isa/$(GUEST_ISA)/init_npc.cpp

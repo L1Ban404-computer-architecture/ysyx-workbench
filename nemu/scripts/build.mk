@@ -14,6 +14,12 @@ INC_PATH := $(WORK_DIR)/include $(INC_PATH)
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 
+ifeq ($(CORE),NPC)
+CFLAGS += -DCONFIG_CORE_NPC
+ARCHIVES = $(NPC_HOME)/build/verilator/libverilated.a $(NPC_HOME)/build/verilator/libVtop.a
+LIBS += -lz
+endif
+
 # Compilation flags
 ifeq ($(CC),clang)
 CXX := clang++
