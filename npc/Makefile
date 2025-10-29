@@ -17,11 +17,12 @@ $(VLIST):$(SCALASRCS)
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
 VERILATOR_CXXFLAGS += --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
+VSRCS = $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
 RTL_ARCHIVES = $(VERILATOR_DIR)/libVtop.a
-$(RTL_ARCHIVES): $(VLIST)
+$(RTL_ARCHIVES): $(VLIST) $(VSRCS)
 	@verilator $(VERILATOR_CXXFLAGS)\
 	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
-	    $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
+	    $(VSRCS)
 
 # Build NPC binary
 TEST_DIR = $(NPC_HOME)/testbench
