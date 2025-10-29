@@ -1,3 +1,4 @@
+#include "utils.h"
 #include <Vtop.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
@@ -38,19 +39,22 @@ extern "C" int isa_exec_once(Decode *s) {
 
   if (haltflag) {
     NEMUTRAP(s->pc, cpu.gpr[10]);
-    tfp->close();
   }
   if (invflag) {
     INV(s->pc);
-    tfp->close();
   }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %d cycles!\n", cycles);
-    NEMUTRAP(s->pc, cpu.gpr[10]);
-    tfp->close();
+    set_nemu_state(NEMU_ABORT, s->pc, cpu.gpr[10]);
   }
 
   return 0;
+}
+
+extern "C" void close_npc() {
+  tfp->close();
+  delete top;
+  delete contextp;
 }
 
 // DPI-C

@@ -146,6 +146,7 @@ bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
 bool dev_log_enable() { return MUXDEF(CONFIG_DTRACE, true, false); }
 
 void close_log_files() {
+  ring_log_output();
 #ifdef CONFIG_ITRACE
   if (ring_log_fp && ring_log_fp != stdout) {
     fclose(ring_log_fp);
