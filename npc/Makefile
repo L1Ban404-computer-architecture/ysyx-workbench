@@ -1,6 +1,6 @@
 # Makefile for NPC RTL simulation using Verilator
 BIN = $(BUILD_DIR)/npc
-ISA ?= riscv32
+override ISA = riscv32
 IMAGE ?= $(NPC_HOME)/testbench/image/image.s
 BUILD_DIR = $(NPC_HOME)/build
 $(shell mkdir -p $(BUILD_DIR))
