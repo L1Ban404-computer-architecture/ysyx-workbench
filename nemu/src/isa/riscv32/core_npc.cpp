@@ -8,7 +8,7 @@
 #include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#define MAX_CYCLES 1000000
+#define MAX_CYCLES -1
 
 bool haltflag = false;
 bool invflag = false;
