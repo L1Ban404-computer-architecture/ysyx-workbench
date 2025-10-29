@@ -70,6 +70,7 @@ $(BINARY):: $(OBJS) $(ARCHIVES)
 ifdef CONFIG_CORE_NPC
 $(ARCHIVES): 
 	@$(MAKE) -C $(NPC_HOME) verilate
+.PHONY: $(ARCHIVES)
 endif
 
 clean:
