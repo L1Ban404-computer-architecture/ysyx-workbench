@@ -68,10 +68,7 @@ $(BINARY):: $(ARCHIVES) $(OBJS)
 
 $(NPC_HOME)/build/verilator/libVtop.a:
 	@echo "Building NPC RTL libraries..."
-	@echo "NPC_HOME = $(NPC_HOME)"
-	@echo "PWD = $(shell pwd)"
-	@ls -la $(NPC_HOME)/Makefile || echo "No Makefile found in $(NPC_HOME)"
-	@$(MAKE) -C $(NPC_HOME) verilate
+	@$(MAKE) -C $(NPC_HOME) -e verilate
 
 clean:
 	-rm -rf $(BUILD_DIR)
