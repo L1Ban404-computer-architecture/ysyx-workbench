@@ -203,7 +203,7 @@ config DIFFTEST_REF_PATH
   default "tools/qemu-diff" if DIFFTEST_REF_QEMU
   default "tools/kvm-diff" if DIFFTEST_REF_KVM
   default "tools/spike-diff" if DIFFTEST_REF_SPIKE
-  default "build/riscv32-nemu-interpreter-so" if DIFFTEST_REF_NEMU
+  default "" if DIFFTEST_REF_NEMU
   default "none"
 
 config DIFFTEST_REF_NAME
@@ -211,7 +211,7 @@ config DIFFTEST_REF_NAME
   default "qemu" if DIFFTEST_REF_QEMU
   default "kvm" if DIFFTEST_REF_KVM
   default "spike" if DIFFTEST_REF_SPIKE
-  default "nemu" if DIFFTEST_REF_NEMU
+  default "nemu-interpreter" if DIFFTEST_REF_NEMU
   default "none"
 endmenu
 
