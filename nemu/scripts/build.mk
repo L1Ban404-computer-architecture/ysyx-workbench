@@ -66,7 +66,7 @@ $(BINARY):: $(ARCHIVES) $(OBJS)
 	@echo + LD $@
 	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
 
-$(NPC_HOME)/build/verilator/libVtop.a:
+$(RTLARCHIVES):
 	@echo "Building NPC RTL libraries..."
 	@$(MAKE) -C $(NPC_HOME) -e verilate
 
