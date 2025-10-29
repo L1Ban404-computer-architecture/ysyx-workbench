@@ -52,6 +52,7 @@ extern "C" int isa_exec_once(Decode *s) {
 }
 
 extern "C" void close_npc() {
+  isa_exec_once(new Decode);
   tfp->close();
   delete top;
   delete contextp;
