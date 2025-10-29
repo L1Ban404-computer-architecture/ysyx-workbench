@@ -27,9 +27,9 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NEMU_HOME) EXTRA_CFLAGS=-DCONFIG_CORE_NPC ISA=$(ISA) run ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin -j
+	$(MAKE) -C $(NEMU_HOME) CORE=NPC ISA=$(ISA) run ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin -j
 
 gdb: insert-arg
-	$(MAKE) -C $(NEMU_HOME) EXTRA_CFLAGS=-DCONFIG_CORE_NPC ISA=$(ISA) gdb ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin -j
+	$(MAKE) -C $(NEMU_HOME) CORE=NPC ISA=$(ISA) gdb ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin -j
 
 .PHONY: insert-arg
