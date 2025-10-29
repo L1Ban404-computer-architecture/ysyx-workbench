@@ -67,9 +67,8 @@ module GprUpdateBox (
     input int r30,
     input int r31
   );
-
   always @(*) begin
-    cpu_gpr_update(regs_0, regs_1, regs_2, regs_3, regs_4, regs_5, regs_6, regs_7, regs_8, regs_9,
+    cpu_gpr_update(32'h0, regs_1, regs_2, regs_3, regs_4, regs_5, regs_6, regs_7, regs_8, regs_9,
                    regs_10, regs_11, regs_12, regs_13, regs_14, regs_15, regs_16, regs_17, regs_18,
                    regs_19, regs_20, regs_21, regs_22, regs_23, regs_24, regs_25, regs_26, regs_27,
                    regs_28, regs_29, regs_30, regs_31);
