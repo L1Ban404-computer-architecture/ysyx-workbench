@@ -62,7 +62,7 @@ extern "C" void close_npc() {
 extern "C" void invalid() { invflag = true; };
 extern "C" void halt() { haltflag = true; }
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
-extern "C" int mem_read(int raddr) { return vaddr_read(raddr, 4); }
+extern "C" int mem_read(int raddr) { return vaddr_read(raddr & ~0x3, 4); }
 extern "C" int inst_read(int raddr) {
   inst = vaddr_ifetch(raddr, 4);
   return inst;
