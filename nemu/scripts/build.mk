@@ -5,7 +5,6 @@ ifeq ($(SHARE),1)
 SO = -so
 CFLAGS  += -fPIC -fvisibility=hidden
 LDFLAGS += -shared -fPIC
-LIBS += -lz
 endif
 
 WORK_DIR  = $(shell pwd)
@@ -18,6 +17,7 @@ BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 ifeq ($(CORE),NPC)
 CFLAGS += -DCONFIG_CORE_NPC
 ARCHIVES = $(NPC_HOME)/build/verilator/libverilated.a $(NPC_HOME)/build/verilator/libVtop.a
+LIBS += -lz
 endif
 
 # Compilation flags
@@ -65,7 +65,7 @@ app: $(BINARY)
 
 $(BINARY):: $(OBJS) $(ARCHIVES)
 	@echo + LD $@
-	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS) -lz
+	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
 
 ifdef CONFIG_CORE_NPC
 $(ARCHIVES): 
