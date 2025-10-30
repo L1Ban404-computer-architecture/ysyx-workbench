@@ -16,6 +16,7 @@ BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 
 ifeq ($(CORE),NPC)
 CFLAGS += -DCONFIG_CORE_NPC
+CFLAGS += -Wno-sign-compare
 RTLARCHIVES = $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 ARCHIVES += $(RTLARCHIVES)
 LIBS += -lz

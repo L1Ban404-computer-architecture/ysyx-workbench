@@ -5,7 +5,7 @@ import chisel3.util._
 
 class Execute extends Module {
   import ConFlags._
-  val io = IO(
+  val io        = IO(
     new Bundle {
       val conSignals = Input(new ConSignals)
       val pc         = Input(UInt(32.W))
@@ -16,7 +16,6 @@ class Execute extends Module {
       val pcOffset   = Output(UInt(32.W))
     }
   )
-
   // ALU operand selection
   val operand_a = Mux(io.conSignals.data1Con, 0.U, io.rs1data)
   val operand_b = Mux(io.conSignals.data2Con, io.imm, io.rs2data)
