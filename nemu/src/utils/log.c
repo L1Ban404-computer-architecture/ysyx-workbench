@@ -138,12 +138,24 @@ bool log_enable() {
                     (g_nr_guest_inst <= CONFIG_TRACE_END),
                 false);
 }
-
-bool fun_log_enable() { return MUXDEF(CONFIG_FTRACE, true, false); }
-
-bool mem_log_enable() { return MUXDEF(CONFIG_MTRACE, true, false); }
-
-bool dev_log_enable() { return MUXDEF(CONFIG_DTRACE, true, false); }
+bool fun_log_enable() {
+  return MUXDEF(CONFIG_FTRACE,
+                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
+                    (g_nr_guest_inst <= CONFIG_TRACE_END),
+                false);
+}
+bool mem_log_enable() {
+  return MUXDEF(CONFIG_MTRACE,
+                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
+                    (g_nr_guest_inst <= CONFIG_TRACE_END),
+                false);
+}
+bool dev_log_enable() {
+  return MUXDEF(CONFIG_DTRACE,
+                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
+                    (g_nr_guest_inst <= CONFIG_TRACE_END),
+                false);
+}
 
 void close_log_files() {
   ring_log_output();
