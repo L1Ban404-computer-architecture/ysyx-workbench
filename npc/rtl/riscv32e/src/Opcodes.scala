@@ -3,7 +3,6 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.decode._
-import java.util.Base64.Decoder
 
 object ConFlags {
   // ImmCon
@@ -112,7 +111,8 @@ case class ConPatterns(
     regCon,
     invalidInst
   )
-  def combined:  BitPat      = allFields.map(BitPat(_)).reduce(_ ## _)
+
+  def combined: BitPat = allFields.map(BitPat(_)).reduce(_ ## _)
 }
 
 case class DecoderEntry(
@@ -144,7 +144,7 @@ object DecoderTable {
       "srl",
       "b0000000_?????_?????_101_?????_0110011",
       ConPatterns(
-        data2Con = IMM_R,
+        immCon = IMM_R,
         aluCon = ALU_SRL
       )
     ),
@@ -160,7 +160,7 @@ object DecoderTable {
       "sra",
       "b0100000_?????_?????_101_?????_0110011",
       ConPatterns(
-        data2Con = IMM_R,
+        immCon = IMM_R,
         aluCon = ALU_SRA
       )
     ),
@@ -212,7 +212,6 @@ object DecoderTable {
         data1Con = "b?",
         data2Con = "b?",
         aluCon = "b????",
-        pcCon = "b??",
         regCon = RC_AUIPC
       )
     ),

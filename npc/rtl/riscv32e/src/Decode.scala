@@ -73,9 +73,7 @@ class Decoder extends Module {
   val allPossibleInst = DecoderTable.instructionPatterns
   val decodeTable     = new DecodeTable(allPossibleInst, Seq(DecoderEntryField))
   val decodeResult    = decodeTable.decode(io.inst)
-  io.conSignals := decodeResult(DecoderEntryField)
-
-  // Immediate generation
+  io.conSignals := decodeResult(DecoderEntryField) // Immediate generation
   val immI = Cat(Fill(20, io.inst(31)), io.inst(31, 20))
   val immS = Cat(Fill(20, io.inst(31)), io.inst(31, 25), io.inst(11, 7))
   val immB = Cat(
