@@ -1,0 +1,501 @@
+package rtl.riscv32e
+
+import chisel3._
+import chisel3.util._
+import chisel3.util.experimental.decode._
+import java.util.Base64.Decoder
+
+object ConFlags {
+  // ImmCon
+  val IMM_I       = "b000"
+  val IMM_S       = "b001"
+  val IMM_B       = "b010"
+  val IMM_U       = "b011"
+  val IMM_J       = "b100"
+  val IMM_R       = "b???"
+  // Data1Con
+  val DATA1_RS1   = "b0"
+  val DATA1_ZERO  = "b1"
+  // Data2Con
+  val DATA2_RS2   = "b0"
+  val DATA2_IMM   = "b1"
+  // AluCon
+  val ALU_ADD     = "b0000"
+  val ALU_SUB     = "b0100"
+  val ALU_SLT     = "b0110"
+  val ALU_SLTU    = "b0111"
+  val ALU_EQ      = "b0101"
+  val ALU_AND     = "b1000"
+  val ALU_OR      = "b1100"
+  val ALU_XOR     = "b1110"
+  val ALU_SLL     = "b1101"
+  val ALU_SRL     = "b1011"
+  val ALU_SRA     = "b1111"
+  // pcCon
+  val PC_PLUS4    = "b00"
+  val PC_OFFSET_B = "b01"
+  val PC_ALU      = "b10"
+  val PC_OFFSET_J = "b11"
+  // ByteCon
+  val BY_B        = "b00"
+  val BY_H        = "b01"
+  val BY_W        = "b10"
+  // SignCon
+  val SG_U        = "b0"
+  val SG_S        = "b1"
+  // RegCon
+  val RC_ALU      = "b00"
+  val RC_MEM      = "b01"
+  val RC_PC4      = "b10"
+  val RC_AUIPC    = "b11"
+}
+
+case class InstructionPattern(
+  val decoderEntry: DecoderEntry)
+    extends DecodePattern {
+  def bitPat: BitPat = BitPat(decoderEntry.instPat)
+}
+
+object DecoderEntryField extends DecodeField[InstructionPattern, ConSignals] {
+  def name       = "DecoderEntry"
+  def chiselType = new ConSignals()
+  // Default to invalid instruction, should only be used in testing
+  override def default: BitPat = ConPatterns(invalidInst = "b1").combined
+
+  def genTable(instPat: InstructionPattern): BitPat =
+    instPat.decoderEntry.conPat.combined
+}
+
+class ConSignals extends Bundle {
+  val immCon      = UInt(3.W)
+  val data1Con    = Bool()
+  val data2Con    = Bool()
+  val aluCon      = UInt(4.W)
+  val pcCon       = UInt(2.W)
+  val branchNot   = Bool()
+  val memWen      = Bool()
+  val memRen      = Bool()
+  val byteCon     = UInt(2.W)
+  val signCon     = Bool()
+  val regWen      = Bool()
+  val regCon      = UInt(2.W)
+  val invalidInst = Bool()
+}
+
+import ConFlags._
+case class ConPatterns(
+  immCon:    String = IMM_I,
+  data1Con:  String = DATA1_RS1,
+  data2Con:  String = DATA2_RS2,
+  aluCon:    String = ALU_ADD,
+  pcCon:     String = PC_PLUS4,
+  branchNot: String = "b?",
+  memWen:    String = "b0",
+  memRen:    String = "b0",
+  byteCon:   String = "b??", // Only for load/store instructions
+  signCon:   String = "b?",  // Only for load instructions
+  regWen:    String = "b1",
+  regCon:    String = RC_ALU,
+  invalidInst: String = "b0") {
+  val allFields: Seq[String] = Seq(
+    immCon,
+    data1Con,
+    data2Con,
+    aluCon,
+    pcCon,
+    branchNot,
+    memWen,
+    memRen,
+    byteCon,
+    signCon,
+    regWen,
+    regCon,
+    invalidInst
+  )
+  def combined:  BitPat      = allFields.map(BitPat(_)).reduce(_ ## _)
+}
+
+case class DecoderEntry(
+  name:    String,
+  instPat: String,
+  conPat:  ConPatterns)
+
+object DecoderTable {
+  import ConFlags._
+  val table: Seq[DecoderEntry] = Seq(
+    // 移位指令
+    DecoderEntry(
+      "sll",
+      "b0000000_?????_?????_001_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_SLL
+      )
+    ),
+    DecoderEntry(
+      "slli",
+      "b0000000_?????_?????_001_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_SLL
+      )
+    ),
+    DecoderEntry(
+      "srl",
+      "b0000000_?????_?????_101_?????_0110011",
+      ConPatterns(
+        data2Con = IMM_R,
+        aluCon = ALU_SRL
+      )
+    ),
+    DecoderEntry(
+      "srli",
+      "b0000000_?????_?????_101_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_SRL
+      )
+    ),
+    DecoderEntry(
+      "sra",
+      "b0100000_?????_?????_101_?????_0110011",
+      ConPatterns(
+        data2Con = IMM_R,
+        aluCon = ALU_SRA
+      )
+    ),
+    DecoderEntry(
+      "srai",
+      "b0100000_?????_?????_101_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_SRA
+      )
+    ),
+    // 算数指令
+    DecoderEntry(
+      "add",
+      "b0000000_?????_?????_000_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R
+      )
+    ),
+    DecoderEntry(
+      "addi",
+      "b???????_?????_?????_000_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM
+      )
+    ),
+    DecoderEntry(
+      "sub",
+      "b0100000_?????_?????_000_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_SUB
+      )
+    ),
+    DecoderEntry(
+      "lui",
+      "b???????_?????_?????_???_?????_0110111",
+      ConPatterns(
+        immCon = IMM_U,
+        data1Con = DATA1_ZERO,
+        data2Con = DATA2_IMM
+      )
+    ),
+    DecoderEntry(
+      "auipc",
+      "b???????_?????_?????_???_?????_0010111",
+      ConPatterns(
+        immCon = IMM_U,
+        data1Con = "b?",
+        data2Con = "b?",
+        aluCon = "b????",
+        pcCon = "b??",
+        regCon = RC_AUIPC
+      )
+    ),
+    // 逻辑指令
+    DecoderEntry(
+      "xor",
+      "b0000000_?????_?????_100_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_XOR
+      )
+    ),
+    DecoderEntry(
+      "xori",
+      "b???????_?????_?????_100_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_XOR
+      )
+    ),
+    DecoderEntry(
+      "or",
+      "b0000000_?????_?????_110_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_OR
+      )
+    ),
+    DecoderEntry(
+      "ori",
+      "b???????_?????_?????_110_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_OR
+      )
+    ),
+    DecoderEntry(
+      "and",
+      "b0000000_?????_?????_111_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_AND
+      )
+    ),
+    DecoderEntry(
+      "andi",
+      "b???????_?????_?????_111_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_AND
+      )
+    ),
+    // 比较-置位指令
+    DecoderEntry(
+      "slt",
+      "b0000000_?????_?????_010_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_SLT
+      )
+    ),
+    DecoderEntry(
+      "slti",
+      "b???????_?????_?????_010_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_SLT
+      )
+    ),
+    DecoderEntry(
+      "sltu",
+      "b0000000_?????_?????_011_?????_0110011",
+      ConPatterns(
+        immCon = IMM_R,
+        aluCon = ALU_SLTU
+      )
+    ),
+    DecoderEntry(
+      "sltiu",
+      "b???????_?????_?????_011_?????_0010011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        aluCon = ALU_SLTU
+      )
+    ),
+    // 分支指令
+    DecoderEntry(
+      "beq",
+      "b???????_?????_?????_000_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_EQ,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b0",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "bne",
+      "b???????_?????_?????_001_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_EQ,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b1",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "blt",
+      "b???????_?????_?????_100_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_SLT,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b0",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "bge",
+      "b???????_?????_?????_101_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_SLT,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b1",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "bltu",
+      "b???????_?????_?????_110_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_SLTU,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b0",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "bgeu",
+      "b???????_?????_?????_111_?????_1100011",
+      ConPatterns(
+        immCon = IMM_B,
+        aluCon = ALU_SLTU,
+        pcCon = PC_OFFSET_B,
+        branchNot = "b1",
+        regWen = "b0",
+        regCon = "b??"
+      )
+    ),
+    // 跳转并连接指令
+    DecoderEntry(
+      "jal",
+      "b???????_?????_?????_???_?????_1101111",
+      ConPatterns(
+        immCon = IMM_J,
+        aluCon = "b????",
+        pcCon = PC_OFFSET_J,
+        regCon = RC_PC4
+      )
+    ),
+    DecoderEntry(
+      "jalr",
+      "b???????_?????_?????_000_?????_1100111",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        pcCon = PC_ALU,
+        regCon = RC_PC4
+      )
+    ),
+    // Load指令
+    DecoderEntry(
+      "lb",
+      "b???????_?????_?????_000_?????_0000011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        regCon = RC_MEM,
+        memRen = "b1",
+        byteCon = BY_B,
+        signCon = SG_S
+      )
+    ),
+    DecoderEntry(
+      "lbu",
+      "b???????_?????_?????_100_?????_0000011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        regCon = RC_MEM,
+        memRen = "b1",
+        byteCon = BY_B,
+        signCon = SG_U
+      )
+    ),
+    DecoderEntry(
+      "lh",
+      "b???????_?????_?????_001_?????_0000011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        regCon = RC_MEM,
+        memRen = "b1",
+        byteCon = BY_H,
+        signCon = SG_S
+      )
+    ),
+    DecoderEntry(
+      "lhu",
+      "b???????_?????_?????_101_?????_0000011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        regCon = RC_MEM,
+        memRen = "b1",
+        byteCon = BY_H,
+        signCon = SG_U
+      )
+    ),
+    DecoderEntry(
+      "lw",
+      "b???????_?????_?????_010_?????_0000011",
+      ConPatterns(
+        data2Con = DATA2_IMM,
+        regCon = RC_MEM,
+        memRen = "b1",
+        byteCon = BY_W
+      )
+    ),
+    // Store指令
+    DecoderEntry(
+      "sb",
+      "b???????_?????_?????_000_?????_0100011",
+      ConPatterns(
+        immCon = IMM_S,
+        data2Con = DATA2_IMM,
+        regWen = "b0",
+        memWen = "b1",
+        byteCon = BY_B,
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "sh",
+      "b???????_?????_?????_001_?????_0100011",
+      ConPatterns(
+        immCon = IMM_S,
+        data2Con = DATA2_IMM,
+        regWen = "b0",
+        memWen = "b1",
+        byteCon = BY_H,
+        regCon = "b??"
+      )
+    ),
+    DecoderEntry(
+      "sw",
+      "b???????_?????_?????_010_?????_0100011",
+      ConPatterns(
+        immCon = IMM_S,
+        data2Con = DATA2_IMM,
+        regWen = "b0",
+        memWen = "b1",
+        byteCon = BY_W,
+        regCon = "b??"
+      )
+    ),
+    // Halt指令
+    DecoderEntry(
+      "halt(break)",
+      "b0000000_00001_00000_000_00000_1110011",
+      ConPatterns(
+        regWen = "b0"
+      )
+    )
+  )
+
+  val instructionPatterns: Seq[InstructionPattern] = {
+    DecoderTable.table.map { entry =>
+      InstructionPattern(entry)
+    }
+  }
+}

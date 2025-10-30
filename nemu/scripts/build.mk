@@ -19,6 +19,10 @@ CFLAGS += -DCONFIG_CORE_NPC
 RTLARCHIVES = $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 ARCHIVES += $(RTLARCHIVES)
 LIBS += -lz
+$(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
+$(NPC_HOME)/build/verilator/libVtop.a:
+	@echo "Building NPC RTL libraries..."
+	@$(MAKE) -C $(NPC_HOME) -e verilate
 endif
 
 # Compilation flags
@@ -65,10 +69,6 @@ app: $(BINARY)
 $(BINARY):: $(ARCHIVES) $(OBJS)
 	@echo + LD $@
 	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
-
-$(RTLARCHIVES):
-	@echo "Building NPC RTL libraries..."
-	@$(MAKE) -C $(NPC_HOME) -e verilate
 
 clean:
 	-rm -rf $(BUILD_DIR)
