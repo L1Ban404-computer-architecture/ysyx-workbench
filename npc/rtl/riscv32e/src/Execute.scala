@@ -1,4 +1,4 @@
-package core
+package rtl.riscv32e
 
 import chisel3._
 import chisel3.util._
@@ -33,7 +33,8 @@ class Execute extends Module {
       ALU_SRL.U(4.W)  -> (operand_a >> operand_b(4, 0)),
       ALU_SRA.U(4.W)  -> (operand_a.asSInt >> operand_b(4, 0)).asUInt,
       ALU_SLT.U(4.W)  -> Mux(operand_a.asSInt < operand_b.asSInt, 1.U, 0.U),
-      ALU_SLTU.U(4.W) -> Mux(operand_a < operand_b, 1.U, 0.U)
+      ALU_SLTU.U(4.W) -> Mux(operand_a < operand_b, 1.U, 0.U),
+      ALU_EQ.U(4.W)   -> Mux(operand_a === operand_b, 1.U, 0.U)
     )
   )
 

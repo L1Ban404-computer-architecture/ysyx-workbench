@@ -1,4 +1,4 @@
-import core.Core
+import rtl.riscv32e.Core
 
 import chisel3._
 import chisel3.util._

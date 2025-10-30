@@ -38,7 +38,7 @@ trait ChiselModule extends ScalaModule with ScalafmtModule { m =>
 }
 
 object riscv32e extends ChiselModule {
-  override def millSourcePath = super.millSourcePath / os.up / "rtl" / "riscv32"
+  override def millSourcePath = super.millSourcePath / os.up / "rtl" / "riscv32e"
 }
 object minirv extends ChiselModule {
   override def millSourcePath = super.millSourcePath / os.up / "rtl" / "minirv"
