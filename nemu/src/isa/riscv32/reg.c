@@ -25,6 +25,7 @@ void isa_reg_display() {
   for (size_t i = 0; i < 32; i++) {
     printf("%-3s: 0X%08X\n", regs[i], cpu.gpr[i]);
   }
+  printf("%-3s: 0X%08X\n", "pc", cpu.pc);
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {
