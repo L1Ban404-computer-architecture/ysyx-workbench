@@ -20,6 +20,7 @@
 #include "local-include/reg.h"
 
 #define R(i) gpr(i)
+#define CSR(i) csr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
 
@@ -207,6 +208,17 @@ static int decode_exec(Decode *s) {
           s->dnpc = ((int32_t)src1 < (int32_t)src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 110 ????? 11000 11", BLTU, B,
           s->dnpc = (src1 < src2) ? s->pc + imm : s->snpc;);
+  INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw, I,
+          word_t tmp = CSR(imm);
+          CSR(imm) = src1; R(rd) = tmp;);
+  INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs, I,
+          word_t tmp = CSR(imm);
+          CSR(imm) = tmp | src1; R(rd) = tmp;);
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
+          s->dnpc = isa_raise_intr(
+              0x0000000B, s->pc);); // 0x0000000B is the ECALL in M-mode
+  INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
+          s->dnpc = CSR(mepc););
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
           NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
