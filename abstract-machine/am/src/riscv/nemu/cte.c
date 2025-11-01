@@ -15,7 +15,7 @@ Context *__am_irq_handle(Context *c) {
       ev.event = EVENT_ERROR;
       break;
     }
-
+    ev.event = EVENT_YIELD;
     c = user_handler(ev, c);
     assert(c != NULL);
   }
