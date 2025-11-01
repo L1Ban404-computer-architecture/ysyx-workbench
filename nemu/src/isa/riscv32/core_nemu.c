@@ -218,7 +218,7 @@ static int decode_exec(Decode *s) {
           s->dnpc = isa_raise_intr(
               0x0000000B, s->pc);); // 0x0000000B is the ECALL in M-mode
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
-          s->dnpc = CSR(mepc););
+          s->dnpc = CSR(0x341););
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
           NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
