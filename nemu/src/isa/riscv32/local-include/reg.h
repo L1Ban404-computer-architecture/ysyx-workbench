@@ -33,7 +33,7 @@ static inline int check_csr_idx(int idx) {
     return mcause;
   if (idx == 0x305)
     return mtvec;
-  assert(0);
+  panic("Unhandled CSR index: 0x%x", idx);
 }
 #define gpr(idx) (cpu.gpr[check_reg_idx(idx)])
 #define csr(idx) (cpu.csr[check_csr_idx(idx)])
