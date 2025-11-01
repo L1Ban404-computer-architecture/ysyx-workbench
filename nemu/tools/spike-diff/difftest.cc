@@ -36,9 +36,16 @@ static debug_module_config_t difftest_dm_config = {
   .support_impebreak = true
 };
 
-struct diff_context_t {
+// struct diff_context_t {
+//   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
+//   word_t pc;
+// };
+enum { mepc, mstatus, mcause, mtvec, nr_csr };
+
+struct diff_context_t{
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
-  word_t pc;
+  word_t csr[nr_csr];
+  vaddr_t pc;
 };
 
 static sim_t* s = NULL;
