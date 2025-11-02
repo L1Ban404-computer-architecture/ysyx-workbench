@@ -20,27 +20,19 @@
 #include <common.h>
 #include <isa-def.h>
 
-static inline int check_reg_idx(int idx) {
+static inline int check_gpr_idx(int idx) {
   IFDEF(CONFIG_RT_CHECK, assert(idx >= 0 && idx < MUXDEF(CONFIG_RVE, 16, 32)));
   return idx;
 }
 static inline int check_csr_idx(int idx) {
-  if (idx == 0x341)
-    return mepc;
-  if (idx == 0x300)
-    return mstatus;
-  if (idx == 0x342)
-    return mcause;
-  if (idx == 0x305)
-    return mtvec;
+  extern const int csr_num[];
+  for (int i = 0; i < nr_csr; i++)
+    if (csr_num[i] == idx)
+      return i;
   panic("Unhandled CSR index: 0x%x", idx);
 }
-#define gpr(idx) (cpu.gpr[check_reg_idx(idx)])
+#define gpr(idx) (cpu.gpr[check_gpr_idx(idx)])
 #define csr(idx) (cpu.csr[check_csr_idx(idx)])
-
-static inline const char *reg_name(int idx) {
-  extern const char *regs[];
-  return regs[check_reg_idx(idx)];
-}
-
+#define gpr_name(idx) (gprs[check_gpr_idx(idx)])
+#define csr_name(idx) (csrs[check_csr_idx(idx)])
 #endif

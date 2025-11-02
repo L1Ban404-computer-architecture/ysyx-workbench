@@ -18,8 +18,10 @@
 
 #include <common.h>
 
-enum { mepc, mstatus, mcause, mtvec, nr_csr };
-
+extern const char *gprs[];
+extern const char *csrs[];
+extern const int csr_num[];
+enum { mstatus, mtvec, mepc, mcause, nr_csr };
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   word_t csr[nr_csr];
