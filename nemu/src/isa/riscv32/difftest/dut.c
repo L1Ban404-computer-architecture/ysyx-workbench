@@ -24,9 +24,9 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
     }
   }
   for (int i = 0; i < nr_csr; i++) {
-    if (!difftest_check_reg(csrs[i], pc, ref_r->csr[i], cpu.csr[i])) {
-      if (i != mstatus) // 暂未实现 mstatus
-        return false;
+    if (i != mstatus &&
+        !difftest_check_reg(csrs[i], pc, ref_r->csr[i], cpu.csr[i])) {
+      return false;
     }
   }
   if (!difftest_check_reg("pc", pc, ref_r->pc, cpu.pc))
