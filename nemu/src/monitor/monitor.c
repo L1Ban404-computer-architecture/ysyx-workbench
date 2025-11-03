@@ -15,7 +15,6 @@
 
 #include <isa.h>
 #include <memory/paddr.h>
-#include <signal.h>
 #include <utils.h>
 fun_list *funs = NULL;
 
@@ -27,8 +26,6 @@ void init_difftest(char *ref_so_file, long img_size, int port);
 void init_device();
 void init_sdb();
 void init_disasm();
-
-void handle_interrupt(int sig) { nemu_state.state = NEMU_QUIT; }
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN),
@@ -125,7 +122,6 @@ static int parse_args(int argc, char *argv[]) {
 void init_monitor(int argc, char *argv[]) {
   /* Perform some global initialization. */
 
-  signal(SIGINT, handle_interrupt);
   /* Parse arguments. */
   parse_args(argc, argv);
 
