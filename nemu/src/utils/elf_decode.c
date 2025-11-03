@@ -1,6 +1,5 @@
-#include <common.h>
 #include <elf.h>
-#include <log.h>
+#include <utils.h>
 
 typedef MUXDEF(CONFIG_ISA64, Elf64_Ehdr, Elf32_Ehdr) Elf_Ehdr;
 typedef MUXDEF(CONFIG_ISA64, Elf64_Shdr, Elf32_Shdr) Elf_Shdr;
@@ -120,6 +119,7 @@ fun_list *elf_decode(const char *elfname) {
   elf_free();
   return fun_lists;
 }
+
 /* Template */
 // int main() {
 //   fun_list *fun_lists = elf_decode("example.elf");

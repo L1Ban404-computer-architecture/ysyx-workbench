@@ -13,21 +13,18 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "local-include/reg.h"
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/ifetch.h>
+#include <utils.h>
 
-#include "local-include/reg.h"
+bool call_flag, ret_flag;
 
 #define R(i) gpr(i)
 #define CSR(i) csr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
-
-#define CALL true
-#define RETURN false
-
-extern void get_fun_mes(Decode *s, bool type);
 
 enum {
   TYPE_I,
@@ -38,7 +35,6 @@ enum {
   TYPE_B,
   TYPE_N, // none
 };
-
 #define src1R()                                                                \
   do {                                                                         \
     *src1 = R(rs1);                                                            \
@@ -110,6 +106,8 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2,
 
 static int decode_exec(Decode *s) {
   s->dnpc = s->snpc;
+  call_flag = false;
+  ret_flag = false;
 
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */)                   \
@@ -185,9 +183,9 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 000 ????? 00000 11", lb, I,
           R(rd) = SEXT(Mr(src1 + imm, 1), 8));
   INSTPAT("0000000 00000 00001 000 00000 11001 11", RET, I, s->dnpc = src1 & ~1;
-          fun_log_write(s, RETURN););
+          ret_flag = true;);
   INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->snpc;
-          s->dnpc = (src1 + imm) & ~1; if (rd == 1) fun_log_write(s, CALL););
+          s->dnpc = (src1 + imm) & ~1; if (rd == 1) call_flag = true;);
   INSTPAT("??????? ????? ????? 000 ????? 01000 11", sb, S,
           Mw(src1 + imm, 1, src2));
   INSTPAT("??????? ????? ????? 001 ????? 01000 11", sh, S,
@@ -195,7 +193,7 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 010 ????? 01000 11", SW, S,
           Mw(src1 + imm, 4, src2););
   INSTPAT("??????? ????? ????? ??? ????? 11011 11", JAL, J, R(rd) = s->snpc;
-          s->dnpc = s->pc + imm; if (rd == 1) fun_log_write(s, CALL););
+          s->dnpc = s->pc + imm; if (rd == 1) call_flag = true;);
   INSTPAT("??????? ????? ????? 000 ????? 11000 11", BEQ, B,
           s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 001 ????? 11000 11", BNE, B,

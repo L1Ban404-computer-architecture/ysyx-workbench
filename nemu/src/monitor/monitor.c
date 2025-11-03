@@ -8,20 +8,20 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
 #include <isa.h>
 #include <memory/paddr.h>
+#include <utils.h>
+
+fun_list *funs = NULL;
 
 void init_rand();
 void init_log(const char *log_file);
-void init_ring_log_file(const char *log_file);
-void init_mem_log_file(const char *log_file);
-void init_dev_log_file(const char *log_file);
-void init_fun_log_file(const char *log_file, const char *elf_file);
+void init_ring_log(const char *log_file);
 void init_mem();
 void init_difftest(char *ref_so_file, long img_size, int port);
 void init_device();
@@ -49,7 +49,6 @@ static void welcome() {
 void sdb_set_batch_mode();
 
 static char *log_file = NULL;
-static char *elf_file = NULL;
 static char *diff_so_file = NULL;
 static char *img_file = NULL;
 static int difftest_port = 1234;
@@ -102,7 +101,7 @@ static int parse_args(int argc, char *argv[]) {
       diff_so_file = optarg;
       break;
     case 'e':
-      elf_file = optarg;
+      funs = elf_decode(optarg);
       break;
     case 1:
       img_file = optarg;
@@ -131,10 +130,7 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Open the log file. */
   init_log(log_file);
-  init_ring_log_file(log_file);
-  init_mem_log_file(log_file);
-  init_dev_log_file(log_file);
-  init_fun_log_file(log_file, elf_file);
+  init_ring_log(log_file);
 
   /* Initialize memory. */
   init_mem();

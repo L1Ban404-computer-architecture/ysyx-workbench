@@ -15,26 +15,30 @@
 
 #include <isa.h>
 #include <memory/paddr.h>
+#include <utils.h>
 
 word_t vaddr_ifetch(vaddr_t addr, int len) {
   word_t ret = paddr_read(addr, len);
-  Memlog_write("READ  INST: pc = " FMT_WORD ", addr = " FMT_PADDR
-               ", len = %d, data = %d\n",
-               cpu.pc, addr, len, ret);
+  ring_log_write(MEM_LOG,
+                 "READ  INST: pc = " FMT_WORD ", addr = " FMT_PADDR
+                 ", len = %d, data = %d\n",
+                 cpu.pc, addr, len, ret);
   return ret;
 }
 
 word_t vaddr_read(vaddr_t addr, int len) {
   word_t ret = paddr_read(addr, len);
-  Memlog_write("READ  PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
-               ", len = %d, data = %d\n",
-               cpu.pc, addr, len, ret);
+  ring_log_write(MEM_LOG,
+                 "READ  PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
+                 ", len = %d, data = %d\n",
+                 cpu.pc, addr, len, ret);
   return ret;
 }
 
 void vaddr_write(vaddr_t addr, int len, word_t data) {
   paddr_write(addr, len, data);
-  Memlog_write("WRITE PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
-               ", len = %d, data = %d\n",
-               cpu.pc, addr, len, data);
+  ring_log_write(MEM_LOG,
+                 "WRITE PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
+                 ", len = %d, data = %d\n",
+                 cpu.pc, addr, len, data);
 }

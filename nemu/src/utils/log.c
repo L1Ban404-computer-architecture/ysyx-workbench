@@ -8,51 +8,22 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#ifndef CONFIG_TARGET_AM
 
-#include "debug.h"
 #include <common.h>
-#include <cpu/decode.h>
-#include <log.h>
-#include <stdbool.h>
-#include <stdio.h>
+#include <stdarg.h>
+#include <utils.h>
 
 extern uint64_t g_nr_guest_inst;
-
-#ifndef CONFIG_TARGET_AM
 FILE *log_fp = NULL;
-FILE *mem_log_fp = NULL;
-FILE *ring_log_fp = NULL;
-FILE *fun_log_fp = NULL;
-FILE *dev_log_fp = NULL;
-
-char ring_log[32][256];
-int ring_log_now = 0;
-fun_list *funs = NULL;
-char fun_mes[512];
-
-/* helper: create a filename by inserting `suffix` before the last dot of
-   `log_file`, open it for writing and return the FILE*. The chosen filename
-   is stored in mem_log_file for later logging. */
-FILE *open_log_with_suffix(const char *log_file, const char *suffix) {
-  if (log_file == NULL)
-    return NULL;
-  char log_file_name[256];
-  char *dot = strrchr(log_file, '.');
-  if (dot == NULL)
-    return NULL;
-  size_t prefix_len = dot - log_file;
-  snprintf(log_file_name, sizeof(log_file_name), "%.*s%s%s", (int)prefix_len,
-           log_file, suffix, dot);
-  FILE *fp = fopen(log_file_name, "w");
-  Assert(fp, "Can not open '%s'", log_file_name);
-  return fp;
-}
+ring_log_file ring_logs[NR_LOG];
 
 void init_log(const char *log_file) {
+#ifdef CONFIG_TRACE
   log_fp = stdout;
   if (log_file != NULL) {
     FILE *fp = fopen(log_file, "w");
@@ -60,128 +31,97 @@ void init_log(const char *log_file) {
     log_fp = fp;
   }
   Log("Log is written to %s", log_file ? log_file : "stdout");
-}
-
-void init_ring_log_file(const char *log_file) {
-#ifdef CONFIG_ITRACE
-  ring_log_fp = open_log_with_suffix(log_file, "-ring");
-  if (ring_log_fp == NULL)
-    ring_log_fp = stdout;
-  Log("Ring log is written to %s with suffix -ring",
-      ring_log_fp == stdout ? "stdout" : log_file);
 #endif
 }
 
-void init_mem_log_file(const char *log_file) {
-#ifdef CONFIG_MTRACE
-  mem_log_fp = open_log_with_suffix(log_file, "-mem");
-  if (mem_log_fp == NULL)
-    mem_log_fp = stdout;
-  Log("Memory log is written to %s with suffix -mem",
-      mem_log_fp == stdout ? "stdout" : log_file);
-#endif
-}
-
-void init_fun_log_file(const char *log_file, const char *elf_file) {
-#ifdef CONFIG_FTRACE
-  fun_log_fp = open_log_with_suffix(log_file, "-fun");
-  if (fun_log_fp == NULL)
-    fun_log_fp = stdout;
-  if (elf_file != NULL)
-    funs = elf_decode(elf_file);
-  Log("Function log is written to %s with suffix -fun",
-      log_file ? "stdout" : log_file);
-#endif
-}
-
-void init_dev_log_file(const char *log_file) {
-#ifdef CONFIG_DTRACE
-  dev_log_fp = open_log_with_suffix(log_file, "-dev");
-  if (dev_log_fp == NULL)
-    dev_log_fp = stdout;
-  Log("Device log is written to %s with suffix -dev",
-      dev_log_fp == stdout ? "stdout" : log_file);
-#endif
-}
-
-void ring_log_output() {
-#ifdef CONFIG_ITRACE
-  assert(ring_log_fp);
-  for (int i = 0; i < 32; i++) {
-    fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % 32]);
+void init_ring_log(const char *log_file) {
+#ifdef CONFIG_TRACE
+  char suffixes[NR_LOG][16] = {
+      IFDEF(CONFIG_ITRACE, "-inst", ) IFDEF(CONFIG_MTRACE, "-mem", )
+          IFDEF(CONFIG_FTRACE, "-fun", ) IFDEF(CONFIG_DTRACE, "-dev", )
+              IFDEF(CONFIG_ETRACE, "-exc", )};
+  for (int i = 0; i < NR_LOG; i++) {
+    ring_logs[i].buf_head = 0;
+    char extended_name[CONFIG_LOG_ENTRY_LEN] = {0};
+    file_name_extend(extended_name, log_file, suffixes[i]);
+    strncpy(ring_logs[i].name, extended_name, CONFIG_LOG_ENTRY_LEN);
   }
-  fflush(ring_log_fp);
 #endif
 }
 
-void get_fun_mes(Decode *s, bool type) {
+void log_write(const char *format, ...) {
+#ifdef CONFIG_TRACE
+  extern bool log_enable();
+  if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
+      (g_nr_guest_inst <= CONFIG_TRACE_END) && log_fp != NULL) {
+    va_list args;
+    va_start(args, format);
+    vfprintf(log_fp, format, args);
+    va_end(args);
+    fflush(log_fp);
+  }
+#endif
+}
+
+void ring_log_write(int target, const char *format, ...) {
+#ifdef CONFIG_TRACE
+  if (target < 0 || target >= NR_LOG)
+    return;
+  char *buf = ring_logs[target].log[ring_logs[target].buf_head];
+  va_list args;
+  va_start(args, format);
+  vsnprintf(buf, CONFIG_LOG_ENTRY_LEN, format, args);
+  va_end(args);
+  ring_logs[target].buf_head =
+      (ring_logs[target].buf_head + 1) % CONFIG_RING_LEN;
+#endif
+}
+
+void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
+#ifdef CONFIG_FTRACE
+  extern fun_list *funs;
   static int call_cnt = 0;
   fun_list *cur = funs;
   while (cur) {
-    if ((s->dnpc >= cur->pc) && (s->dnpc < cur->pc + cur->size))
+    if ((dnpc >= cur->pc) && (dnpc < cur->pc + cur->size))
       break;
     cur = cur->next;
   }
   assert(cur);
   if (!type)
     call_cnt = call_cnt > 0 ? call_cnt - 1 : 0;
-  snprintf(fun_mes, sizeof(fun_mes), "0x%08X:%*s%s[%s@0x%08X]\n", cpu.pc,
-           1 + call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, s->dnpc);
+  ring_log_write(FUN_LOG, "0x%08X:%*s%s[%s@0x%08X]\n", pc, 1 + call_cnt * 2,
+                 " ", type ? "CALL" : "RET ", cur->name, dnpc);
   if (type)
     call_cnt++;
-  return;
+#endif
 }
 
-bool log_enable() {
-  return MUXDEF(CONFIG_TRACE,
-                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-                    (g_nr_guest_inst <= CONFIG_TRACE_END),
-                false);
-}
-bool fun_log_enable() {
-  return MUXDEF(CONFIG_FTRACE,
-                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-                    (g_nr_guest_inst <= CONFIG_TRACE_END),
-                false);
-}
-bool mem_log_enable() {
-  return MUXDEF(CONFIG_MTRACE,
-                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-                    (g_nr_guest_inst <= CONFIG_TRACE_END),
-                false);
-}
-bool dev_log_enable() {
-  return MUXDEF(CONFIG_DTRACE,
-                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-                    (g_nr_guest_inst <= CONFIG_TRACE_END),
-                false);
+void output_ring_log() {
+#ifdef CONFIG_TRACE
+  for (int i = 0; i < NR_LOG; i++) {
+    FILE *fp = fopen(ring_logs[i].name, "w");
+    Assert(fp, "Can not open '%s'", ring_logs[i].name);
+    for (int j = 0; j < CONFIG_RING_LEN; j++) {
+      fprintf(fp, "%s",
+              ring_logs[i].log[(ring_logs[i].buf_head + j) % CONFIG_RING_LEN]);
+    }
+    fclose(fp);
+  }
+#endif
 }
 
-void close_log_files() {
-  ring_log_output();
-#ifdef CONFIG_ITRACE
-  if (ring_log_fp && ring_log_fp != stdout) {
-    fclose(ring_log_fp);
-    ring_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_MTRACE
-  if (mem_log_fp && mem_log_fp != stdout) {
-    fclose(mem_log_fp);
-    mem_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_FTRACE
-  if (fun_log_fp && fun_log_fp != stdout) {
-    fclose(fun_log_fp);
-    fun_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_DTRACE
-  if (dev_log_fp && dev_log_fp != stdout) {
-    fclose(dev_log_fp);
-    dev_log_fp = NULL;
-  }
-#endif
+void file_name_extend(char *extend_name, const char *base_name,
+                      const char *suffix) {
+  if (base_name == NULL)
+    return;
+  char *dot = strrchr(base_name, '.');
+  if (dot == NULL)
+    return;
+  size_t prefix_len = dot - base_name;
+  int len = snprintf(extend_name, CONFIG_LOG_ENTRY_LEN, "%.*s%s%s",
+                     (int)prefix_len, base_name, suffix, dot);
+  Assert(len < CONFIG_LOG_ENTRY_LEN, "Log filename buffer overflow");
 }
+
 #endif

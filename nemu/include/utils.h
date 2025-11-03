@@ -8,7 +8,7 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
@@ -43,84 +43,36 @@ uint64_t get_time();
 #endif
 
 // ----------- log -----------
+enum {
+  IFDEF(CONFIG_ITRACE, INST_LOG),
+  IFDEF(CONFIG_MTRACE, MEM_LOG),
+  IFDEF(CONFIG_FTRACE, FUN_LOG),
+  IFDEF(CONFIG_DTRACE, DEV_LOG),
+  IFDEF(CONFIG_ETRACE, EXC_LOG),
+  NR_LOG
+};
 
-#define ANSI_FG_BLACK "\33[1;30m"
-#define ANSI_FG_RED "\33[1;31m"
-#define ANSI_FG_GREEN "\33[1;32m"
-#define ANSI_FG_YELLOW "\33[1;33m"
-#define ANSI_FG_BLUE "\33[1;34m"
-#define ANSI_FG_MAGENTA "\33[1;35m"
-#define ANSI_FG_CYAN "\33[1;36m"
-#define ANSI_FG_WHITE "\33[1;37m"
-#define ANSI_BG_BLACK "\33[1;40m"
-#define ANSI_BG_RED "\33[1;41m"
-#define ANSI_BG_GREEN "\33[1;42m"
-#define ANSI_BG_YELLOW "\33[1;43m"
-#define ANSI_BG_BLUE "\33[1;44m"
-#define ANSI_BG_MAGENTA "\33[1;45m"
-#define ANSI_BG_CYAN "\33[1;46m"
-#define ANSI_BG_WHITE "\33[1;47m"
-#define ANSI_NONE "\33[0m"
+typedef struct fun_list {
+  char name[128];
+  int pc;
+  int size;
+  struct fun_list *next;
+} fun_list;
 
-#define ANSI_FMT(str, fmt) fmt str ANSI_NONE
+typedef struct ring_log_file {
+  int buf_head;
+  char name[CONFIG_LOG_ENTRY_LEN];
+  char log[CONFIG_RING_LEN][CONFIG_LOG_ENTRY_LEN];
+} ring_log_file;
 
-#define log_write(...)                                                         \
-  IFDEF(                                                                       \
-      CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern FILE *log_fp;                                                   \
-        extern bool log_enable();                                              \
-        if (log_enable() && log_fp != NULL) {                                  \
-          fprintf(log_fp, __VA_ARGS__);                                        \
-          fflush(log_fp);                                                      \
-        }                                                                      \
-      } while (0))
+fun_list *elf_decode(const char *elfname);
+void free_fun(fun_list *head);
+void file_name_extend(char *extend_name, const char *base_name,
+                      const char *suffix);
 
-#define Memlog_write(...)                                                      \
-  IFDEF(                                                                       \
-      CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern FILE *mem_log_fp;                                               \
-        extern bool mem_log_enable();                                          \
-        if (mem_log_enable() && mem_log_fp != NULL) {                          \
-          fprintf(mem_log_fp, __VA_ARGS__);                                    \
-          fflush(mem_log_fp);                                                  \
-        }                                                                      \
-      } while (0))
-
-#define Devlog_write(...)                                                      \
-  IFDEF(                                                                       \
-      CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern FILE *dev_log_fp;                                               \
-        extern bool dev_log_enable();                                          \
-        if (dev_log_enable() && dev_log_fp != NULL) {                          \
-          fprintf(dev_log_fp, __VA_ARGS__);                                    \
-          fflush(dev_log_fp);                                                  \
-        }                                                                      \
-      } while (0))
-
-#define ring_log_write(...)                                                    \
-  IFDEF(                                                                       \
-      CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern char ring_log[32][256];                                         \
-        extern int ring_log_now;                                               \
-        extern bool log_enable();                                              \
-        if (log_enable() && ring_log != NULL) {                                \
-          snprintf(ring_log[ring_log_now], 255, __VA_ARGS__);                  \
-          ring_log_now = (ring_log_now + 1) % 32;                              \
-        }                                                                      \
-      } while (0))
-
-#define fun_log_write(dnpc, type)                                              \
-  IFDEF(                                                                       \
-      CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern FILE *fun_log_fp;                                               \
-        extern char fun_mes[256];                                              \
-        extern bool fun_log_enable();                                          \
-        if (fun_log_enable() && fun_log_fp != NULL) {                          \
-          get_fun_mes((dnpc), (type));                                         \
-          fprintf(fun_log_fp, "%s", fun_mes);                                  \
-          fflush(fun_log_fp);                                                  \
-        }                                                                      \
-      } while (0))
+// Log write function - writes formatted output to log file
+void log_write(const char *format, ...);
+void ring_log_write(int target, const char *format, ...);
 
 #define _Log(...)                                                              \
   do {                                                                         \
