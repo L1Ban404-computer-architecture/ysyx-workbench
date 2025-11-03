@@ -12,9 +12,9 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
-
 #include "cpu/decode.h"
 #include "sdb.h"
+#include <utils.h>
 typedef struct watchpoint {
   int NO;
   struct watchpoint *next;

@@ -20,6 +20,7 @@
 #include <memory/paddr.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <utils.h>
 
 static int is_batch_mode = false;
 
@@ -181,14 +182,14 @@ static int cmd_si(char *args) {
 static int cmd_info(char *args) {
   char *arg = strtok(NULL, " ");
   switch (*arg) {
-    case 'r':
-      isa_reg_display();
-      return 0;
-    case 'w':
-      watchpoint_display();
-      break;
-    default:
-      break;
+  case 'r':
+    isa_reg_display();
+    return 0;
+  case 'w':
+    watchpoint_display();
+    break;
+  default:
+    break;
   }
   return 0;
 }
@@ -221,7 +222,8 @@ static int cmd_x(char *args) {
 static int cmd_p(char *args) {
   bool success;
   uint32_t result = expr(args, &success);
-  if (success) printf("The expression is calculated as: %u\n", result);
+  if (success)
+    printf("The expression is calculated as: %u\n", result);
   return 0;
 }
 
@@ -262,11 +264,13 @@ static int cmd_test(char *args) {
     char *args1 = strtok(buf, " ");
     char *endptr1;
     uint32_t result1 = strtoul(args1, &endptr1, 0);
-    Assert(*endptr1 == '\0', "Pass the pre-calculated result non-number:%s", args1);
+    Assert(*endptr1 == '\0', "Pass the pre-calculated result non-number:%s",
+           args1);
     char *args2 = strtok(NULL, " ");
     const uint32_t result2 = expr(args2, &success);
     if (!success)
-      printf("======\nComputing expressions calculation failed:%d : %s\n", i, args2);
+      printf("======\nComputing expressions calculation failed:%d : %s\n", i,
+             args2);
     else if (result1 == result2)
       j++;
     else {

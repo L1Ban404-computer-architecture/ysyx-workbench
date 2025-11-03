@@ -17,6 +17,8 @@
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <locale.h>
+#include <macro.h>
+#include <utils.h>
 
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -32,12 +34,13 @@ static bool g_print_step = false;
 
 void device_update();
 void difftest_wp(Decode *_this);
+void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type);
 
 static void trace_and_difftest(Decode *_this) {
 #ifdef CONFIG_ITRACE_COND
   if (ITRACE_COND) {
     log_write("%s\n", _this->logbuf);
-    ring_log_write("%s\n", _this->logbuf);
+    IFDEF(CONFIG_ITRACE, ring_log_write(INST_LOG, "%s\n", _this->logbuf);)
   }
 #endif
   if (g_print_step) {
@@ -77,6 +80,28 @@ static void exec_once(Decode *s) {
   disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
               MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst,
               ilen);
+#endif
+
+#ifdef CONFIG_FTRACE
+  extern bool ret_flag, call_flag;
+  if (call_flag)
+    fun_log_write(s->pc, s->dnpc, true);
+  if (ret_flag)
+    fun_log_write(s->pc, s->dnpc, false);
+#endif
+
+#ifdef CONFIG_ETRACE
+  extern bool exc_flag, mret_flag;
+  if (exc_flag)
+    ring_log_write(EXC_LOG,
+                   "Exception at pc = " FMT_WORD ", mstatus:" FMT_WORD
+                   ", mcause:" FMT_WORD ", mtvec:" FMT_WORD "\n",
+                   s->pc, cpu.csr[mstatus], cpu.csr[mcause], cpu.csr[mtvec]);
+  if (mret_flag)
+    ring_log_write(EXC_LOG,
+                   "MRET at pc = " FMT_WORD ", mstatus:" FMT_WORD
+                   ", return to:" FMT_WORD "\n",
+                   s->pc, cpu.csr[mstatus], s->dnpc);
 #endif
 }
 

@@ -14,7 +14,9 @@
  ***************************************************************************************/
 #include <device/map.h>
 #include <isa.h>
+#include <macro.h>
 #include <memory/paddr.h>
+#include <utils.h>
 
 #define NR_MAP 16
 
@@ -64,17 +66,19 @@ word_t mmio_read(paddr_t addr, int len) {
   IOMap *map = fetch_mmio_map(addr);
   assert(map != NULL);
   word_t ret = map_read(addr, len, map);
-  Devlog_write("READ  DEVICE %s: pc = " FMT_WORD ", addr = " FMT_PADDR
-               ", len = %d, data = %d\n",
-               map->name, cpu.pc, addr, len, ret);
+  ring_log_write(DEV_LOG,
+                 "READ  DEVICE %s: pc = " FMT_WORD ", addr = " FMT_PADDR
+                 ", len = %d, data = %d\n",
+                 map->name, cpu.pc, addr, len, ret);
   return ret;
 }
 
 void mmio_write(paddr_t addr, int len, word_t data) {
   IOMap *map = fetch_mmio_map(addr);
   assert(map != NULL);
-  Devlog_write("WRITE DEVICE %s: pc = " FMT_WORD ", addr = " FMT_PADDR
-               ", len = %d, data = %d\n",
-               map->name, cpu.pc, addr, len, data);
+  ring_log_write(DEV_LOG,
+                 "WRITE DEVICE %s: pc = " FMT_WORD ", addr = " FMT_PADDR
+                 ", len = %d, data = %d\n",
+                 map->name, cpu.pc, addr, len, data);
   map_write(addr, len, data, map);
 }

@@ -16,9 +16,7 @@
 #ifndef __DEBUG_H__
 #define __DEBUG_H__
 
-#include <common.h>
 #include <stdio.h>
-#include <utils.h>
 
 #define Log(format, ...)                                                       \
   _Log(ANSI_FMT("[%s:%d %s] " format, ANSI_FG_BLUE) "\n", __FILE__, __LINE__,  \
@@ -32,7 +30,7 @@
           printf(ANSI_FMT(format, ANSI_FG_RED) "\n", ##__VA_ARGS__),           \
           (fflush(stdout), fprintf(stderr, ANSI_FMT(format, ANSI_FG_RED) "\n", \
                                    ##__VA_ARGS__)));                           \
-      IFNDEF(CONFIG_TARGET_AM, extern FILE *log_fp; fflush(log_fp));           \
+      IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));          \
       extern void assert_fail_msg();                                           \
       assert_fail_msg();                                                       \
       assert(cond);                                                            \
@@ -47,7 +45,7 @@
         printf(ANSI_FMT(format, ANSI_FG_RED) "\n", ##__VA_ARGS__),             \
         (fflush(stdout),                                                       \
          fprintf(stderr, ANSI_FMT(format, ANSI_FG_RED) "\n", ##__VA_ARGS__))); \
-    IFNDEF(CONFIG_TARGET_AM, extern FILE *log_fp; fflush(log_fp));             \
+    IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));            \
   } while (0)
 
 #define TODO() panic("please implement me")

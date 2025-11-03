@@ -15,14 +15,12 @@
 
 #include <isa.h>
 #include <memory/paddr.h>
+#include <utils.h>
+fun_list *funs = NULL;
 
 void init_rand();
 void init_log(const char *log_file);
-void init_inst_log_file(const char *log_file);
-void init_mem_log_file(const char *log_file);
-void init_dev_log_file(const char *log_file);
-void init_fun_log_file(const char *log_file, const char *elf_file);
-void init_exc_log_file(const char *log_file);
+void init_ring_log(const char *log_file);
 void init_mem();
 void init_difftest(char *ref_so_file, long img_size, int port);
 void init_device();
@@ -103,7 +101,7 @@ static int parse_args(int argc, char *argv[]) {
       diff_so_file = optarg;
       break;
     case 'e':
-      elf_file = optarg;
+      funs = elf_decode(optarg);
       break;
     case 1:
       img_file = optarg;
@@ -132,11 +130,7 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Open the log file. */
   init_log(log_file);
-  init_inst_log_file(log_file);
-  init_mem_log_file(log_file);
-  init_dev_log_file(log_file);
-  init_fun_log_file(log_file, elf_file);
-  init_exc_log_file(log_file);
+  init_ring_log(log_file);
 
   /* Initialize memory. */
   init_mem();

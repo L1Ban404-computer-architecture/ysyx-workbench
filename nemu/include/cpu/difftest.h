@@ -18,6 +18,10 @@
 
 #include <common.h>
 #include <difftest-def.h>
+#include <utils.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #ifdef __cplusplus
 extern "C" {
