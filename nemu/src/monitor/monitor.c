@@ -28,7 +28,10 @@ void init_device();
 void init_sdb();
 void init_disasm();
 
-void handle_interrupt(int sig) { nemu_state.state = NEMU_QUIT; }
+void handle_interrupt(int sig) {
+  Log("Received SIGINT, setting state to NEMU_QUIT");
+  nemu_state.state = NEMU_QUIT;
+}
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN),
@@ -125,7 +128,12 @@ static int parse_args(int argc, char *argv[]) {
 void init_monitor(int argc, char *argv[]) {
   /* Perform some global initialization. */
 
-  signal(SIGINT, handle_interrupt);
+  struct sigaction sa;
+  sa.sa_handler = handle_interrupt;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_flags = 0; // Do not use SA_RESTART, we want to interrupt system calls
+  sigaction(SIGINT, &sa, NULL);
+
   /* Parse arguments. */
   parse_args(argc, argv);
 
