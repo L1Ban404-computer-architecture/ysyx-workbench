@@ -87,10 +87,6 @@ void sdb_mainloop() {
   }
 
   for (char *str; (str = rl_gets()) != NULL;) {
-    // Check if interrupted by Ctrl+C
-    if (nemu_state.state == NEMU_QUIT) {
-      break;
-    }
     char *str_end = str + strlen(str);
 
     /* extract the first token as the command */
