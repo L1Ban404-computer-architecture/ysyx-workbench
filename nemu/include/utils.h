@@ -66,6 +66,7 @@ typedef struct ring_log_file {
 } ring_log_file;
 
 fun_list *elf_decode(const char *elfname);
+void print_fun(fun_list *head);
 void free_fun(fun_list *head);
 void file_name_extend(char *extend_name, const char *base_name,
                       const char *suffix);

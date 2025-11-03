@@ -102,6 +102,7 @@ static int parse_args(int argc, char *argv[]) {
       break;
     case 'e':
       funs = elf_decode(optarg);
+      print_fun(funs);
       break;
     case 1:
       img_file = optarg;
