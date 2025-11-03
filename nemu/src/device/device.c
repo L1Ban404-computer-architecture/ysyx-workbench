@@ -40,6 +40,12 @@ void device_update() {
     return;
   }
   last = now;
+
+  // Check if we should quit before updating devices
+  if (nemu_state.state == NEMU_QUIT) {
+    return;
+  }
+
   IFDEF(CONFIG_HAS_VGA, vga_update_screen());
 
 #ifndef CONFIG_TARGET_AM
