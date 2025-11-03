@@ -89,6 +89,20 @@ static void exec_once(Decode *s) {
   if (ret_flag)
     fun_log_write(s->pc, s->dnpc, false);
 #endif
+
+#ifdef CONFIG_ETRACE
+  extern bool exc_flag, mret_flag;
+  if (exc_flag)
+    ring_log_write(EXC_LOG,
+                   "Exception at pc = " FMT_WORD ", mstatus:" FMT_WORD
+                   ", mcause:" FMT_WORD ", mtvec:" FMT_WORD "\n",
+                   s->pc, cpu.csr[mstatus], cpu.csr[mcause], cpu.csr[mtvec]);
+  if (mret_flag)
+    ring_log_write(EXC_LOG,
+                   "MRET at pc = " FMT_WORD ", mstatus:" FMT_WORD
+                   ", return to:" FMT_WORD "\n",
+                   s->pc, cpu.csr[mstatus], s->dnpc);
+#endif
 }
 
 static void execute(uint64_t n) {

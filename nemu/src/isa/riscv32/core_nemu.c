@@ -19,7 +19,7 @@
 #include <cpu/ifetch.h>
 #include <utils.h>
 
-bool call_flag, ret_flag;
+bool call_flag, ret_flag, exc_flag, mret_flag;
 
 #define R(i) gpr(i)
 #define CSR(i) csr(i)
@@ -108,7 +108,8 @@ static int decode_exec(Decode *s) {
   s->dnpc = s->snpc;
   call_flag = false;
   ret_flag = false;
-
+  exc_flag = false;
+  mret_flag = false;
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */)                   \
   {                                                                            \
@@ -213,10 +214,11 @@ static int decode_exec(Decode *s) {
           word_t tmp = CSR(imm);
           CSR(imm) = tmp | src1; R(rd) = tmp;);
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
-          s->dnpc = isa_raise_intr(
-              0x0000000B, s->pc);); // 0x0000000B is the ECALL in M-mode
+          s->dnpc = isa_raise_intr(0x0000000B, s->pc);
+          exc_flag = true;); // 0x0000000B is the ECALL in M-mode
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
-          s->dnpc = CSR(0x341););
+          s->dnpc = CSR(0x341);
+          mret_flag = true;);
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
           NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
