@@ -23,7 +23,6 @@ extern uint64_t g_nr_guest_inst;
 FILE *log_fp = NULL;
 ring_log_file ring_logs[NR_LOG];
 
-FILE *log_fp = NULL;
 void init_log(const char *log_file) {
 #ifdef CONFIG_TRACE
   log_fp = stdout;
