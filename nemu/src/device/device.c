@@ -56,6 +56,8 @@ void device_update() {
     case SDL_KEYUP: {
       uint8_t k = event.key.keysym.scancode;
       bool is_keydown = (event.key.type == SDL_KEYDOWN);
+      if (k == SDL_SCANCODE_ESCAPE)
+        nemu_state.state = NEMU_QUIT;
       send_key(k, is_keydown);
       break;
     }
