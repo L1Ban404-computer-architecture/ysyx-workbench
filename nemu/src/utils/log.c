@@ -14,6 +14,7 @@
  ***************************************************************************************/
 #ifndef CONFIG_TARGET_AM
 
+#include "debug.h"
 #include <common.h>
 #include <stdarg.h>
 #include <utils.h>
