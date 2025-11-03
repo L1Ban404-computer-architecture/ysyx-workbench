@@ -28,8 +28,9 @@ FILE *mem_log_fp = NULL;
 FILE *ring_log_fp = NULL;
 FILE *fun_log_fp = NULL;
 FILE *dev_log_fp = NULL;
+FILE *exc_log_fp = NULL;
 
-char ring_log[32][256];
+char ring_log[CONFIG_RING_LEN][256];
 int ring_log_now = 0;
 fun_list *funs = NULL;
 char fun_mes[512];
@@ -104,11 +105,21 @@ void init_dev_log_file(const char *log_file) {
 #endif
 }
 
+void init_exc_log_file(const char *log_file) {
+#ifdef CONFIG_ETRACE
+  exc_log_fp = open_log_with_suffix(log_file, "-exc");
+  if (exc_log_fp == NULL)
+    exc_log_fp = stdout;
+  Log("Exception log is written to %s with suffix -exc",
+      exc_log_fp == stdout ? "stdout" : log_file);
+#endif
+}
+
 void ring_log_output() {
 #ifdef CONFIG_ITRACE
   assert(ring_log_fp);
-  for (int i = 0; i < 32; i++) {
-    fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % 32]);
+  for (int i = 0; i < CONFIG_RING_LEN; i++) {
+    fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % CONFIG_RING_LEN]);
   }
   fflush(ring_log_fp);
 #endif
@@ -156,6 +167,12 @@ bool dev_log_enable() {
                     (g_nr_guest_inst <= CONFIG_TRACE_END),
                 false);
 }
+bool exc_log_enable() {
+  return MUXDEF(CONFIG_ETRACE,
+                (g_nr_guest_inst >= CONFIG_TRACE_START) &&
+                    (g_nr_guest_inst <= CONFIG_TRACE_END),
+                false);
+}
 
 void close_log_files() {
   ring_log_output();
@@ -181,6 +198,12 @@ void close_log_files() {
   if (dev_log_fp && dev_log_fp != stdout) {
     fclose(dev_log_fp);
     dev_log_fp = NULL;
+  }
+#endif
+#ifdef CONFIG_ETRACE
+  if (exc_log_fp && exc_log_fp != stdout) {
+    fclose(exc_log_fp);
+    exc_log_fp = NULL;
   }
 #endif
 }

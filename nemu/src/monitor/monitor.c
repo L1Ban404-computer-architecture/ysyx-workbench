@@ -22,6 +22,7 @@ void init_ring_log_file(const char *log_file);
 void init_mem_log_file(const char *log_file);
 void init_dev_log_file(const char *log_file);
 void init_fun_log_file(const char *log_file, const char *elf_file);
+void init_exc_log_file(const char *log_file);
 void init_mem();
 void init_difftest(char *ref_so_file, long img_size, int port);
 void init_device();
@@ -135,6 +136,7 @@ void init_monitor(int argc, char *argv[]) {
   init_mem_log_file(log_file);
   init_dev_log_file(log_file);
   init_fun_log_file(log_file, elf_file);
+  init_exc_log_file(log_file);
 
   /* Initialize memory. */
   init_mem();
