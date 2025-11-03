@@ -8,7 +8,7 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
@@ -23,36 +23,8 @@
 extern uint64_t g_nr_guest_inst;
 
 #ifndef CONFIG_TARGET_AM
+
 FILE *log_fp = NULL;
-FILE *mem_log_fp = NULL;
-FILE *ring_log_fp = NULL;
-FILE *fun_log_fp = NULL;
-FILE *dev_log_fp = NULL;
-FILE *exc_log_fp = NULL;
-
-char ring_log[CONFIG_RING_LEN][256];
-int ring_log_now = 0;
-fun_list *funs = NULL;
-char fun_mes[512];
-
-/* helper: create a filename by inserting `suffix` before the last dot of
-   `log_file`, open it for writing and return the FILE*. The chosen filename
-   is stored in mem_log_file for later logging. */
-FILE *open_log_with_suffix(const char *log_file, const char *suffix) {
-  if (log_file == NULL)
-    return NULL;
-  char log_file_name[256];
-  char *dot = strrchr(log_file, '.');
-  if (dot == NULL)
-    return NULL;
-  size_t prefix_len = dot - log_file;
-  snprintf(log_file_name, sizeof(log_file_name), "%.*s%s%s", (int)prefix_len,
-           log_file, suffix, dot);
-  FILE *fp = fopen(log_file_name, "w");
-  Assert(fp, "Can not open '%s'", log_file_name);
-  return fp;
-}
-
 void init_log(const char *log_file) {
   log_fp = stdout;
   if (log_file != NULL) {
@@ -63,13 +35,46 @@ void init_log(const char *log_file) {
   Log("Log is written to %s", log_file ? log_file : "stdout");
 }
 
-void init_ring_log_file(const char *log_file) {
+#define TRACE_TARGET_LIST                                                      \
+  IFDEF(CONFIG_ITRACE, X(inst))                                                \
+  IFDEF(CONFIG_MTRACE, X(mem))                                                 \
+  IFDEF(CONFIG_FTRACE, X(fun))                                                 \
+  IFDEF(CONFIG_DTRACE, X(dev))                                                 \
+  IFDEF(CONFIG_ETRACE, X(exc))
+#define TRACE_VAR_LIST(name)                                                   \
+  Y(char name##_log_file[CONFIG_LOG_ENTRY_LEN])                                \
+  Y(char name##_log[CONFIG_RING_LEN][CONFIG_LOG_ENTRY_LEN])                    \
+  Y(int name##_log_now = 0)
+#define X(name) TRACE_VAR_LIST(name)
+#define Y(var) var;
+TRACE_TARGET_LIST
+#undef Y
+#undef X
+
+// Special variables for function tracing
+fun_list *funs = NULL;
+char fun_mes[512];
+
+void file_name_extend(char *extend_name, const char *base_name,
+                      const char *suffix) {
+  if (base_name == NULL)
+    return;
+  char *dot = strrchr(base_name, '.');
+  if (dot == NULL)
+    return;
+  size_t prefix_len = dot - base_name;
+  int len = snprintf(extend_name, CONFIG_LOG_ENTRY_LEN, "%.*s%s%s",
+                     (int)prefix_len, base_name, suffix, dot);
+  Assert(len < CONFIG_LOG_ENTRY_LEN, "Log filename buffer overflow");
+}
+/*
+void init_inst_log_file(const char *log_file) {
 #ifdef CONFIG_ITRACE
-  ring_log_fp = open_log_with_suffix(log_file, "-ring");
-  if (ring_log_fp == NULL)
-    ring_log_fp = stdout;
-  Log("Ring log is written to %s with suffix -ring",
-      ring_log_fp == stdout ? "stdout" : log_file);
+  inst_log_fp = open_log_with_suffix(log_file, "-inst");
+  if (inst_log_fp == NULL)
+    inst_log_fp = stdout;
+  Log("inst log is written to %s with suffix -inst",
+      inst_log_fp == stdout ? "stdout" : log_file);
 #endif
 }
 
@@ -114,14 +119,14 @@ void init_exc_log_file(const char *log_file) {
       exc_log_fp == stdout ? "stdout" : log_file);
 #endif
 }
-
-void ring_log_output() {
+*/
+void inst_log_output() {
 #ifdef CONFIG_ITRACE
-  assert(ring_log_fp);
+  assert(inst_log_fp);
   for (int i = 0; i < CONFIG_RING_LEN; i++) {
-    fprintf(ring_log_fp, "%s", ring_log[(ring_log_now + i) % CONFIG_RING_LEN]);
+    fprintf(inst_log_fp, "%s", inst_log[(inst_log_now + i) % CONFIG_RING_LEN]);
   }
-  fflush(ring_log_fp);
+  fflush(inst_log_fp);
 #endif
 }
 
@@ -175,36 +180,40 @@ bool exc_log_enable() {
 }
 
 void close_log_files() {
-  ring_log_output();
-#ifdef CONFIG_ITRACE
-  if (ring_log_fp && ring_log_fp != stdout) {
-    fclose(ring_log_fp);
-    ring_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_MTRACE
-  if (mem_log_fp && mem_log_fp != stdout) {
-    fclose(mem_log_fp);
-    mem_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_FTRACE
-  if (fun_log_fp && fun_log_fp != stdout) {
-    fclose(fun_log_fp);
-    fun_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_DTRACE
-  if (dev_log_fp && dev_log_fp != stdout) {
-    fclose(dev_log_fp);
-    dev_log_fp = NULL;
-  }
-#endif
-#ifdef CONFIG_ETRACE
-  if (exc_log_fp && exc_log_fp != stdout) {
-    fclose(exc_log_fp);
-    exc_log_fp = NULL;
-  }
-#endif
+  inst_log_output();
+  // Auto-generate close logic for each trace type
+#define X(name)                                                                \
+  IFDEF(                                                                       \
+      CONFIG_##name##TRACE, if (name##_log_fp && name##_log_fp != stdout) {    \
+        fclose(name##_log_fp);                                                 \
+        name##_log_fp = NULL;                                                  \
+      })
+  // Special handling: convert lowercase names to uppercase for CONFIG macros
+  IFDEF(
+      CONFIG_ITRACE, if (inst_log_fp && inst_log_fp != stdout) {
+        fclose(inst_log_fp);
+        inst_log_fp = NULL;
+      })
+  IFDEF(
+      CONFIG_MTRACE, if (mem_log_fp && mem_log_fp != stdout) {
+        fclose(mem_log_fp);
+        mem_log_fp = NULL;
+      })
+  IFDEF(
+      CONFIG_FTRACE, if (fun_log_fp && fun_log_fp != stdout) {
+        fclose(fun_log_fp);
+        fun_log_fp = NULL;
+      })
+  IFDEF(
+      CONFIG_DTRACE, if (dev_log_fp && dev_log_fp != stdout) {
+        fclose(dev_log_fp);
+        dev_log_fp = NULL;
+      })
+  IFDEF(
+      CONFIG_ETRACE, if (exc_log_fp && exc_log_fp != stdout) {
+        fclose(exc_log_fp);
+        exc_log_fp = NULL;
+      })
+#undef X
 }
 #endif

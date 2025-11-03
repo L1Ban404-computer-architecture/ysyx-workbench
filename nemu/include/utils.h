@@ -8,7 +8,7 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
@@ -97,17 +97,37 @@ uint64_t get_time();
         }                                                                      \
       } while (0))
 
-#define ring_log_write(...)                                                    \
+#define inst_log_write(...)                                                    \
   IFDEF(                                                                       \
       CONFIG_TARGET_NATIVE_ELF, do {                                           \
-        extern char ring_log[32][256];                                         \
-        extern int ring_log_now;                                               \
+        extern char inst_log[CONFIG_RING_LEN][CONFIG_LOG_ENTRY_LEN];           \
+        extern int inst_log_now;                                               \
         extern bool log_enable();                                              \
-        if (log_enable() && ring_log != NULL) {                                \
-          snprintf(ring_log[ring_log_now], 255, __VA_ARGS__);                  \
-          ring_log_now = (ring_log_now + 1) % 32;                              \
+        if (log_enable() && inst_log != NULL) {                                \
+          snprintf(inst_log[inst_log_now], CONFIG_LOG_ENTRY_LEN - 1,           \
+                   __VA_ARGS__);                                               \
+          inst_log_now = (inst_log_now + 1) % CONFIG_RING_LEN;                 \
         }                                                                      \
       } while (0))
+
+#define _ring_log_write(target, ...)                                           \
+  IFDEF(                                                                       \
+      CONFIG_TARGET_NATIVE_ELF, do {                                           \
+        extern char target##_log[CONFIG_RING_LEN][CONFIG_LOG_ENTRY_LEN];       \
+        extern int target##_log_now;                                           \
+        extern bool target##_log_enable();                                     \
+        if (target##_log_enable() && target##_log != NULL) {                   \
+          snprintf(target##_log[target##_log_now], CONFIG_LOG_ENTRY_LEN - 1,   \
+                   __VA_ARGS__);                                               \
+          target##_log_now = (target##_log_now + 1) % CONFIG_RING_LEN;         \
+        }                                                                      \
+      } while (0))
+
+#define inst_ring_log_write(...) _ring_log_write(inst, __VA_ARGS__)
+#define mem_ring_log_write(...) _ring_log_write(mem, __VA_ARGS__)
+#define dev_ring_log_write(...) _ring_log_write(dev, __VA_ARGS__)
+#define fun_ring_log_write(...) _ring_log_write(fun, __VA_ARGS__)
+#define exc_ring_log_write(...) _ring_log_write(exc, __VA_ARGS__)
 
 #define fun_log_write(dnpc, type)                                              \
   IFDEF(                                                                       \

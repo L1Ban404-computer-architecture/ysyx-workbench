@@ -8,7 +8,7 @@
  *
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
  *KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
- *NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ *NON-INFinstEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
@@ -18,7 +18,7 @@
 
 void init_rand();
 void init_log(const char *log_file);
-void init_ring_log_file(const char *log_file);
+void init_inst_log_file(const char *log_file);
 void init_mem_log_file(const char *log_file);
 void init_dev_log_file(const char *log_file);
 void init_fun_log_file(const char *log_file, const char *elf_file);
@@ -132,7 +132,7 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Open the log file. */
   init_log(log_file);
-  init_ring_log_file(log_file);
+  init_inst_log_file(log_file);
   init_mem_log_file(log_file);
   init_dev_log_file(log_file);
   init_fun_log_file(log_file, elf_file);

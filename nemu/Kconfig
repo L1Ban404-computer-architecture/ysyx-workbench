@@ -148,6 +148,11 @@ config RING_LEN
   int "The length of ring buffer for tracers"
   default 128
 
+config LOG_ENTRY_LEN
+  depends on TRACE
+  int "The maximum length of each log entry"
+  default 256
+
 config ITRACE
   depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
   bool "Enable instruction tracer"
