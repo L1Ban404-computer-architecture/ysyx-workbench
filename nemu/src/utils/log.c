@@ -87,7 +87,7 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
       break;
     cur = cur->next;
   }
-  Assert(cur, "Function not found\n0x%08X:%*s%s[%s@0x%08X]\n", pc,
+  Assert(!cur, "Function not found\n0x%08X:%*s%s[%s@0x%08X]\n", pc,
          1 + call_cnt * 2, " ", type ? "CALL" : "RET ", cur->name, dnpc);
   if (!type)
     call_cnt = call_cnt > 0 ? call_cnt - 1 : 0;
