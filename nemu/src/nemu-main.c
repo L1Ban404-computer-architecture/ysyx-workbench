@@ -32,11 +32,10 @@ int main(int argc, char *argv[]) {
   am_init_monitor();
 #else
   init_monitor(argc, argv);
-#endif
-
   /* Re-register SIGINT handler after difftest initialization
    * because spike-diff may override it during ref_difftest_init() */
   signal(SIGINT, handle_interrupt);
+#endif
 
   /* Start engine. */
   engine_start();
