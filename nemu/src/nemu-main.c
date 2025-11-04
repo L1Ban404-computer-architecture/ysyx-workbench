@@ -17,7 +17,10 @@
 #include <signal.h>
 #include <utils.h>
 
-void handle_interrupt(int sig) { nemu_state.state = NEMU_QUIT; }
+void handle_interrupt(int sig) {
+  nemu_state.state = NEMU_QUIT;
+  Log("Interrupt received, quitting NEMU...");
+}
 
 void init_monitor(int, char *[]);
 void am_init_monitor();
@@ -25,12 +28,13 @@ void engine_start();
 int is_exit_status_bad();
 
 int main(int argc, char *argv[]) {
-  /* Initialize the monitor. */
-  signal(SIGINT, handle_interrupt);
 #ifdef CONFIG_TARGET_AM
   am_init_monitor();
 #else
   init_monitor(argc, argv);
+  /* Re-register SIGINT handler after difftest initialization
+   * because spike-diff may override it during ref_difftest_init() */
+  signal(SIGINT, handle_interrupt);
 #endif
 
   /* Start engine. */
