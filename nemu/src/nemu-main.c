@@ -28,14 +28,15 @@ void engine_start();
 int is_exit_status_bad();
 
 int main(int argc, char *argv[]) {
-  /* Initialize the monitor. */
-  signal(SIGINT, handle_interrupt);
-
 #ifdef CONFIG_TARGET_AM
   am_init_monitor();
 #else
   init_monitor(argc, argv);
 #endif
+
+  /* Re-register SIGINT handler after difftest initialization
+   * because spike-diff may override it during ref_difftest_init() */
+  signal(SIGINT, handle_interrupt);
 
   /* Start engine. */
   engine_start();
