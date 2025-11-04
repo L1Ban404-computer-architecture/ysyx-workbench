@@ -15,9 +15,26 @@
 
 #include <common.h>
 #include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <utils.h>
 
-void handle_interrupt(int sig) { nemu_state.state = NEMU_QUIT; }
+static volatile sig_atomic_t sigint_received = 0;
+
+void handle_interrupt(int sig) {
+  sigint_received++;
+  printf("\n[NEMU] Received SIGINT (count: %d), setting state to QUIT...\n",
+         sigint_received);
+  fflush(stdout);
+
+  if (sigint_received >= 2) {
+    printf("[NEMU] Received SIGINT twice, forcing exit!\n");
+    fflush(stdout);
+    exit(1);
+  }
+
+  nemu_state.state = NEMU_QUIT;
+}
 
 void init_monitor(int, char *[]);
 void am_init_monitor();
