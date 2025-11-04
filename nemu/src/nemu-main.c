@@ -19,7 +19,7 @@
 
 void handle_interrupt(int sig) {
   nemu_state.state = NEMU_QUIT;
-  printf("Interrupt received, quitting NEMU...\n");
+  Log("Interrupt received, quitting NEMU...\n");
 }
 
 void init_monitor(int, char *[]);
