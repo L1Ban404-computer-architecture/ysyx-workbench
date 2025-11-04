@@ -36,8 +36,7 @@ int main(int argc, char *argv[]) {
 #else
   init_monitor(argc, argv);
 #endif
-  while (nemu_state.state != NEMU_QUIT)
-    ;
+
   /* Start engine. */
   engine_start();
 
