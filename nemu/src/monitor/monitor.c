@@ -137,8 +137,7 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Initialize devices. */
   IFDEF(CONFIG_DEVICE, init_device());
-  while (nemu_state.state != NEMU_QUIT)
-    ;
+
   /* Perform ISA dependent initialization. */
   init_isa();
 
@@ -147,7 +146,8 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Initialize differential testing. */
   init_difftest(diff_so_file, img_size, difftest_port);
-
+  while (nemu_state.state != NEMU_QUIT)
+    ;
   /* Initialize the simple debugger. */
   init_sdb();
 
