@@ -30,14 +30,14 @@ int is_exit_status_bad();
 int main(int argc, char *argv[]) {
   /* Initialize the monitor. */
   signal(SIGINT, handle_interrupt);
-  while (nemu_state.state != NEMU_QUIT)
-    ;
+
 #ifdef CONFIG_TARGET_AM
   am_init_monitor();
 #else
   init_monitor(argc, argv);
 #endif
-
+  while (nemu_state.state != NEMU_QUIT)
+    ;
   /* Start engine. */
   engine_start();
 
