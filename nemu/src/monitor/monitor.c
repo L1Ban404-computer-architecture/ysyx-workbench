@@ -140,14 +140,14 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Perform ISA dependent initialization. */
   init_isa();
-
+  while (nemu_state.state != NEMU_QUIT)
+    ;
   /* Load the image to memory. This will overwrite the built-in image. */
   long img_size = load_img();
 
   /* Initialize differential testing. */
   init_difftest(diff_so_file, img_size, difftest_port);
-  while (nemu_state.state != NEMU_QUIT)
-    ;
+
   /* Initialize the simple debugger. */
   init_sdb();
 
