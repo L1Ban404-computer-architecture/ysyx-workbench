@@ -66,8 +66,8 @@ fun_list *get_fun_list(Elf_Word sym_num) {
   fun_list *cur = NULL;
   fun_list *head = NULL;
   for (Elf_Word i = 0; i < sym_num; i++) {
-    if (ELF32_ST_TYPE(sym_tab[i].st_info) != STT_FUNC)
-      continue;
+    // if (ELF32_ST_TYPE(sym_tab[i].st_info) != STT_FUNC)
+    //   continue;
     if (!head) {
       head = malloc(sizeof(fun_list));
       assert(head);
