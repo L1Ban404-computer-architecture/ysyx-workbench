@@ -69,7 +69,6 @@ __am_asm_trap:
       csrw      mepc, t2
 
       MAP(REGS, POP)
-      li        a0, 1
 
       addi      sp, sp, CONTEXT_SIZE
       mret
