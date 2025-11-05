@@ -44,12 +44,9 @@ uint64_t get_time();
 
 // ----------- log -----------
 enum {
-  IFDEF(CONFIG_ITRACE, INST_LOG),
-  IFDEF(CONFIG_MTRACE, MEM_LOG),
-  IFDEF(CONFIG_FTRACE, FUN_LOG),
-  IFDEF(CONFIG_DTRACE, DEV_LOG),
-  IFDEF(CONFIG_ETRACE, EXC_LOG),
-  NR_LOG
+  IFDEF(CONFIG_ITRACE, INST_LOG, ) IFDEF(CONFIG_MTRACE, MEM_LOG, )
+      IFDEF(CONFIG_FTRACE, FUN_LOG, ) IFDEF(CONFIG_DTRACE, DEV_LOG, )
+          IFDEF(CONFIG_ETRACE, EXC_LOG, ) NR_LOG
 };
 
 typedef struct fun_list {
@@ -68,8 +65,6 @@ typedef struct ring_log_file {
 fun_list *elf_decode(const char *elfname);
 void print_fun(fun_list *head);
 void free_fun(fun_list *head);
-void file_name_extend(char *extend_name, const char *base_name,
-                      const char *suffix);
 
 // Log write function - writes formatted output to log file
 void log_write(const char *format, ...);
@@ -81,4 +76,6 @@ void ring_log_write(int target, const char *format, ...);
     log_write(__VA_ARGS__);                                                    \
   } while (0)
 
+void file_name_extend(char *extend_name, const char *base_name,
+                      const char *suffix);
 #endif
