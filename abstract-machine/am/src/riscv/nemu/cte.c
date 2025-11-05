@@ -38,8 +38,6 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
   void *kptr = kstack.end - sizeof(Context);
   Context *ctx = kptr;
   ctx->mepc = (uintptr_t)entry - 4;
-  ctx->gpr[9] = (uintptr_t)arg;
-  ctx->gpr[11] = (uintptr_t)arg;
   ctx->gpr[10] = (uintptr_t)arg;
   return ctx;
 }
