@@ -14,13 +14,14 @@
  ***************************************************************************************/
 
 #include "local-include/reg.h"
+#include "macro.h"
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/ifetch.h>
 #include <utils.h>
 
 bool call_flag, ret_flag, exc_flag, mret_flag;
-
+void difftest_skip_ref();
 #define R(i) gpr(i)
 #define CSR(i) csr(i)
 #define Mr vaddr_read
@@ -209,13 +210,15 @@ static int decode_exec(Decode *s) {
           s->dnpc = (src1 < src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw, I,
           word_t tmp = CSR(imm);
-          CSR(imm) = src1; R(rd) = tmp;);
+          CSR(imm) = src1; R(rd) = tmp;
+          IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs, I,
           word_t tmp = CSR(imm);
-          CSR(imm) = tmp | src1; R(rd) = tmp;);
+          CSR(imm) = tmp | src1; R(rd) = tmp;
+          IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
           s->dnpc = isa_raise_intr(0x0000000B, s->pc);
-          exc_flag = true;); // 0x0000000B is the ECALL in M-mode
+          exc_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
           s->dnpc = CSR(0x341);
           mret_flag = true;);
