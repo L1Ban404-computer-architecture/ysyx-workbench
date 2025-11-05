@@ -214,7 +214,7 @@ static int decode_exec(Decode *s) {
           word_t tmp = CSR(imm);
           CSR(imm) = tmp | src1; R(rd) = tmp;);
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
-          s->dnpc = isa_raise_intr(0x00000008, s->pc);
+          s->dnpc = isa_raise_intr(0x0000000B, s->pc);
           exc_flag = true;); // 0x0000000B is the ECALL in M-mode
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
           s->dnpc = CSR(0x341);
