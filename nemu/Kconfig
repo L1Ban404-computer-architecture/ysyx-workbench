@@ -145,12 +145,10 @@ config TRACE_END
   default 10000
 
 config RING_LEN
-  depends on TRACE
   int "The length of ring buffer for tracers"
   default 128
 
 config LOG_ENTRY_LEN
-  depends on TRACE
   int "The maximum length of each log entry"
   default 256
 
