@@ -11,7 +11,7 @@ size_t strlen(const char *s) {
   return len;
 }
 
-size_t strnlen(const char *s, size_t maxlen) {
+static size_t strnlen(const char *s, size_t maxlen) {
   size_t len = 0;
   for (; *(s + len); len++)
     if (len == maxlen)
