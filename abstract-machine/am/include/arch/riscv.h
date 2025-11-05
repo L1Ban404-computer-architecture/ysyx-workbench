@@ -9,11 +9,8 @@
 
 struct Context {
   union {
+    void *pdir;
     uintptr_t gpr[NR_REGS];
-    struct {
-      void *pdir; // pdir occupies gpr[0] storage
-      uintptr_t _gpr_rest[NR_REGS - 1];
-    };
   };
   uintptr_t mcause;
   uintptr_t mstatus;
