@@ -34,8 +34,8 @@ CXX := g++
 endif
 LD := $(CXX)
 INCLUDES = $(addprefix -I, $(INC_PATH))
-CFLAGS  := -O2 -MMD -Wall $(INCLUDES) $(CFLAGS)
-LDFLAGS := -O2 $(LDFLAGS)
+CFLAGS  += -O2 -MMD -Wall $(INCLUDES)
+LDFLAGS += -O2
 
 OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(filter %.c,$(SRCS))) \
        $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(filter %.cpp,$(SRCS))) \
