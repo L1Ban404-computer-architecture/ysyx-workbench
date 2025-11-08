@@ -6,12 +6,12 @@ import chisel3.util.experimental.decode._
 
 object ConFlags {
   // ImmCon
-  val IMM_I       = "b000"
-  val IMM_S       = "b001"
-  val IMM_B       = "b010"
-  val IMM_U       = "b011"
-  val IMM_J       = "b100"
-  val IMM_R       = "b???"
+  val IMM_I       = "b10000"
+  val IMM_S       = "b01000"
+  val IMM_B       = "b00100"
+  val IMM_U       = "b00010"
+  val IMM_J       = "b00001"
+  val IMM_R       = "b?????"
   // Data1Con
   val DATA1_RS1   = "b0"
   val DATA1_ZERO  = "b1"
@@ -66,7 +66,7 @@ object DecoderEntryField extends DecodeField[InstructionPattern, ConSignals] {
 }
 
 class ConSignals extends Bundle {
-  val immCon      = UInt(3.W)
+  val immCon      = UInt(5.W)
   val data1Con    = Bool()
   val data2Con    = Bool()
   val aluCon      = UInt(4.W)
@@ -493,7 +493,7 @@ object DecoderTable {
   )
 
   val instructionPatterns: Seq[InstructionPattern] = {
-    DecoderTable.table.map { entry =>
+    table.map { entry =>
       InstructionPattern(entry)
     }
   }
