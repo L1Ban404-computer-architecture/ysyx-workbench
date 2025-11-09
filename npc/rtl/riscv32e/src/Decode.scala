@@ -105,7 +105,7 @@ class Decoder  extends Module {
     io.inst(30, 21),
     0.U(1.W)
   )
-  io.imm := MuxLookup(io.conSignals.immCon, immI)(
+  io.imm := MuxLookup(io.conSignals.immCon, 0.U)(
     Seq(
       ConFlags.IMM_I.U(5.W) -> immI,
       ConFlags.IMM_S.U(5.W) -> immS,

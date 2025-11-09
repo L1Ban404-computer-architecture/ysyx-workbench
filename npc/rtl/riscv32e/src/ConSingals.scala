@@ -4,11 +4,6 @@ import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.decode._
 
-object SignalsIndex extends ChiselEnum {
-  val IMM_CON, DATA1_CON, DATA2_CON, ALU_CON, PC_CON, BRANCH_NOT, MEM_WEN, MEM_REN, BYTE_CON, SIGN_CON, REG_WEN,
-    REG_CON, INVALID_INST, NR_SIGNALS = Value
-}
-
 object ConFlags {
   // ImmCon
   val IMM_I       = "b10000"
