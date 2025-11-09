@@ -15,9 +15,11 @@ object ConFlags {
   // Data1Con
   val DATA1_RS1   = "b0"
   val DATA1_ZERO  = "b1"
+  val DATA1_DC    = "b?"
   // Data2Con
   val DATA2_RS2   = "b0"
   val DATA2_IMM   = "b1"
+  val DATA2_DC    = "b?"
   // AluCon
   val ALU_ADD     = "b0000"
   val ALU_SUB     = "b0100"
@@ -30,23 +32,28 @@ object ConFlags {
   val ALU_SLL     = "b1101"
   val ALU_SRL     = "b1011"
   val ALU_SRA     = "b1111"
+  val ALU_DC      = "b????"
   // pcCon
   val PC_PLUS4    = "b00"
   val PC_OFFSET_B = "b01"
   val PC_ALU      = "b10"
   val PC_OFFSET_J = "b11"
+  val PC_DC       = "b??"
   // ByteCon
   val BY_B        = "b00"
   val BY_H        = "b01"
   val BY_W        = "b10"
+  val BY_DC       = "b??"
   // SignCon
   val SG_U        = "b0"
   val SG_S        = "b1"
+  val SG_DC       = "b?"
   // RegCon
   val RC_ALU      = "b00"
   val RC_MEM      = "b01"
   val RC_PC4      = "b10"
   val RC_AUIPC    = "b11"
+  val RC_DC       = "b??"
 }
 
 case class InstructionPattern(
@@ -91,8 +98,8 @@ case class ConPatterns(
   branchNot: String = "b?",
   memWen:    String = "b0",
   memRen:    String = "b0",
-  byteCon:   String = "b??", // Only for load/store instructions
-  signCon:   String = "b?",  // Only for load instructions
+  byteCon:   String = BY_DC, // Only for load/store instructions
+  signCon:   String = SG_DC, // Only for load instructions
   regWen:    String = "b1",
   regCon:    String = RC_ALU,
   invalidInst: String = "b0") {
@@ -209,9 +216,9 @@ object DecoderTable {
       "b???????_?????_?????_???_?????_0010111",
       ConPatterns(
         immCon = IMM_U,
-        data1Con = "b?",
-        data2Con = "b?",
-        aluCon = "b????",
+        data1Con = DATA1_DC,
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
         regCon = RC_AUIPC
       )
     ),
@@ -307,7 +314,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b0",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -319,7 +326,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b1",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -331,7 +338,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b0",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -343,7 +350,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b1",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -355,7 +362,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b0",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -367,7 +374,7 @@ object DecoderTable {
         pcCon = PC_OFFSET_B,
         branchNot = "b1",
         regWen = "b0",
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     // 跳转并连接指令
@@ -376,7 +383,7 @@ object DecoderTable {
       "b???????_?????_?????_???_?????_1101111",
       ConPatterns(
         immCon = IMM_J,
-        aluCon = "b????",
+        aluCon = ALU_DC,
         pcCon = PC_OFFSET_J,
         regCon = RC_PC4
       )
@@ -455,7 +462,7 @@ object DecoderTable {
         regWen = "b0",
         memWen = "b1",
         byteCon = BY_B,
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -467,7 +474,7 @@ object DecoderTable {
         regWen = "b0",
         memWen = "b1",
         byteCon = BY_H,
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     DecoderEntry(
@@ -479,12 +486,12 @@ object DecoderTable {
         regWen = "b0",
         memWen = "b1",
         byteCon = BY_W,
-        regCon = "b??"
+        regCon = RC_DC
       )
     ),
     // Halt指令
     DecoderEntry(
-      "halt(break)",
+      "halt(ebreak)",
       "b0000000_00001_00000_000_00000_1110011",
       ConPatterns(
         regWen = "b0"
