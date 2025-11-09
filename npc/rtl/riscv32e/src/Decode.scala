@@ -21,56 +21,7 @@ class InvalidInstBox extends BlackBox with HasBlackBoxResource {
   addResource("InvalidInstBox.v")
 }
 
-class GprUpdateBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val regs = Input(Vec(32, UInt(32.W)))
-  })
-  addResource("GprUpdateBox.v")
-}
-
-class GPRsFile extends Module {
-  val io   = IO(
-    new Bundle {
-      val rs1     = Input(UInt(5.W))   // source register 1 address
-      val rs2     = Input(UInt(5.W))   // source register 2 address
-      val waddr   = Input(UInt(5.W))   // destination register address
-      val wdata   = Input(UInt(32.W))  // data to write back to register file
-      val wen     = Input(Bool())      // write enable
-      val rs1data = Output(UInt(32.W)) // value of source register 1
-      val rs2data = Output(UInt(32.W)) // value of source register 2
-      val a0      = Output(UInt(32.W)) // register x10 (a0)
-    }
-  )
-  // Registers initialization
-  val regs = RegInit(VecInit(Seq.fill(32)(0.U(32.W))))
-  // Registers read
-  io.rs1data := Mux(io.rs1 === 0.U, 0.U, regs(io.rs1))
-  io.rs2data := Mux(io.rs2 === 0.U, 0.U, regs(io.rs2))
-  // Registers write
-  when(io.wen) {
-    regs(io.waddr) := io.wdata
-  }
-  io.a0      := regs(10) // a0 is x10
-
-  val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.regs := regs
-}
-
-class CSRsFile extends Module {
-  val io = IO(
-    new Bundle {
-      val rs1     = Input(UInt(5.W))   // source register 1 address
-      val rs2     = Input(UInt(5.W))   // source register 2 address
-      val waddr   = Input(UInt(5.W))   // destination register address
-      val wdata   = Input(UInt(32.W))  // data to write back to register file
-      val wen     = Input(Bool())      // write enable
-      val rs1data = Output(UInt(32.W)) // value of source register 1
-      val rs2data = Output(UInt(32.W)) // value of source register 2
-      val a0      = Output(UInt(32.W)) // register x10 (a0)
-    }
-  )
-}
-class Decoder  extends Module {
+class Decoder extends Module {
   val io = IO(
     new Bundle {
       val inst       = Input(UInt(32.W))
@@ -105,7 +56,7 @@ class Decoder  extends Module {
     io.inst(30, 21),
     0.U(1.W)
   )
-  io.imm := MuxLookup(io.conSignals.immCon, immI)(
+  io.imm := MuxLookup(io.conSignals.immCon, 0.U)(
     Seq(
       ConFlags.IMM_I.U(5.W) -> immI,
       ConFlags.IMM_S.U(5.W) -> immS,
