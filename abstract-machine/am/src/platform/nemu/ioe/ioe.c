@@ -1,6 +1,6 @@
 #include <am.h>
+#include <amdev.h>
 #include <klib-macros.h>
-#include <klib.h>
 
 void __am_timer_init();
 void __am_gpu_init();
@@ -52,10 +52,8 @@ static void fail(void *buf) { panic("access nonexist register"); }
 
 bool ioe_init() {
   for (int i = 0; i < LENGTH(lut); i++)
-    if (!lut[i]) {
-      printf("No handler for ioe register %d\n", i);
+    if (!lut[i])
       lut[i] = fail;
-    }
   __am_gpu_init();
   __am_timer_init();
   __am_audio_init();
