@@ -56,7 +56,7 @@ object ConFlags {
   val RC_CSR      = "b111"
   val RC_DC       = "b???"
   // CsrDataSel
-  val CSR_RS1     = "b0"
+  val CSR_IMM     = "b0"
   val CSR_SRC1    = "b1"
   val CSR_DATADC  = "b?"
   // CsrFunctSel
@@ -516,8 +516,68 @@ object DecoderTable {
         data2Con = DATA2_DC,
         aluCon = ALU_DC,
         regCon = RC_CSR,
-        csrDataSel = CSR_RS1,
+        csrDataSel = CSR_SRC1,
         csrFunctSel = CSR_DATA,
+        csrWen = "b1"
+      )
+    ),
+    DecoderEntry(
+      "csrrs",
+      "b???????_?????_?????_010_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_SRC1,
+        csrFunctSel = CSR_OR,
+        csrWen = "b1"
+      )
+    ),
+    DecoderEntry(
+      "csrrc",
+      "b???????_?????_?????_011_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_SRC1,
+        csrFunctSel = CSR_ANDNOT,
+        csrWen = "b1"
+      )
+    ),
+    DecoderEntry(
+      "csrrwi",
+      "b???????_?????_?????_101_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_IMM,
+        csrFunctSel = CSR_DATA,
+        csrWen = "b1"
+      )
+    ),
+    DecoderEntry(
+      "csrrsi",
+      "b???????_?????_?????_110_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_IMM,
+        csrFunctSel = CSR_OR,
+        csrWen = "b1"
+      )
+    ),
+    DecoderEntry(
+      "csrrci",
+      "b???????_?????_?????_111_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_IMM,
+        csrFunctSel = CSR_ANDNOT,
         csrWen = "b1"
       )
     ),

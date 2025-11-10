@@ -11,7 +11,7 @@ class CsrExecute extends Module {
     val conSignals = Input(new ConSignals)
     val newCsr     = Output(UInt(32.W))
   })
-  val zimmSE = Cat(io.zimm, Fill(27, io.zimm(4)))
+  val zimmSE = Cat(Fill(27, 0.U), io.zimm)
   val data   = Mux(io.conSignals.csrDataSel, io.rs1data, zimmSE)
   io.newCsr := Mux1H(
     Seq(
