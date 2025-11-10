@@ -67,34 +67,45 @@ class CSRsFile extends Module {
   // 寄存器数组（索引 0-6）
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
-  // CSR 地址到数组索引的映射
-  val index = MuxLookup(io.addr, 0.U)(
-    Seq(
-      MCYCLE.U    -> 0.U(3.W),
-      MCYCLEH.U   -> 1.U(3.W),
-      MCAUSE.U    -> 2.U(3.W),
-      MTVEC.U     -> 3.U(3.W),
-      MEPC.U      -> 4.U(3.W),
-      MVENDORID.U -> 5.U(3.W),
-      MARCHID.U   -> 6.U(3.W)
-    )
+  // 为每个寄存器定义默认的下一个值（不考虑写入）
+  val nextVals = Seq(
+    regs(0) + 1.U,                                                // mcycle: 每周期加1
+    Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1)), // mcycleh: 溢出加1
+    regs(2),                                                      // mcause: 保持
+    regs(3),                                                      // mtvec: 保持
+    regs(4),                                                      // mepc: 保持
+    "h79737978".U(32.W),                                          // mvendorid: "ysyx"
+    "h017eb1a6".U(32.W)                                           // marchid
   )
 
-  // 为每个寄存器生成更新逻辑
-  for (i <- 0 until 7) {
-    val nextVal = i match {
-      case 0 => regs(0) + 1.U                                                // mcycle: 每周期加1
-      case 1 => Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1)) // mcycleh: 溢出加1
-      case 5 => "h79737978".U(32.W)                                          // mvendorid: "ysyx"
-      case 6 => "h017eb1a6".U(32.W)                                          // marchid
-      case _ => regs(i)                                                      // 其他寄存器保持不变
-    }
+  // 使用 MuxLookup 为每个寄存器生成写入信号
+  val writeEnables = Seq(
+    io.wen && io.addr === MCYCLE.U,
+    io.wen && io.addr === MCYCLEH.U,
+    io.wen && io.addr === MCAUSE.U,
+    io.wen && io.addr === MTVEC.U,
+    io.wen && io.addr === MEPC.U,
+    io.wen && io.addr === MVENDORID.U,
+    io.wen && io.addr === MARCHID.U
+  )
 
-    regs(i) := Mux(io.wen && index === i.U, io.wdata, nextVal)
+  // 为每个寄存器应用更新逻辑
+  for (i <- 0 until 7) {
+    regs(i) := Mux(writeEnables(i), io.wdata, nextVals(i))
   }
 
-  // 读出操作
-  io.rdata := regs(index)
+  // 读出操作：直接用 MuxLookup 而不是动态索引
+  io.rdata := MuxLookup(io.addr, 0.U)(
+    Seq(
+      MCYCLE.U    -> regs(0),
+      MCYCLEH.U   -> regs(1),
+      MCAUSE.U    -> regs(2),
+      MTVEC.U     -> regs(3),
+      MEPC.U      -> regs(4),
+      MVENDORID.U -> regs(5),
+      MARCHID.U   -> regs(6)
+    )
+  )
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
