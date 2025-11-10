@@ -71,9 +71,9 @@ class CSRsFile extends Module {
   regs(0) := regs(0) + 1.U
   // mcycleh 在 mcycle 溢出时加 1
   regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
-  regs(2) := Mux(io.wen && io.addr === MCAUSE, io.wdata, regs(2))
-  regs(3) := Mux(io.wen && io.addr === MTVEC, io.wdata, regs(3))
-  regs(4) := Mux(io.wen && io.addr === MEPC, io.wdata, regs(4))
+  regs(2) := Mux(io.wen && (io.addr === MCAUSE), io.wdata, regs(2))
+  regs(3) := Mux(io.wen && (io.addr === MTVEC), io.wdata, regs(3))
+  regs(4) := Mux(io.wen && (io.addr === MEPC), io.wdata, regs(4))
   // 常数寄存器
   regs(5) := "h79737978".U(32.W) // mvendorid: "ysyx"
   regs(6) := "h017eb1a6".U(32.W) // marchid
