@@ -46,7 +46,7 @@ class GPRsFile extends Module {
 
 class CSRsFile extends Module {
   /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
-  val io   = IO(
+  val io = IO(
     new Bundle {
       val addr  = Input(UInt(12.W))
       val wdata = Input(UInt(32.W))
@@ -54,39 +54,48 @@ class CSRsFile extends Module {
       val rdata = Output(UInt(32.W))
     }
   )
+
+  // CSR 地址定义
+  val MCYCLE    = 0xb00
+  val MCYCLEH   = 0xb80
+  val MCAUSE    = 0x342
+  val MTVEC     = 0x305
+  val MEPC      = 0x341
+  val MVENDORID = 0xf11
+  val MARCHID   = 0xf12
+
+  // 寄存器数组（索引 0-6）
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
-  val mcycle    = 0xb00.U
-  val mcycleh   = 0xb80.U
-  val mcause    = 0x342.U
-  val mtvec     = 0x305.U
-  val mepc      = 0x341.U
-  val mvendorid = 0xf11.U
-  val marchid   = 0xf12.U
-  val index     = MuxLookup(io.addr, 0.U)(
+  // CSR 地址到数组索引的映射
+  val index = MuxLookup(io.addr, 0.U)(
     Seq(
-      mcycle    -> 0.U(3.W),
-      mcycleh   -> 1.U(3.W),
-      mcause    -> 2.U(3.W),
-      mtvec     -> 3.U(3.W),
-      mepc      -> 4.U(3.W),
-      mvendorid -> 5.U(3.W),
-      marchid   -> 6.U(3.W)
+      MCYCLE.U    -> 0.U(3.W),
+      MCYCLEH.U   -> 1.U(3.W),
+      MCAUSE.U    -> 2.U(3.W),
+      MTVEC.U     -> 3.U(3.W),
+      MEPC.U      -> 4.U(3.W),
+      MVENDORID.U -> 5.U(3.W),
+      MARCHID.U   -> 6.U(3.W)
     )
   )
 
-  regs(mcycle)    := regs(mcycle) + 1.U
-  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
-  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
-  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
+  // 每周期更新 mcycle
+  regs(0) := regs(0) + 1.U
+  // mcycleh 在 mcycle 溢出时加 1
+  regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
+  // 常数寄存器
+  regs(5) := "h79737978".U(32.W) // mvendorid: "ysyx"
+  regs(6) := "h017eb1a6".U(32.W) // marchid
 
+  // 写入操作
   when(io.wen) {
     regs(index) := io.wdata
   }
 
+  // 读出操作
   io.rdata := regs(index)
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
-
 }
