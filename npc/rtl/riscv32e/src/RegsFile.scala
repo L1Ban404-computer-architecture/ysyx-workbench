@@ -92,7 +92,9 @@ class CSRsFile extends Module {
   when(io.wen) {
     regs(index) := io.wdata
   }
-
+  regs(2)  := io.wdata
+  regs(3)  := io.wdata
+  regs(4)  := io.wdata
   // 读出操作
   io.rdata := regs(index)
 
