@@ -98,6 +98,8 @@ class ConSignals extends Bundle {
   val csrDataSel  = Bool()
   val csrFunctSel = UInt(3.W)
   val csrWen      = Bool()
+  val ecall       = Bool()
+  val mret        = Bool()
   val invalidInst = Bool()
 }
 
@@ -118,6 +120,8 @@ case class ConPatterns(
   csrDataSel:  String = CSR_DATADC, // Only for CSR instructions
   csrFunctSel: String = CSR_FUNDC,  // Only for CSR instructions
   csrWen:      String = "b0",
+  ecall:       String = "b0",
+  mret:        String = "b0",
   invalidInst: String = "b0") {
   val allFields: Seq[String] = Seq(
     immCon,
@@ -135,6 +139,8 @@ case class ConPatterns(
     csrDataSel,
     csrFunctSel,
     csrWen,
+    ecall,
+    mret,
     invalidInst
   )
 
@@ -579,6 +585,23 @@ object DecoderTable {
         csrDataSel = CSR_IMM,
         csrFunctSel = CSR_ANDNOT,
         csrWen = "b1"
+      )
+    ),
+    // System指令
+    DecoderEntry(
+      "ecall",
+      "b0000000_00000_00000_000_00000_1110011",
+      ConPatterns(
+        regWen = "b0",
+        ecall = "b1"
+      )
+    ),
+    DecoderEntry(
+      "mret",
+      "b0011000_00010_00000_000_00000_1110011",
+      ConPatterns(
+        regWen = "b0",
+        mret = "b1"
       )
     ),
     // Halt指令

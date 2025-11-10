@@ -26,7 +26,7 @@ static inline int check_gpr_idx(int idx) {
 }
 static inline int check_csr_idx(int idx) {
   extern const int csr_num[];
-  for (int i = 0; i < nr_csr; i++)
+  for (int i = 0; i < NR_CSR; i++)
     if (csr_num[i] == idx)
       return i;
   panic("Unhandled CSR index: 0x%x", idx);

@@ -1,4 +1,5 @@
 #include <am.h>
+#include <amdev.h>
 #include <klib-macros.h>
 
 void __am_timer_init();

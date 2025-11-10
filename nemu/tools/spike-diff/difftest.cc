@@ -40,10 +40,10 @@ static sim_t *s = NULL;
 static processor_t *p = NULL;
 static state_t *state = NULL;
 
-enum { mstatus, mtvec, mepc, mcause, nr_csr };
+enum { MSTATUS, MTVEC, MEPC, MCAUSE, NR_CSR };
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
-  word_t csr[nr_csr];
+  word_t csr[NR_CSR];
   vaddr_t pc;
 } diff_context_t;
 
@@ -59,10 +59,10 @@ void sim_t::diff_get_regs(void *diff_context) {
   for (int i = 0; i < NR_GPR; i++) {
     ctx->gpr[i] = state->XPR[i];
   }
-  ctx->csr[mstatus] = state->mstatus->read();
-  ctx->csr[mtvec] = state->mtvec->read();
-  ctx->csr[mepc] = state->mepc->read();
-  ctx->csr[mcause] = state->mcause->read();
+  ctx->csr[MSTATUS] = state->mstatus->read();
+  ctx->csr[MTVEC] = state->mtvec->read();
+  ctx->csr[MEPC] = state->mepc->read();
+  ctx->csr[MCAUSE] = state->mcause->read();
   ctx->pc = state->pc;
 }
 
@@ -71,10 +71,10 @@ void sim_t::diff_set_regs(void *diff_context) {
   for (int i = 0; i < NR_GPR; i++) {
     state->XPR.write(i, (sword_t)ctx->gpr[i]);
   }
-  state->mstatus->write(ctx->csr[mstatus]);
-  state->mtvec->write(ctx->csr[mtvec]);
-  state->mepc->write(ctx->csr[mepc]);
-  state->mcause->write(ctx->csr[mcause]);
+  state->mstatus->write(ctx->csr[MSTATUS]);
+  state->mtvec->write(ctx->csr[MTVEC]);
+  state->mepc->write(ctx->csr[MEPC]);
+  state->mcause->write(ctx->csr[MCAUSE]);
   state->pc = ctx->pc;
 }
 

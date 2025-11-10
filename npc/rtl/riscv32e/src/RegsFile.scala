@@ -48,10 +48,13 @@ class CSRsFile extends Module {
   /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
   val io   = IO(
     new Bundle {
-      val addr  = Input(UInt(12.W))
-      val wdata = Input(UInt(32.W))
-      val wen   = Input(Bool())
-      val rdata = Output(UInt(32.W))
+      val addr       = Input(UInt(12.W))
+      val wdata      = Input(UInt(32.W))
+      val pc         = Input(UInt(32.W))
+      val conSignals = Input(new ConSignals())
+      val rdata      = Output(UInt(32.W))
+      val mtvecCSR   = Output(UInt(32.W))
+      val mepcCSR    = Output(UInt(32.W))
     }
   )
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
@@ -77,10 +80,12 @@ class CSRsFile extends Module {
 
   regs(mcycle)    := regs(mcycle) + 1.U
   regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
+  regs(mcause)    := Mux(io.conSignals.ecall, "h0000000b".U(32.W), regs(mcause))
+  regs(mepc)      := Mux(io.conSignals.ecall, io.pc, regs(mepc))
   regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
   regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
 
-  when(io.wen) {
+  when(io.conSignals.csrWen) {
     regs(index) := io.wdata
   }
 
@@ -89,4 +94,6 @@ class CSRsFile extends Module {
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
 
+  io.mtvecCSR := regs(mtvec)
+  io.mepcCSR  := regs(mepc)
 }

@@ -96,12 +96,12 @@ static void exec_once(Decode *s) {
     ring_log_write(EXC_LOG,
                    "Exception at pc = " FMT_WORD ", mstatus:" FMT_WORD
                    ", mcause:" FMT_WORD ", mtvec:" FMT_WORD "\n",
-                   s->pc, cpu.csr[mstatus], cpu.csr[mcause], cpu.csr[mtvec]);
+                   s->pc, cpu.csr[MSTATUS], cpu.csr[MCAUSE], cpu.csr[MTVEC]);
   if (mret_flag)
     ring_log_write(EXC_LOG,
                    "MRET at pc = " FMT_WORD ", mstatus:" FMT_WORD
                    ", return to:" FMT_WORD "\n",
-                   s->pc, cpu.csr[mstatus], s->dnpc);
+                   s->pc, cpu.csr[MSTATUS], s->dnpc);
 #endif
 }
 
