@@ -44,33 +44,6 @@ class GPRsFile extends Module {
   cpuGprUpdate.io.regs := regs
 }
 
-class CSRIndex extends Module {
-  val io        = IO(
-    new Bundle {
-      val addr  = Input(UInt(12.W))
-      val index = Output(UInt(3.W))
-    }
-  )
-  val mcycle    = 0xb00.U(12.W)
-  val mcycleh   = 0xb80.U(12.W)
-  val mcause    = 0x342.U(12.W)
-  val mtvec     = 0x305.U(12.W)
-  val mepc      = 0x341.U(12.W)
-  val mvendorid = 0xf11.U(12.W)
-  val marchid   = 0xf12.U(12.W)
-  io.index := MuxLookup(io.addr, 0.U)(
-    Seq(
-      mcycle    -> 0.U(3.W),
-      mcycleh   -> 1.U(3.W),
-      mcause    -> 2.U(3.W),
-      mtvec     -> 3.U(3.W),
-      mepc      -> 4.U(3.W),
-      mvendorid -> 5.U(3.W),
-      marchid   -> 6.U(3.W)
-    )
-  )
-}
-
 class CSRsFile extends Module {
   /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
   val io   = IO(
@@ -83,14 +56,29 @@ class CSRsFile extends Module {
   )
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
-  regs(0) := regs(0) + 1.U
-  regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
-  regs(5) := "h79737978".U(32.W) // "ysyx"
-  regs(6) := "h017eb1a6".U(32.W) // 25080230
+  val mcycle    = 0.U(3.W)
+  val mcycleh   = 1.U(3.W)
+  val mcause    = 2.U(3.W)
+  val mtvec     = 3.U(3.W)
+  val mepc      = 4.U(3.W)
+  val mvendorid = 5.U(3.W)
+  val marchid   = 6.U(3.W)
+  val index     = MuxLookup(io.addr, 0.U)(
+    Seq(
+      0xb00.U -> mcycle,
+      0xb80.U -> mcycleh,
+      0x342.U -> mcause,
+      0x305.U -> mtvec,
+      0x341.U -> mepc,
+      0xf11.U -> mvendorid,
+      0xf12.U -> marchid
+    )
+  )
 
-  val csrIndex = Module(new CSRIndex)
-  csrIndex.io.addr := io.addr
-  val index = csrIndex.io.index
+  regs(mcycle)    := regs(mcycle) + 1.U
+  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
+  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
+  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
 
   when(io.wen) {
     regs(index) := io.wdata
