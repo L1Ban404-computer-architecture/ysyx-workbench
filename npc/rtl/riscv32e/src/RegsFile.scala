@@ -70,10 +70,10 @@ class CSRsFile extends Module {
   val mvendorid = 0xf11.U
   val marchid   = 0xf12.U
 
-  regs(mcycle) := regs(mcycle) + 1.U
-  // regs(mcycleh) := Mux(regs(mcycle) === 0xffffffff.U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
-  // regs(mvendorid) := 0x79737978.U(32.W) // "ysyx"
-  // regs(marchid)   := 0x017eb1a6.U(32.W) // 25080230
+  regs(mcycle)    := regs(mcycle) + 1.U
+  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
+  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
+  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
 
   when(io.wen) {
     regs(io.addr) := io.wdata
