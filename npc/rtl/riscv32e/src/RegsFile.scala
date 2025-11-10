@@ -80,17 +80,17 @@ class CSRsFile extends Module {
     )
   )
 
-  // 每周期更新 mcycle
-  regs(0) := regs(0) + 1.U
-  // mcycleh 在 mcycle 溢出时加 1
-  regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
-  // 常数寄存器
-  regs(5) := "h79737978".U(32.W) // mvendorid: "ysyx"
-  regs(6) := "h017eb1a6".U(32.W) // marchid
+  // 为每个寄存器生成更新逻辑
+  for (i <- 0 until 7) {
+    val nextVal = i match {
+      case 0 => regs(0) + 1.U                                                // mcycle: 每周期加1
+      case 1 => Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1)) // mcycleh: 溢出加1
+      case 5 => "h79737978".U(32.W)                                          // mvendorid: "ysyx"
+      case 6 => "h017eb1a6".U(32.W)                                          // marchid
+      case _ => regs(i)                                                      // 其他寄存器保持不变
+    }
 
-  // 写入操作
-  when(io.wen) {
-    regs(index) := io.wdata
+    regs(i) := Mux(io.wen && index === i.U, io.wdata, nextVal)
   }
 
   // 读出操作
