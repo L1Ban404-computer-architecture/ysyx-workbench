@@ -12,6 +12,12 @@
 
 bool haltflag = false;
 bool invflag = false;
+
+bool ret_flag = false;
+bool call_flag = false;
+bool exc_flag = false;
+bool mret_flag = false;
+
 uint32_t inst = 0;
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
