@@ -68,7 +68,7 @@ class CSRsFile extends Module {
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
   // CSR 地址到数组索引的映射
-  val index = MuxLookup(io.addr, 0.U)(
+  val index = MuxLookup(io.addr, 0.U(3.W))(
     Seq(
       MCYCLE.U(12.W)    -> 0.U(3.W),
       MCYCLEH.U(12.W)   -> 1.U(3.W),
