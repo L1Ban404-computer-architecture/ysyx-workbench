@@ -36,7 +36,7 @@ class Fetch extends Module {
   io.pc      := pcReg
   io.pcPlus4 := pcReg + 4.U(32.W)
   val pcAlu       = io.aluResult & ~1.U(32.W)
-  val branchTaken = (io.aluResult(0) ^ io.conSignals.branchNot) && (io.conSignals.pcCon === ConFlags.PC_OFFSET_B.U(2.W))
+  val branchTaken = io.aluResult(0) ^ io.conSignals.branchNot
 
   val nextPc = MuxLookup(io.conSignals.pcCon, io.pcPlus4)(
     Seq(
