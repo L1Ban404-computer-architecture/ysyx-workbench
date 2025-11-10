@@ -27,6 +27,7 @@ class Decoder extends Module {
       val inst       = Input(UInt(32.W))
       val gprWdata   = Input(UInt(32.W))
       val csrWdata   = Input(UInt(32.W))
+      val pc         = Input(UInt(32.W))
       val conSignals = Output(new ConSignals)
       val imm        = Output(UInt(32.W))
       val rs1data    = Output(UInt(32.W))
@@ -79,11 +80,12 @@ class Decoder extends Module {
   io.rs2data        := gprsFile.io.rs2data
 
   val csrsFile = Module(new CSRsFile())
-  csrsFile.io.addr  := io.inst(31, 20)
-  csrsFile.io.wdata := io.csrWdata
-  csrsFile.io.wen   := io.conSignals.csrWen
-  io.csrdata        := csrsFile.io.rdata
-  io.zimm           := io.inst(19, 15)
+  csrsFile.io.addr       := io.inst(31, 20)
+  csrsFile.io.wdata      := io.csrWdata
+  csrsFile.io.pc         := io.pc
+  csrsFile.io.conSignals := io.conSignals
+  io.csrdata             := csrsFile.io.rdata
+  io.zimm                := io.inst(19, 15)
 
   val finBox = Module(new FinishBox)
   finBox.io.finish := (io.inst === "h00100073".U) // ebreak

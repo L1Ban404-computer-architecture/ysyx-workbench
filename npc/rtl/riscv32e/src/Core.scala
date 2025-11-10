@@ -13,11 +13,13 @@ class Core extends Module {
   val writeback = Module(new WriteBack)
 
   fetch.io.conSignals     := decode.io.conSignals
+  fetch.io.csrdata        := decode.io.csrdata
   fetch.io.aluResult      := execute.io.aluResult
   fetch.io.pcOffset       := execute.io.pcOffset
   decode.io.inst          := fetch.io.inst
   decode.io.gprWdata      := writeback.io.regWdata
   decode.io.csrWdata      := execute.io.csrWdata
+  decode.io.pc            := fetch.io.pc
   execute.io.conSignals   := decode.io.conSignals
   execute.io.csrdata      := decode.io.csrdata
   execute.io.zimm         := decode.io.zimm

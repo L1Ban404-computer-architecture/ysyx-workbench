@@ -25,6 +25,7 @@ class Fetch extends Module {
     val pcOffset   = Input(UInt(32.W))     // target pc from pc + offset
     val aluResult  = Input(UInt(32.W))     // target pc from ALU
     val conSignals = Input(new ConSignals) // PC select signal
+    val csrdata    = Input(UInt(32.W))     // CSR data for ecall
     val inst       = Output(UInt(32.W))    // instruction
     val pc         = Output(UInt(32.W))    // current pc
     val pcPlus4    = Output(UInt(32.W))    // pc + 4
@@ -36,9 +37,8 @@ class Fetch extends Module {
   io.pcPlus4 := pcReg + 4.U(32.W)
   val pcAlu       = io.aluResult & ~1.U(32.W)
   val branchTaken = (io.aluResult(0) ^ io.conSignals.branchNot) && (io.conSignals.pcCon === ConFlags.PC_OFFSET_B.U(2.W))
-  val pcCon       = Mux(branchTaken.asBool, ConFlags.PC_OFFSET_B.U(2.W), io.conSignals.pcCon)
 
-  pcReg := MuxLookup(pcCon, io.pcPlus4)(
+  val nextPc = MuxLookup(io.conSignals.pcCon, io.pcPlus4)(
     Seq(
       ConFlags.PC_PLUS4.U(2.W)    -> io.pcPlus4,                                       // sequential
       ConFlags.PC_OFFSET_B.U(2.W) -> Mux(branchTaken.asBool, io.pcOffset, io.pcPlus4), // branch
@@ -46,6 +46,8 @@ class Fetch extends Module {
       ConFlags.PC_ALU.U(2.W)      -> pcAlu                                             // jalr
     )
   )
+
+  pcReg := Mux(io.conSignals.ecall, io.csrdata, nextPc)
 
   // Instruction fetch
   val instReadBox = Module(new InstReadBox)
