@@ -117,3 +117,6 @@ extern "C" void cpu_gpr_update(int r0, int r1, int r2, int r3, int r4, int r5,
   SET_REG(31)
 #undef SET_REG
 }
+
+extern "C" void cpu_csr_update(int mcycle, int mcycleh, int mcause, int mtvec,
+                               int mepc, int mvendorid, int marchid) {};
