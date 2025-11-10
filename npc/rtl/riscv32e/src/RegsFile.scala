@@ -70,13 +70,13 @@ class CSRsFile extends Module {
   // CSR 地址到数组索引的映射
   val index = MuxLookup(io.addr, 0.U)(
     Seq(
-      MCYCLE.U    -> 0.U(3.W),
-      MCYCLEH.U   -> 1.U(3.W),
-      MCAUSE.U    -> 2.U(3.W),
-      MTVEC.U     -> 3.U(3.W),
-      MEPC.U      -> 4.U(3.W),
-      MVENDORID.U -> 5.U(3.W),
-      MARCHID.U   -> 6.U(3.W)
+      MCYCLE.U(12.W)    -> 0.U(3.W),
+      MCYCLEH.U(12.W)   -> 1.U(3.W),
+      MCAUSE.U(12.W)    -> 2.U(3.W),
+      MTVEC.U(12.W)     -> 3.U(3.W),
+      MEPC.U(12.W)      -> 4.U(3.W),
+      MVENDORID.U(12.W) -> 5.U(3.W),
+      MARCHID.U(12.W)   -> 6.U(3.W)
     )
   )
 
