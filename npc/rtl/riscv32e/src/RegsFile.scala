@@ -12,13 +12,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
 
 class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val mcycle    = Input(UInt(32.W))
-    val mcycleh   = Input(UInt(32.W))
-    val mcause    = Input(UInt(32.W))
-    val mtvec     = Input(UInt(32.W))
-    val mepc      = Input(UInt(32.W))
-    val mvendorid = Input(UInt(32.W))
-    val marchid   = Input(UInt(32.W))
+    val regs = Input(Vec(7, UInt(32.W)))
   })
   addResource("CsrUpdateBox.v")
 }
@@ -60,7 +54,7 @@ class CSRsFile extends Module {
       val rdata = Output(UInt(32.W))
     }
   )
-  val regs = RegInit(VecInit(Seq.fill(4096)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
   val mcycle    = 0xb00.U
   val mcycleh   = 0xb80.U
@@ -69,6 +63,17 @@ class CSRsFile extends Module {
   val mepc      = 0x341.U
   val mvendorid = 0xf11.U
   val marchid   = 0xf12.U
+  val index     = MuxLookup(io.addr, 0.U)(
+    Seq(
+      mcycle    -> 0.U(3.W),
+      mcycleh   -> 1.U(3.W),
+      mcause    -> 2.U(3.W),
+      mtvec     -> 3.U(3.W),
+      mepc      -> 4.U(3.W),
+      mvendorid -> 5.U(3.W),
+      marchid   -> 6.U(3.W)
+    )
+  )
 
   regs(mcycle)    := regs(mcycle) + 1.U
   regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
@@ -76,17 +81,12 @@ class CSRsFile extends Module {
   regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
 
   when(io.wen) {
-    regs(io.addr) := io.wdata
+    regs(index) := io.wdata
   }
 
-  io.rdata := regs(io.addr)
+  io.rdata := regs(index)
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
-  cpuCsrUpdate.io.mcycle    := regs(mcycle)
-  cpuCsrUpdate.io.mcycleh   := regs(mcycleh)
-  cpuCsrUpdate.io.mcause    := regs(mcause)
-  cpuCsrUpdate.io.mtvec     := regs(mtvec)
-  cpuCsrUpdate.io.mepc      := regs(mepc)
-  cpuCsrUpdate.io.mvendorid := regs(mvendorid)
-  cpuCsrUpdate.io.marchid   := regs(marchid)
+  cpuCsrUpdate.io.regs := regs
+
 }

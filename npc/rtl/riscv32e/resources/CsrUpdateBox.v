@@ -1,11 +1,11 @@
 module CsrUpdateBox (
-  input [31:0] mcycle,
-  input [31:0] mcycleh,
-  input [31:0] mcause,
-  input [31:0] mtvec,
-  input [31:0] mepc,
-  input [31:0] mvendorid,
-  input [31:0] marchid
+  input [31:0] regs_0,
+  input [31:0] regs_1,
+  input [31:0] regs_2,
+  input [31:0] regs_3,
+  input [31:0] regs_4,
+  input [31:0] regs_5,
+  input [31:0] regs_6
 );
 
   import "DPI-C" function void cpu_csr_update(
@@ -18,7 +18,7 @@ module CsrUpdateBox (
     input int marchid
   );
   always @(*) begin
-    cpu_csr_update(mcycle, mcycleh, mcause, mtvec, mepc, mvendorid, marchid);
+    cpu_csr_update(regs_0, regs_1, regs_2, regs_3, regs_4, regs_5, regs_6);
   end
 
 endmodule
