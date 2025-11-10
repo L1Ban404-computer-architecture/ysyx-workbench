@@ -56,13 +56,13 @@ class CSRsFile extends Module {
   )
 
   // CSR 地址定义
-  val MCYCLE    = 0xb00.U(12.W)
-  val MCYCLEH   = 0xb80.U(12.W)
-  val MCAUSE    = 0x342.U(12.W)
-  val MTVEC     = 0x305.U(12.W)
-  val MEPC      = 0x341.U(12.W)
-  val MVENDORID = 0xf11.U(12.W)
-  val MARCHID   = 0xf12.U(12.W)
+  val MCYCLE    = "hb00".U(12.W)
+  val MCYCLEH   = "hb80".U(12.W)
+  val MCAUSE    = "h342".U(12.W)
+  val MTVEC     = "h305".U(12.W)
+  val MEPC      = "h341".U(12.W)
+  val MVENDORID = "hf11".U(12.W)
+  val MARCHID   = "hf12".U(12.W)
 
   // 寄存器数组（索引 0-6）
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
