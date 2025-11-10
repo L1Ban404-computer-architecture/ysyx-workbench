@@ -81,7 +81,7 @@ class Decoder extends Module {
   val csrsFile = Module(new CSRsFile())
   csrsFile.io.addr  := io.inst(31, 20)
   csrsFile.io.wdata := io.csrWdata
-  csrsFile.io.wen   := io.conSignals.csrWen
+  csrsFile.io.wen   := 1.U // io.conSignals.csrWen
   io.csrdata        := csrsFile.io.rdata
   io.zimm           := io.inst(19, 15)
 
