@@ -46,7 +46,7 @@ class GPRsFile extends Module {
 
 class CSRsFile extends Module {
   /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
-  val io = IO(
+  val io   = IO(
     new Bundle {
       val addr  = Input(UInt(12.W))
       val wdata = Input(UInt(32.W))
@@ -54,43 +54,39 @@ class CSRsFile extends Module {
       val rdata = Output(UInt(32.W))
     }
   )
-
-  // CSR 地址定义
-  val MCYCLE    = "hb00".U(12.W)
-  val MCYCLEH   = "hb80".U(12.W)
-  val MCAUSE    = "h342".U(12.W)
-  val MTVEC     = "h305".U(12.W)
-  val MEPC      = "h341".U(12.W)
-  val MVENDORID = "hf11".U(12.W)
-  val MARCHID   = "hf12".U(12.W)
-
-  // 寄存器数组（索引 0-6）
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
-  // 每周期更新 mcycle
-  regs(0) := regs(0) + 1.U
-  // mcycleh 在 mcycle 溢出时加 1
-  regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
-  regs(2) := Mux(io.wen && (io.addr === MCAUSE), io.wdata, regs(2))
-  regs(3) := Mux(io.wen && (io.addr === MTVEC), io.wdata, regs(3))
-  regs(4) := Mux(io.wen && (io.addr === MEPC), io.wdata, regs(4))
-  // 常数寄存器
-  regs(5) := "h79737978".U(32.W) // mvendorid: "ysyx"
-  regs(6) := "h017eb1a6".U(32.W) // marchid
-
-  // 读出操作
-  io.rdata := MuxLookup(io.addr, 0.U(32.W))(
+  val mcycle    = 0xb00.U
+  val mcycleh   = 0xb80.U
+  val mcause    = 0x342.U
+  val mtvec     = 0x305.U
+  val mepc      = 0x341.U
+  val mvendorid = 0xf11.U
+  val marchid   = 0xf12.U
+  val index     = MuxLookup(io.addr, 0.U)(
     Seq(
-      MCYCLE    -> regs(0),
-      MCYCLEH   -> regs(1),
-      MCAUSE    -> regs(2),
-      MTVEC     -> regs(3),
-      MEPC      -> regs(4),
-      MVENDORID -> regs(5),
-      MARCHID   -> regs(6)
+      mcycle    -> 0.U(3.W),
+      mcycleh   -> 1.U(3.W),
+      mcause    -> 2.U(3.W),
+      mtvec     -> 3.U(3.W),
+      mepc      -> 4.U(3.W),
+      mvendorid -> 5.U(3.W),
+      marchid   -> 6.U(3.W)
     )
   )
 
+  regs(mcycle)    := regs(mcycle) + 1.U
+  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
+  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
+  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
+
+  when(io.wen) {
+    regs(index) := io.wdata
+  }
+
+  io.rdata := regs(index)
+
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
+
 }
