@@ -54,6 +54,15 @@ object ConFlags {
   val RC_PC4      = "b10"
   val RC_AUIPC    = "b11"
   val RC_DC       = "b??"
+  // CsrDataSel
+  val CSR_RS1     = "b0"
+  val CSR_SRC1    = "b1"
+  val CSR_DATADC  = "b?"
+  // CsrFunctSel
+  val CSR_ANDNOT  = "b001"
+  val CSR_OR      = "b010"
+  val CSR_DATA    = "b100"
+  val CSR_FUNDC   = "b???"
 }
 
 case class InstructionPattern(
@@ -85,23 +94,29 @@ class ConSignals extends Bundle {
   val signCon     = Bool()
   val regWen      = Bool()
   val regCon      = UInt(2.W)
+  val csrDataSel  = Bool()
+  val csrFunctSel = UInt(3.W)
+  val csrWen      = Bool()
   val invalidInst = Bool()
 }
 
 import ConFlags._
 case class ConPatterns(
-  immCon:    String = IMM_I,
-  data1Con:  String = DATA1_RS1,
-  data2Con:  String = DATA2_RS2,
-  aluCon:    String = ALU_ADD,
-  pcCon:     String = PC_PLUS4,
-  branchNot: String = "b?",
-  memWen:    String = "b0",
-  memRen:    String = "b0",
-  byteCon:   String = BY_DC, // Only for load/store instructions
-  signCon:   String = SG_DC, // Only for load instructions
-  regWen:    String = "b1",
-  regCon:    String = RC_ALU,
+  immCon:      String = IMM_I,
+  data1Con:    String = DATA1_RS1,
+  data2Con:    String = DATA2_RS2,
+  aluCon:      String = ALU_ADD,
+  pcCon:       String = PC_PLUS4,
+  branchNot:   String = "b?",
+  memWen:      String = "b0",
+  memRen:      String = "b0",
+  byteCon:     String = BY_DC,      // Only for load/store instructions
+  signCon:     String = SG_DC,      // Only for load instructions
+  regWen:      String = "b1",
+  regCon:      String = RC_ALU,
+  csrDataSel:  String = CSR_DATADC, // Only for CSR instructions
+  csrFunctSel: String = CSR_FUNDC,  // Only for CSR instructions
+  csrWen:      String = "b0",
   invalidInst: String = "b0") {
   val allFields: Seq[String] = Seq(
     immCon,
@@ -116,6 +131,9 @@ case class ConPatterns(
     signCon,
     regWen,
     regCon,
+    csrDataSel,
+    csrFunctSel,
+    csrWen,
     invalidInst
   )
 
