@@ -21,10 +21,10 @@
 extern const char *gprs[];
 extern const char *csrs[];
 extern const int csr_num[];
-enum { mstatus, mtvec, mepc, mcause, nr_csr };
+enum { MSTATUS, MTVEC, MEPC, MCAUSE, NR_CSR };
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
-  word_t csr[nr_csr];
+  word_t csr[NR_CSR];
   vaddr_t pc;
 } MUXDEF(CONFIG_RV64, riscv64_CPU_state, riscv32_CPU_state);
 
