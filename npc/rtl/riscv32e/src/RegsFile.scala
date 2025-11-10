@@ -12,13 +12,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
 
 class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val mcycle    = Input(UInt(32.W))
-    val mcycleh   = Input(UInt(32.W))
-    val mcause    = Input(UInt(32.W))
-    val mtvec     = Input(UInt(32.W))
-    val mepc      = Input(UInt(32.W))
-    val mvendorid = Input(UInt(32.W))
-    val marchid   = Input(UInt(32.W))
+    val regs = Input(Vec(7, UInt(32.W)))
   })
   addResource("CsrUpdateBox.v")
 }
@@ -54,40 +48,45 @@ class CSRsFile extends Module {
   /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
   val io   = IO(
     new Bundle {
-      val raddr = Input(UInt(5.W))
-      val waddr = Input(UInt(5.W))
+      val addr  = Input(UInt(12.W))
       val wdata = Input(UInt(32.W))
       val wen   = Input(Bool())
       val rdata = Output(UInt(32.W))
     }
   )
-  val regs = RegInit(VecInit(Seq.fill(4096)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
 
-  val mcycle    = 0xb00.U
-  val mcycleh   = 0xb80.U
-  val mcause    = 0x342.U
-  val mtvec     = 0x305.U
-  val mepc      = 0x341.U
-  val mvendorid = 0xf11.U
-  val marchid   = 0xf12.U
+  val mcycle    = 0.U(3.W)
+  val mcycleh   = 1.U(3.W)
+  val mcause    = 2.U(3.W)
+  val mtvec     = 3.U(3.W)
+  val mepc      = 4.U(3.W)
+  val mvendorid = 5.U(3.W)
+  val marchid   = 6.U(3.W)
+  val index     = MuxLookup(io.addr, 0.U)(
+    Seq(
+      0xb00.U -> mcycle,
+      0xb80.U -> mcycleh,
+      0x342.U -> mcause,
+      0x305.U -> mtvec,
+      0x341.U -> mepc,
+      0xf11.U -> mvendorid,
+      0xf12.U -> marchid
+    )
+  )
 
   regs(mcycle)    := regs(mcycle) + 1.U
-  regs(mcycleh)   := Mux(regs(mcycle) === 0xffffffff.U, regs(mcycleh) + 1.U, regs(mcycleh))
-  regs(mvendorid) := 0x79737978.U // "ysyx"
-  regs(marchid)   := 0x017eb1a6.U // 25080230
+  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
+  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
+  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
 
   when(io.wen) {
-    regs(io.waddr) := io.wdata
+    regs(index) := io.wdata
   }
 
-  io.rdata := regs(io.raddr)
+  io.rdata := regs(index)
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
-  cpuCsrUpdate.io.mcycle    := regs(mcycle)
-  cpuCsrUpdate.io.mcycleh   := regs(mcycleh)
-  cpuCsrUpdate.io.mcause    := regs(mcause)
-  cpuCsrUpdate.io.mtvec     := regs(mtvec)
-  cpuCsrUpdate.io.mepc      := regs(mepc)
-  cpuCsrUpdate.io.mvendorid := regs(mvendorid)
-  cpuCsrUpdate.io.marchid   := regs(marchid)
+  cpuCsrUpdate.io.regs := regs
+
 }

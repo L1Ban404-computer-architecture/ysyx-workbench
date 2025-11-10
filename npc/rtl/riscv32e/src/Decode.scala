@@ -25,11 +25,14 @@ class Decoder extends Module {
   val io = IO(
     new Bundle {
       val inst       = Input(UInt(32.W))
-      val regWdata   = Input(UInt(32.W))
+      val gprWdata   = Input(UInt(32.W))
+      val csrWdata   = Input(UInt(32.W))
       val conSignals = Output(new ConSignals)
       val imm        = Output(UInt(32.W))
       val rs1data    = Output(UInt(32.W))
       val rs2data    = Output(UInt(32.W))
+      val csrdata    = Output(UInt(32.W))
+      val zimm       = Output(UInt(5.W))
     }
   )
 
@@ -70,10 +73,17 @@ class Decoder extends Module {
   gprsFile.io.rs1   := io.inst(19, 15)
   gprsFile.io.rs2   := io.inst(24, 20)
   gprsFile.io.waddr := io.inst(11, 7)
-  gprsFile.io.wdata := io.regWdata
+  gprsFile.io.wdata := io.gprWdata
   gprsFile.io.wen   := io.conSignals.regWen
   io.rs1data        := gprsFile.io.rs1data
   io.rs2data        := gprsFile.io.rs2data
+
+  val csrsFile = Module(new CSRsFile())
+  csrsFile.io.addr  := io.inst(31, 20)
+  csrsFile.io.wdata := io.csrWdata
+  csrsFile.io.wen   := io.conSignals.csrWen
+  io.csrdata        := csrsFile.io.rdata
+  io.zimm           := io.inst(19, 15)
 
   val finBox = Module(new FinishBox)
   finBox.io.finish := (io.inst === "h00100073".U) // ebreak

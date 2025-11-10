@@ -12,8 +12,11 @@ class Execute extends Module {
       val imm        = Input(UInt(32.W))
       val rs1data    = Input(UInt(32.W))
       val rs2data    = Input(UInt(32.W))
+      val csrdata    = Input(UInt(32.W))
+      val zimm       = Input(UInt(5.W))
       val aluResult  = Output(UInt(32.W))
       val pcOffset   = Output(UInt(32.W))
+      val csrWdata   = Output(UInt(32.W))
     }
   )
   // ALU operand selection
@@ -39,4 +42,12 @@ class Execute extends Module {
 
   // PC Offset
   io.pcOffset := io.pc + io.imm
+
+  // CSR Write Data
+  val csrExec = Module(new CsrExecute)
+  csrExec.io.oldCsr     := io.csrdata
+  csrExec.io.zimm       := io.zimm
+  csrExec.io.rs1data    := io.rs1data
+  csrExec.io.conSignals := io.conSignals
+  io.csrWdata           := csrExec.io.newCsr
 }

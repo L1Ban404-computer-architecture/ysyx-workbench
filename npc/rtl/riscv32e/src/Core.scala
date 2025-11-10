@@ -16,8 +16,11 @@ class Core extends Module {
   fetch.io.aluResult      := execute.io.aluResult
   fetch.io.pcOffset       := execute.io.pcOffset
   decode.io.inst          := fetch.io.inst
-  decode.io.regWdata      := writeback.io.regWdata
+  decode.io.gprWdata      := writeback.io.regWdata
+  decode.io.csrWdata      := execute.io.csrWdata
   execute.io.conSignals   := decode.io.conSignals
+  execute.io.csrdata      := decode.io.csrdata
+  execute.io.zimm         := decode.io.zimm
   execute.io.pc           := fetch.io.pc
   execute.io.rs1data      := decode.io.rs1data
   execute.io.rs2data      := decode.io.rs2data
@@ -26,6 +29,7 @@ class Core extends Module {
   memory.io.aluResult     := execute.io.aluResult
   memory.io.rs2data       := decode.io.rs2data
   writeback.io.conSignals := decode.io.conSignals
+  writeback.io.csrData    := decode.io.csrdata
   writeback.io.pcPlus4    := fetch.io.pcPlus4
   writeback.io.aluResult  := execute.io.aluResult
   writeback.io.pcOffset   := execute.io.pcOffset
