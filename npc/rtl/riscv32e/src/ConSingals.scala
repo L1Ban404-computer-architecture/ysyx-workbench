@@ -49,11 +49,12 @@ object ConFlags {
   val SG_S        = "b1"
   val SG_DC       = "b?"
   // RegCon
-  val RC_ALU      = "b00"
-  val RC_MEM      = "b01"
-  val RC_PC4      = "b10"
-  val RC_AUIPC    = "b11"
-  val RC_DC       = "b??"
+  val RC_ALU      = "b000"
+  val RC_MEM      = "b001"
+  val RC_PC4      = "b010"
+  val RC_AUIPC    = "b011"
+  val RC_CSR      = "b111"
+  val RC_DC       = "b???"
   // CsrDataSel
   val CSR_RS1     = "b0"
   val CSR_SRC1    = "b1"
@@ -93,7 +94,7 @@ class ConSignals extends Bundle {
   val byteCon     = UInt(2.W)
   val signCon     = Bool()
   val regWen      = Bool()
-  val regCon      = UInt(2.W)
+  val regCon      = UInt(3.W)
   val csrDataSel  = Bool()
   val csrFunctSel = UInt(3.W)
   val csrWen      = Bool()
@@ -505,6 +506,19 @@ object DecoderTable {
         memWen = "b1",
         byteCon = BY_W,
         regCon = RC_DC
+      )
+    ),
+    // CSR指令
+    DecoderEntry(
+      "csrrw",
+      "b???????_?????_?????_001_?????_1110011",
+      ConPatterns(
+        data2Con = DATA2_DC,
+        aluCon = ALU_DC,
+        regCon = RC_CSR,
+        csrDataSel = CSR_RS1,
+        csrFunctSel = CSR_DATA,
+        csrWen = "b1"
       )
     ),
     // Halt指令
