@@ -33,6 +33,8 @@ class Decoder extends Module {
       val rs1data    = Output(UInt(32.W))
       val rs2data    = Output(UInt(32.W))
       val csrdata    = Output(UInt(32.W))
+      val mtvecCSR   = Output(UInt(32.W))
+      val mepcCSR    = Output(UInt(32.W))
       val zimm       = Output(UInt(5.W))
     }
   )
@@ -86,6 +88,8 @@ class Decoder extends Module {
   csrsFile.io.conSignals := io.conSignals
   io.csrdata             := csrsFile.io.rdata
   io.zimm                := io.inst(19, 15)
+  io.mtvecCSR            := csrsFile.io.mtvecCSR
+  io.mepcCSR             := csrsFile.io.mepcCSR
 
   val finBox = Module(new FinishBox)
   finBox.io.finish := (io.inst === "h00100073".U) // ebreak

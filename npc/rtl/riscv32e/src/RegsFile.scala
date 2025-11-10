@@ -53,6 +53,8 @@ class CSRsFile extends Module {
       val pc         = Input(UInt(32.W))
       val conSignals = Input(new ConSignals())
       val rdata      = Output(UInt(32.W))
+      val mtvecCSR   = Output(UInt(32.W))
+      val mepcCSR    = Output(UInt(32.W))
     }
   )
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
@@ -92,4 +94,6 @@ class CSRsFile extends Module {
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
 
+  io.mtvecCSR := regs(mtvec)
+  io.mepcCSR  := regs(mepc)
 }
