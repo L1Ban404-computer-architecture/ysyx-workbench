@@ -56,43 +56,40 @@ class CSRsFile extends Module {
   )
 
   // CSR 地址定义
-  val MCYCLE    = 0xb00
-  val MCYCLEH   = 0xb80
-  val MCAUSE    = 0x342
-  val MTVEC     = 0x305
-  val MEPC      = 0x341
-  val MVENDORID = 0xf11
-  val MARCHID   = 0xf12
+  val MCYCLE    = 0xb00.U(12.W)
+  val MCYCLEH   = 0xb80.U(12.W)
+  val MCAUSE    = 0x342.U(12.W)
+  val MTVEC     = 0x305.U(12.W)
+  val MEPC      = 0x341.U(12.W)
+  val MVENDORID = 0xf11.U(12.W)
+  val MARCHID   = 0xf12.U(12.W)
 
   // 寄存器数组（索引 0-6）
   val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
-
-  // CSR 地址到数组索引的映射
-  val index = MuxLookup(io.addr, 0.U(3.W))(
-    Seq(
-      MCYCLE.U(12.W)    -> 0.U(3.W),
-      MCYCLEH.U(12.W)   -> 1.U(3.W),
-      MCAUSE.U(12.W)    -> 2.U(3.W),
-      MTVEC.U(12.W)     -> 3.U(3.W),
-      MEPC.U(12.W)      -> 4.U(3.W),
-      MVENDORID.U(12.W) -> 5.U(3.W),
-      MARCHID.U(12.W)   -> 6.U(3.W)
-    )
-  )
 
   // 每周期更新 mcycle
   regs(0) := regs(0) + 1.U
   // mcycleh 在 mcycle 溢出时加 1
   regs(1) := Mux(regs(0) === "hffffffff".U(32.W), regs(1) + 1.U, regs(1))
-  regs(2) := Mux(io.wen, io.wdata, regs(2))
-  regs(3) := Mux(io.wen, io.wdata, regs(3))
-  regs(4) := Mux(io.wen, io.wdata, regs(4))
+  regs(2) := Mux(io.wen && io.addr === MCAUSE, io.wdata, regs(2))
+  regs(3) := Mux(io.wen && io.addr === MTVEC, io.wdata, regs(3))
+  regs(4) := Mux(io.wen && io.addr === MEPC, io.wdata, regs(4))
   // 常数寄存器
   regs(5) := "h79737978".U(32.W) // mvendorid: "ysyx"
   regs(6) := "h017eb1a6".U(32.W) // marchid
 
   // 读出操作
-  io.rdata := regs(index)
+  io.rdata := MuxLookup(io.addr, 0.U(32.W))(
+    Seq(
+      MCYCLE    -> regs(0),
+      MCYCLEH   -> regs(1),
+      MCAUSE    -> regs(2),
+      MTVEC     -> regs(3),
+      MEPC      -> regs(4),
+      MVENDORID -> regs(5),
+      MARCHID   -> regs(6)
+    )
+  )
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := regs
