@@ -51,6 +51,7 @@ enum {
   MARCHID,
   NR_CSR
 };
+word_t mvendorid, marchid;
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   word_t csr[NR_CSR];
@@ -70,13 +71,15 @@ void sim_t::diff_get_regs(void *diff_context) {
     ctx->gpr[i] = state->XPR[i];
   }
   ctx->csr[MSTATUS] = state->mstatus->read();
+  ctx->csr[MSTATUS] = state->mstatus->read();
   ctx->csr[MCYCLE] = state->mcycle->read();
-  ctx->csr[MCYCLEH] = state->mcycleh->read();
   ctx->csr[MCAUSE] = state->mcause->read();
-  ctx->csr[MTVEC] = state->mtvec->read();
   ctx->csr[MEPC] = state->mepc->read();
-  ctx->csr[MVENDORID] = state->mvendorid->read();
-  ctx->csr[MARCHID] = state->marchid->read();
+  ctx->csr[MCYCLE] = state->mcycle->read() & 0xFFFFFFFF;
+  ctx->csr[MCYCLEH] = (state->mcycle->read() >> 32) & 0xFFFFFFFF;
+  ctx->csr[MTVEC] = state->mtvec->read();
+  ctx->csr[MVENDORID] = mvendorid;
+  ctx->csr[MARCHID] = marchid;
   ctx->pc = state->pc;
 }
 
@@ -87,12 +90,11 @@ void sim_t::diff_set_regs(void *diff_context) {
   }
   state->mstatus->write(ctx->csr[MSTATUS]);
   state->mcycle->write(ctx->csr[MCYCLE]);
-  state->mcycleh->write(ctx->csr[MCYCLEH]);
+  state->mstatus->write(ctx->csr[MSTATUS]);
+  state->mcycle->write(ctx->csr[MCYCLE]);
   state->mcause->write(ctx->csr[MCAUSE]);
-  state->mtvec->write(ctx->csr[MTVEC]);
-  state->mepc->write(ctx->csr[MEPC]);
-  state->mvendorid->write(ctx->csr[MVENDORID]);
-  state->marchid->write(ctx->csr[MARCHID]);
+  mvendorid = ctx->csr[MVENDORID];
+  marchid = ctx->csr[MARCHID];
   state->pc = ctx->pc;
 }
 
