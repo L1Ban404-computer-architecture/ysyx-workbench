@@ -218,7 +218,6 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs, I,
           word_t tmp = CSR(imm & 0xfff);
           CSR(imm & 0xfff) = tmp | src1; R(rd) = tmp;
-          printf("csrrs csr:0x%x src1:0x%x\n", imm & 0xfff, src1);
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
           s->dnpc = isa_raise_intr(0x0000000B, s->pc);
