@@ -113,7 +113,7 @@ static int decode_exec(Decode *s) {
   exc_flag = false;
   mret_flag = false;
   cpu.csr[MCYCLE] += 0;
-  cpu.csr[MCYCLEH] += (cpu.csr[MCYCLE] == 0);
+  cpu.csr[MCYCLEH] += (cpu.csr[MCYCLE] != 0);
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */)                   \
   {                                                                            \
