@@ -90,9 +90,18 @@ void sim_t::diff_set_regs(void *diff_context) {
   state->mcause->write(ctx->csr[MCAUSE]);
   state->mepc->write(ctx->csr[MEPC]);
   state->mtvec->write(ctx->csr[MTVEC]);
-  printf("set cycle:%d\n", ctx->csr[MCYCLE]);
-  state->mcycle->write(ctx->csr[MCYCLE] | ((reg_t)ctx->csr[MCYCLEH] << 32));
-  printf("after set cycle:%ld\n", state->mcycle->read());
+
+  // 构建完整的 64 位 mcycle 值
+  uint64_t mcycle_val = ctx->csr[MCYCLE] | ((uint64_t)ctx->csr[MCYCLEH] << 32);
+  printf("set cycle: MCYCLE=0x%x, MCYCLEH=0x%x, combined=0x%lx\n",
+         ctx->csr[MCYCLE], ctx->csr[MCYCLEH], mcycle_val);
+
+  state->mcycle->write(mcycle_val);
+
+  uint64_t read_back = state->mcycle->read();
+  printf("after set cycle: read_back=0x%lx (%ld)\n", read_back,
+         (int64_t)read_back);
+
   mvendorid = ctx->csr[MVENDORID];
   marchid = ctx->csr[MARCHID];
   state->pc = ctx->pc;
