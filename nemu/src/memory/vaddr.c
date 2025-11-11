@@ -19,7 +19,7 @@
 
 word_t vaddr_ifetch(vaddr_t addr, int len) {
   word_t ret = paddr_read(addr, len);
-  IFDEF(CONFIG_MRACE,
+  IFDEF(CONFIG_MTRACE,
         ring_log_write(MEM_LOG,
                        "READ  INST: pc = " FMT_WORD ", addr = " FMT_PADDR
                        ", len = %d, data = %d\n",
@@ -29,7 +29,7 @@ word_t vaddr_ifetch(vaddr_t addr, int len) {
 
 word_t vaddr_read(vaddr_t addr, int len) {
   word_t ret = paddr_read(addr, len);
-  IFDEF(CONFIG_MRACE,
+  IFDEF(CONFIG_MTRACE,
         ring_log_write(MEM_LOG,
                        "READ  PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
                        ", len = %d, data = %d\n",
@@ -39,7 +39,7 @@ word_t vaddr_read(vaddr_t addr, int len) {
 
 void vaddr_write(vaddr_t addr, int len, word_t data) {
   paddr_write(addr, len, data);
-  IFDEF(CONFIG_MRACE,
+  IFDEF(CONFIG_MTRACE,
         ring_log_write(MEM_LOG,
                        "WRITE PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
                        ", len = %d, data = %d\n",

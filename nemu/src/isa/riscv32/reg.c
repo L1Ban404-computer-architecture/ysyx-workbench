@@ -21,16 +21,11 @@ const char *gprs[] = {"$0", "ra", "sp",  "gp",  "tp", "t0", "t1", "t2",
                       "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"};
 
 const char *csrs[] = {
-    "mstatus",
-    "mtvec",
-    "mepc",
-    "mcause",
+    "MSTATUS", "MCYCLE", "MCYCLEH",   "MCAUSE",
+    "MTVEC",   "MEPC",   "MVENDORID", "MARCHID",
 };
 const int csr_num[] = {
-    0x300,
-    0x305,
-    0x341,
-    0x342,
+    0x300, 0xb00, 0xb80, 0x342, 0x305, 0x341, 0xf11, 0xf12,
 };
 void isa_reg_display() {
   for (size_t i = 0; i < 32; i++) {
