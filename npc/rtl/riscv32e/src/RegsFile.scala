@@ -10,7 +10,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   addResource("GprUpdateBox.v")
 }
 
-class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
+class CsrUpdateBox extends BlackBox(Map("NUM_REGS" -> CSRs.NR_CSR.id)) with HasBlackBoxResource {
   val io = IO(new Bundle {
     val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
   })
