@@ -13,7 +13,6 @@
 
 bool haltflag = false;
 bool invflag = false;
-
 bool ret_flag = false;
 bool call_flag = false;
 bool exc_flag = false;
@@ -26,6 +25,13 @@ VerilatedFstC *tfp = nullptr;
 
 extern "C" int isa_exec_once(Decode *s) {
   static int cycles = 0;
+
+  haltflag = false;
+  invflag = false;
+  ret_flag = false;
+  call_flag = false;
+  exc_flag = false;
+  mret_flag = false;
 
   s->snpc = s->pc + 4;
 
@@ -55,6 +61,19 @@ extern "C" int isa_exec_once(Decode *s) {
     set_nemu_state(NEMU_ABORT, s->pc, cpu.gpr[10]);
   }
 
+#define INSTPAT_INST(s) ((s)->isa.inst)
+#define INSTPAT_MATCH(s, name, ...)                                            \
+  {                                                                            \
+    __VA_ARGS__;                                                               \
+  }
+  INSTPAT_START();
+  INSTPAT("??????? ????? ????? 000 00001 11001 11", JALR, call_flag = true;);
+  INSTPAT("??????? ????? ????? ??? 00001 11011 11", JAL, call_flag = true;);
+  INSTPAT("0000000 00000 00001 000 00000 11001 11", RET, ret_flag = true;);
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, exc_flag = true;);
+  INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, mret_flag = true;);
+  INSTPAT_END();
+
   return 0;
 }
 
@@ -66,10 +85,6 @@ extern "C" void close_npc() {
 }
 
 // DPI-C
-extern "C" void invalid() { invflag = true; };
-extern "C" void halt() { haltflag = true; }
-extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
-
 extern "C" int mem_read(int raddr) { return vaddr_read(raddr & ~0x3, 4); }
 extern "C" int inst_read(int raddr) {
   inst = vaddr_ifetch(raddr, 4);
@@ -79,6 +94,10 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   vaddr_write(waddr, bytenum, wdata);
 }
 
+extern "C" void invalid() { invflag = true; };
+extern "C" void halt() { haltflag = true; }
+
+extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
@@ -86,7 +105,6 @@ extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
     cpu.gpr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
   }
 }
-
 extern "C" void cpu_csr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
