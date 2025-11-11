@@ -14,17 +14,6 @@ module GprUpdateBox (
     cpu_gpr_update(regs_array);
   end
 
-
-  // int arr[4];
-  // int dynArr[];
-  // initial begin
-  //   arr = '{4, 5, 6, 7};
-  //   cpu_gpr_update(arr);
-  //   dynArr = new[6];
-  //   dynArr = '{8, 9, 10, 11, 12, 13};
-  //   cpu_gpr_update(dynArr);
-  // end
-
 endmodule
 
 
