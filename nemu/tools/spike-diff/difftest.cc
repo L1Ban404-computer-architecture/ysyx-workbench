@@ -90,6 +90,7 @@ void sim_t::diff_set_regs(void *diff_context) {
   state->mcause->write(ctx->csr[MCAUSE]);
   state->mepc->write(ctx->csr[MEPC]);
   state->mtvec->write(ctx->csr[MTVEC]);
+  state->mcycle->write(ctx->csr[MCYCLE] | ((reg_t)ctx->csr[MCYCLEH] << 32));
   mvendorid = ctx->csr[MVENDORID];
   marchid = ctx->csr[MARCHID];
   state->pc = ctx->pc;
