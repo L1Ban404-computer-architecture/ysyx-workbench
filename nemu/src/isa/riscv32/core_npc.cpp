@@ -77,13 +77,6 @@ extern "C" int isa_exec_once(Decode *s) {
   return 0;
 }
 
-extern "C" void close_npc() {
-  isa_exec_once(new Decode);
-  tfp->close();
-  delete top;
-  delete contextp;
-}
-
 // DPI-C
 extern "C" int mem_read(int raddr) { return vaddr_read(raddr & ~0x3, 4); }
 extern "C" int inst_read(int raddr) {
