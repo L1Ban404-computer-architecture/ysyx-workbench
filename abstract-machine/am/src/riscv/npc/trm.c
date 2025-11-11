@@ -1,8 +1,6 @@
 #include "npc.h"
 #include <am.h>
 #include <klib-macros.h>
-#include <klib.h>
-#include <stdint.h>
 
 extern char _heap_start;
 int main(const char *args);
@@ -25,10 +23,6 @@ void halt(int code) {
 }
 
 void _trm_init() {
-  uint32_t mvendorid[2], marchid;
-  asm volatile("csrr %0, mvendorid" : "=r"(mvendorid[0]));
-  asm volatile("csrr %0, marchid" : "=r"(marchid));
-  printf("id: %s_%d\n", mvendorid, marchid);
   int ret = main(mainargs);
   halt(ret);
 }

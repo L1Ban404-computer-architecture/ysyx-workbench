@@ -35,8 +35,6 @@ static void restart() {
 
   /* Initialize mstatus CSR */
   cpu.csr[MSTATUS] = 0x1800;
-  cpu.csr[MVENDORID] = 0x79737978;
-  cpu.csr[MARCHID] = 0x017eb1a6;
 }
 
 void init_isa() {
