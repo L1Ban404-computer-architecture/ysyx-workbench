@@ -61,7 +61,12 @@ class CSRsFile extends Module {
       val mepcCSR    = Output(UInt(32.W))
     }
   )
-  val regs = RegInit(VecInit(Seq.fill(CSRs.NR_CSR.id)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.tabulate(CSRs.NR_CSR.id) { i =>
+    if (i == CSRs.MSTATUS.id) "h00001800".U(32.W)
+    else if (i == CSRs.MVENDORID.id) "h79737978".U(32.W)
+    else if (i == CSRs.MARCHID.id) "h017eb1a6".U(32.W)
+    else 0.U(32.W)
+  }))
 
   val index = MuxLookup(io.addr, 0.U)(
     Seq(
@@ -77,15 +82,13 @@ class CSRsFile extends Module {
   )
 // CSR update logic
   regs(CSRs.MCYCLE.id) := regs(CSRs.MCYCLE.id) + 1.U
-  regs(CSRs.MCYCLEH.id)   := Mux(
+  regs(CSRs.MCYCLEH.id) := Mux(
     regs(CSRs.MCYCLE.id) === "hffffffff".U(32.W),
     regs(CSRs.MCYCLEH.id) + 1.U,
     regs(CSRs.MCYCLEH.id)
   )
-  regs(CSRs.MCAUSE.id)    := Mux(io.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
-  regs(CSRs.MEPC.id)      := Mux(io.conSignals.ecall, io.pc, regs(CSRs.MEPC.id))
-  regs(CSRs.MVENDORID.id) := "h79737978".U(32.W) // "ysyx"
-  regs(CSRs.MARCHID.id)   := "h017eb1a6".U(32.W) // 25080230
+  regs(CSRs.MCAUSE.id)  := Mux(io.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
+  regs(CSRs.MEPC.id)    := Mux(io.conSignals.ecall, io.pc, regs(CSRs.MEPC.id))
 
 // CSR write and read
   when(io.conSignals.csrWen) {
