@@ -94,10 +94,6 @@ void init_difftest(char *ref_so_file, long img_size, int port) {
   ref_difftest_memcpy(RESET_VECTOR, guest_to_host(RESET_VECTOR), img_size,
                       DIFFTEST_TO_REF);
   ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
-  printf("cycle init cpu:%d\n", cpu.csr[MCYCLE]);
-  CPU_state ref_r;
-  ref_difftest_regcpy(&ref_r, DIFFTEST_TO_DUT);
-  printf("cycle init ref:%d\n", ref_r.csr[MCYCLE]);
 }
 
 static void checkregs(CPU_state *ref, vaddr_t pc) {
@@ -131,11 +127,8 @@ void difftest_step(vaddr_t pc, vaddr_t npc) {
     is_skip_ref = false;
     return;
   }
-  ref_difftest_regcpy(&ref_r, DIFFTEST_TO_DUT);
-  printf("cycle before:%d\n", ref_r.csr[MCYCLE]);
   ref_difftest_exec(1);
   ref_difftest_regcpy(&ref_r, DIFFTEST_TO_DUT);
-  printf("cycle after:%d\n", ref_r.csr[MCYCLE]);
   checkregs(&ref_r, pc);
 }
 #else
