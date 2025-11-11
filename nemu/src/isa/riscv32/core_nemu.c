@@ -219,9 +219,9 @@ static int decode_exec(Decode *s) {
           word_t tmp = CSR(imm);
           CSR(imm) = tmp | src1; R(rd) = tmp;
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
-  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
-          s->dnpc = isa_raise_intr(0x0000000B, s->pc);
-          exc_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N, cpu.csr[MCYCLE]--;
+          s->dnpc = isa_raise_intr(0x0000000B, s->pc); exc_flag = true;
+          IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
           s->dnpc = CSR(0x341);
           mret_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
