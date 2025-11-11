@@ -221,8 +221,7 @@ static int decode_exec(Decode *s) {
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
           s->dnpc = isa_raise_intr(0x0000000B, s->pc);
-          cpu.csr[MCYCLE]--; exc_flag = true;
-          IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
+          exc_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
           s->dnpc = CSR(0x341);
           mret_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
