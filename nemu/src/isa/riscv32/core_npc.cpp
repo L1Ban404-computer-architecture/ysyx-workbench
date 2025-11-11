@@ -80,11 +80,11 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
 }
 
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
-  int left = svLow(regs_array, 1);
-  int right = svHigh(regs_array, 1);
-  for (int i = left; i <= right; i++) {
-    cpu.gpr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
-  }
+  // int left = svLow(regs_array, 1);
+  // int right = svHigh(regs_array, 1);
+  // for (int i = left; i <= right; i++) {
+  //   cpu.gpr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
+  // }
 }
 
 extern "C" void cpu_csr_update(int mcycle, int mcycleh, int mcause, int mtvec,
