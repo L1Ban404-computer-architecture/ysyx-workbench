@@ -71,12 +71,11 @@ void sim_t::diff_get_regs(void *diff_context) {
     ctx->gpr[i] = state->XPR[i];
   }
   ctx->csr[MSTATUS] = state->mstatus->read();
-  ctx->csr[MSTATUS] = state->mstatus->read();
-  ctx->csr[MCAUSE] = state->mcause->read();
-  ctx->csr[MEPC] = state->mepc->read();
   ctx->csr[MCYCLE] = state->mcycle->read() & 0xFFFFFFFF;
   ctx->csr[MCYCLEH] = (state->mcycle->read() >> 32) & 0xFFFFFFFF;
+  ctx->csr[MCAUSE] = state->mcause->read();
   ctx->csr[MTVEC] = state->mtvec->read();
+  ctx->csr[MEPC] = state->mepc->read();
   ctx->csr[MVENDORID] = mvendorid;
   ctx->csr[MARCHID] = marchid;
   ctx->pc = state->pc;
