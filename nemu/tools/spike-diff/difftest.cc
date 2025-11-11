@@ -40,7 +40,17 @@ static sim_t *s = NULL;
 static processor_t *p = NULL;
 static state_t *state = NULL;
 
-enum { MSTATUS, MTVEC, MEPC, MCAUSE, NR_CSR };
+enum {
+  MSTATUS,
+  MCYCLE,
+  MCYCLEH,
+  MCAUSE,
+  MTVEC,
+  MEPC,
+  MVENDORID,
+  MARCHID,
+  NR_CSR
+};
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   word_t csr[NR_CSR];
