@@ -69,10 +69,10 @@ void sim_t::diff_get_regs(void *diff_context) {
   for (int i = 0; i < NR_GPR; i++) {
     ctx->gpr[i] = state->XPR[i];
   }
-  ctx->csr[MSTATUS] = state->mstatus->read();
-  ctx->csr[MTVEC] = state->mtvec->read();
-  ctx->csr[MEPC] = state->mepc->read();
-  ctx->csr[MCAUSE] = state->mcause->read();
+  // ctx->csr[MSTATUS] = state->mstatus->read();
+  // ctx->csr[MTVEC] = state->mtvec->read();
+  // ctx->csr[MEPC] = state->mepc->read();
+  // ctx->csr[MCAUSE] = state->mcause->read();
   ctx->pc = state->pc;
 }
 
@@ -81,10 +81,10 @@ void sim_t::diff_set_regs(void *diff_context) {
   for (int i = 0; i < NR_GPR; i++) {
     state->XPR.write(i, (sword_t)ctx->gpr[i]);
   }
-  state->mstatus->write(ctx->csr[MSTATUS]);
-  state->mtvec->write(ctx->csr[MTVEC]);
-  state->mepc->write(ctx->csr[MEPC]);
-  state->mcause->write(ctx->csr[MCAUSE]);
+  // state->mstatus->write(ctx->csr[MSTATUS]);
+  // state->mtvec->write(ctx->csr[MTVEC]);
+  // state->mepc->write(ctx->csr[MEPC]);
+  // state->mcause->write(ctx->csr[MCAUSE]);
   state->pc = ctx->pc;
 }
 
