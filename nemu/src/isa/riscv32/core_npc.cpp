@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <isa.h>
 #include <memory/vaddr.h>
+#include <svdpi.h>
 #include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
@@ -79,10 +80,11 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   vaddr_write(waddr, bytenum, wdata);
 }
 
-extern "C" void cpu_gpr_update(const uint32_t regs_array[]) {
-  for (int i = 0; i < 32; i++) {
-    cpu.gpr[i] = regs_array[i];
-    printf("cpu.gpr[%d] = 0x%08x\n", i, cpu.gpr[i]);
+extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
+  int left = svLow(regs_array, 1);
+  int right = svHigh(regs_array, 1);
+  for (int i = left; i <= right; i++) {
+    cpu.gpr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
   }
 }
 
