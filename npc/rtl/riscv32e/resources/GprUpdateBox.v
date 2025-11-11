@@ -2,7 +2,7 @@ module GprUpdateBox (
   input [(32*32-1):0] regs
 );
 
-  import "DPI-C" function void cpu_gpr_update(input reg [31:0] regs_array[]);
+  import "DPI-C" function void cpu_gpr_update(input int regs_array[]);
 
   reg [31:0] regs_array[0:31];
   integer i;
