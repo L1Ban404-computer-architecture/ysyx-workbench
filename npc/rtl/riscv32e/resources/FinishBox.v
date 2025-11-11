@@ -1,11 +1,10 @@
-import "DPI-C" function void halt(input int ret);
+import "DPI-C" function void halt();
 module FinishBox (
-  input finish,
-  input [31:0] ret
+  input finish
 );
   always @* begin
     if (finish) begin
-      halt(ret);
+      halt();
     end
   end
 endmodule
