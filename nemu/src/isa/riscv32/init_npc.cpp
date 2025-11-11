@@ -52,3 +52,10 @@ extern "C" void init_isa() {
   init_memory();
   restart();
 }
+
+extern "C" void close_npc() {
+  isa_exec_once(new Decode);
+  tfp->close();
+  delete top;
+  delete contextp;
+}

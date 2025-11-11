@@ -5,14 +5,14 @@ import chisel3.util._
 
 class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val regs = Input(Vec(32, UInt(32.W)))
+    val regs = Input(UInt((32 * 32).W))
   })
   addResource("GprUpdateBox.v")
 }
 
 class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val regs = Input(Vec(7, UInt(32.W)))
+    val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
   })
   addResource("CsrUpdateBox.v")
 }
@@ -41,11 +41,14 @@ class GPRsFile extends Module {
   io.a0 := regs(10) // a0 is x10
 
   val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.regs := regs
+  cpuGprUpdate.io.regs := Cat(regs.reverse)
+}
+
+object CSRs extends Enumeration {
+  val MSTATUS, MCYCLE, MCYCLEH, MCAUSE, MTVEC, MEPC, MVENDORID, MARCHID, NR_CSR = Value
 }
 
 class CSRsFile extends Module {
-  /* 先完成后完美，等真正需要更多CSR寄存器时再考虑如何结构化 */
   val io   = IO(
     new Bundle {
       val addr       = Input(UInt(12.W))
@@ -57,43 +60,41 @@ class CSRsFile extends Module {
       val mepcCSR    = Output(UInt(32.W))
     }
   )
-  val regs = RegInit(VecInit(Seq.fill(7)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.fill(CSRs.NR_CSR.id)(0.U(32.W))))
 
-  val mcycle    = 0.U(3.W)
-  val mcycleh   = 1.U(3.W)
-  val mcause    = 2.U(3.W)
-  val mtvec     = 3.U(3.W)
-  val mepc      = 4.U(3.W)
-  val mvendorid = 5.U(3.W)
-  val marchid   = 6.U(3.W)
-  val index     = MuxLookup(io.addr, 0.U)(
+  val index = MuxLookup(io.addr, 0.U)(
     Seq(
-      0xb00.U -> mcycle,
-      0xb80.U -> mcycleh,
-      0x342.U -> mcause,
-      0x305.U -> mtvec,
-      0x341.U -> mepc,
-      0xf11.U -> mvendorid,
-      0xf12.U -> marchid
+      0x300.U -> CSRs.MSTATUS.id.U,
+      0xb00.U -> CSRs.MCYCLE.id.U,
+      0xb80.U -> CSRs.MCYCLEH.id.U,
+      0x342.U -> CSRs.MCAUSE.id.U,
+      0x305.U -> CSRs.MTVEC.id.U,
+      0x341.U -> CSRs.MEPC.id.U,
+      0xf11.U -> CSRs.MVENDORID.id.U,
+      0xf12.U -> CSRs.MARCHID.id.U
     )
   )
+// CSR update logic
+  regs(CSRs.MCYCLE.id) := regs(CSRs.MCYCLE.id) + 1.U
+  regs(CSRs.MCYCLEH.id)   := Mux(
+    regs(CSRs.MCYCLE.id) === "hffffffff".U(32.W),
+    regs(CSRs.MCYCLEH.id) + 1.U,
+    regs(CSRs.MCYCLEH.id)
+  )
+  regs(CSRs.MCAUSE.id)    := Mux(io.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
+  regs(CSRs.MEPC.id)      := Mux(io.conSignals.ecall, io.pc, regs(CSRs.MEPC.id))
+  regs(CSRs.MVENDORID.id) := "h79737978".U(32.W) // "ysyx"
+  regs(CSRs.MARCHID.id)   := "h017eb1a6".U(32.W) // 25080230
 
-  regs(mcycle)    := regs(mcycle) + 1.U
-  regs(mcycleh)   := Mux(regs(mcycle) === "hffffffff".U(32.W), regs(mcycleh) + 1.U, regs(mcycleh))
-  regs(mcause)    := Mux(io.conSignals.ecall, "h0000000b".U(32.W), regs(mcause))
-  regs(mepc)      := Mux(io.conSignals.ecall, io.pc, regs(mepc))
-  regs(mvendorid) := "h79737978".U(32.W) // "ysyx"
-  regs(marchid)   := "h017eb1a6".U(32.W) // 25080230
-
+// CSR write and read
   when(io.conSignals.csrWen) {
     regs(index) := io.wdata
   }
-
   io.rdata := regs(index)
 
   val cpuCsrUpdate = Module(new CsrUpdateBox)
-  cpuCsrUpdate.io.regs := regs
+  cpuCsrUpdate.io.regs := Cat(regs.reverse)
 
-  io.mtvecCSR := regs(mtvec)
-  io.mepcCSR  := regs(mepc)
+  io.mtvecCSR := regs(CSRs.MTVEC.id)
+  io.mepcCSR  := regs(CSRs.MEPC.id)
 }

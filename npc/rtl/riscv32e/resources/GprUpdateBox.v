@@ -1,77 +1,17 @@
 module GprUpdateBox (
-  input [31:0] regs_0,
-  input [31:0] regs_1,
-  input [31:0] regs_2,
-  input [31:0] regs_3,
-  input [31:0] regs_4,
-  input [31:0] regs_5,
-  input [31:0] regs_6,
-  input [31:0] regs_7,
-  input [31:0] regs_8,
-  input [31:0] regs_9,
-  input [31:0] regs_10,
-  input [31:0] regs_11,
-  input [31:0] regs_12,
-  input [31:0] regs_13,
-  input [31:0] regs_14,
-  input [31:0] regs_15,
-  input [31:0] regs_16,
-  input [31:0] regs_17,
-  input [31:0] regs_18,
-  input [31:0] regs_19,
-  input [31:0] regs_20,
-  input [31:0] regs_21,
-  input [31:0] regs_22,
-  input [31:0] regs_23,
-  input [31:0] regs_24,
-  input [31:0] regs_25,
-  input [31:0] regs_26,
-  input [31:0] regs_27,
-  input [31:0] regs_28,
-  input [31:0] regs_29,
-  input [31:0] regs_30,
-  input [31:0] regs_31
+  input [(32*32-1):0] regs
 );
 
-  import "DPI-C" function void cpu_gpr_update(
-    input int r0,
-    input int r1,
-    input int r2,
-    input int r3,
-    input int r4,
-    input int r5,
-    input int r6,
-    input int r7,
-    input int r8,
-    input int r9,
-    input int r10,
-    input int r11,
-    input int r12,
-    input int r13,
-    input int r14,
-    input int r15,
-    input int r16,
-    input int r17,
-    input int r18,
-    input int r19,
-    input int r20,
-    input int r21,
-    input int r22,
-    input int r23,
-    input int r24,
-    input int r25,
-    input int r26,
-    input int r27,
-    input int r28,
-    input int r29,
-    input int r30,
-    input int r31
-  );
+  import "DPI-C" function void cpu_gpr_update(input int regs_array[]);
+
+  int regs_array[32];
+  integer i;
+
   always @(*) begin
-    cpu_gpr_update(32'h0, regs_1, regs_2, regs_3, regs_4, regs_5, regs_6, regs_7, regs_8, regs_9,
-                   regs_10, regs_11, regs_12, regs_13, regs_14, regs_15, regs_16, regs_17, regs_18,
-                   regs_19, regs_20, regs_21, regs_22, regs_23, regs_24, regs_25, regs_26, regs_27,
-                   regs_28, regs_29, regs_30, regs_31);
+    for (i = 0; i < 32; i = i + 1) begin
+      regs_array[i] = regs[i*32+:32];
+    end
+    cpu_gpr_update(regs_array);
   end
 
 endmodule

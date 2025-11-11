@@ -7,7 +7,6 @@ import chisel3.util.experimental.decode._
 class FinishBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val finish = Input(Bool())
-    val ret    = Input(UInt(32.W))
   })
   addResource("FinishBox.v")
 }
@@ -93,7 +92,6 @@ class Decoder extends Module {
 
   val finBox = Module(new FinishBox)
   finBox.io.finish := (io.inst === "h00100073".U) // ebreak
-  finBox.io.ret    := gprsFile.io.a0              // a0 is x10
 
   val invalidInstBox = Module(new InvalidInstBox)
   invalidInstBox.io.clock   := clock
