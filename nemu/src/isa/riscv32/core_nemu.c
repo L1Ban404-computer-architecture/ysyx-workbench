@@ -19,6 +19,7 @@
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/ifetch.h>
+#include <stdbool.h>
 #include <utils.h>
 
 bool call_flag, ret_flag, exc_flag, mret_flag;
@@ -112,8 +113,13 @@ static int decode_exec(Decode *s) {
   ret_flag = false;
   exc_flag = false;
   mret_flag = false;
-  cpu.csr[MCYCLE] += 1;
-  cpu.csr[MCYCLEH] += (cpu.csr[MCYCLE] == 0);
+  static int d = true;
+  if (d) {
+    d = false;
+  } else {
+    cpu.csr[MCYCLE] += 1;
+    cpu.csr[MCYCLEH] += (cpu.csr[MCYCLE] == 0);
+  }
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */)                   \
   {                                                                            \
