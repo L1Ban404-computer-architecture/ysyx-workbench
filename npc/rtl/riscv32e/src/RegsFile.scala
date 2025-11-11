@@ -5,7 +5,7 @@ import chisel3.util._
 
 class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val regs = Input(Vec(32, UInt(32.W)))
+    val regs = Input(UInt((32 * 32).W))
   })
   addResource("GprUpdateBox.v")
 }
@@ -41,7 +41,7 @@ class GPRsFile extends Module {
   io.a0 := regs(10) // a0 is x10
 
   val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.regs := regs
+  cpuGprUpdate.io.regs := Cat(regs.reverse)
 }
 
 class CSRsFile extends Module {
