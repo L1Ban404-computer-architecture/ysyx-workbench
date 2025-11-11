@@ -38,7 +38,8 @@ class GPRsFile extends Module {
   when(io.wen) {
     regs(io.waddr) := io.wdata
   }
-  io.a0 := regs(10) // a0 is x10
+  regs(0) := 0.U      // x0 is always 0
+  io.a0   := regs(10) // a0 is x10
 
   val cpuGprUpdate = Module(new GprUpdateBox)
   cpuGprUpdate.io.regs := Cat(regs.reverse)
