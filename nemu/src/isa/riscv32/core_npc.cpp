@@ -87,5 +87,10 @@ extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   }
 }
 
-extern "C" void cpu_csr_update(int mcycle, int mcycleh, int mcause, int mtvec,
-                               int mepc, int mvendorid, int marchid) {}
+extern "C" void cpu_csr_update(const svOpenArrayHandle regs_array) {
+  int left = svLow(regs_array, 1);
+  int right = svHigh(regs_array, 1);
+  for (int i = left; i <= right; i++) {
+    cpu.csr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
+  }
+}

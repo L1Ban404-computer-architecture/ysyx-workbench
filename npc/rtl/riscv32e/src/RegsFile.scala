@@ -12,7 +12,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
 
 class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val regs = Input(UInt((CSRs.NR_SIGNALS.id * 32).W))
+    val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
   })
   addResource("CsrUpdateBox.v")
 }
@@ -45,7 +45,7 @@ class GPRsFile extends Module {
 }
 
 object CSRs extends Enumeration {
-  val MCYCLE, MCYCLEH, MCAUSE, MTVEC, MEPC, MVENDORID, MARCHID, NR_SIGNALS = Value
+  val MSTATUS, MCYCLE, MCYCLEH, MCAUSE, MTVEC, MEPC, MVENDORID, MARCHID, NR_CSR = Value
 }
 
 class CSRsFile extends Module {
@@ -60,10 +60,11 @@ class CSRsFile extends Module {
       val mepcCSR    = Output(UInt(32.W))
     }
   )
-  val regs = RegInit(VecInit(Seq.fill(CSRs.NR_SIGNALS.id)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.fill(CSRs.NR_CSR.id)(0.U(32.W))))
 
   val index = MuxLookup(io.addr, 0.U)(
     Seq(
+      0x300.U -> CSRs.MSTATUS.id.U,
       0xb00.U -> CSRs.MCYCLE.id.U,
       0xb80.U -> CSRs.MCYCLEH.id.U,
       0x342.U -> CSRs.MCAUSE.id.U,

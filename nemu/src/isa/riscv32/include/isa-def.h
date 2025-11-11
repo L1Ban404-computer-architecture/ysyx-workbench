@@ -21,7 +21,17 @@
 extern const char *gprs[];
 extern const char *csrs[];
 extern const int csr_num[];
-enum { MSTATUS, MTVEC, MEPC, MCAUSE, NR_CSR };
+enum {
+  MSTATUS,
+  MCYCLE,
+  MCYCLEH,
+  MCAUSE,
+  MTVEC,
+  MEPC,
+  MVENDORID,
+  MARCHID,
+  NR_CSR
+};
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   word_t csr[NR_CSR];
