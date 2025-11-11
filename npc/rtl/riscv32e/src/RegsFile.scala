@@ -10,7 +10,7 @@ class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   addResource("GprUpdateBox.v")
 }
 
-class CsrUpdateBox extends BlackBox with HasBlackBoxResource {
+class CsrUpdateBox extends BlackBox(Map("NUM_REGS" -> CSRs.NR_CSR.id)) with HasBlackBoxResource {
   val io = IO(new Bundle {
     val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
   })
@@ -38,7 +38,8 @@ class GPRsFile extends Module {
   when(io.wen) {
     regs(io.waddr) := io.wdata
   }
-  io.a0 := regs(10) // a0 is x10
+  regs(0) := 0.U      // x0 is always 0
+  io.a0   := regs(10) // a0 is x10
 
   val cpuGprUpdate = Module(new GprUpdateBox)
   cpuGprUpdate.io.regs := Cat(regs.reverse)

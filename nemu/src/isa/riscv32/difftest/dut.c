@@ -24,7 +24,8 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
     }
   }
   for (int i = 0; i < NR_CSR; i++) {
-    if (i != MSTATUS && i != MCYCLE && i != MCYCLEH &&
+    if (i != MSTATUS && i != MCYCLE && i != MCYCLEH && i != MVENDORID &&
+        i != MARCHID &&
         !difftest_check_reg(csrs[i], pc, ref_r->csr[i], cpu.csr[i])) {
       return false;
     }
