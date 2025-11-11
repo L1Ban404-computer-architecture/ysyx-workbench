@@ -19,6 +19,7 @@
 #include <difftest-def.h>
 #include <isa.h>
 #include <memory/paddr.h>
+#include <stdio.h>
 #include <utils.h>
 
 void (*ref_difftest_memcpy)(paddr_t addr, void *buf, size_t n,
@@ -126,10 +127,11 @@ void difftest_step(vaddr_t pc, vaddr_t npc) {
     is_skip_ref = false;
     return;
   }
-
+  ref_difftest_regcpy(&ref_r, DIFFTEST_TO_DUT);
+  printf("cycle before:%d\n", ref_r.csr[MCYCLE]);
   ref_difftest_exec(1);
   ref_difftest_regcpy(&ref_r, DIFFTEST_TO_DUT);
-
+  printf("cycle after:%d\n", ref_r.csr[MCYCLE]);
   checkregs(&ref_r, pc);
 }
 #else
