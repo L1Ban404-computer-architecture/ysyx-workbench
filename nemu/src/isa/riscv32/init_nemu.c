@@ -35,6 +35,7 @@ static void restart() {
 
   /* Initialize mstatus CSR */
   cpu.csr[MSTATUS] = 0x1800;
+  cpu.csr[MCYCLE] = 0xffffffff;
 }
 
 void init_isa() {
