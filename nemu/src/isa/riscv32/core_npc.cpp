@@ -1,4 +1,3 @@
-#include "debug.h"
 #include "utils.h"
 #include <Vtop.h>
 #include <cpu/cpu.h>
