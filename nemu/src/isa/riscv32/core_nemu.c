@@ -113,8 +113,7 @@ static int decode_exec(Decode *s) {
   ret_flag = false;
   exc_flag = false;
   mret_flag = false;
-  cpu.csr[MCYCLE] += 1;
-  cpu.csr[MCYCLEH] += (cpu.csr[MCYCLE] == 0);
+  cpu.csr[MCYCLEH] += (++cpu.csr[MCYCLE] == 0);
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */)                   \
   {                                                                            \
@@ -222,7 +221,8 @@ static int decode_exec(Decode *s) {
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
           s->dnpc = isa_raise_intr(0x0000000B, s->pc);
-          exc_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
+          cpu.csr[MCYCLE]--; exc_flag = true;
+          IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, N,
           s->dnpc = CSR(0x341);
           mret_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
