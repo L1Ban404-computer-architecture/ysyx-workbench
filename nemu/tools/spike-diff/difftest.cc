@@ -72,7 +72,6 @@ void sim_t::diff_get_regs(void *diff_context) {
   }
   ctx->csr[MSTATUS] = state->mstatus->read();
   ctx->csr[MSTATUS] = state->mstatus->read();
-  ctx->csr[MCYCLE] = state->mcycle->read();
   ctx->csr[MCAUSE] = state->mcause->read();
   ctx->csr[MEPC] = state->mepc->read();
   ctx->csr[MCYCLE] = state->mcycle->read() & 0xFFFFFFFF;
@@ -89,10 +88,9 @@ void sim_t::diff_set_regs(void *diff_context) {
     state->XPR.write(i, (sword_t)ctx->gpr[i]);
   }
   state->mstatus->write(ctx->csr[MSTATUS]);
-  state->mcycle->write(ctx->csr[MCYCLE]);
-  state->mstatus->write(ctx->csr[MSTATUS]);
-  state->mcycle->write(ctx->csr[MCYCLE]);
   state->mcause->write(ctx->csr[MCAUSE]);
+  state->mepc->write(ctx->csr[MEPC]);
+  state->mtvec->write(ctx->csr[MTVEC]);
   mvendorid = ctx->csr[MVENDORID];
   marchid = ctx->csr[MARCHID];
   state->pc = ctx->pc;
