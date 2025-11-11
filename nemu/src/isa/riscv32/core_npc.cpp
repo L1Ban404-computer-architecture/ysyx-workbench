@@ -1,3 +1,4 @@
+#include "debug.h"
 #include "utils.h"
 #include <Vtop.h>
 #include <cpu/cpu.h>
@@ -81,6 +82,7 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
 extern "C" void cpu_gpr_update(const uint32_t regs_array[]) {
   for (int i = 0; i < 32; i++) {
     cpu.gpr[i] = regs_array[i];
+    printf("cpu.gpr[%d] = 0x%08x\n", i, cpu.gpr[i]);
   }
 }
 
