@@ -41,7 +41,7 @@ class GPRsFile extends Module {
   io.a0 := regs(10) // a0 is x10
 
   val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.regs := Cat(regs.reverse)
+  cpuGprUpdate.io.regs := Cat(regs)
 }
 
 class CSRsFile extends Module {
