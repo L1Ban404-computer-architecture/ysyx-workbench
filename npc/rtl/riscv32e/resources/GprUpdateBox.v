@@ -4,7 +4,7 @@ module GprUpdateBox (
 
   import "DPI-C" function void cpu_gpr_update(input int regs_array[]);
 
-  reg [31:0] regs_array[0:31];
+  int regs_array[32];
   integer i;
 
   always @(*) begin
@@ -13,6 +13,17 @@ module GprUpdateBox (
     end
     cpu_gpr_update(regs_array);
   end
+
+
+  // int arr[4];
+  // int dynArr[];
+  // initial begin
+  //   arr = '{4, 5, 6, 7};
+  //   cpu_gpr_update(arr);
+  //   dynArr = new[6];
+  //   dynArr = '{8, 9, 10, 11, 12, 13};
+  //   cpu_gpr_update(dynArr);
+  // end
 
 endmodule
 
