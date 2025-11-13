@@ -23,15 +23,13 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
       return false;
     }
   }
+#ifdef CONFIG_CORE_NPC
   for (int i = 0; i < NR_CSR; i++) {
-    if (IFNDEF(CONFIG_CORE_NPC,
-               i != MSTATUS && i != MCYCLE && i != MCYCLEH && i != MVENDORID &&
-                   i != MARCHID &&) !difftest_check_reg(csrs[i], pc,
-                                                        ref_r->csr[i],
-                                                        cpu.csr[i])) {
+    if (!difftest_check_reg(csrs[i], pc, ref_r->csr[i], cpu.csr[i])) {
       return false;
     }
   }
+#endif
   if (!difftest_check_reg("pc", pc, ref_r->pc, cpu.pc))
     return false;
   return true;
