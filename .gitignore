@@ -1,6 +1,7 @@
 *.*
 *
 !*/
+!/physical-machine/*
 !/nemu/*
 !/nexus-am/*
 !/nanos-lite/*
@@ -12,5 +13,4 @@
 !init.sh
 !/am-kernels
 !/nvboard
-!/physical-machine
 /fceux-am

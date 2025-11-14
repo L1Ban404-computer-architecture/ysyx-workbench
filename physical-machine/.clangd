@@ -1,0 +1,11 @@
+CompileFlags:
+  Add:
+    - -I./include
+    - -I./common/include
+    - -I./engine/include
+    - -I./processor/cpu/riscv32/include
+    - -I./processor/device/include
+    - -I./processor/memory/include
+    - -I./processor/linker/include
+Diagnostics:
+  UnusedIncludes: None
