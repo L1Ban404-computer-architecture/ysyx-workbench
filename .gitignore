@@ -12,4 +12,5 @@
 !init.sh
 !/am-kernels
 !/nvboard
+!/physical-machine
 /fceux-am
