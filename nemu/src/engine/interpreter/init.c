@@ -20,11 +20,10 @@ void close_device();
 void close_npc();
 void output_ring_log();
 void engine_start() {
-#ifdef CONFIG_TARGET_AM
-  cpu_exec(-1);
-#else
-  /* Receive commands from user. */
+#if defined(CONFIG_SDB)
   sdb_mainloop();
+#else
+  cpu_exec(-1);
 #endif
   output_ring_log();
   IFDEF(CONFIG_DEVICE, close_device());
