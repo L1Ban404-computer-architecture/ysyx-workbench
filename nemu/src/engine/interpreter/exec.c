@@ -31,16 +31,16 @@ static void engine_exec_once(Decode *s) {
   s->pc = cpu.pc;
   cpu_exec_once(s);
   cpu.pc = s->dnpc;
-#ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) {
-    log_write("%s\n", s->logbuf);
-    IFDEF(CONFIG_ITRACE, ring_log_write(INST_LOG, "%s\n", s->logbuf);)
-  }
-#endif
-  IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
-  IFDEF(CONFIG_TRACE, trace_step(s));
-  IFDEF(CONFIG_DIFFTEST, difftest_step(s->pc, s->dnpc));
-  IFDEF(CONFIG_DEVICE, device_step());
+  // #ifdef CONFIG_ITRACE_COND
+  //   if (ITRACE_COND) {
+  //     log_write("%s\n", s->logbuf);
+  //     IFDEF(CONFIG_ITRACE, ring_log_write(INST_LOG, "%s\n", s->logbuf);)
+  //   }
+  // #endif
+  //   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
+  //   IFDEF(CONFIG_TRACE, trace_step(s));
+  //   IFDEF(CONFIG_DIFFTEST, difftest_step(s->pc, s->dnpc));
+  //   IFDEF(CONFIG_DEVICE, device_step());
 }
 
 void engine_exec(uint64_t n) {
