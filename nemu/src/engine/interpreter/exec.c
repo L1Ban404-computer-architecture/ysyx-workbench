@@ -45,6 +45,7 @@ static void engine_exec_once(Decode *s) {
 
 void engine_exec(uint64_t n) {
   Decode s;
+  nemu_state.state = NEMU_RUNNING;
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
     engine_exec_once(&s);
