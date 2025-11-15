@@ -113,17 +113,20 @@ void engine_init(int argc, char *argv[]) {
   parse_args(argc, argv);
   init_rand();
   init_log(log_file);
+#if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
+  init_disasm();
+#endif
+
   /* Initialize the processor. */
   init_cpu(wave_file);
   init_mem(img_file);
   IFDEF(CONFIG_DEVICE, init_device());
-  /* Initialize differential testing. */
-  init_difftest(diff_so_file, difftest_port);
-  init_trace(trace_file);
-  init_sdb();
-#if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
-  init_disasm();
-#endif
+
+  /* Initialize the debugger. */
+  IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, difftest_port));
+  IFDEF(CONFIG_DEVICE, init_trace(trace_file));
+  IFDEF(CONFIG_SDB, init_sdb());
+
   welcome();
   signal(SIGINT, handle_interrupt);
 }

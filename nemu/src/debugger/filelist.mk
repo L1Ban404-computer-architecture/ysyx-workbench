@@ -13,16 +13,13 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-INC_PATH += $(NEMU_HOME)/src/isa/$(GUEST_ISA)/include
-DIRS-y += src/isa/$(GUEST_ISA)
+DIRS-$(CONFIG_DIFFTEST) += src/debugger/difftest
+DIRS-$(CONFIG_SDB) += src/debugger/sdb
+DIRS-$(CONFIG_TRACE) += src/debugger/trace
+DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += src/monitor/sdb
 
-ifeq ($(CORE),NPC)
-INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-SRCS-y += src/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-y += src/isa/$(GUEST_ISA)/init_npc.cpp
-SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/core_nemu.c
-SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/init_nemu.c
-else
-SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-BLACKLIST-y += src/isa/$(GUEST_ISA)/init_npc.cpp
+ifdef CONFIG_DEVICE
+ifndef CONFIG_TARGET_AM
+LIBS += $(shell sdl2-config --libs)
+endif
 endif

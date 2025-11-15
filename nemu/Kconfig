@@ -29,7 +29,7 @@ config ISA64
 
 
 if ISA_riscv
-source "src/isa/riscv32/Kconfig"
+source "src/cpu/riscv32/Kconfig"
 endif
 
 choice
