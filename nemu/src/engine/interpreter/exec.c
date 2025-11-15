@@ -39,6 +39,9 @@ static void engine_exec_once(Decode *s) {
 #endif
   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
   IFDEF(CONFIG_TRACE, trace_step(s));
+
+  IFDEF(CONFIG_SDB, puts(s->logbuf));
+
   IFDEF(CONFIG_DIFFTEST, difftest_step(s->pc, s->dnpc));
   IFDEF(CONFIG_DEVICE, device_step());
 }

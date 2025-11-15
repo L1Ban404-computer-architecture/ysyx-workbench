@@ -57,7 +57,6 @@ void trace_step(Decode *s) {
               ilen);
 #endif
 
-  IFDEF(CONFIG_ITRACE, puts(s->logbuf));
 #ifdef CONFIG_FTRACE
   extern bool ret_flag, call_flag;
   if (call_flag)
