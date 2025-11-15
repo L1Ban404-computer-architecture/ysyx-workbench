@@ -13,14 +13,12 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
-#include <common.h>
 #include <utils.h>
 
-void engine_init(int, char *[]);
-void engine_start();
-void engine_close();
-
 int main(int argc, char *argv[]) {
+  void engine_init(int, char *[]);
+  void engine_start();
+  void engine_close();
   engine_init(argc, argv);
   engine_start();
   engine_close();

@@ -24,7 +24,6 @@
  * This is useful when you use the `si' command.
  * You can modify this value as you want.
  */
-#define MAX_INST_TO_PRINT 10
 
 void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type);
 

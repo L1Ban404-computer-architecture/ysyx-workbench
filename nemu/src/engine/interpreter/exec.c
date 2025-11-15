@@ -57,11 +57,9 @@ static void engine_exec_once(Decode *s) {
   s->pc = cpu.pc;
   cpu_exec_once(s);
   cpu.pc = s->dnpc;
-
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(s);
 #endif
-
 #ifdef CONFIG_ITRACE_COND
   IFDEF(ITRACE_COND, log_write("%s\n", s->logbuf););
 #endif
@@ -85,9 +83,9 @@ void engine_exec(uint64_t n) {
   g_timer += timer_end - timer_start;
 }
 
-void sdb_mainloop();
 void engine_start() {
 #if defined(CONFIG_SDB)
+  void sdb_mainloop();
   sdb_mainloop();
 #else
   engine_exec(-1);
