@@ -16,7 +16,7 @@
 #include <isa.h>
 #include <memory/paddr.h>
 
-void init_cpu() {
+void init_cpu(const char *wave_file) {
   cpu.pc = RESET_VECTOR;
   cpu.gpr[0] = 0;
   cpu.csr[MSTATUS] = 0x1800;

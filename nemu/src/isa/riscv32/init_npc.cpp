@@ -42,13 +42,13 @@ static void restart() {
   top->reset = 0;
 }
 
-extern "C" void init_cpu() {
+extern "C" void init_cpu(const char *wave_file) {
   contextp = new VerilatedContext;
   top = new Vtop{contextp};
   tfp = new VerilatedFstC;
-  Verilated::traceEverOn(true);      // Trace enabled
-  top->trace(tfp, 99);               // Trace signals
-  tfp->open("./build/waveform.fst"); // Output FST file
+  Verilated::traceEverOn(true); // Trace enabled
+  top->trace(tfp, 99);          // Trace signals
+  tfp->open(wave_file);         // Output FST file
   init_memory();
   restart();
 }

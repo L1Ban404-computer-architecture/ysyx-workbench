@@ -35,7 +35,7 @@ void init_log(const char *log_file) {
 #endif
 }
 
-void init_ring_log(const char *log_file) {
+void init_trace(const char *log_file) {
 #ifdef CONFIG_TRACE
   char suffixes[NR_LOG][16] = {
       IFDEF(CONFIG_ITRACE, "-inst", ) IFDEF(CONFIG_MTRACE, "-mem", )

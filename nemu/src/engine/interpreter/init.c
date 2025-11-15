@@ -22,7 +22,7 @@ NEMUState nemu_state = {.state = NEMU_STOP};
 
 void init_rand();
 void init_log(const char *log_file);
-void init_ring_log(const char *log_file);
+void init_trace(const char *trace_file);
 void init_mem(char *img_file);
 void init_difftest(char *ref_so_file, int port);
 void init_device();
@@ -110,34 +110,24 @@ void handle_interrupt(int sig) {
 }
 
 void engine_init(int argc, char *argv[]) {
-  /* Perform some global initialization. */
-  /* Parse arguments. */
   parse_args(argc, argv);
-  /* Set random seed. */
   init_rand();
-  /* Open the log file. */
   init_log(log_file);
-
-  /* Perform ISA dependent initialization. */
-  init_cpu();
-  /* Initialize memory. */
+  /* Initialize the processor. */
+  init_cpu(wave_file);
   init_mem(img_file);
-  /* Initialize devices. */
   IFDEF(CONFIG_DEVICE, init_device());
-
   /* Initialize differential testing. */
   init_difftest(diff_so_file, difftest_port);
-  init_ring_log(log_file);
-
-  /* Initialize the simple debugger. */
+  init_trace(trace_file);
   init_sdb();
-
-  IFDEF(CONFIG_ITRACE, init_disasm());
-
-  /* Display welcome message. */
+#if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
+  init_disasm();
+#endif
   welcome();
   signal(SIGINT, handle_interrupt);
 }
+
 #else // CONFIG_TARGET_AM
 static long load_img() {
   extern char bin_start, bin_end;
