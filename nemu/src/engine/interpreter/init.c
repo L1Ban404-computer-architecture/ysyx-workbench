@@ -14,9 +14,11 @@
  ***************************************************************************************/
 #include <isa.h>
 #include <memory/paddr.h>
+#include <signal.h>
 #include <utils.h>
 
 fun_list *funs = NULL;
+NEMUState nemu_state = {.state = NEMU_STOP};
 
 void init_rand();
 void init_log(const char *log_file);
@@ -112,7 +114,12 @@ static int parse_args(int argc, char *argv[]) {
   return 0;
 }
 
-void init_monitor(int argc, char *argv[]) {
+void handle_interrupt(int sig) {
+  nemu_state.state = NEMU_QUIT;
+  Log("Interrupt received, quitting NEMU...");
+}
+
+void engine_init(int argc, char *argv[]) {
   /* Perform some global initialization. */
   /* Parse arguments. */
   parse_args(argc, argv);
@@ -138,6 +145,7 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Initialize differential testing. */
   init_difftest(diff_so_file, img_size, difftest_port);
+  signal(SIGINT, handle_interrupt);
 
   /* Initialize the simple debugger. */
   init_sdb();
@@ -156,7 +164,7 @@ static long load_img() {
   return size;
 }
 
-void am_init_monitor() {
+void engine_init() {
   init_rand();
   init_mem();
   init_isa();
