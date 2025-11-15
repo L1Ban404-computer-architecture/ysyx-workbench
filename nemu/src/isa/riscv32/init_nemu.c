@@ -16,33 +16,10 @@
 #include <isa.h>
 #include <memory/paddr.h>
 
-// this is not consistent with uint8_t
-// but it is ok since we do not access the array directly
-static const uint32_t img[] = {
-    0x00000297, // auipc t0,0
-    0x00028823, // sb  zero,16(t0)
-    0x0102c503, // lbu a0,16(t0)
-    0x00100073, // ebreak (used as nemu_trap)
-    0xdeadbeef, // some data
-};
-
-static void restart() {
-  /* Set the initial program counter. */
+void init_cpu() {
   cpu.pc = RESET_VECTOR;
-
-  /* The zero register is always 0. */
   cpu.gpr[0] = 0;
-
-  /* Initialize mstatus CSR */
   cpu.csr[MSTATUS] = 0x1800;
   cpu.csr[MVENDORID] = 0x79737978;
   cpu.csr[MARCHID] = 0x017eb1a6;
-}
-
-void init_cpu() {
-  /* Load built-in image. */
-  memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
-
-  /* Initialize this virtual computer system. */
-  restart();
 }

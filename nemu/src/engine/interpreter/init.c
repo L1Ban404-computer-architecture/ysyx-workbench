@@ -23,8 +23,8 @@ NEMUState nemu_state = {.state = NEMU_STOP};
 void init_rand();
 void init_log(const char *log_file);
 void init_ring_log(const char *log_file);
-void init_mem();
-void init_difftest(char *ref_so_file, long img_size, int port);
+void init_mem(char *img_file);
+void init_difftest(char *ref_so_file, int port);
 void init_device();
 void init_sdb();
 void init_disasm();
@@ -53,30 +53,7 @@ static char *img_file = NULL;
 static char *elf_file = NULL;
 static char *trace_file = NULL;
 static char *wave_file = NULL;
-
 static int difftest_port = 1234;
-
-static long load_img() {
-  if (img_file == NULL) {
-    Log("No image is given. Use the default build-in image.");
-    return 4096; // built-in image size
-  }
-
-  FILE *fp = fopen(img_file, "rb");
-  Assert(fp, "Can not open '%s'", img_file);
-
-  fseek(fp, 0, SEEK_END);
-  long size = ftell(fp);
-
-  Log("The image is %s, size = %ld", img_file, size);
-
-  fseek(fp, 0, SEEK_SET);
-  int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
-  assert(ret == 1);
-
-  fclose(fp);
-  return size;
-}
 
 static int parse_args(int argc, char *argv[]) {
   const struct option table[] = {
@@ -136,29 +113,21 @@ void engine_init(int argc, char *argv[]) {
   /* Perform some global initialization. */
   /* Parse arguments. */
   parse_args(argc, argv);
-
   /* Set random seed. */
   init_rand();
-
   /* Open the log file. */
   init_log(log_file);
-  init_ring_log(log_file);
-
-  /* Initialize memory. */
-  init_mem();
-
-  /* Initialize devices. */
-  IFDEF(CONFIG_DEVICE, init_device());
 
   /* Perform ISA dependent initialization. */
   init_cpu();
-
-  /* Load the image to memory. This will overwrite the built-in image. */
-  long img_size = load_img();
+  /* Initialize memory. */
+  init_mem(img_file);
+  /* Initialize devices. */
+  IFDEF(CONFIG_DEVICE, init_device());
 
   /* Initialize differential testing. */
-  init_difftest(diff_so_file, img_size, difftest_port);
-  signal(SIGINT, handle_interrupt);
+  init_difftest(diff_so_file, difftest_port);
+  init_ring_log(log_file);
 
   /* Initialize the simple debugger. */
   init_sdb();
@@ -167,6 +136,7 @@ void engine_init(int argc, char *argv[]) {
 
   /* Display welcome message. */
   welcome();
+  signal(SIGINT, handle_interrupt);
 }
 #else // CONFIG_TARGET_AM
 static long load_img() {
