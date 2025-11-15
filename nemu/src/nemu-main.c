@@ -25,6 +25,7 @@ void handle_interrupt(int sig) {
 void init_monitor(int, char *[]);
 void am_init_monitor();
 void engine_start();
+void engine_close();
 int is_exit_status_bad();
 
 int main(int argc, char *argv[]) {
@@ -35,6 +36,7 @@ int main(int argc, char *argv[]) {
   signal(SIGINT, handle_interrupt);
 #endif
   engine_start();
+  engine_close();
 
   return is_exit_status_bad();
 }
