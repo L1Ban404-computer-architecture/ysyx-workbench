@@ -26,11 +26,41 @@ void sdb_check_bp(Decode *);
 void trace_step(Decode *);
 void device_step();
 
+void disasm(Decode *s) {
+  char *p = s->logbuf;
+  p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
+  int ilen = s->snpc - s->pc;
+  int i;
+  uint8_t *inst = (uint8_t *)&s->isa.inst;
+#ifdef CONFIG_ISA_x86
+  for (i = 0; i < ilen; i++) {
+#else
+  for (i = ilen - 1; i >= 0; i--) {
+#endif
+    p += snprintf(p, 4, " %02x", inst[i]);
+  }
+  int ilen_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
+  int space_len = ilen_max - ilen;
+  if (space_len < 0)
+    space_len = 0;
+  space_len = space_len * 3 + 1;
+  memset(p, ' ', space_len);
+  p += space_len;
+  void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
+  disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
+              MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst,
+              ilen);
+}
+
 static void engine_exec_once(Decode *s) {
   g_nr_guest_inst++;
   s->pc = cpu.pc;
   cpu_exec_once(s);
   cpu.pc = s->dnpc;
+
+#if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
+  disasm(s);
+#endif
 #ifdef CONFIG_ITRACE_COND
   if (ITRACE_COND) {
     log_write("%s\n", s->logbuf);
@@ -39,9 +69,7 @@ static void engine_exec_once(Decode *s) {
 #endif
   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
   IFDEF(CONFIG_TRACE, trace_step(s));
-
   IFDEF(CONFIG_SDB, puts(s->logbuf));
-
   IFDEF(CONFIG_DIFFTEST, difftest_step(s->pc, s->dnpc));
   IFDEF(CONFIG_DEVICE, device_step());
 }
