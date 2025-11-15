@@ -106,7 +106,7 @@ bool free_wp(int NO) {
   return false;
 }
 
-void difftest_wp(Decode *_this) {
+void sdb_check_bp(Decode *_this) {
   WP *wp = head;
   bool success;
   while (wp != NULL) {
@@ -124,7 +124,7 @@ void difftest_wp(Decode *_this) {
 }
 
 void watchpoint_display() {
-  difftest_wp(NULL);
+  sdb_check_bp(NULL);
   printf("%-*s%-*s%s\n", 5, "NO", 10, "Value", "expr");
   WP *wp = head;
   while (wp) {

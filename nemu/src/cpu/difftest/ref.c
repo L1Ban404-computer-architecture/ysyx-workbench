@@ -37,7 +37,7 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
     assert(0);
 }
 
-__EXPORT void difftest_exec(uint64_t n) { cpu_exec(n); }
+__EXPORT void difftest_exec(uint64_t n) { engine_exec(n); }
 
 __EXPORT void difftest_raise_intr(word_t NO) { assert(0); }
 

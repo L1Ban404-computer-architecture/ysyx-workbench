@@ -81,6 +81,18 @@ static struct {
 void sdb_set_batch_mode() { is_batch_mode = true; }
 
 void sdb_mainloop() {
+
+  switch (nemu_state.state) {
+  case NEMU_END:
+  case NEMU_ABORT:
+  case NEMU_QUIT:
+    printf("Program execution has ended. To restart the program, exit NEMU and "
+           "run again.\n");
+    return;
+  default:
+    nemu_state.state = NEMU_RUNNING;
+  }
+
   if (is_batch_mode) {
     cmd_c(NULL);
     return;
@@ -154,7 +166,7 @@ static int cmd_help(char *args) {
 }
 
 static int cmd_c(char *args) {
-  cpu_exec(-1);
+  engine_exec(-1);
   return 0;
 }
 
@@ -175,7 +187,7 @@ static int cmd_si(char *args) {
       return 0;
     }
   }
-  cpu_exec(val);
+  engine_exec(val);
   return 0;
 }
 

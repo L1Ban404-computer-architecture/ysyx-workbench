@@ -22,6 +22,7 @@
 #include <stdbool.h>
 #include <utils.h>
 
+CPU_state cpu = {};
 bool call_flag, ret_flag, exc_flag, mret_flag;
 void difftest_skip_ref();
 #define R(i) gpr(i)
@@ -235,7 +236,7 @@ static int decode_exec(Decode *s) {
   return 0;
 }
 
-int isa_exec_once(Decode *s) {
+int cpu_exec_once(Decode *s) {
   s->snpc = s->pc;
   s->isa.inst = inst_fetch(&s->snpc, 4);
   return decode_exec(s);

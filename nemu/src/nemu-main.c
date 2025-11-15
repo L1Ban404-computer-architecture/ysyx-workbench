@@ -24,9 +24,7 @@ int main(int argc, char *argv[]) {
   engine_init(argc, argv);
   engine_start();
   engine_close();
-
   int good = (nemu_state.state == NEMU_END && nemu_state.halt_ret == 0) ||
              (nemu_state.state == NEMU_QUIT);
-
   return !good;
 }
