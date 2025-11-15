@@ -13,32 +13,16 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
-#include <common.h>
-#include <signal.h>
 #include <utils.h>
 
-void handle_interrupt(int sig) {
-  nemu_state.state = NEMU_QUIT;
-  Log("Interrupt received, quitting NEMU...");
-}
-
-void init_monitor(int, char *[]);
-void am_init_monitor();
-void engine_start();
-int is_exit_status_bad();
-
 int main(int argc, char *argv[]) {
-#ifdef CONFIG_TARGET_AM
-  am_init_monitor();
-#else
-  init_monitor(argc, argv);
-  /* Re-register SIGINT handler after difftest initialization
-   * because spike-diff may override it during ref_difftest_init() */
-  signal(SIGINT, handle_interrupt);
-#endif
-
-  /* Start engine. */
+  void engine_init(int, char *[]);
+  void engine_start();
+  void engine_close();
+  engine_init(argc, argv);
   engine_start();
-
-  return is_exit_status_bad();
+  engine_close();
+  int good = (nemu_state.state == NEMU_END && nemu_state.halt_ret == 0) ||
+             (nemu_state.state == NEMU_QUIT);
+  return !good;
 }

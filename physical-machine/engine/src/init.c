@@ -1,6 +1,6 @@
 #include "common.h"
 #include "debugger.h"
-#include "engine.h"
+#include "info.h"
 #include "log.h"
 #include "processor.h"
 #include <getopt.h>
@@ -72,18 +72,16 @@ static void welcome() {
 }
 
 void engine_init(int argc, char *argv[]) {
-  machine_info.state = &machine_state;
   // base initialization
   parse_args(argc, argv);
   init_rand();
   init_log(log_file);
   // processor initialization
-  init_processor(img_file, &machine_info);
+  init_processor(log_file, img_file);
   // debugger initialization
-  IFDEF(CONFIG_SDB, init_sdb(log_file, &machine_info));
-  IFDEF(CONFIG_TRACE, init_trace(log_file, elf_file, &machine_info));
-  IFDEF(CONFIG_DIFFTEST,
-        init_difftest(diff_so_file, difftest_port, &machine_info));
+  IFDEF(CONFIG_SDB, init_sdb(log_file));
+  IFDEF(CONFIG_TRACE, init_trace(log_file, elf_file));
+  IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, difftest_port));
   // Display welcome message.
   welcome();
 }

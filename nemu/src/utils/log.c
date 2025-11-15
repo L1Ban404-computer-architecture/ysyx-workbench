@@ -35,7 +35,7 @@ void init_log(const char *log_file) {
 #endif
 }
 
-void init_ring_log(const char *log_file) {
+void init_trace(const char *log_file) {
 #ifdef CONFIG_TRACE
   char suffixes[NR_LOG][16] = {
       IFDEF(CONFIG_ITRACE, "-inst", ) IFDEF(CONFIG_MTRACE, "-mem", )
@@ -99,7 +99,7 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
 #endif
 }
 
-void output_ring_log() {
+void close_trace() {
 #ifdef CONFIG_TRACE
   for (int i = 0; i < NR_LOG; i++) {
     FILE *fp = fopen(ring_logs[i].name, "w");

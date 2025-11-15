@@ -29,7 +29,7 @@ typedef concat(__GUEST_ISA__, _ISADecodeInfo) ISADecodeInfo;
 
 // monitor
 extern unsigned char isa_logo[];
-void init_isa();
+void init_cpu(const char *wave_file);
 
 // reg
 extern CPU_state cpu;

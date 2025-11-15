@@ -45,7 +45,7 @@ static void out_of_bound(paddr_t addr) {
             addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
 }
 
-void init_mem() {
+void init_mem(char *img_file) {
 #if defined(CONFIG_PMEM_MALLOC)
   pmem = malloc(CONFIG_MSIZE);
   assert(pmem);
@@ -53,8 +53,27 @@ void init_mem() {
   IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
+  if (img_file) {
+    FILE *fp = fopen(img_file, "rb");
+    Assert(fp, "Can not open '%s'", img_file);
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    Log("The image is %s, size = %ld", img_file, size);
+    fseek(fp, 0, SEEK_SET);
+    int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
+    assert(ret == 1);
+    fclose(fp);
+  } else {
+    uint32_t img[] = {
+        0x00000297, // auipc t0,0
+        0x00028823, // sb  zero,16(t0)
+        0x0102c503, // lbu a0,16(t0)
+        0x00100073, // ebreak (used as nemu_trap)
+        0xdeadbeef, // some data
+    };
+    memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
+  }
 }
-
 word_t paddr_read(paddr_t addr, int len) {
   if (likely(in_pmem(addr))) {
     return pmem_read(addr, len);
