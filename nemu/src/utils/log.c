@@ -99,7 +99,7 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
 #endif
 }
 
-void output_ring_log() {
+void close_trace() {
 #ifdef CONFIG_TRACE
   for (int i = 0; i < NR_LOG; i++) {
     FILE *fp = fopen(ring_logs[i].name, "w");

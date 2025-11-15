@@ -53,7 +53,7 @@ extern "C" void init_isa() {
   restart();
 }
 
-extern "C" void close_npc() {
+extern "C" void close_cpu() {
   isa_exec_once(new Decode);
   tfp->close();
   delete top;

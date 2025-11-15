@@ -34,8 +34,6 @@ int main(int argc, char *argv[]) {
   init_monitor(argc, argv);
   signal(SIGINT, handle_interrupt);
 #endif
-
-  /* Start engine. */
   engine_start();
 
   return is_exit_status_bad();
