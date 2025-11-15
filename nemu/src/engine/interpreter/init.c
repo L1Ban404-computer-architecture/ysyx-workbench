@@ -50,6 +50,10 @@ static void welcome() {
 static char *log_file = NULL;
 static char *diff_so_file = NULL;
 static char *img_file = NULL;
+static char *elf_file = NULL;
+static char *trace_file = NULL;
+static char *wave_file = NULL;
+
 static int difftest_port = 1234;
 
 static long load_img() {
@@ -81,10 +85,12 @@ static int parse_args(int argc, char *argv[]) {
       {"port", required_argument, NULL, 'p'},
       {"help", no_argument, NULL, 'h'},
       {"elf", required_argument, NULL, 'e'},
+      {"trace", required_argument, NULL, 't'},
+      {"wave", required_argument, NULL, 'w'},
       {0, 0, NULL, 0},
   };
   int o;
-  while ((o = getopt_long(argc, argv, "-hl:d:p:e:", table, NULL)) != -1) {
+  while ((o = getopt_long(argc, argv, "-hl:d:p:e:t:w:", table, NULL)) != -1) {
     switch (o) {
     case 'p':
       sscanf(optarg, "%d", &difftest_port);
@@ -96,7 +102,14 @@ static int parse_args(int argc, char *argv[]) {
       diff_so_file = optarg;
       break;
     case 'e':
+      elf_file = optarg;
       funs = elf_decode(optarg);
+      break;
+    case 't':
+      trace_file = optarg;
+      break;
+    case 'w':
+      wave_file = optarg;
       break;
     case 1:
       img_file = optarg;
@@ -138,7 +151,7 @@ void engine_init(int argc, char *argv[]) {
   IFDEF(CONFIG_DEVICE, init_device());
 
   /* Perform ISA dependent initialization. */
-  init_isa();
+  init_cpu();
 
   /* Load the image to memory. This will overwrite the built-in image. */
   long img_size = load_img();

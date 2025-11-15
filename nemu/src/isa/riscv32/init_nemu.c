@@ -39,7 +39,7 @@ static void restart() {
   cpu.csr[MARCHID] = 0x017eb1a6;
 }
 
-void init_isa() {
+void init_cpu() {
   /* Load built-in image. */
   memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
 

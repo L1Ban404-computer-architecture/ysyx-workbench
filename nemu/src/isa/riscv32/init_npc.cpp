@@ -42,7 +42,7 @@ static void restart() {
   top->reset = 0;
 }
 
-extern "C" void init_isa() {
+extern "C" void init_cpu() {
   contextp = new VerilatedContext;
   top = new Vtop{contextp};
   tfp = new VerilatedFstC;
