@@ -61,11 +61,9 @@ static void engine_exec_once(Decode *s) {
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(s);
 #endif
+
 #ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) {
-    log_write("%s\n", s->logbuf);
-    IFDEF(CONFIG_ITRACE, ring_log_write(INST_LOG, "%s\n", s->logbuf);)
-  }
+  IFDEF(ITRACE_COND, log_write("%s\n", s->logbuf););
 #endif
   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
   IFDEF(CONFIG_TRACE, trace_step(s));
