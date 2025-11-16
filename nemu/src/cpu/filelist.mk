@@ -17,11 +17,7 @@ DIRS-y += src/cpu/isa/$(GUEST_ISA)
 
 ifeq ($(CORE),NPC)
 INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-SRCS-y += src/cpu/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-y += src/cpu/isa/$(GUEST_ISA)/init_npc.cpp
-SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/core_nemu.c
-SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/init_nemu.c
+DIRS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/nemu
 else
-SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/core_npc.cpp
-SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/init_npc.cpp
+DIRS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/npc
 endif

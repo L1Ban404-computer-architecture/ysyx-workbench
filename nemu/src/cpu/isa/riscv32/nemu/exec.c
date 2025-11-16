@@ -255,5 +255,3 @@ int cpu_exec_once(Decode *s) {
   s->isa.inst = inst_fetch(&s->snpc, 4);
   return decode_exec(s);
 }
-
-void close_cpu() {}

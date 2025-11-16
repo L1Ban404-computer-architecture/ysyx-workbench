@@ -23,3 +23,5 @@ void init_cpu(const char *wave_file) {
   cpu.csr[MVENDORID] = 0x79737978;
   cpu.csr[MARCHID] = 0x017eb1a6;
 }
+
+void close_cpu() {}
