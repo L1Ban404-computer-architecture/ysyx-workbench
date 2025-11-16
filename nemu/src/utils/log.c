@@ -100,7 +100,6 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
 }
 
 void close_trace() {
-#ifdef CONFIG_TRACE
   for (int i = 0; i < NR_LOG; i++) {
     FILE *fp = fopen(ring_logs[i].name, "w");
     Assert(fp, "Can not open '%s'", ring_logs[i].name);
@@ -110,7 +109,6 @@ void close_trace() {
     }
     fclose(fp);
   }
-#endif
 }
 
 void file_name_extend(char *extend_name, const char *base_name,
