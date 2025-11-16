@@ -21,11 +21,8 @@
 #include <stdbool.h>
 #include <utils.h>
 
-CPU_state cpu = {};
-bool call_flag, ret_flag, exc_flag, mret_flag;
-void difftest_skip_ref();
 static inline int check_gpr_idx(int idx) {
-  IFDEF(CONFIG_RT_CHECK, assert(idx >= 0 && idx < MUXDEF(CONFIG_RVE, 16, 32)));
+  assert(idx >= 0 && idx < MUXDEF(CONFIG_RVE, 16, 32));
   return idx;
 }
 static inline int check_csr_idx(int idx) {
@@ -35,12 +32,15 @@ static inline int check_csr_idx(int idx) {
       return i;
   panic("Unhandled CSR index: 0x%x", idx);
 }
-#define gpr(idx) (cpu.gpr[check_gpr_idx(idx)])
-#define csr(idx) (cpu.csr[check_csr_idx(idx)])
-#define GPR(i) gpr(i)
-#define CSR(i) csr(i)
+#define GPR(i) (cpu.gpr[check_gpr_idx(i)])
+#define CSR(i) (cpu.csr[check_csr_idx(i)])
+
 #define Mr vaddr_read
 #define Mw vaddr_write
+
+CPU_state cpu = {};
+bool call_flag, ret_flag, exc_flag, mret_flag;
+void difftest_skip_ref();
 
 enum {
   TYPE_I,
