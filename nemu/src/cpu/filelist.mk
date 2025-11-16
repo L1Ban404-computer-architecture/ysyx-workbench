@@ -21,3 +21,4 @@ DIRS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/nemu
 else
 DIRS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/npc
 endif
+

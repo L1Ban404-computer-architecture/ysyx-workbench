@@ -120,7 +120,7 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2,
   }
 }
 
-static int decode_exec(Decode *s) {
+static void decode_exec(Decode *s) {
   s->dnpc = s->snpc;
   call_flag = false;
   ret_flag = false;
@@ -246,12 +246,10 @@ static int decode_exec(Decode *s) {
   INSTPAT_END();
   Assert(s->dnpc << 30 == 0, "misaligned pc = " FMT_WORD, s->dnpc);
   GPR(0) = 0; // reset $zero to 0
-
-  return 0;
 }
 
-int cpu_exec_once(Decode *s) {
+void cpu_exec_once(Decode *s) {
   s->snpc = s->pc;
   s->isa.inst = inst_fetch(&s->snpc, 4);
-  return decode_exec(s);
+  decode_exec(s);
 }
