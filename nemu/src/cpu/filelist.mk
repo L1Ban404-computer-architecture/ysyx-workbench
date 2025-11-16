@@ -13,7 +13,6 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-INC_PATH += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)/include
 DIRS-y += src/cpu/isa/$(GUEST_ISA)
 
 ifeq ($(CORE),NPC)
