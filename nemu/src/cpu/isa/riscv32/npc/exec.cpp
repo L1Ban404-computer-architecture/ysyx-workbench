@@ -10,6 +10,7 @@
 #include <verilated_fst_c.h>
 #define MAX_CYCLES -1
 
+CPU_state cpu = {};
 bool haltflag = false;
 bool invflag = false;
 bool ret_flag = false;
@@ -22,7 +23,7 @@ VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
 VerilatedFstC *tfp = nullptr;
 
-extern "C" int isa_exec_once(Decode *s) {
+extern "C" void cpu_exec_once(Decode *s) {
   static int cycles = 0;
 
   haltflag = false;
@@ -73,7 +74,7 @@ extern "C" int isa_exec_once(Decode *s) {
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, mret_flag = true;);
   INSTPAT_END();
 
-  return 0;
+  return;
 }
 
 // DPI-C

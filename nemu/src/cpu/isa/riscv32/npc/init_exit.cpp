@@ -23,7 +23,7 @@ extern VerilatedContext *contextp;
 extern Vtop *top;
 extern VerilatedFstC *tfp;
 
-int isa_exec_once(Decode *s);
+void cpu_exec_once(Decode *s);
 
 static void init_memory() {
   const uint32_t img[] = {
@@ -38,7 +38,7 @@ static void init_memory() {
 
 static void restart() {
   top->reset = 1;
-  isa_exec_once(new Decode());
+  cpu_exec_once(new Decode());
   top->reset = 0;
 }
 
@@ -54,7 +54,7 @@ extern "C" void init_cpu(const char *wave_file) {
 }
 
 extern "C" void close_cpu() {
-  isa_exec_once(new Decode);
+  cpu_exec_once(new Decode);
   tfp->close();
   delete top;
   delete contextp;

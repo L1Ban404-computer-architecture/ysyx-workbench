@@ -13,26 +13,36 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
-#ifndef __RISCV_REG_H__
-#define __RISCV_REG_H__
+#ifndef __ISA_RISCV_H__
+#define __ISA_RISCV_H__
 
-#include <assert.h>
 #include <common.h>
-#include <isa-def.h>
 
-static inline int check_gpr_idx(int idx) {
-  IFDEF(CONFIG_RT_CHECK, assert(idx >= 0 && idx < MUXDEF(CONFIG_RVE, 16, 32)));
-  return idx;
-}
-static inline int check_csr_idx(int idx) {
-  extern const int csr_num[];
-  for (int i = 0; i < NR_CSR; i++)
-    if (csr_num[i] == idx)
-      return i;
-  panic("Unhandled CSR index: 0x%x", idx);
-}
-#define gpr(idx) (cpu.gpr[check_gpr_idx(idx)])
-#define csr(idx) (cpu.csr[check_csr_idx(idx)])
-#define gpr_name(idx) (gprs[check_gpr_idx(idx)])
-#define csr_name(idx) (csrs[check_csr_idx(idx)])
+extern const char *gprs[];
+extern const char *csrs[];
+extern const int csr_num[];
+enum {
+  MSTATUS,
+  MCYCLE,
+  MCYCLEH,
+  MCAUSE,
+  MTVEC,
+  MEPC,
+  MVENDORID,
+  MARCHID,
+  NR_CSR
+};
+typedef struct {
+  word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
+  word_t csr[NR_CSR];
+  vaddr_t pc;
+} CPU_state;
+
+// decode
+typedef struct {
+  uint32_t inst;
+} ISADecodeInfo;
+
+#define isa_mmu_check(vaddr, len, type) (MMU_DIRECT)
+
 #endif

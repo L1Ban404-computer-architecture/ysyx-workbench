@@ -13,13 +13,25 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include <cpu/difftest.h>
 #include <isa.h>
-#include <memory/paddr.h>
 
-void init_cpu(const char *wave_file) {
-  cpu.pc = RESET_VECTOR;
-  cpu.gpr[0] = 0;
-  cpu.csr[MSTATUS] = 0x1800;
-  cpu.csr[MVENDORID] = 0x79737978;
-  cpu.csr[MARCHID] = 0x017eb1a6;
+bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
+  for (int i = 0; i < MUXDEF(CONFIG_RVE, 16, 32); i++) {
+    if (!difftest_check_reg(gprs[i], pc, ref_r->gpr[i], cpu.gpr[i])) {
+      return false;
+    }
+  }
+#ifdef CONFIG_CORE_NPC
+  for (int i = 0; i < NR_CSR; i++) {
+    if (!difftest_check_reg(csrs[i], pc, ref_r->csr[i], cpu.csr[i])) {
+      return false;
+    }
+  }
+#endif
+  if (!difftest_check_reg("pc", pc, ref_r->pc, cpu.pc))
+    return false;
+  return true;
 }
+
+void isa_difftest_attach() {}

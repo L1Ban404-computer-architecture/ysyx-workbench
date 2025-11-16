@@ -14,7 +14,6 @@
  ***************************************************************************************/
 
 #include "isa.h"
-#include "local-include/reg.h"
 #include "macro.h"
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
@@ -22,13 +21,26 @@
 #include <stdbool.h>
 #include <utils.h>
 
+static inline int check_gpr_idx(int idx) {
+  assert(idx >= 0 && idx < MUXDEF(CONFIG_RVE, 16, 32));
+  return idx;
+}
+static inline int check_csr_idx(int idx) {
+  extern const int csr_num[];
+  for (int i = 0; i < NR_CSR; i++)
+    if (csr_num[i] == idx)
+      return i;
+  panic("Unhandled CSR index: 0x%x", idx);
+}
+#define GPR(i) (cpu.gpr[check_gpr_idx(i)])
+#define CSR(i) (cpu.csr[check_csr_idx(i)])
+
+#define Mr vaddr_read
+#define Mw vaddr_write
+
 CPU_state cpu = {};
 bool call_flag, ret_flag, exc_flag, mret_flag;
 void difftest_skip_ref();
-#define R(i) gpr(i)
-#define CSR(i) csr(i)
-#define Mr vaddr_read
-#define Mw vaddr_write
 
 enum {
   TYPE_I,
@@ -41,11 +53,11 @@ enum {
 };
 #define src1R()                                                                \
   do {                                                                         \
-    *src1 = R(rs1);                                                            \
+    *src1 = GPR(rs1);                                                          \
   } while (0)
 #define src2R()                                                                \
   do {                                                                         \
-    *src2 = R(rs2);                                                            \
+    *src2 = GPR(rs2);                                                          \
   } while (0)
 #define immI()                                                                 \
   do {                                                                         \
@@ -108,7 +120,7 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2,
   }
 }
 
-static int decode_exec(Decode *s) {
+static void decode_exec(Decode *s) {
   s->dnpc = s->snpc;
   call_flag = false;
   ret_flag = false;
@@ -126,71 +138,73 @@ static int decode_exec(Decode *s) {
 
   INSTPAT_START();
   INSTPAT("??????? ????? ????? ??? ????? 00101 11", auipc, U,
-          R(rd) = s->pc + imm);
-  INSTPAT("??????? ????? ????? ??? ????? 01101 11", lui, U, R(rd) = imm);
+          GPR(rd) = s->pc + imm);
+  INSTPAT("??????? ????? ????? ??? ????? 01101 11", lui, U, GPR(rd) = imm);
   INSTPAT("??????? ????? ????? 000 ????? 00100 11", addi, I,
-          R(rd) = src1 + imm);
+          GPR(rd) = src1 + imm);
   INSTPAT("??????? ????? ????? 100 ????? 00100 11", xori, I,
-          R(rd) = src1 ^ imm);
+          GPR(rd) = src1 ^ imm);
   INSTPAT("0000000 ????? ????? 001 ????? 00100 11", slli, I,
-          R(rd) = src1 << imm);
+          GPR(rd) = src1 << imm);
   INSTPAT("0100000 ????? ????? 101 ????? 00100 11", srai, I,
-          R(rd) = (int32_t)src1 >> (imm & 31));
+          GPR(rd) = (int32_t)src1 >> (imm & 31));
   INSTPAT("0000000 ????? ????? 101 ????? 00100 11", srli, I,
-          R(rd) = src1 >> (imm & 31));
+          GPR(rd) = src1 >> (imm & 31));
   INSTPAT("0100000 ????? ????? 101 ????? 01100 11", sra, R,
-          R(rd) = (int32_t)src1 >> (src2 & 31));
+          GPR(rd) = (int32_t)src1 >> (src2 & 31));
   INSTPAT("0000000 ????? ????? 101 ????? 01100 11", srl, R,
-          R(rd) = src1 >> (src2 & 31));
+          GPR(rd) = src1 >> (src2 & 31));
   INSTPAT("0000000 ????? ????? 001 ????? 01100 11", sll, R,
-          R(rd) = src1 << (src2 & 31));
+          GPR(rd) = src1 << (src2 & 31));
   INSTPAT("0000000 ????? ????? 000 ????? 01100 11", add, R,
-          R(rd) = src1 + src2);
+          GPR(rd) = src1 + src2);
   INSTPAT("0100000 ????? ????? 000 ????? 01100 11", sub, R,
-          R(rd) = src1 - src2);
+          GPR(rd) = src1 - src2);
   INSTPAT("0000000 ????? ????? 111 ????? 01100 11", and, R,
-          R(rd) = src1 & src2);
+          GPR(rd) = src1 & src2);
   INSTPAT("0000000 ????? ????? 011 ????? 01100 11", sltu, R,
-          R(rd) = src1 < src2);
+          GPR(rd) = src1 < src2);
   INSTPAT("0000000 ????? ????? 010 ????? 01100 11", slt, R,
-          R(rd) = (int32_t)src1 < (int32_t)src2);
+          GPR(rd) = (int32_t)src1 < (int32_t)src2);
   INSTPAT("0000000 ????? ????? 100 ????? 01100 11", xor, R,
-          R(rd) = src1 ^ src2);
-  INSTPAT("0000000 ????? ????? 110 ????? 01100 11", or, R, R(rd) = src1 | src2);
-  INSTPAT("??????? ????? ????? 110 ????? 00100 11", ori, I, R(rd) = src1 | imm);
+          GPR(rd) = src1 ^ src2);
+  INSTPAT("0000000 ????? ????? 110 ????? 01100 11", or, R,
+          GPR(rd) = src1 | src2);
+  INSTPAT("??????? ????? ????? 110 ????? 00100 11", ori, I,
+          GPR(rd) = src1 | imm);
   INSTPAT("0000001 ????? ????? 110 ????? 01100 11", rem, R,
-          R(rd) = (int32_t)src1 % (int32_t)src2);
+          GPR(rd) = (int32_t)src1 % (int32_t)src2);
   INSTPAT("0000001 ????? ????? 111 ????? 01100 11", remu, R,
-          R(rd) = src1 % src2);
+          GPR(rd) = src1 % src2);
   INSTPAT("0000001 ????? ????? 000 ????? 01100 11", mul, R,
-          R(rd) = (int32_t)src1 * (int32_t)src2);
+          GPR(rd) = (int32_t)src1 * (int32_t)src2);
   INSTPAT("0000001 ????? ????? 001 ????? 01100 11", mulh, R,
-          R(rd) = (int64_t)(int32_t)src1 * (int64_t)(int32_t)src2 >> 32);
+          GPR(rd) = (int64_t)(int32_t)src1 * (int64_t)(int32_t)src2 >> 32);
   INSTPAT("0000001 ????? ????? 011 ????? 01100 11", mulhu, R,
-          R(rd) = (uint64_t)src1 * (uint64_t)src2 >> 32);
+          GPR(rd) = (uint64_t)src1 * (uint64_t)src2 >> 32);
   INSTPAT("0000001 ????? ????? 100 ????? 01100 11", DIV, R,
-          R(rd) = (int32_t)src1 / (int32_t)src2);
+          GPR(rd) = (int32_t)src1 / (int32_t)src2);
   INSTPAT("0000001 ????? ????? 101 ????? 01100 11", DIVu, R,
-          R(rd) = src1 / src2);
+          GPR(rd) = src1 / src2);
   INSTPAT("??????? ????? ????? 111 ????? 00100 11", ANDI, I,
-          R(rd) = src1 & imm);
+          GPR(rd) = src1 & imm);
   INSTPAT("??????? ????? ????? 011 ????? 00100 11", SLTIU, I,
-          R(rd) = src1 < imm);
+          GPR(rd) = src1 < imm);
   INSTPAT("??????? ????? ????? 010 ????? 00100 11", SLTI, I,
-          R(rd) = (int32_t)src1 < (int32_t)imm);
+          GPR(rd) = (int32_t)src1 < (int32_t)imm);
   INSTPAT("??????? ????? ????? 100 ????? 00000 11", lbu, I,
-          R(rd) = Mr(src1 + imm, 1));
+          GPR(rd) = Mr(src1 + imm, 1));
   INSTPAT("??????? ????? ????? 101 ????? 00000 11", lhu, I,
-          R(rd) = Mr(src1 + imm, 2));
+          GPR(rd) = Mr(src1 + imm, 2));
   INSTPAT("??????? ????? ????? 010 ????? 00000 11", lw, I,
-          R(rd) = Mr(src1 + imm, 4));
+          GPR(rd) = Mr(src1 + imm, 4));
   INSTPAT("??????? ????? ????? 001 ????? 00000 11", lh, I,
-          R(rd) = SEXT(Mr(src1 + imm, 2), 16));
+          GPR(rd) = SEXT(Mr(src1 + imm, 2), 16));
   INSTPAT("??????? ????? ????? 000 ????? 00000 11", lb, I,
-          R(rd) = SEXT(Mr(src1 + imm, 1), 8));
+          GPR(rd) = SEXT(Mr(src1 + imm, 1), 8));
   INSTPAT("0000000 00000 00001 000 00000 11001 11", RET, I, s->dnpc = src1 & ~1;
           ret_flag = true;);
-  INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, R(rd) = s->snpc;
+  INSTPAT("??????? ????? ????? 000 ????? 11001 11", JALR, I, GPR(rd) = s->snpc;
           s->dnpc = (src1 + imm) & ~1; if (rd == 1) call_flag = true;);
   INSTPAT("??????? ????? ????? 000 ????? 01000 11", sb, S,
           Mw(src1 + imm, 1, src2));
@@ -198,7 +212,7 @@ static int decode_exec(Decode *s) {
           Mw(src1 + imm, 2, src2));
   INSTPAT("??????? ????? ????? 010 ????? 01000 11", SW, S,
           Mw(src1 + imm, 4, src2););
-  INSTPAT("??????? ????? ????? ??? ????? 11011 11", JAL, J, R(rd) = s->snpc;
+  INSTPAT("??????? ????? ????? ??? ????? 11011 11", JAL, J, GPR(rd) = s->snpc;
           s->dnpc = s->pc + imm; if (rd == 1) call_flag = true;);
   INSTPAT("??????? ????? ????? 000 ????? 11000 11", BEQ, B,
           s->dnpc = (src1 == src2) ? s->pc + imm : s->snpc;);
@@ -214,11 +228,11 @@ static int decode_exec(Decode *s) {
           s->dnpc = (src1 < src2) ? s->pc + imm : s->snpc;);
   INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw, I,
           word_t tmp = CSR(imm & 0xfff);
-          CSR(imm & 0xfff) = src1; R(rd) = tmp;
+          CSR(imm & 0xfff) = src1; GPR(rd) = tmp;
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs, I,
           word_t tmp = CSR(imm & 0xfff);
-          CSR(imm & 0xfff) = tmp | src1; R(rd) = tmp;
+          CSR(imm & 0xfff) = tmp | src1; GPR(rd) = tmp;
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,
           s->dnpc = isa_raise_intr(0x0000000B, s->pc);
@@ -227,19 +241,15 @@ static int decode_exec(Decode *s) {
           s->dnpc = CSR(0x341);
           mret_flag = true; IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
-          NEMUTRAP(s->pc, R(10))); // R(10) is $a0
+          NEMUTRAP(s->pc, GPR(10))); // GPR(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
   INSTPAT_END();
   Assert(s->dnpc << 30 == 0, "misaligned pc = " FMT_WORD, s->dnpc);
-  R(0) = 0; // reset $zero to 0
-
-  return 0;
+  GPR(0) = 0; // reset $zero to 0
 }
 
-int cpu_exec_once(Decode *s) {
+void cpu_exec_once(Decode *s) {
   s->snpc = s->pc;
   s->isa.inst = inst_fetch(&s->snpc, 4);
-  return decode_exec(s);
+  decode_exec(s);
 }
-
-void close_cpu() {}
