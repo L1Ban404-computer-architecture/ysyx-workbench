@@ -13,16 +13,16 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-INC_PATH += $(NEMU_HOME)/src/cpu/$(GUEST_ISA)/include
-DIRS-y += src/cpu/$(GUEST_ISA)
+INC_PATH += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)/include
+DIRS-y += src/cpu/isa/$(GUEST_ISA)
 
 ifeq ($(CORE),NPC)
 INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-SRCS-y += src/cpu/$(GUEST_ISA)/core_npc.cpp
-SRCS-y += src/cpu/$(GUEST_ISA)/init_npc.cpp
-SRCS-BLACKLIST-y += src/cpu/$(GUEST_ISA)/core_nemu.c
-SRCS-BLACKLIST-y += src/cpu/$(GUEST_ISA)/init_nemu.c
+SRCS-y += src/cpu/isa/$(GUEST_ISA)/core_npc.cpp
+SRCS-y += src/cpu/isa/$(GUEST_ISA)/init_npc.cpp
+SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/core_nemu.c
+SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/init_nemu.c
 else
-SRCS-BLACKLIST-y += src/cpu/$(GUEST_ISA)/core_npc.cpp
-SRCS-BLACKLIST-y += src/cpu/$(GUEST_ISA)/init_npc.cpp
+SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/core_npc.cpp
+SRCS-BLACKLIST-y += src/cpu/isa/$(GUEST_ISA)/init_npc.cpp
 endif
