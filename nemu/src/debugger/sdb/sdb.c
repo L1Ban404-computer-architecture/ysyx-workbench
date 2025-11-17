@@ -14,18 +14,20 @@
  ***************************************************************************************/
 
 #include "sdb.h"
-
 #include <cpu/cpu.h>
+#include <cpu/decode.h>
 #include <isa.h>
 #include <memory/paddr.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <stdbool.h>
 #include <utils.h>
-
+#define MAX_INST_TO_PRINT 10
 static int is_batch_mode = false;
 
 void init_regex();
 void init_wp_pool();
+bool show_flag = true;
 
 /* We use the `readline' library to provide more flexibility to read from
  * stdin. */
@@ -166,6 +168,7 @@ static int cmd_help(char *args) {
 }
 
 static int cmd_c(char *args) {
+  show_flag = false;
   engine_exec(-1);
   return 0;
 }
@@ -187,6 +190,10 @@ static int cmd_si(char *args) {
       return 0;
     }
   }
+  if (val < MAX_INST_TO_PRINT)
+    show_flag = true;
+  else
+    show_flag = false;
   engine_exec(val);
   return 0;
 }
@@ -293,4 +300,10 @@ static int cmd_test(char *args) {
   }
   printf("The number of inspections is %d, the number of passes is %d\n", i, j);
   return 0;
+}
+
+void sdb_step(Decode *s) {
+  if (show_flag)
+    puts(s->logbuf);
+  IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
 }

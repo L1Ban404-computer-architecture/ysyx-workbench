@@ -12,5 +12,6 @@
 #
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
-
-DIRS-y += src/debugger/isa/$(GUEST_ISA)
+DIRS-$(CONFIG_DIFFTEST) += src/debugger/difftest/isa/$(GUEST_ISA)
+SRCS-$(CONFIG_DIFFTEST) += src/debugger/difftest/dut.c
+SRCS-$(CONFIG_DIFFTEST) += src/debugger/difftest/ref.c

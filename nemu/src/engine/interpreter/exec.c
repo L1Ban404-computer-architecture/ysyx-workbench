@@ -22,7 +22,7 @@ uint64_t g_timer = 0;
 uint64_t g_nr_guest_inst = 0;
 
 void cpu_exec_once(Decode *);
-void sdb_check_bp(Decode *);
+void sdb_step(Decode *);
 void trace_step(Decode *);
 void device_step();
 
@@ -63,9 +63,8 @@ static void engine_exec_once(Decode *s) {
 #ifdef CONFIG_ITRACE_COND
   IFDEF(ITRACE_COND, log_write("%s\n", s->logbuf););
 #endif
-  IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
+  IFDEF(CONFIG_SDB, sdb_step(s));
   IFDEF(CONFIG_TRACE, trace_step(s));
-  IFDEF(CONFIG_SDB, puts(s->logbuf));
   IFDEF(CONFIG_DIFFTEST, difftest_step(s->pc, s->dnpc));
   IFDEF(CONFIG_DEVICE, device_step());
 }

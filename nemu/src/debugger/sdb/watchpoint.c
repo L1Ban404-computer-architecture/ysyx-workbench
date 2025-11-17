@@ -20,7 +20,6 @@ typedef struct watchpoint {
   struct watchpoint *next;
   char *expr;
 } WP;
-#define MAX_INST_TO_PRINT 10
 #define NR_WP 32
 
 static WP wp_pool[NR_WP] = {};
