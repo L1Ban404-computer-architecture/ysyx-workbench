@@ -13,7 +13,6 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-DIRS-$(CONFIG_DIFFTEST) += src/debugger/difftest
 DIRS-$(CONFIG_SDB) += src/debugger/sdb
 DIRS-$(CONFIG_TRACE) += src/debugger/trace
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += src/monitor/sdb
