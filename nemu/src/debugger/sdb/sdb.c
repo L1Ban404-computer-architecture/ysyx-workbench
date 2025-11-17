@@ -20,6 +20,7 @@
 #include <memory/paddr.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <stdbool.h>
 #include <utils.h>
 #define MAX_INST_TO_PRINT 10
 static int is_batch_mode = false;
@@ -302,6 +303,7 @@ static int cmd_test(char *args) {
 }
 
 void sdb_step(Decode *s) {
+  assert(show_flag == false);
   if (show_flag)
     puts(s->logbuf);
   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
