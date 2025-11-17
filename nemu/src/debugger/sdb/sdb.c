@@ -26,6 +26,7 @@ static int is_batch_mode = false;
 
 void init_regex();
 void init_wp_pool();
+bool show_flag = true;
 
 /* We use the `readline' library to provide more flexibility to read from
  * stdin. */
@@ -187,6 +188,10 @@ static int cmd_si(char *args) {
       return 0;
     }
   }
+  if (val < MAX_INST_TO_PRINT)
+    show_flag = true;
+  else
+    show_flag = false;
   engine_exec(val);
   return 0;
 }
@@ -296,8 +301,7 @@ static int cmd_test(char *args) {
 }
 
 void sdb_step(Decode *s) {
-  extern uint64_t g_nr_guest_inst;
-  if (g_nr_guest_inst < MAX_INST_TO_PRINT)
+  if (show_flag)
     puts(s->logbuf);
   IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
 }
