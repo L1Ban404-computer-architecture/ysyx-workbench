@@ -13,13 +13,17 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "debug.h"
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <macro.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <utils.h>
 
+fun_list *funs = NULL;
 ring_log_file ring_logs[NR_LOG];
+
 void file_name_extend(char *extend_name, const char *base_name,
                       const char *suffix) {
   if (base_name == NULL)
@@ -33,8 +37,9 @@ void file_name_extend(char *extend_name, const char *base_name,
   Assert(len < CONFIG_LOG_ENTRY_LEN, "Log filename buffer overflow");
 }
 
-void init_trace(const char *trace_file) {
-  Assert(trace_file, "Can not open '%s'", trace_file);
+void init_trace(const char *elf_file, const char *trace_file) {
+  assert((uint64_t)elf_file & (uint64_t)trace_file);
+  funs = elf_decode(elf_file);
   char suffixes[NR_LOG][16] = {
       IFDEF(CONFIG_ITRACE, "-inst", ) IFDEF(CONFIG_MTRACE, "-mem", )
           IFDEF(CONFIG_FTRACE, "-fun", ) IFDEF(CONFIG_DTRACE, "-dev", )

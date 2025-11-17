@@ -17,12 +17,11 @@
 #include <signal.h>
 #include <utils.h>
 
-fun_list *funs = NULL;
 NEMUState nemu_state = {.state = NEMU_STOP};
 
 void init_rand();
 void init_log(const char *log_file);
-void init_trace(const char *trace_file);
+void init_trace(const char *elf_file, const char *trace_file);
 void init_mem(char *img_file);
 void init_difftest(char *ref_so_file, int port);
 void init_device();
@@ -80,7 +79,6 @@ static int parse_args(int argc, char *argv[]) {
       break;
     case 'e':
       elf_file = optarg;
-      funs = elf_decode(optarg);
       break;
     case 't':
       trace_file = optarg;
@@ -124,7 +122,7 @@ void engine_init(int argc, char *argv[]) {
 
   /* Initialize the debugger. */
   IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, difftest_port));
-  IFDEF(CONFIG_DEVICE, init_trace(trace_file));
+  IFDEF(CONFIG_DEVICE, init_trace(elf_file, trace_file));
   IFDEF(CONFIG_SDB, init_sdb());
 
   welcome();
