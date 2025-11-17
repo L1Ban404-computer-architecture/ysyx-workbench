@@ -14,14 +14,14 @@
  ***************************************************************************************/
 
 #include "sdb.h"
-
 #include <cpu/cpu.h>
+#include <cpu/decode.h>
 #include <isa.h>
 #include <memory/paddr.h>
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <utils.h>
-
+#define MAX_INST_TO_PRINT 10
 static int is_batch_mode = false;
 
 void init_regex();
@@ -293,4 +293,11 @@ static int cmd_test(char *args) {
   }
   printf("The number of inspections is %d, the number of passes is %d\n", i, j);
   return 0;
+}
+
+void sdb_step(Decode *s) {
+  extern uint64_t g_nr_guest_inst;
+  if (g_nr_guest_inst < MAX_INST_TO_PRINT)
+    puts(s->logbuf);
+  IFDEF(CONFIG_SDB_WP, sdb_check_bp(s));
 }
