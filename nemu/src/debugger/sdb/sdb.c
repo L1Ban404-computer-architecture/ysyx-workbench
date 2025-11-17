@@ -168,8 +168,8 @@ static int cmd_help(char *args) {
 }
 
 static int cmd_c(char *args) {
-  engine_exec(-1);
   show_flag = false;
+  engine_exec(-1);
   return 0;
 }
 
