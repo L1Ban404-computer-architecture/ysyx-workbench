@@ -1,7 +1,0 @@
-[
-    {
-        "directory": "/home/ban/ysyx-workbench/physical-machine",
-        "command": "clang -c -Iinclude -Iengine/include -Iprocessor/cpu/riscv32/include -Iprocessor/device/include -Iprocessor/memory/include -Iprocessor/linker/include",
-        "file": "main.c"
-    }
-]
