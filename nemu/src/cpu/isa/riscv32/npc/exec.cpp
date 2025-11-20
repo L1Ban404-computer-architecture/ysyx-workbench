@@ -25,7 +25,6 @@ VerilatedFstC *tfp = nullptr;
 
 extern "C" void cpu_exec_once(Decode *s) {
   static int cycles = 0;
-
   haltflag = false;
   invflag = false;
   ret_flag = false;
@@ -33,6 +32,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   exc_flag = false;
   mret_flag = false;
 
+  s->pc = cpu.pc;
   s->snpc = s->pc + 4;
 
   top->clock = 0;
@@ -73,7 +73,6 @@ extern "C" void cpu_exec_once(Decode *s) {
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, exc_flag = true;);
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret, mret_flag = true;);
   INSTPAT_END();
-
   return;
 }
 

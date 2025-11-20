@@ -54,9 +54,8 @@ void disasm(Decode *s) {
 
 static void engine_exec_once(Decode *s) {
   g_nr_guest_inst++;
-  s->pc = cpu.pc;
   cpu_exec_once(s);
-  cpu.pc = s->dnpc;
+  
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(s);
 #endif

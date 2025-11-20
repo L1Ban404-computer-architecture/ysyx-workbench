@@ -249,7 +249,9 @@ static void decode_exec(Decode *s) {
 }
 
 void cpu_exec_once(Decode *s) {
+  s->pc = cpu.pc;
   s->snpc = s->pc;
   s->isa.inst = inst_fetch(&s->snpc, 4);
+  cpu.pc = s->dnpc;
   decode_exec(s);
 }
