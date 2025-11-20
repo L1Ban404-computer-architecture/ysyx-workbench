@@ -19,12 +19,10 @@
 #include <isa.h>
 typedef struct Decode {
   vaddr_t pc;
-  vaddr_t snpc; // static next pc
-  vaddr_t dnpc; // dynamic next pc
+  vaddr_t snpc;  // static next pc
+  vaddr_t dnpc;  // dynamic next pc
   ISADecodeInfo isa;
-#if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
-  char logbuf[128];
-#endif
+  IFDEF(CONFIG_ITRACE, char logbuf[128]);
 } Decode;
 
 // --- pattern matching mechanism ---

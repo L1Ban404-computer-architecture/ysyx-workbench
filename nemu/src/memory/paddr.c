@@ -28,34 +28,13 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 uint8_t *guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
-void init_mem(char *img_file) {
-#if defined(CONFIG_PMEM_MALLOC)
-  pmem = malloc(CONFIG_MSIZE);
-  assert(pmem);
-#endif
-  IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
-  Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
-      PMEM_RIGHT);
-  if (img_file) {
-    FILE *fp = fopen(img_file, "rb");
-    Assert(fp, "Can not open '%s'", img_file);
-    fseek(fp, 0, SEEK_END);
-    long size = ftell(fp);
-    Log("The image is %s, size = %ld", img_file, size);
-    fseek(fp, 0, SEEK_SET);
-    int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
-    assert(ret == 1);
-    fclose(fp);
-  } else {
-    uint32_t img[] = {
-        0x00000297, // auipc t0,0
-        0x00028823, // sb  zero,16(t0)
-        0x0102c503, // lbu a0,16(t0)
-        0x00100073, // ebreak (used as nemu_trap)
-        0xdeadbeef, // some data
-    };
-    memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
-  }
+static word_t pmem_read(paddr_t addr, int len) {
+  word_t ret = host_read(guest_to_host(addr), len);
+  return ret;
+}
+
+static void pmem_write(paddr_t addr, int len, word_t data) {
+  host_write(guest_to_host(addr), len, data);
 }
 
 static void out_of_bound(paddr_t addr) {
@@ -66,9 +45,19 @@ static void out_of_bound(paddr_t addr) {
             addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
 }
 
+void init_mem() {
+#if defined(CONFIG_PMEM_MALLOC)
+  pmem = malloc(CONFIG_MSIZE);
+  assert(pmem);
+#endif
+  IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
+  Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
+      PMEM_RIGHT);
+}
+
 word_t paddr_read(paddr_t addr, int len) {
   if (likely(in_pmem(addr))) {
-    return host_read(guest_to_host(addr), len);
+    return pmem_read(addr, len);
   }
   IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
@@ -77,7 +66,7 @@ word_t paddr_read(paddr_t addr, int len) {
 
 void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) {
-    host_write(guest_to_host(addr), len, data);
+    pmem_write(addr, len, data);
     return;
   }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);

@@ -20,17 +20,16 @@
 extern "C" {
 #endif
 // Located at src/isa/$(GUEST_ISA)/include/isa-def.h
-#include <common.h>
 #include <isa-def.h>
 
 // The macro `__GUEST_ISA__` is defined in $(CFLAGS).
 // It will be expanded as "x86" or "mips32" ...
-// typedef concat(__GUEST_ISA__, _CPU_state) CPU_state;
-// typedef concat(__GUEST_ISA__, _ISADecodeInfo) ISADecodeInfo;
+typedef concat(__GUEST_ISA__, _CPU_state) CPU_state;
+typedef concat(__GUEST_ISA__, _ISADecodeInfo) ISADecodeInfo;
 
 // monitor
 extern unsigned char isa_logo[];
-void init_cpu(const char *wave_file);
+void init_isa();
 
 // reg
 extern CPU_state cpu;
@@ -39,7 +38,7 @@ word_t isa_reg_str2val(const char *name, bool *success);
 
 // exec
 struct Decode;
-void cpu_exec_once(struct Decode *s);
+int isa_exec_once(struct Decode *s);
 
 // memory
 enum { MMU_DIRECT, MMU_TRANSLATE, MMU_FAIL };
