@@ -225,7 +225,6 @@ static int cmd_x(char *args) {
     printf("Invalid address.\n");
     return 0;
   }
-  uint32_t *haddr;
   for (int i = 0; i < val1; i++) {
     printf("0X%08X: 0X%08X\n", val2, paddr_read(val2, 4));
     val2 = val2 + 4;
