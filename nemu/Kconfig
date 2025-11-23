@@ -29,7 +29,14 @@ config ISA64
 
 
 if ISA_riscv
-source "src/cpu/isa/riscv32/Kconfig"
+menu "ISA-dependent Options for riscv"
+config RV64
+  bool "64-bit RISC-V architecture"
+  default n
+config RVE
+  bool "Use E extension"
+  default n
+endmenu
 endif
 
 choice
@@ -126,8 +133,8 @@ endmenu
 
 menu "Testing and Debugging"
 
-config SDB
-  bool "Application on SDB mode"
+config BATCH
+  bool "Application on BATCH mode"
 
 config TRACE
   depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
