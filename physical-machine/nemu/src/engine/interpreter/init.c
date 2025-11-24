@@ -33,8 +33,7 @@ static void welcome() {
 
   printf("Welcome to %s-%s!\n",
          ANSI_FMT(str(__GUEST_ISA__), ANSI_FG_YELLOW ANSI_BG_RED),
-         ANSI_FMT(MUXDEF(CONFIG_CORE_NPC, "NPC", "NEMU"),
-                  ANSI_FG_YELLOW ANSI_BG_RED));
+         ANSI_FMT("NEMU", ANSI_FG_YELLOW ANSI_BG_RED));
   printf("For help, type \"help\"\n");
 }
 

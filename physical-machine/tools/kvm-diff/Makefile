@@ -20,4 +20,4 @@ SHARE = 1
 INC_PATH += $(NEMU_HOME)/include $(NEMU_HOME)/src/cpu/x86/include
 GUEST_ISA = x86
 
-include $(NEMU_HOME)/scripts/build.mk
+include $(PM_HOME)/scripts/build.mk

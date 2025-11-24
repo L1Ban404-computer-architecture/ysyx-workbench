@@ -14,7 +14,7 @@
 #**************************************************************************************/
 
 -include $(PM_HOME)/../Makefile
-include $(NEMU_HOME)/scripts/build.mk
+include $(PM_HOME)/scripts/build.mk
 
 include $(PM_HOME)/tools/difftest.mk
 

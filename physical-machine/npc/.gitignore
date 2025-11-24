@@ -4,12 +4,10 @@
 !Makefile
 !*.mk
 !*.scala
-!*.[cSsh]
+!*.[vcSsh]
 !*.sh
-!*.v
 !*.cpp
 !*.cc
-!*.hex
 !.gitignore
 !.scalafmt.conf
 !*.mill
