@@ -20,13 +20,6 @@ $(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
 	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
 	    $(VSRCS)
 
-# Build NPC binary
-TEST_DIR = $(NPC_HOME)/testbench
-CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp")
-INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
-OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
-override CXXFLAGS += -MMD -O3 $(INCXXFLAGS)
-
 rtl: $(VLIST)
 
 verilate: $(VERILATOR_DIR)/libVtop.a

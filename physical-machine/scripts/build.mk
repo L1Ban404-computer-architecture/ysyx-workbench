@@ -10,7 +10,7 @@ endif
 WORK_DIR  = $(shell pwd)
 BUILD_DIR = $(WORK_DIR)/build
 
-INC_PATH := $(WORK_DIR)/include $(NEMU_HOME)/include $(INC_PATH)
+INC_PATH := $(WORK_DIR)/include $(INC_PATH)
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 
@@ -19,6 +19,7 @@ CFLAGS += -Wno-sign-compare
 LIBS += -lz
 ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 $(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
+/home/ban/ysyx-workbench/physical-machine/npc/build/obj-riscv32--interpreter/npc/src/cpu.o: $(NPC_HOME)/build/verilator/libVtop.a
 endif
 
 # Compilation flags

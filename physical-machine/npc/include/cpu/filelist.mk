@@ -13,4 +13,4 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-INC_PATH += $(NEMU_HOME)/include/cpu/isa/$(GUEST_ISA)
+INC_PATH += $(NPC_HOME)/include/cpu/isa/$(GUEST_ISA)

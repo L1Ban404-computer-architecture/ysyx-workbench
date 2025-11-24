@@ -34,6 +34,8 @@ NAME    = $(GUEST_ISA)-$(CORE)-$(ENGINE)
 FILELIST_MK = $(shell find -L $(NPC_HOME)/src -name "filelist.mk")
 FILELIST_MK += $(shell find -L $(NPC_HOME)/include -name "filelist.mk")
 FILELIST_MK += $(PM_HOME)/filelist.mk
+INC_PATH += $(NPC_HOME)/include
+DIRS-y += $(NPC_HOME)/src
 include $(FILELIST_MK)
 
 # Filter out directories and files in blacklist to obtain the final set of source files
