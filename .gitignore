@@ -13,3 +13,6 @@
 !/am-kernels
 !/nvboard
 !/physical-machine
+nemu/tools/capstone/repo
+nemu/tools/spike-diff/repo
+nemu/.config*

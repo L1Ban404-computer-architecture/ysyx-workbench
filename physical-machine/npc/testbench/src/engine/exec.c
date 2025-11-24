@@ -1,7 +1,7 @@
 /***************************************************************************************
  * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
  *
- * NEMU is licensed under Mulan PSL v2.
+ * NPC is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan
  *PSL v2. You may obtain a copy of Mulan PSL v2 at:
  *          http://license.coscl.org.cn/MulanPSL2
@@ -12,8 +12,6 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
-#include <common.h>
-#include <cpu/decode.h>
 #include <debugger.h>
 #include <platform.h>
 
@@ -70,17 +68,17 @@ static void engine_exec_once() {
 #ifdef CONFIG_DIFFTEST
   if (diff) {
     printf(ANSI_FMT("%s\n", ANSI_FG_RED), s.logbuf);
-    set_engine_state(NEMU_ABORT, s.pc, 1);
+    set_engine_state(NPC_ABORT, s.pc, 1);
   }
 #endif
 }
 
 void engine_exec(uint64_t n) {
-  nemu_state.state = NEMU_RUNNING;
+  npc_state.state = NPC_RUNNING;
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
     engine_exec_once();
-    if (nemu_state.state != NEMU_RUNNING)
+    if (npc_state.state != NPC_RUNNING)
       break;
   }
   uint64_t timer_end = get_time();
