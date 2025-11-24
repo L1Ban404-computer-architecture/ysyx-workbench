@@ -70,7 +70,7 @@ CFLAGS += -Wno-sign-compare
 LIBS += -lz
 ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 $(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
-/home/ban/ysyx-workbench/physical-machine/npc/build/obj-riscv32--interpreter/npc/src/cpu.o: $(NPC_HOME)/build/verilator/libVtop.a
+$(NPC_HOME)/src/cpu.cpp: $(NPC_HOME)/build/verilator/libVtop.a
 
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
