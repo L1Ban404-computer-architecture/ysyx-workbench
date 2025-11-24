@@ -12,8 +12,6 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
-#include <common.h>
-#include <cpu/decode.h>
 #include <debugger.h>
 #include <platform.h>
 

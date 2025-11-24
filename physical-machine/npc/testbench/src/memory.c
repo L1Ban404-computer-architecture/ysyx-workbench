@@ -14,7 +14,6 @@
  ***************************************************************************************/
 
 #include <debugger.h>
-#include <device/mmio.h>
 #include <isa.h>
 #include <memory.h>
 #include <platform.h>

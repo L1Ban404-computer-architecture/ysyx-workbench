@@ -1,5 +1,4 @@
 #include <common.h>
-#include <isa.h>
 #include <locale.h>
 #include <platform.h>
 

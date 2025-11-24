@@ -1,11 +1,10 @@
-#include "debugger.h"
 #include <Vtop.h>
 #include <cpu/decode.h>
 #include <cstdint>
+#include <debugger.h>
 #include <isa.h>
 #include <memory.h>
 #include <platform.h>
-#include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
 #define MAX_CYCLES -1
