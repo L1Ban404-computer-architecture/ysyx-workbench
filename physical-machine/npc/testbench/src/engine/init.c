@@ -1,7 +1,7 @@
 /***************************************************************************************
  * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
  *
- * NEMU is licensed under Mulan PSL v2.
+ * NPC is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan
  *PSL v2. You may obtain a copy of Mulan PSL v2 at:
  *          http://license.coscl.org.cn/MulanPSL2
@@ -14,11 +14,11 @@
  ***************************************************************************************/
 #include <debugger.h>
 #include <isa.h>
-#include <memory/paddr.h>
+#include <memory.h>
 #include <platform.h>
 #include <signal.h>
 
-NEMUState nemu_state = {.state = NEMU_STOP};
+NPCState npc_state = {.state = NPC_STOP};
 CPU_state cpu = {};
 
 static void welcome() {
@@ -33,7 +33,7 @@ static void welcome() {
 
   printf("Welcome to %s-%s!\n",
          ANSI_FMT(str(__GUEST_ISA__), ANSI_FG_YELLOW ANSI_BG_RED),
-         ANSI_FMT(MUXDEF(CONFIG_CORE_NPC, "NPC", "NEMU"),
+         ANSI_FMT(MUXDEF(CONFIG_CORE_NPC, "NPC", "NPC"),
                   ANSI_FG_YELLOW ANSI_BG_RED));
   printf("For help, type \"help\"\n");
 }
@@ -99,7 +99,7 @@ static int parse_args(int argc, char *argv[]) {
 
 void handle_interrupt(int sig) {
   engine_quit();
-  Log("Interrupt received, quitting NEMU...");
+  Log("Interrupt received, quitting NPC...");
 }
 
 void engine_init(int argc, char *argv[]) {
