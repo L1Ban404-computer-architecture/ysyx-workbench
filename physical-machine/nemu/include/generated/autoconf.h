@@ -1,7 +1,7 @@
 /*
  *
  * Automatically generated file; DO NOT EDIT.
- * NEMU Configuration Menu
+ * NEMU/NPC Configuration Menu
  *
  */
 #define CONFIG_AUDIO_CTL_MMIO 0xa0000200
@@ -44,6 +44,7 @@
 #define CONFIG_DTRACE 1
 #define CONFIG_I8042_DATA_MMIO 0xa0000060
 #define CONFIG_ITRACE_COND "true"
+#define CONFIG_CORE_NEMU 1
 #define CONFIG_SB_SIZE 0x10000
 #define CONFIG_CC "gcc"
 #define CONFIG_DIFFTEST_REF_PATH "tools/spike-diff"

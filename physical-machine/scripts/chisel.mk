@@ -15,21 +15,13 @@ $(VLIST):$(SCALASRCS)
 VERILATOR_DIR = $(BUILD_DIR)/verilator
 VERILATOR_CXXFLAGS = --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
 VSRCS = $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
-RTL_ARCHIVES = $(VERILATOR_DIR)/libVtop.a
-$(RTL_ARCHIVES): $(VLIST) $(VSRCS)
+$(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
 	@verilator $(VERILATOR_CXXFLAGS)\
 	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
 	    $(VSRCS)
 
-# Build NPC binary
-TEST_DIR = $(NPC_HOME)/testbench
-CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp")
-INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
-OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
-override CXXFLAGS += -MMD -O3 $(INCXXFLAGS)
-
 rtl: $(VLIST)
 
-verilate: $(RTL_ARCHIVES)
+verilate: $(VERILATOR_DIR)/libVtop.a
 
 .PHONY: rtl verilate

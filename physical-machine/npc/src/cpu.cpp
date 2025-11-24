@@ -12,7 +12,7 @@
 extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
-extern DebugInfo debug_info;
+DebugInfo debug_info;
 
 uint32_t inst = 0;
 VerilatedContext *contextp = nullptr;

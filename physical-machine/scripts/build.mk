@@ -10,21 +10,9 @@ endif
 WORK_DIR  = $(shell pwd)
 BUILD_DIR = $(WORK_DIR)/build
 
-INC_PATH := $(WORK_DIR)/include $(NEMU_HOME)/include $(INC_PATH)
+INC_PATH := $(WORK_DIR)/include $(INC_PATH)
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
-
-ifeq ($(CORE),NPC)
-CFLAGS += -DCONFIG_CORE_NPC
-CFLAGS += -Wno-sign-compare
-RTLARCHIVES = $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
-ARCHIVES += $(RTLARCHIVES)
-LIBS += -lz
-$(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
-$(NPC_HOME)/build/verilator/libVtop.a:
-	@echo "Building NPC RTL libraries..."
-	@$(MAKE) -C $(NPC_HOME) -e verilate
-endif
 
 # Compilation flags
 ifeq ($(CC),clang)
@@ -51,13 +39,13 @@ $(OBJ_DIR)/%.o: $(PM_HOME)/%.c
 $(OBJ_DIR)/%.o: $(PM_HOME)/%.cpp
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 $(OBJ_DIR)/%.o: $(PM_HOME)/%.cc
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 # Depencies
@@ -74,4 +62,4 @@ $(BINARY):: $(ARCHIVES) $(OBJS)
 clean:
 	-rm -rf $(BUILD_DIR)
 
-.PHONY: app clean $(RTLARCHIVES)
+.PHONY: app clean
