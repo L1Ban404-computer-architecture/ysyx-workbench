@@ -14,14 +14,6 @@ INC_PATH := $(WORK_DIR)/include $(INC_PATH)
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 
-ifeq ($(CORE),NPC)
-CFLAGS += -Wno-sign-compare
-LIBS += -lz
-ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
-$(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
-/home/ban/ysyx-workbench/physical-machine/npc/build/obj-riscv32--interpreter/npc/src/cpu.o: $(NPC_HOME)/build/verilator/libVtop.a
-endif
-
 # Compilation flags
 ifeq ($(CC),clang)
 CXX := clang++
@@ -47,13 +39,13 @@ $(OBJ_DIR)/%.o: $(PM_HOME)/%.c
 $(OBJ_DIR)/%.o: $(PM_HOME)/%.cpp
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 $(OBJ_DIR)/%.o: $(PM_HOME)/%.cc
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 # Depencies

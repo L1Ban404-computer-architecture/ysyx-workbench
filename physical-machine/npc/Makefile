@@ -34,8 +34,6 @@ NAME    = $(GUEST_ISA)-$(CORE)-$(ENGINE)
 FILELIST_MK = $(shell find -L $(NPC_HOME)/src -name "filelist.mk")
 FILELIST_MK += $(shell find -L $(NPC_HOME)/include -name "filelist.mk")
 FILELIST_MK += $(PM_HOME)/filelist.mk
-INC_PATH += $(NPC_HOME)/include
-DIRS-y += $(NPC_HOME)/src
 include $(FILELIST_MK)
 
 # Filter out directories and files in blacklist to obtain the final set of source files
@@ -64,6 +62,15 @@ CFLAGS  += $(CFLAGS_BUILD) $(CFLAGS_TRACE) -D__GUEST_ISA__=$(GUEST_ISA)
 CXXFLAGS = $(CFLAGS)
 
 LDFLAGS += $(CFLAGS_BUILD)
+
+# npc build
+INC_PATH += $(NPC_HOME)/include $(NPC_HOME)/build/verilator  $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
+DIRS-y += $(NPC_HOME)/src
+CFLAGS += -Wno-sign-compare
+LIBS += -lz
+ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
+$(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
+/home/ban/ysyx-workbench/physical-machine/npc/build/obj-riscv32--interpreter/npc/src/cpu.o: $(NPC_HOME)/build/verilator/libVtop.a
 
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
