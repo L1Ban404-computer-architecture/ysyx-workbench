@@ -1,7 +1,7 @@
 /***************************************************************************************
  * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
  *
- * NEMU is licensed under Mulan PSL v2.
+ * NPC is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan
  *PSL v2. You may obtain a copy of Mulan PSL v2 at:
  *          http://license.coscl.org.cn/MulanPSL2
@@ -16,8 +16,7 @@
 #include <debugger.h>
 #include <device/mmio.h>
 #include <isa.h>
-#include <memory/host.h>
-#include <memory/paddr.h>
+#include <memory.h>
 #include <platform.h>
 
 extern DebugInfo debug_info;
@@ -54,7 +53,7 @@ uint8_t *init_mem(char *img_file) {
         0x00000297, // auipc t0,0
         0x00028823, // sb  zero,16(t0)
         0x0102c503, // lbu a0,16(t0)
-        0x00100073, // ebreak (used as nemu_trap)
+        0x00100073, // ebreak (used as npc_trap)
         0xdeadbeef, // some data
     };
     memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
@@ -64,16 +63,19 @@ uint8_t *init_mem(char *img_file) {
 
 static void out_of_bound(paddr_t addr) {
   extern CPU_state cpu;
-  nemu_state.state = NEMU_ABORT;
-  nemu_state.halt_pc = cpu.pc;
+  npc_state.state = NPC_ABORT;
+  npc_state.halt_pc = cpu.pc;
   error_log("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR
             ", " FMT_PADDR "] at pc = " FMT_WORD,
             addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
 }
 
 word_t paddr_ifetch(paddr_t addr, int len) {
-  assert(in_pmem(addr));
-  return host_read(guest_to_host(addr), len);
+  if (likely(in_pmem(addr))) {
+    return host_read(guest_to_host(addr), len);
+  }
+  out_of_bound(addr);
+  return 0;
 }
 
 word_t paddr_read(paddr_t addr, int len) {
@@ -88,7 +90,6 @@ word_t paddr_read(paddr_t addr, int len) {
 #endif
     return ret;
   }
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
   return 0;
 }
@@ -105,6 +106,5 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     return;
   }
-  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
 }
