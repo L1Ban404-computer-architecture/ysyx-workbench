@@ -1,4 +1,4 @@
-mainmenu "NEMU Configuration Menu"
+mainmenu "NEMU/NPC Configuration Menu"
 
 choice
   prompt "Base ISA"
@@ -62,6 +62,15 @@ config MODE_SYSTEM
   bool "System mode"
   help
     Support full-system functionality, including privileged instructions, MMU and devices.
+endchoice
+
+choice
+  prompt "CORE"
+  default CORE_NEMU
+config CORE_NEMU
+  bool "NEMU"
+config CORE_NPC
+  bool "NPC"
 endchoice
 
 choice

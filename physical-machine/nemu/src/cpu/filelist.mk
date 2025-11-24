@@ -14,11 +14,5 @@
 #**************************************************************************************/
 
 DIRS-y += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)
-
-ifeq ($(CORE),NPC)
-INC_PATH += $(NPC_HOME)/build/verilator $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-DIRS-BLACKLIST-y += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)/nemu
-else
 DIRS-BLACKLIST-y += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)/npc
-endif
 

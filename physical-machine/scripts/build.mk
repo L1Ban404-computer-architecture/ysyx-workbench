@@ -15,15 +15,10 @@ OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
 
 ifeq ($(CORE),NPC)
-CFLAGS += -DCONFIG_CORE_NPC
 CFLAGS += -Wno-sign-compare
-RTLARCHIVES = $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
-ARCHIVES += $(RTLARCHIVES)
 LIBS += -lz
+ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 $(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
-$(NPC_HOME)/build/verilator/libVtop.a:
-	@echo "Building NPC RTL libraries..."
-	@$(MAKE) -C $(NPC_HOME) -e verilate
 endif
 
 # Compilation flags
@@ -74,4 +69,4 @@ $(BINARY):: $(ARCHIVES) $(OBJS)
 clean:
 	-rm -rf $(BUILD_DIR)
 
-.PHONY: app clean $(RTLARCHIVES)
+.PHONY: app clean

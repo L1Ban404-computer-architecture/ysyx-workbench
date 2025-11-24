@@ -1,10 +1,7 @@
 # Makefile for NPC RTL simulation using Verilator
-BIN = $(BUILD_DIR)/npc
 ISA ?= riscv32e
-IMAGE ?= $(NPC_HOME)/testbench/image/image.s
 BUILD_DIR = $(NPC_HOME)/build
 $(shell mkdir -p $(BUILD_DIR))
-.DEFAULT_GOAL := all
 
 # Generate VSRC from Chisel sources
 RTL_DIR = $(NPC_HOME)/rtl/$(ISA)
@@ -16,10 +13,9 @@ $(VLIST):$(SCALASRCS)
 
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
-VERILATOR_CXXFLAGS += --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
+VERILATOR_CXXFLAGS = --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
 VSRCS = $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
-RTL_ARCHIVES = $(VERILATOR_DIR)/libVtop.a
-$(RTL_ARCHIVES): $(VLIST) $(VSRCS)
+$(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
 	@verilator $(VERILATOR_CXXFLAGS)\
 	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
 	    $(VSRCS)
@@ -30,31 +26,9 @@ CSRCS = $(shell find $(TEST_DIR)/ -name "*.c" -or -name "*.cc" -or -name "*.cpp"
 INCXXFLAGS = -I$(TEST_DIR)/include -I$(VERILATOR_DIR) -I$(VERILATOR_HOME)/include -I$(VERILATOR_HOME)/include/vltstd
 OBJS = $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(patsubst $(NPC_HOME)/%,%,$(CSRCS)))))
 override CXXFLAGS += -MMD -O3 $(INCXXFLAGS)
-$(BIN): $(RTL_ARCHIVES) $(OBJS)
-	@echo + LINK "->" $(shell realpath $@ --relative-to .)
-	@g++ -pthread -o $@ $(OBJS) -L$(VERILATOR_DIR) -lVtop -lverilated -lz $(CXXFLAGS)
-$(BUILD_DIR)/%.o: $(NPC_HOME)/%.c
-	@mkdir -p $(dir $@) && echo + CC $<
-	@g++ $(CXXFLAGS) -c -o $@ $(realpath $<)
-$(BUILD_DIR)/%.o: $(NPC_HOME)/%.cpp
-	@mkdir -p $(dir $@) && echo + CXX $<
-	@g++ $(CXXFLAGS) -c -o $@ $(realpath $<)
-
-all: $(BIN)
 
 rtl: $(VLIST)
 
-verilate: $(RTL_ARCHIVES)
+verilate: $(VERILATOR_DIR)/libVtop.a
 
-run: $(BIN)
-	@rm -f $(BUILD_DIR)/waveform.fst
-	$^ $(IMAGE)
-	$(call git_commit, "sim RTL")
-
-bear:
-	-rm -rf $(BUILD_DIR)/testbench
-	@bear --output $(BUILD_DIR)/compile_commands.json -- make
-clean:
-	-rm -rf $(BUILD_DIR) out
-
-.PHONY: all run clean bear rtl
+.PHONY: rtl verilate

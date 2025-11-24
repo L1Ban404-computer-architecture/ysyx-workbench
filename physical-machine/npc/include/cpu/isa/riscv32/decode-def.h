@@ -16,13 +16,8 @@
 #ifndef __DECODE_RISCV_H__
 #define __DECODE_RISCV_H__
 
-#include <common.h>
-#include <cpu/ifetch.h>
 #include <isa.h>
-#include <platform.h>
 
-#define NEMUTRAP(thispc, code) set_engine_state(NEMU_END, thispc, code)
-#define INV(thispc) invalid_inst(thispc)
 #define GPR(i) (cpu.gpr[check_gpr_idx(i)])
 #define CSR(i) (cpu.csr[check_csr_idx(i)])
 #define Mr vaddr_read
