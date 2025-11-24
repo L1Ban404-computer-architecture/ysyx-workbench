@@ -1,3 +1,3 @@
 NAME = fixdep
-SRCS = fixdep.c
+SRCS = $(PM_HOME)/tools/fixdep/fixdep.c
 include $(NEMU_HOME)/scripts/build.mk

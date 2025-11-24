@@ -38,8 +38,8 @@ CFLAGS  += -O2 -MMD -Wall
 LDFLAGS += -O2
 
 OBJS = $(patsubst $(PM_HOME)/%.c,$(OBJ_DIR)/%.o,$(filter %.c,$(SRCS))) \
-       $(patsubst $(PM_HOME)/%.cpp,$(OBJ_DIR)/%.o,$(filter %.cpp,$(SRCS))) \
-       $(patsubst $(PM_HOME)/%.cc,$(OBJ_DIR)/%.o,$(CXXSRC))
+	   $(patsubst $(PM_HOME)/%.cpp,$(OBJ_DIR)/%.o,$(filter %.cpp,$(SRCS))) \
+	   $(patsubst $(PM_HOME)/%.cc,$(OBJ_DIR)/%.o,$(CXXSRC))
 
 # Compilation patterns
 $(OBJ_DIR)/%.o: $(PM_HOME)/%.c

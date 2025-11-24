@@ -4,22 +4,14 @@
 !Makefile
 !*.mk
 !*.scala
-!*.[cSsh]
+!*.[vcSsh]
 !*.sh
-!*.v
 !*.cpp
 !*.cc
-!*.hex
 !.gitignore
 !.scalafmt.conf
+!*.mill
+!.mill-version
 !README.md
 build/
 
-# mill
-!*.mill
-!.mill-version
-out/
-.bsp/
-.idea/
-.idea_modules/
-test_run_dir/

@@ -1,6 +1,7 @@
 NAME = conf
-obj := build
-SRCS += confdata.c expr.c preprocess.c symbol.c util.c
+KCONFIG_HOME = $(PM_HOME)/tools/kconfig
+obj := $(KCONFIG_HOME)/build
+SRCS += $(KCONFIG_HOME)/confdata.c $(KCONFIG_HOME)/expr.c $(KCONFIG_HOME)/preprocess.c $(KCONFIG_HOME)/symbol.c $(KCONFIG_HOME)/util.c
 SRCS += $(obj)/lexer.lex.c $(obj)/parser.tab.c
 CC = gcc
 CFLAGS += -DYYDEBUG
@@ -12,9 +13,10 @@ LIBS += -ltinfo
 endif
 
 ifeq ($(NAME),conf)
-SRCS += conf.c
+SRCS += $(KCONFIG_HOME)/conf.c
 else ifeq ($(NAME),mconf)
-SRCS += mconf.c $(shell find lxdialog/ -name "*.c")
+SRCS += $(KCONFIG_HOME)/mconf.c $(shell find $(KCONFIG_HOME)/lxdialog/ -name "*.c")
+
 LIBS += -lncurses
 else
 $(error bad target=$(NAME))
