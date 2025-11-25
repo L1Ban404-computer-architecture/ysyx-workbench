@@ -136,8 +136,14 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   paddr_write(waddr, bytenum, wdata);
 }
 
-extern "C" void invalid() { invflag = true; };
-extern "C" void halt() { haltflag = true; }
+extern "C" void invalid() {
+  invflag = true;
+  difftest_skip_ref();
+};
+extern "C" void halt() {
+  haltflag = true;
+  difftest_skip_ref();
+}
 
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
