@@ -13,6 +13,7 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include <assert.h>
 #include <debugger.h>
 #include <device/mmio.h>
 #include <isa.h>

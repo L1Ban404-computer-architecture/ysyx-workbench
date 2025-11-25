@@ -4,6 +4,10 @@
 #include <common.h>
 #include <isa.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct DebugInfo {
   CPU_state *cpu;
   Decode *s;
@@ -49,5 +53,9 @@ void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port);
 bool difftest_step(DebugInfo *s);
 void difftest_skip_ref(void);
 void difftest_skip_dut(int nr_ref, int nr_dut);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

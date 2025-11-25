@@ -14,6 +14,7 @@
  ***************************************************************************************/
 
 #include "isa.h"
+#include <assert.h>
 #include <debugger.h>
 #include <dlfcn.h>
 

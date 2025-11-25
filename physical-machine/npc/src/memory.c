@@ -17,6 +17,7 @@
 #include <isa.h>
 #include <memory.h>
 #include <platform.h>
+#include <stdbool.h>
 
 extern DebugInfo debug_info;
 
@@ -78,6 +79,20 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
+  if (addr == 0x20000000 || addr == 0x20000004) {
+    Assert(len == 4, "Only support reading one word to TIMER");
+    word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
+    difftest_skip_ref();
+#ifdef CONFIG_MTRACE
+    debug_info.paddrr_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = false;
+    debug_info.data = ret;
+    debug_info.dev_name = "TIMER";
+#endif
+    return ret;
+  }
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
 #ifdef CONFIG_MTRACE
@@ -94,6 +109,20 @@ word_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
+  if (addr == 0x10000000) {
+    Assert(len == 1, "Only support writing one byte to UART");
+    difftest_skip_ref();
+    putchar(data);
+#ifdef CONFIG_MTRACE
+    debug_info.paddrw_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = false;
+    debug_info.data = data;
+    debug_info.dev_name = "UART";
+#endif
+    return;
+  }
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
 #ifdef CONFIG_MTRACE
