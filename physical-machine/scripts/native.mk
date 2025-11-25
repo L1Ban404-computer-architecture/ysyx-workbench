@@ -32,17 +32,17 @@ endif
 
 # Command to execute NEMU
 IMG ?=
-NEMU_EXEC := $(BINARY) $(ARGS) $(IMG)
+NEMU_NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
 
 run-env: $(BINARY) $(DIFF_REF_SO)
 
 run: run-env
-	$(call git_commit, "run NEMU")
-	$(NEMU_EXEC)
+	$(call git_commit, "run NEMU/NPC")
+	$(NEMU_NPC_EXEC)
 
 gdb: run-env
-	$(call git_commit, "gdb NEMU")
-	gdb -s $(BINARY) --args $(NEMU_EXEC)
+	$(call git_commit, "gdb NEMU/NPC")
+	gdb -s $(BINARY) --args $(NEMU_NPC_EXEC)
 
 clean-tools = $(dir $(shell find $(PM_HOME)/tools -maxdepth 2 -mindepth 2 -name "Makefile"))
 $(clean-tools):

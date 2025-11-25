@@ -208,8 +208,9 @@ static void decode_exec(Decode *s) {
           IFDEF(CONFIG_ETRACE, debug_info.mret_flag = true;);
           IFDEF(CONFIG_DIFFTEST, difftest_skip_ref()););
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak, N,
-          NEMUTRAP(s->pc, GPR(10))); // GPR(10) is $a0
-  INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc));
+          NEMUTRAP(s->pc, GPR(10)), difftest_skip_ref()); // GPR(10) is $a0
+  INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv, N, INV(s->pc);
+          difftest_skip_ref(););
   INSTPAT_END();
   Assert(s->dnpc << 30 == 0, "misaligned pc = " FMT_WORD, s->dnpc);
   GPR(0) = 0; // reset $zero to 0

@@ -4,12 +4,12 @@
  * NEMU/NPC Configuration Menu
  *
  */
-#define CONFIG_DIFFTEST_REF_NAME "nemu-interpreter"
+#define CONFIG_DIFFTEST_REF_NAME "spike"
 #define CONFIG_ENGINE "interpreter"
 #define CONFIG_PC_RESET_OFFSET 0x0
 #define CONFIG_RING_LEN 128
+#define CONFIG_DIFFTEST_REF_SPIKE 1
 #define CONFIG_TARGET_NATIVE_ELF 1
-#define CONFIG_DIFFTEST_REF_NEMU 1
 #define CONFIG_MSIZE 0x8000000
 #define CONFIG_CC_O2 1
 #define CONFIG_LOG_ENTRY_LEN 256
@@ -31,7 +31,7 @@
 #define CONFIG_DTRACE 1
 #define CONFIG_ITRACE_COND "true"
 #define CONFIG_CC "gcc"
-#define CONFIG_DIFFTEST_REF_PATH "tools/nemu-diff"
+#define CONFIG_DIFFTEST_REF_PATH "tools/spike-diff"
 #define CONFIG_TRACE_START 0
 #define CONFIG_CC_GCC 1
 #define CONFIG_TRACE 1

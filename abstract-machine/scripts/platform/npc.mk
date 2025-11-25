@@ -12,6 +12,10 @@ CFLAGS    += -fdata-sections -ffunction-sections
 LDSCRIPTS += $(AM_HOME)/scripts/linker.ld
 LDFLAGS   += --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
+NPCFLAGS += -e $(IMAGE).elf
+NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/NPC-log.txt
+NPCFLAGS += -t $(shell dirname $(IMAGE).elf)/NPC-trace.txt
+NPCFLAGS += -w $(shell dirname $(IMAGE).elf)/NPC-wave.fst
 
 MAINARGS_MAX_LEN = 64
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
@@ -26,6 +30,6 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NPC_HOME) run CXXFLAGS=-DUSE_BIN IMAGE=$(IMAGE).bin
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
 
 .PHONY: insert-arg
