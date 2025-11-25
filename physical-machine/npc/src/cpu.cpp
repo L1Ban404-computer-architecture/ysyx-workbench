@@ -138,11 +138,11 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
 
 extern "C" void invalid() {
   invflag = true;
-  difftest_skip_ref();
+  // difftest_skip_ref();
 };
 extern "C" void halt() {
   haltflag = true;
-  difftest_skip_ref();
+  // difftest_skip_ref();
 }
 
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
