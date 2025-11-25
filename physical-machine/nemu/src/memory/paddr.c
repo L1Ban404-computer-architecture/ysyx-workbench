@@ -40,7 +40,6 @@ uint8_t *init_mem(char *img_file) {
   IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
-  assert(0);
   if (img_file) {
     FILE *fp = fopen(img_file, "rb");
     Assert(fp, "Can not open '%s'", img_file);
@@ -59,8 +58,10 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as nemu_trap)
         0xdeadbeef, // some data
     };
+    printf("63!\n");
     memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
   }
+  printf("64!\n");
   return pmem;
 }
 
