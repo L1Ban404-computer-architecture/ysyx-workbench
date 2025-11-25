@@ -14,6 +14,7 @@
  ***************************************************************************************/
 
 #include "isa.h"
+#include <assert.h>
 #include <debugger.h>
 #include <dlfcn.h>
 
@@ -57,6 +58,7 @@ void difftest_skip_dut(int nr_ref, int nr_dut) {
 }
 
 void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port) {
+  assert(0);
   assert(ref_so_file != NULL);
   void *handle;
   handle = dlopen(ref_so_file, RTLD_LAZY);
