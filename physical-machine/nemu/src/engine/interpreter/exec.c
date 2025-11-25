@@ -60,7 +60,10 @@ static void engine_exec_once() {
 #endif
 
 #ifdef CONFIG_ITRACE_COND
-  IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
+  if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
+      (g_nr_guest_inst <= CONFIG_TRACE_END)) {
+    IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
+  }
 #endif
   extern DebugInfo debug_info;
   IFDEF(CONFIG_SDB, sdb_step(&debug_info));

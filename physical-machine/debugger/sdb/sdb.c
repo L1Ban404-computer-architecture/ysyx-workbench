@@ -23,7 +23,7 @@
 static void (*engine_exec)(uint64_t) = NULL;
 static void (*engine_quit)(void) = NULL;
 static void (*engine_stop)(void) = NULL;
-static word_t (*paddr_read)(paddr_t, int);
+word_t (*paddr_read_sdb)(paddr_t, int);
 
 void init_regex();
 void init_wp_pool();
@@ -138,7 +138,7 @@ void init_sdb(void (*engine_exec_ptr)(uint64_t), void (*engine_quit_ptr)(void),
   engine_exec = engine_exec_ptr;
   engine_quit = engine_quit_ptr;
   engine_stop = engine_stop_ptr;
-  paddr_read = paddr_read_ptr;
+  paddr_read_sdb = paddr_read_ptr;
 }
 
 static int cmd_help(char *args) {
@@ -226,7 +226,7 @@ static int cmd_x(char *args) {
     return 0;
   }
   for (int i = 0; i < val1; i++) {
-    printf("0X%08X: 0X%08X\n", val2, paddr_read(val2, 4));
+    printf("0X%08X: 0X%08X\n", val2, paddr_read_sdb(val2, 4));
     val2 = val2 + 4;
   }
   return 0;

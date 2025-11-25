@@ -14,7 +14,6 @@
  ***************************************************************************************/
 #include <ctype.h>
 #include <isa.h>
-#include <memory/paddr.h>
 #include <stdio.h>
 /* We use the POSIX regex functions to process regular expressions.
  * Type 'man regex' for more information about POSIX regex functions.
@@ -22,6 +21,7 @@
 #include <regex.h>
 
 extern CPU_state *cpu_sdb;
+extern word_t (*paddr_read_sdb)(paddr_t, int);
 
 enum {
   TK_EQ = 256,
@@ -231,11 +231,7 @@ static uint32_t eval(int p, int q, int *err_code) {
         *err_code = p;
         return 0;
       }
-      uint8_t *haddr = guest_to_host(val1);
-      assert(haddr != NULL);
-      uint32_t val;
-      memcpy(&val, haddr, 4);
-      return val;
+      return paddr_read_sdb(val1, 4);
     }
     printf("Unidentified monocular operator %d\n", tokens[op].type);
     *err_code = p;
