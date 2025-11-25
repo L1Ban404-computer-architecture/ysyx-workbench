@@ -43,10 +43,9 @@ __EXPORT void difftest_exec(uint64_t n) { engine_exec(n); }
 __EXPORT void difftest_raise_intr(word_t NO) { assert(0); }
 
 __EXPORT void difftest_init(int port) {
-  void init_mem();
+  uint8_t *init_mem(char *img_file);
   void init_cpu(const char *wave_file);
   init_mem(NULL);
-  assert(0);
   /* Perform ISA dependent initialization. */
   init_cpu(NULL);
 }
