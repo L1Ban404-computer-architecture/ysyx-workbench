@@ -80,10 +80,12 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 word_t paddr_read(paddr_t addr, int len) {
   if (addr == 0x20000000) {
     Assert(len == 4, "Only support reading one byte to TIMER");
+    difftest_skip_ref();
     return get_time();
   }
   if (addr == 0x20000004) {
     Assert(len == 4, "Only support reading one byte to TIMER");
+    difftest_skip_ref();
     return get_time() >> 32;
   }
   if (likely(in_pmem(addr))) {
@@ -104,6 +106,7 @@ word_t paddr_read(paddr_t addr, int len) {
 void paddr_write(paddr_t addr, int len, word_t data) {
   if (addr == 0x10000000) {
     Assert(len == 4, "Only support writing one byte to UART");
+    difftest_skip_ref();
     putchar(data);
     return;
   }
