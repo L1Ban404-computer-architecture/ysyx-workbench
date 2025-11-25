@@ -89,6 +89,7 @@ word_t paddr_read(paddr_t addr, int len) {
     debug_info.len = len;
     debug_info.in_mem_flag = false;
     debug_info.data = ret;
+    debug_info.dev_name = "TIMER";
 #endif
     return ret;
   }
@@ -118,6 +119,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
     debug_info.len = len;
     debug_info.in_mem_flag = false;
     debug_info.data = data;
+    debug_info.dev_name = "UART";
 #endif
     return;
   }
