@@ -21,7 +21,6 @@ extern uint64_t g_nr_guest_inst;
 FILE *log_fp = NULL;
 
 void init_log(const char *log_file) {
-#ifdef CONFIG_TRACE
   log_fp = stdout;
   if (log_file != NULL) {
     FILE *fp = fopen(log_file, "w");
@@ -29,21 +28,15 @@ void init_log(const char *log_file) {
     log_fp = fp;
   }
   Log("Log is written to %s", log_file ? log_file : "stdout");
-#endif
 }
 
 void log_write(const char *format, ...) {
-#ifdef CONFIG_TRACE
   extern bool log_enable();
-  if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
-      (g_nr_guest_inst <= CONFIG_TRACE_END) && log_fp != NULL) {
-    va_list args;
-    va_start(args, format);
-    vfprintf(log_fp, format, args);
-    va_end(args);
-    fflush(log_fp);
-  }
-#endif
+  va_list args;
+  va_start(args, format);
+  vfprintf(log_fp, format, args);
+  va_end(args);
+  fflush(log_fp);
 }
 
 #endif
