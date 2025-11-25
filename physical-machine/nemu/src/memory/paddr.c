@@ -58,10 +58,10 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as nemu_trap)
         0xdeadbeef, // some data
     };
-    printf("63!\n");
+    // printf("63!\n");
     memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
   }
-  printf("64!\n");
+  // printf("64!\n");
   return pmem;
 }
 
