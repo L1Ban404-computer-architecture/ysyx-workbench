@@ -41,7 +41,7 @@ uint8_t *init_mem(char *img_file) {
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
   if (img_file) {
-    assert(0);
+    // assert(0);
     FILE *fp = fopen(img_file, "rb");
     Assert(fp, "Can not open '%s'", img_file);
     fseek(fp, 0, SEEK_END);
@@ -52,7 +52,7 @@ uint8_t *init_mem(char *img_file) {
     assert(ret == 1);
     fclose(fp);
   } else {
-    assert(0);
+    // assert(0);
     uint32_t img[] = {
         0x00000297, // auipc t0,0
         0x00028823, // sb  zero,16(t0)
