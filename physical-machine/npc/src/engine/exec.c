@@ -74,7 +74,12 @@ static void engine_exec_once() {
 }
 
 void engine_exec(uint64_t n) {
-  npc_state.state = NPC_RUNNING;
+  if (npc_state.state == NPC_STOP)
+    npc_state.state = NPC_RUNNING;
+  else {
+    printf("NPC has finished running, please restart\n");
+    return;
+  }
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
     engine_exec_once();
