@@ -58,7 +58,7 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as nemu_trap)
         0xdeadbeef, // some data
     };
-    assert(0);
+    // assert(0);
     memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
   }
   return pmem;
