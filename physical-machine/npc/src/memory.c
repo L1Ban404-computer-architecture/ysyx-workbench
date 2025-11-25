@@ -78,6 +78,14 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
+  if (addr == 0x20000000) {
+    Assert(len == 4, "Only support reading one byte to TIMER");
+    return get_time();
+  }
+  if (addr == 0x20000004) {
+    Assert(len == 4, "Only support reading one byte to TIMER");
+    return get_time() >> 32;
+  }
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
 #ifdef CONFIG_MTRACE
@@ -94,6 +102,11 @@ word_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
+  if (addr == 0x10000000) {
+    Assert(len == 4, "Only support writing one byte to UART");
+    putchar(data);
+    return;
+  }
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
 #ifdef CONFIG_MTRACE
