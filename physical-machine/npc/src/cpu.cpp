@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <debugger.h>
 #include <isa.h>
-#include <memory.h>
+#include <memory/paddr.h>
 #include <platform.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
