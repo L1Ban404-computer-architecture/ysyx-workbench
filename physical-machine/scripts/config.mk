@@ -24,7 +24,7 @@ endif
 Q            := @
 KCONFIG_PATH := $(PM_HOME)/tools/kconfig
 FIXDEP_PATH  := $(PM_HOME)/tools/fixdep
-Kconfig      := $(PM_HOME)/Kconfig
+Kconfig      := $(PM_HOME)/Kconfig/Kconfig
 rm-distclean += include/generated include/config .config .config.old
 silent := -s
 

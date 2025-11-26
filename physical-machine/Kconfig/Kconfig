@@ -250,8 +250,8 @@ config DIFFTEST_REF_NAME
 endmenu
 
 if MODE_SYSTEM
-source "../Kconfig_memory"
-source "../Kconfig_device"
+source "../Kconfig/Kconfig_memory"
+source "../Kconfig/Kconfig_device"
 endif
 
 
