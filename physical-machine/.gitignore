@@ -8,7 +8,5 @@
 !*.cpp
 !.gitignore
 !README.md
-!Kconfig
-!Kconfig_device
-!Kconfig_memory
+
 
