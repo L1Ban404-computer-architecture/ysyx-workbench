@@ -16,6 +16,7 @@
 #ifndef __DEBUG_H__
 #define __DEBUG_H__
 
+#include <assert.h>
 #include <stdio.h>
 
 #define Log(format, ...)                                                       \
