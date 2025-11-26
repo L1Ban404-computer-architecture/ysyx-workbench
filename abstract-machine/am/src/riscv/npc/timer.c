@@ -1,9 +1,11 @@
 #include "npc.h"
 #include <am.h>
+#include <assert.h>
 
 void __am_timer_init() {}
 
 void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime) {
+  assert(0);
   uint32_t h = inl(RTC_ADDR + 4);
   uint32_t l = inl(RTC_ADDR);
   uptime->us = l | ((uint64_t)h << 32);
