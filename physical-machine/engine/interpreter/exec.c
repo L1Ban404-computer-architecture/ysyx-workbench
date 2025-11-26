@@ -95,7 +95,7 @@ void engine_exec(uint64_t n) {
   if (engine_state.state == ENGINE_STOP)
     engine_state.state = ENGINE_RUNNING;
   else {
-    printf("NEMU has finished running, please restart\n");
+    printf("%s has finished running, please restart\n", CONFIG_CORE);
     return;
   }
   uint64_t timer_start = get_time();
@@ -113,7 +113,7 @@ void engine_exec(uint64_t n) {
     break;
   case ENGINE_END:
   case ENGINE_ABORT:
-    Log("nemu: %s at pc = " FMT_WORD,
+    Log("%s: %s at pc = " FMT_WORD, CONFIG_CORE,
         (engine_state.state == ENGINE_ABORT
              ? ANSI_FMT("ABORT", ANSI_FG_RED)
              : (engine_state.halt_ret == 0

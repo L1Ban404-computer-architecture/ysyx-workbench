@@ -22,3 +22,6 @@ $(PM_HOME)/utils/disasm.c: $(LIBCAPSTONE)
 $(LIBCAPSTONE):
 	$(MAKE) -C $(PM_HOME)/tools/capstone
 endif
+# engine
+INC_PATH += $(PM_HOME)/engine/$(ENGINE)
+DIRS-y += $(PM_HOME)/engine/$(ENGINE)
