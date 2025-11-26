@@ -65,7 +65,7 @@ LDFLAGS += $(CFLAGS_BUILD)
 
 # npc build
 INC_PATH += $(NPC_HOME)/include $(NPC_HOME)/build/verilator  $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
-DIRS-y += $(NPC_HOME)/src
+SRCS-y += $(NPC_HOME)/src/npc-main.c $(NPC_HOME)/src/cpu.cpp $(NPC_HOME)/src/memory.c
 CFLAGS += -Wno-sign-compare
 LIBS += -lz -lreadline -ldl -pie
 ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a

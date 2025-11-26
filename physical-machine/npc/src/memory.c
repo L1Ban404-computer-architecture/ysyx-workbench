@@ -14,8 +14,10 @@
  ***************************************************************************************/
 
 #include <debugger.h>
+#include <device/mmio.h>
 #include <isa.h>
-#include <memory.h>
+#include <memory/host.h>
+#include <memory/paddr.h>
 #include <platform.h>
 #include <stdbool.h>
 
@@ -79,6 +81,7 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
+#ifndef CONFIG_DEVICE
   if (addr == 0x20000000 || addr == 0x20000004) {
     Assert(len == 4, "Only support reading one word to TIMER");
     word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
@@ -95,6 +98,8 @@ word_t paddr_read(paddr_t addr, int len) {
 #endif
     return ret;
   }
+#endif
+
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
 #ifdef CONFIG_MTRACE
@@ -106,11 +111,14 @@ word_t paddr_read(paddr_t addr, int len) {
 #endif
     return ret;
   }
+
+  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
   return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
+#ifndef CONFIG_DEVICE
   if (addr == 0x10000000) {
     Assert(len == 1, "Only support writing one byte to UART");
 #ifdef CONFIG_DIFFTEST
@@ -127,6 +135,8 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     return;
   }
+#endif
+
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
 #ifdef CONFIG_MTRACE
@@ -138,5 +148,6 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     return;
   }
+  IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
   out_of_bound(addr);
 }
