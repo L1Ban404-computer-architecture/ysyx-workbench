@@ -14,7 +14,8 @@ AM_SRCS += platform/nemu/ioe/ioe.c \
            platform/nemu/ioe/gpu.c \
            platform/nemu/ioe/audio.c \
            platform/nemu/ioe/disk.c
-CFLAGS    += -I$(AM_HOME)/am/src/platform/nemu/include
+CFLAGS  += -I$(AM_HOME)/am/src/platform/nemu/include
+CFLAGS  += -DISA_H=\"riscv/riscv.h\"
 
 CFLAGS    += -fdata-sections -ffunction-sections
 LDSCRIPTS += $(AM_HOME)/scripts/linker.ld
