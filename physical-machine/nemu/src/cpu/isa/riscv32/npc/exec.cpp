@@ -58,7 +58,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %d cycles!\n", cycles);
-    set_nemu_state(NEMU_ABORT, s->pc, cpu.gpr[10]);
+    set_engine_state(ENGINE_ABORT, s->pc, cpu.gpr[10]);
   }
 
 #define INSTPAT_INST(s) ((s)->isa.inst)

@@ -82,14 +82,14 @@ static void engine_exec_once() {
 #ifdef CONFIG_DIFFTEST
   if (diff) {
     printf(ANSI_FMT("%s\n", ANSI_FG_RED), s.logbuf);
-    set_engine_state(NPC_ABORT, s.pc, 1);
+    set_engine_state(ENGINE_ABORT, s.pc, 1);
   }
 #endif
 }
 
 void engine_exec(uint64_t n) {
-  if (npc_state.state == NPC_STOP)
-    npc_state.state = NPC_RUNNING;
+  if (engine_state.state == ENGINE_STOP)
+    engine_state.state = ENGINE_RUNNING;
   else {
     printf("NPC has finished running, please restart\n");
     return;
@@ -97,27 +97,27 @@ void engine_exec(uint64_t n) {
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
     engine_exec_once();
-    if (npc_state.state != NPC_RUNNING)
+    if (engine_state.state != ENGINE_RUNNING)
       break;
   }
   uint64_t timer_end = get_time();
   g_timer += timer_end - timer_start;
 
-  switch (npc_state.state) {
-  case NPC_RUNNING:
-    npc_state.state = NPC_STOP;
+  switch (engine_state.state) {
+  case ENGINE_RUNNING:
+    engine_state.state = ENGINE_STOP;
     break;
-  case NPC_END:
-  case NPC_ABORT:
+  case ENGINE_END:
+  case ENGINE_ABORT:
     Log("npc: %s at pc = " FMT_WORD,
-        (npc_state.state == NPC_ABORT
+        (engine_state.state == ENGINE_ABORT
              ? ANSI_FMT("ABORT", ANSI_FG_RED)
-             : (npc_state.halt_ret == 0
+             : (engine_state.halt_ret == 0
                     ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN)
                     : ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
-        npc_state.halt_pc);
+        engine_state.halt_pc);
     // fall through
-  case NPC_QUIT:
+  case ENGINE_QUIT:
     statistic();
   }
 }

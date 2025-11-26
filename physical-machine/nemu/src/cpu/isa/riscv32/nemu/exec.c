@@ -46,7 +46,7 @@ __attribute__((noinline)) void invalid_inst(vaddr_t thispc) {
                   ANSI_FG_RED),
          isa_logo);
 
-  set_engine_state(NEMU_ABORT, thispc, -1);
+  set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
 static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2,

@@ -14,11 +14,10 @@
  ***************************************************************************************/
 #include <debugger.h>
 #include <isa.h>
-#include <memory/paddr.h>
 #include <platform.h>
 #include <signal.h>
 
-NEMUState nemu_state = {.state = NEMU_STOP};
+EngineState engine_state = {.state = ENGINE_STOP};
 CPU_state cpu = {};
 
 static void welcome() {
@@ -124,7 +123,7 @@ void engine_init(int argc, char *argv[]) {
   IFDEF(CONFIG_DIFFTEST,
         init_difftest(&cpu, diff_so_file, pmem, difftest_port));
   IFDEF(CONFIG_TRACE, init_trace(elf_file, trace_file));
-  IFDEF(CONFIG_SDB,
+  IFDEF(CONFIG_SDB, word_t paddr_read(paddr_t addr, int len);
         init_sdb(engine_exec, engine_quit, engine_stop, paddr_read, &cpu));
 
   /* C-c exit gently */

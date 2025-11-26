@@ -18,7 +18,7 @@
 #include <platform.h>
 #include <signal.h>
 
-NPCState npc_state = {.state = NPC_STOP};
+EngineState engine_state = {.state = ENGINE_STOP};
 CPU_state cpu = {};
 
 static void welcome() {

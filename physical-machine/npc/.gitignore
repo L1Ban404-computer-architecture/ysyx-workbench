@@ -14,4 +14,7 @@
 !.mill-version
 !README.md
 build/
+out/
+include/config
+include/generated
 

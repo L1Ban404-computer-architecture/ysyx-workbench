@@ -63,8 +63,8 @@ uint8_t *init_mem(char *img_file) {
 
 static void out_of_bound(paddr_t addr) {
   extern CPU_state cpu;
-  npc_state.state = NPC_ABORT;
-  npc_state.halt_pc = cpu.pc;
+  engine_state.state = ENGINE_ABORT;
+  engine_state.halt_pc = cpu.pc;
   error_log("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR
             ", " FMT_PADDR "] at pc = " FMT_WORD,
             addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
@@ -82,7 +82,9 @@ word_t paddr_read(paddr_t addr, int len) {
   if (addr == 0x20000000 || addr == 0x20000004) {
     Assert(len == 4, "Only support reading one word to TIMER");
     word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
+#ifdef CONFIG_DIFFTEST
     difftest_skip_ref();
+#endif
 #ifdef CONFIG_MTRACE
     debug_info.paddrr_flag = true;
     debug_info.paddr = addr;
@@ -111,7 +113,9 @@ word_t paddr_read(paddr_t addr, int len) {
 void paddr_write(paddr_t addr, int len, word_t data) {
   if (addr == 0x10000000) {
     Assert(len == 1, "Only support writing one byte to UART");
+#ifdef CONFIG_DIFFTEST
     difftest_skip_ref();
+#endif
     putchar(data);
 #ifdef CONFIG_MTRACE
     debug_info.paddrw_flag = true;

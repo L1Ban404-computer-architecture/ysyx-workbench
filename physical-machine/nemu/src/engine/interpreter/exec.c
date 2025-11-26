@@ -13,7 +13,6 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 #include <common.h>
-#include <cpu/decode.h>
 #include <debugger.h>
 #include <locale.h>
 #include <platform.h>
@@ -87,14 +86,14 @@ static void engine_exec_once() {
 #ifdef CONFIG_DIFFTEST
   if (diff) {
     printf(ANSI_FMT("%s\n", ANSI_FG_RED), s.logbuf);
-    set_engine_state(NEMU_ABORT, s.pc, 1);
+    set_engine_state(ENGINE_ABORT, s.pc, 1);
   }
 #endif
 }
 
 void engine_exec(uint64_t n) {
-  if (nemu_state.state == NEMU_STOP)
-    nemu_state.state = NEMU_RUNNING;
+  if (engine_state.state == ENGINE_STOP)
+    engine_state.state = ENGINE_RUNNING;
   else {
     printf("NEMU has finished running, please restart\n");
     return;
@@ -102,27 +101,27 @@ void engine_exec(uint64_t n) {
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
     engine_exec_once();
-    if (nemu_state.state != NEMU_RUNNING)
+    if (engine_state.state != ENGINE_RUNNING)
       break;
   }
   uint64_t timer_end = get_time();
   g_timer += timer_end - timer_start;
 
-  switch (nemu_state.state) {
-  case NEMU_RUNNING:
-    nemu_state.state = NEMU_STOP;
+  switch (engine_state.state) {
+  case ENGINE_RUNNING:
+    engine_state.state = ENGINE_STOP;
     break;
-  case NEMU_END:
-  case NEMU_ABORT:
+  case ENGINE_END:
+  case ENGINE_ABORT:
     Log("nemu: %s at pc = " FMT_WORD,
-        (nemu_state.state == NEMU_ABORT
+        (engine_state.state == ENGINE_ABORT
              ? ANSI_FMT("ABORT", ANSI_FG_RED)
-             : (nemu_state.halt_ret == 0
+             : (engine_state.halt_ret == 0
                     ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN)
                     : ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
-        nemu_state.halt_pc);
+        engine_state.halt_pc);
     // fall through
-  case NEMU_QUIT:
+  case ENGINE_QUIT:
     statistic();
   }
 }
