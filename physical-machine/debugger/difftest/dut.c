@@ -82,8 +82,8 @@ void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port) {
   //     "This will help you a lot for debugging, but also significantly reduce
   //     " "the performance. " "If it is not necessary, you can turn it off in
   //     menuconfig.", ref_so_file);
-  assert(0);
   ref_difftest_init(port);
+  assert(0);
 
   ref_difftest_memcpy(RESET_VECTOR, pmem, CONFIG_MSIZE, DIFFTEST_TO_REF);
   ref_difftest_regcpy(cpu, DIFFTEST_TO_REF);
