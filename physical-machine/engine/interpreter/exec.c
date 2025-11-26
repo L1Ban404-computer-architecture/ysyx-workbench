@@ -1,7 +1,7 @@
 /***************************************************************************************
  * Copyright (c) 2014-2024 Zihao Yu, Nanjing University
  *
- * NPC is licensed under Mulan PSL v2.
+ * NEMU is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan
  *PSL v2. You may obtain a copy of Mulan PSL v2 at:
  *          http://license.coscl.org.cn/MulanPSL2
@@ -12,6 +12,7 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include <common.h>
 #include <debugger.h>
 #include <locale.h>
 #include <platform.h>
@@ -72,7 +73,10 @@ static void engine_exec_once() {
 #endif
 
 #ifdef CONFIG_ITRACE_COND
-  IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
+  if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
+      (g_nr_guest_inst <= CONFIG_TRACE_END)) {
+    IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
+  }
 #endif
   extern DebugInfo debug_info;
   IFDEF(CONFIG_SDB, sdb_step(&debug_info));
@@ -91,7 +95,7 @@ void engine_exec(uint64_t n) {
   if (engine_state.state == ENGINE_STOP)
     engine_state.state = ENGINE_RUNNING;
   else {
-    printf("NPC has finished running, please restart\n");
+    printf("%s has finished running, please restart\n", CONFIG_CORE);
     return;
   }
   uint64_t timer_start = get_time();
@@ -109,7 +113,7 @@ void engine_exec(uint64_t n) {
     break;
   case ENGINE_END:
   case ENGINE_ABORT:
-    Log("npc: %s at pc = " FMT_WORD,
+    Log("%s: %s at pc = " FMT_WORD, CONFIG_CORE,
         (engine_state.state == ENGINE_ABORT
              ? ANSI_FMT("ABORT", ANSI_FG_RED)
              : (engine_state.halt_ret == 0

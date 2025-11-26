@@ -32,7 +32,7 @@ static void welcome() {
 
   printf("Welcome to %s-%s!\n",
          ANSI_FMT(str(__GUEST_ISA__), ANSI_FG_YELLOW ANSI_BG_RED),
-         ANSI_FMT("NEMU", ANSI_FG_YELLOW ANSI_BG_RED));
+         ANSI_FMT(CONFIG_CORE, ANSI_FG_YELLOW ANSI_BG_RED));
   printf("For help, type \"help\"\n");
 }
 
@@ -97,7 +97,7 @@ static int parse_args(int argc, char *argv[]) {
 
 void handle_interrupt(int sig) {
   engine_quit();
-  Log("Interrupt received, quitting NEMU...");
+  Log("Interrupt received, quitting %s ...", CONFIG_CORE);
 }
 
 void engine_init(int argc, char *argv[]) {
