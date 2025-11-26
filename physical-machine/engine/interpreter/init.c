@@ -14,7 +14,6 @@
  ***************************************************************************************/
 #include <debugger.h>
 #include <isa.h>
-#include <memory/paddr.h>
 #include <platform.h>
 #include <signal.h>
 
@@ -115,6 +114,7 @@ void engine_init(int argc, char *argv[]) {
   /* Initialize the processor. */
   void init_cpu(const char *wave_file); // $(platform)/init_exit.c
   init_cpu(wave_file);
+  uint8_t *init_mem(char *img_file); // memory/paddr.c
   uint8_t *pmem = init_mem(img_file);
   void init_device(); // device/device.c
   IFDEF(CONFIG_DEVICE, init_device());
@@ -123,7 +123,7 @@ void engine_init(int argc, char *argv[]) {
   IFDEF(CONFIG_DIFFTEST,
         init_difftest(&cpu, diff_so_file, pmem, difftest_port));
   IFDEF(CONFIG_TRACE, init_trace(elf_file, trace_file));
-  IFDEF(CONFIG_SDB,
+  IFDEF(CONFIG_SDB, word_t paddr_read(paddr_t addr, int len);
         init_sdb(engine_exec, engine_quit, engine_stop, paddr_read, &cpu));
 
   /* C-c exit gently */
