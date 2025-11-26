@@ -1,5 +1,4 @@
 #include <common.h>
-#include <locale.h>
 #include <platform.h>
 
 void close_cpu();

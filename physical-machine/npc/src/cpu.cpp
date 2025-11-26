@@ -45,7 +45,7 @@ static void invalid_inst(vaddr_t thispc) {
                   ANSI_FG_RED),
          isa_logo);
 
-  set_engine_state(NPC_ABORT, thispc, -1);
+  set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
@@ -73,14 +73,14 @@ extern "C" void cpu_exec_once(Decode *s) {
   s->dnpc = cpu.pc;
 
   if (haltflag) {
-    set_engine_state(NPC_END, s->pc, cpu.gpr[10]);
+    set_engine_state(ENGINE_END, s->pc, cpu.gpr[10]);
   }
   if (invflag) {
     invalid_inst(s->pc);
   }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %d cycles!\n", cycles);
-    set_engine_state(NPC_ABORT, s->pc, cpu.gpr[10]);
+    set_engine_state(ENGINE_ABORT, s->pc, cpu.gpr[10]);
   }
 
 #define INSTPAT_INST(s) ((s)->isa.inst)
@@ -138,11 +138,15 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
 
 extern "C" void invalid() {
   invflag = true;
+#ifdef CONFIG_DIFFTEST
   difftest_skip_ref();
+#endif
 };
 extern "C" void halt() {
   haltflag = true;
+#ifdef CONFIG_DIFFTEST
   difftest_skip_ref();
+#endif
 }
 
 extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }

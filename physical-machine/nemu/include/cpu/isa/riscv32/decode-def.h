@@ -21,7 +21,7 @@
 #include <isa.h>
 #include <platform.h>
 
-#define NEMUTRAP(thispc, code) set_engine_state(NEMU_END, thispc, code)
+#define NEMUTRAP(thispc, code) set_engine_state(ENGINE_END, thispc, code)
 #define INV(thispc) invalid_inst(thispc)
 #define GPR(i) (cpu.gpr[check_gpr_idx(i)])
 #define CSR(i) (cpu.csr[check_csr_idx(i)])

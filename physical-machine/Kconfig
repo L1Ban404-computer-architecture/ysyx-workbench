@@ -72,6 +72,10 @@ config CORE_NEMU
 config CORE_NPC
   bool "NPC"
 endchoice
+config CORE
+  string
+  default "NEMU" if CORE_NEMU
+  default "NPC"
 
 choice
   prompt "Build target"
@@ -233,7 +237,7 @@ config DIFFTEST_REF_PATH
   default "tools/qemu-diff" if DIFFTEST_REF_QEMU
   default "tools/kvm-diff" if DIFFTEST_REF_KVM
   default "tools/spike-diff" if DIFFTEST_REF_SPIKE
-  default "tools/nemu-diff" if DIFFTEST_REF_NEMU
+  default "nemu" if DIFFTEST_REF_NEMU
   default "none"
 
 config DIFFTEST_REF_NAME

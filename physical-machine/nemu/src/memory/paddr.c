@@ -65,8 +65,8 @@ uint8_t *init_mem(char *img_file) {
 
 static void out_of_bound(paddr_t addr) {
   extern CPU_state cpu;
-  nemu_state.state = NEMU_ABORT;
-  nemu_state.halt_pc = cpu.pc;
+  engine_state.state = ENGINE_ABORT;
+  engine_state.halt_pc = cpu.pc;
   error_log("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR
             ", " FMT_PADDR "] at pc = " FMT_WORD,
             addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);

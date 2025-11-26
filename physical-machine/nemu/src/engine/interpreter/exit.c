@@ -1,7 +1,4 @@
 #include <common.h>
-#include <cpu/ifetch.h>
-#include <isa.h>
-#include <platform.h>
 
 void close_cpu();
 void close_trace();
