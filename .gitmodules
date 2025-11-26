@@ -1,0 +1,3 @@
+[submodule "am-kernels/templates"]
+	path = am-kernels/templates
+	url = git@gitee.com:L1Ban404/templates.git
