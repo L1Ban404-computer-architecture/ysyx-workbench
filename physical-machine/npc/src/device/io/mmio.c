@@ -65,7 +65,7 @@ void add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
 /* bus interface */
 word_t mmio_read(paddr_t addr, int len) {
   IOMap *map = fetch_mmio_map(addr);
-  assert(map != NULL);
+  Assert(map != NULL, "cannot find mmio map for addr " FMT_PADDR, addr);
   word_t ret = map_read(addr, len, map);
 #ifdef CONFIG_DTRACE
   debug_info.paddrr_flag = true;
