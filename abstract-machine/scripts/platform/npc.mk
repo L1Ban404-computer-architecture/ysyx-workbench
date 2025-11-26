@@ -1,13 +1,14 @@
 AM_SRCS := riscv/npc/start.S \
-           riscv/npc/timer.c \
-           riscv/npc/input.c \
            riscv/npc/cte.c \
            riscv/npc/trap.S \
            platform/dummy/vme.c \
            platform/dummy/mpe.c
 
 # AM_SRCS += riscv/npc/trm.c \
-#            riscv/npc/ioe.c
+#            riscv/npc/ioe.c \
+#            riscv/npc/timer.c \
+#            riscv/npc/input.c \
+
 # 复用nemu的device代码
 AM_SRCS += platform/nemu/trm.c \
            platform/nemu/ioe/ioe.c \
