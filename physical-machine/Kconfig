@@ -72,6 +72,10 @@ config CORE_NEMU
 config CORE_NPC
   bool "NPC"
 endchoice
+config CORE
+  string
+  default "NEMU" if CORE_NEMU
+  default "NPC"
 
 choice
   prompt "Build target"
