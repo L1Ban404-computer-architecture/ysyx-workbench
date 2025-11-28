@@ -12,7 +12,6 @@
 extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
-bool update = false;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
@@ -58,7 +57,6 @@ extern "C" void cpu_exec_once(Decode *s) {
   s->pc = cpu.pc;
   s->snpc = s->pc + 4;
 
-  update = false;
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
@@ -66,7 +64,6 @@ extern "C" void cpu_exec_once(Decode *s) {
 
   s->isa.inst = inst;
 
-  update = true;
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
@@ -152,10 +149,7 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc) {
-  if (!update)
-    cpu.pc = pc;
-}
+extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
