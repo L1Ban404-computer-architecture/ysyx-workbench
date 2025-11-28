@@ -132,7 +132,6 @@ extern "C" void close_cpu() {
 // DPI-C
 extern "C" int mem_read(int raddr) { return paddr_read(raddr & ~0x3, 4); }
 extern "C" int inst_read(int raddr) {
-  cpu.pc = raddr;
   inst = paddr_ifetch(raddr, 4);
   return inst;
 }
@@ -153,7 +152,7 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc) {}
+extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
