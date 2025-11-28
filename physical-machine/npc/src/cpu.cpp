@@ -152,7 +152,10 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
+extern "C" void cpu_pc_update(int pc) {
+  if (update)
+    cpu.pc = pc;
+}
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
