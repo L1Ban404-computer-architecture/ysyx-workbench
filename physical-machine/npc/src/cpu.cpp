@@ -153,7 +153,7 @@ extern "C" void halt() {
 }
 
 extern "C" void cpu_pc_update(int pc) {
-  if (update)
+  if (!update)
     cpu.pc = pc;
 }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
