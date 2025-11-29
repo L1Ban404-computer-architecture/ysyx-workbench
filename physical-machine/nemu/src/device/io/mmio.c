@@ -86,15 +86,13 @@ void mmio_write(paddr_t addr, int len, word_t data) {
   IOMap *map = fetch_mmio_map(addr);
   assert(map != NULL);
 #ifdef CONFIG_DTRACE
-  extern bool updateflag;
-  if (updateflag) {
-    debug_info.paddrw_flag = true;
-    debug_info.paddr = addr;
-    debug_info.len = len;
-    debug_info.in_mem_flag = false;
-    debug_info.data = data;
-    debug_info.dev_name = map->name;
-  }
+  debug_info.paddrw_flag = true;
+  debug_info.paddrr_flag = false;
+  debug_info.paddr = addr;
+  debug_info.len = len;
+  debug_info.in_mem_flag = false;
+  debug_info.data = data;
+  debug_info.dev_name = map->name;
 #endif
   map_write(addr, len, data, map);
   IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());

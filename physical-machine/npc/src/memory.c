@@ -132,15 +132,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     putchar(data);
 #ifdef CONFIG_MTRACE
-    extern bool updateflag;
-    if (updateflag) {
-      debug_info.paddrw_flag = true;
-      debug_info.paddr = addr;
-      debug_info.len = len;
-      debug_info.in_mem_flag = false;
-      debug_info.data = data;
-      debug_info.dev_name = "UART";
-    }
+    debug_info.paddrw_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = false;
+    debug_info.data = data;
+    debug_info.dev_name = "UART";
 #endif
     return;
   }
@@ -149,14 +146,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
 #ifdef CONFIG_MTRACE
-    extern bool updateflag;
-    if (updateflag) {
-      debug_info.paddrw_flag = true;
-      debug_info.paddr = addr;
-      debug_info.len = len;
-      debug_info.in_mem_flag = true;
-      debug_info.data = data;
-    }
+    debug_info.paddrw_flag = true;
+    debug_info.paddrr_flag = false;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = true;
+    debug_info.data = data;
 #endif
     return;
   }
