@@ -46,7 +46,7 @@ word_t isa_reg_str2val(const char *s, bool *success, CPU_state *cpu) {
     }
   }
   if (i == sizeof(gprs) / sizeof(gprs[0])) {
-    printf("No matching register");
+    printf("No matching register\n");
     *success = false;
   }
   return 0;
