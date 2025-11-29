@@ -148,6 +148,10 @@ menu "Testing and Debugging"
 
 config SDB
   bool "Application on SDB mode"
+config SDB_WP
+  depends on SDB
+  bool "Application on SDB watch points"
+  default y
 
 config TRACE
   depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER

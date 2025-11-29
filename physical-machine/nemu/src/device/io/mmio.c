@@ -68,12 +68,15 @@ word_t mmio_read(paddr_t addr, int len) {
   assert(map != NULL);
   word_t ret = map_read(addr, len, map);
 #ifdef CONFIG_DTRACE
-  debug_info.paddrr_flag = true;
-  debug_info.paddr = addr;
-  debug_info.len = len;
-  debug_info.in_mem_flag = false;
-  debug_info.data = ret;
-  debug_info.dev_name = map->name;
+  extern bool updateflag;
+  if (updateflag) {
+    debug_info.paddrr_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = false;
+    debug_info.data = ret;
+    debug_info.dev_name = map->name;
+  }
 #endif
   IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
   return ret;
@@ -84,6 +87,7 @@ void mmio_write(paddr_t addr, int len, word_t data) {
   assert(map != NULL);
 #ifdef CONFIG_DTRACE
   debug_info.paddrw_flag = true;
+  debug_info.paddrr_flag = false;
   debug_info.paddr = addr;
   debug_info.len = len;
   debug_info.in_mem_flag = false;

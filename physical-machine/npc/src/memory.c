@@ -89,12 +89,15 @@ word_t paddr_read(paddr_t addr, int len) {
     difftest_skip_ref();
 #endif
 #ifdef CONFIG_MTRACE
-    debug_info.paddrr_flag = true;
-    debug_info.paddr = addr;
-    debug_info.len = len;
-    debug_info.in_mem_flag = false;
-    debug_info.data = ret;
-    debug_info.dev_name = "TIMER";
+    extern bool updateflag;
+    if (updateflag) {
+      debug_info.paddrr_flag = true;
+      debug_info.paddr = addr;
+      debug_info.len = len;
+      debug_info.in_mem_flag = false;
+      debug_info.data = ret;
+      debug_info.dev_name = "TIMER";
+    }
 #endif
     return ret;
   }
@@ -103,11 +106,14 @@ word_t paddr_read(paddr_t addr, int len) {
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
 #ifdef CONFIG_MTRACE
-    debug_info.paddrr_flag = true;
-    debug_info.paddr = addr;
-    debug_info.len = len;
-    debug_info.in_mem_flag = true;
-    debug_info.data = ret;
+    extern bool updateflag;
+    if (updateflag) {
+      debug_info.paddrr_flag = true;
+      debug_info.paddr = addr;
+      debug_info.len = len;
+      debug_info.in_mem_flag = true;
+      debug_info.data = ret;
+    }
 #endif
     return ret;
   }
@@ -141,6 +147,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
     host_write(guest_to_host(addr), len, data);
 #ifdef CONFIG_MTRACE
     debug_info.paddrw_flag = true;
+    debug_info.paddrr_flag = false;
     debug_info.paddr = addr;
     debug_info.len = len;
     debug_info.in_mem_flag = true;
