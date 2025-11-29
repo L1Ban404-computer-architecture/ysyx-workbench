@@ -12,6 +12,7 @@
 extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
+bool updateflag = true;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
@@ -57,6 +58,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   s->pc = cpu.pc;
   s->snpc = s->pc + 4;
 
+  updateflag = true;
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
@@ -64,6 +66,7 @@ extern "C" void cpu_exec_once(Decode *s) {
 
   s->isa.inst = inst;
 
+  updateflag = false;
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
