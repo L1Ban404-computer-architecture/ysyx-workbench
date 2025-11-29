@@ -19,7 +19,7 @@
 
 extern CPU_state cpu;
 DebugInfo debug_info;
-
+bool updateflag = true;
 __attribute__((noinline)) void invalid_inst(vaddr_t thispc) {
   uint32_t temp[2];
   vaddr_t pc = thispc;
