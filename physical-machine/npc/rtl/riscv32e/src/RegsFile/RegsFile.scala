@@ -1,7 +1,8 @@
-package rtl.riscv32e
+package rtl.riscv32e.RegsFile
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.Unit.ConSignals
 
 class GprUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
