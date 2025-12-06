@@ -1,9 +1,8 @@
-package rtl.riscv32e.Unit
+package rtl.riscv32e
 
 import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.decode._
-import rtl.riscv32e.RegsFile.{CSRsFile, GPRsFile}
 
 class FinishBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {

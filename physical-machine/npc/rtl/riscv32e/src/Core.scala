@@ -2,7 +2,6 @@ package rtl.riscv32e
 
 import chisel3._
 import chisel3.util._
-import rtl.riscv32e.Unit._
 
 class Core extends Module {
 
