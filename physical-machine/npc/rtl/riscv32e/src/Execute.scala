@@ -5,26 +5,28 @@ import chisel3.util._
 
 class Execute extends Module {
   import ConFlags._
-  val io        = IO(
+  val io = IO(
     new Bundle {
-      val conSignals = Input(new ConSignals)
-      val pc         = Input(UInt(32.W))
-      val imm        = Input(UInt(32.W))
-      val rs1data    = Input(UInt(32.W))
-      val rs2data    = Input(UInt(32.W))
-      val csrdata    = Input(UInt(32.W))
-      val zimm       = Input(UInt(5.W))
-      val aluResult  = Output(UInt(32.W))
-      val pcOffset   = Output(UInt(32.W))
-      val csrWdata   = Output(UInt(32.W))
+      val decode  = Flipped(Decoupled(new DecodeBus))
+      val execute = Decoupled(new ExecuteBus)
     }
   )
-  // ALU operand selection
-  val operand_a = Mux(io.conSignals.data1Con, 0.U, io.rs1data)
-  val operand_b = Mux(io.conSignals.data2Con, io.imm, io.rs2data)
+
+  io.decode.ready  := true.B
+  io.execute.valid := true.B
+  val in  = io.decode.bits
+  val out = io.execute.bits
+
+  out.conSignals := in.conSignals
+  out.rs2data    := in.rs2data
+  out.pc         := in.pc
+  out.rd         := in.rd
+  out.csrAddr    := in.csrAddr
 
   // ALU operation
-  io.aluResult := MuxLookup(io.conSignals.aluCon, 0.U)(
+  val operand_a = Mux(in.conSignals.data1Con, 0.U, in.rs1data)
+  val operand_b = Mux(in.conSignals.data2Con, in.imm, in.rs2data)
+  out.aluResult := MuxLookup(in.conSignals.aluCon, 0.U)(
     Seq(
       ALU_ADD.U(4.W)  -> (operand_a + operand_b),
       ALU_SUB.U(4.W)  -> (operand_a - operand_b),
@@ -41,13 +43,16 @@ class Execute extends Module {
   )
 
   // PC Offset
-  io.pcOffset := io.pc + io.imm
+  out.pcOffset := in.pc + in.imm
 
   // CSR Write Data
-  val csrExec = Module(new CsrExecute)
-  csrExec.io.oldCsr     := io.csrdata
-  csrExec.io.zimm       := io.zimm
-  csrExec.io.rs1data    := io.rs1data
-  csrExec.io.conSignals := io.conSignals
-  io.csrWdata           := csrExec.io.newCsr
+  val zimmE = Cat(Fill(27, 0.U), in.zimm)
+  val data  = Mux(in.conSignals.csrDataSel, in.rs1data, zimmE)
+  out.csrWdata := Mux1H(
+    Seq(
+      in.conSignals.csrFunctSel(0) -> (in.csrdata & (~data)),
+      in.conSignals.csrFunctSel(1) -> (in.csrdata | data),
+      in.conSignals.csrFunctSel(2) -> data
+    )
+  )
 }

@@ -4,64 +4,53 @@ import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.decode._
 
-class FinishBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val finish = Input(Bool())
-  })
-  addResource("FinishBox.v")
-}
-
-class InvalidInstBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val clock   = Input(Clock())
-    val invFlag = Input(Bool())
-    val reset   = Input(Bool())
-  })
-  addResource("InvalidInstBox.v")
-}
-
 class Decoder extends Module {
   val io = IO(
     new Bundle {
-      val inst       = Input(UInt(32.W))
-      val gprWdata   = Input(UInt(32.W))
-      val csrWdata   = Input(UInt(32.W))
-      val pc         = Input(UInt(32.W))
-      val conSignals = Output(new ConSignals)
-      val imm        = Output(UInt(32.W))
-      val rs1data    = Output(UInt(32.W))
-      val rs2data    = Output(UInt(32.W))
-      val csrdata    = Output(UInt(32.W))
-      val mtvecCSR   = Output(UInt(32.W))
-      val mepcCSR    = Output(UInt(32.W))
-      val zimm       = Output(UInt(5.W))
+      val instFetch = Flipped(Decoupled(new InstFetchBus))
+      val decode    = Decoupled(new DecodeBus)
+      val gprRead   = Flipped(new GprReadBus)
+      val csrRead   = Flipped(new CsrReadBus)
     }
   )
 
+  io.instFetch.ready := true.B
+  io.decode.valid    := true.B
+
+  val in  = io.instFetch.bits
+  val out = io.decode.bits
+
+  out.pc      := in.pc
+  out.rd      := in.inst(11, 7)
+  out.csrAddr := in.inst(31, 20)
+
+  // Decode
   val allPossibleInst = DecoderTable.instructionPatterns
   val decodeTable     = new DecodeTable(allPossibleInst, Seq(DecoderEntryField))
-  val decodeResult    = decodeTable.decode(io.inst)
-  io.conSignals := decodeResult(DecoderEntryField) // Immediate generation
-  val immI = Cat(Fill(20, io.inst(31)), io.inst(31, 20))
-  val immS = Cat(Fill(20, io.inst(31)), io.inst(31, 25), io.inst(11, 7))
+  val decodeResult    = decodeTable.decode(in.inst)
+  out.conSignals := decodeResult(DecoderEntryField) // Immediate generation
+
+  // Immediate Generation
+  val immI = Cat(Fill(20, in.inst(31)), in.inst(31, 20))
+  val immS = Cat(Fill(20, in.inst(31)), in.inst(31, 25), in.inst(11, 7))
   val immB = Cat(
-    Fill(19, io.inst(31)),
-    io.inst(31),
-    io.inst(7),
-    io.inst(30, 25),
-    io.inst(11, 8),
+    Fill(19, in.inst(31)),
+    in.inst(31),
+    in.inst(7),
+    in.inst(30, 25),
+    in.inst(11, 8),
     0.U(1.W)
   )
-  val immU = Cat(io.inst(31, 12), Fill(12, 0.U))
+  val immU = Cat(in.inst(31, 12), Fill(12, 0.U))
   val immJ = Cat(
-    Fill(11, io.inst(31)),
-    io.inst(31),
-    io.inst(19, 12),
-    io.inst(20),
-    io.inst(30, 21),
+    Fill(11, in.inst(31)),
+    in.inst(31),
+    in.inst(19, 12),
+    in.inst(20),
+    in.inst(30, 21),
     0.U(1.W)
   )
-  io.imm := MuxLookup(io.conSignals.immCon, 0.U)(
+  out.imm := MuxLookup(out.conSignals.immCon, 0.U)(
     Seq(
       ConFlags.IMM_I.U(5.W) -> immI,
       ConFlags.IMM_S.U(5.W) -> immS,
@@ -71,30 +60,21 @@ class Decoder extends Module {
     )
   )
 
-  val gprsFile = Module(new GPRsFile())
-  gprsFile.io.rs1   := io.inst(19, 15)
-  gprsFile.io.rs2   := io.inst(24, 20)
-  gprsFile.io.waddr := io.inst(11, 7)
-  gprsFile.io.wdata := io.gprWdata
-  gprsFile.io.wen   := io.conSignals.regWen
-  io.rs1data        := gprsFile.io.rs1data
-  io.rs2data        := gprsFile.io.rs2data
+  // GPRs Read
+  io.gprRead.rs1 := in.inst(19, 15)
+  io.gprRead.rs2 := in.inst(24, 20)
+  out.rs1data    := io.gprRead.gpr1
+  out.rs2data    := io.gprRead.gpr2
 
-  val csrsFile = Module(new CSRsFile())
-  csrsFile.io.addr       := io.inst(31, 20)
-  csrsFile.io.wdata      := io.csrWdata
-  csrsFile.io.pc         := io.pc
-  csrsFile.io.conSignals := io.conSignals
-  io.csrdata             := csrsFile.io.rdata
-  io.zimm                := io.inst(19, 15)
-  io.mtvecCSR            := csrsFile.io.mtvecCSR
-  io.mepcCSR             := csrsFile.io.mepcCSR
+  // Zimm and CSR Read
+  out.zimm        := in.inst(19, 15)
+  io.csrRead.addr := in.inst(31, 20)
+  out.csrdata     := io.csrRead.data
 
   val finBox = Module(new FinishBox)
-  finBox.io.finish := (io.inst === "h00100073".U) // ebreak
-
+  finBox.io.finish := (in.inst === "h00100073".U) // ebreak
   val invalidInstBox = Module(new InvalidInstBox)
   invalidInstBox.io.clock   := clock
   invalidInstBox.io.reset   := reset
-  invalidInstBox.io.invFlag := io.conSignals.invalidInst
+  invalidInstBox.io.invFlag := out.conSignals.invalidInst
 }
