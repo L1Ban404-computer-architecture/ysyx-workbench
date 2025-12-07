@@ -76,7 +76,7 @@ class CSRsFile extends Module      {
     regs(CSRs.MCYCLEH.id) + 1.U,
     regs(CSRs.MCYCLEH.id)
   )
-  regs(CSRs.MCAUSE.id)  := Mux(io.csrsWrite.bits.conSignals.ecall, "h0001000b".U(32.W), regs(CSRs.MCAUSE.id))
+  regs(CSRs.MCAUSE.id)  := Mux(io.csrsWrite.bits.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
   regs(CSRs.MEPC.id)    := Mux(io.csrsWrite.bits.conSignals.ecall, io.csrsWrite.bits.pc, regs(CSRs.MEPC.id))
 
   // CSR write
