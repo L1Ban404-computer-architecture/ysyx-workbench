@@ -63,7 +63,7 @@ class CSRsFile extends Module      {
 
   // CSR init
   val regs = RegInit(VecInit(Seq.tabulate(CSRs.NR_CSR.id) { i =>
-    if (i == CSRs.MSTATUS.id) "h00001800".U(32.W)
+    if (i == CSRs.MSTATUS.id) "h00000800".U(32.W)
     else if (i == CSRs.MVENDORID.id) "h79737978".U(32.W)
     else if (i == CSRs.MARCHID.id) "h017eb1a6".U(32.W)
     else 0.U(32.W)
