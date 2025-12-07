@@ -13,7 +13,7 @@ $(VLIST):$(SCALASRCS)
 
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
-VERILATOR_CXXFLAGS = --cc --build --trace-fst --threads 4 --prefix Vtop --Mdir $(VERILATOR_DIR)
+VERILATOR_CXXFLAGS = --cc --build --trace-fst --prefix Vtop --Mdir $(VERILATOR_DIR)
 VSRCS = $(shell find $(abspath $(RTL_DIR)/resources/) -name "*.v" -or -name "*.sv")
 $(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
 	@verilator $(VERILATOR_CXXFLAGS)\
