@@ -3,47 +3,37 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
-class MemReadBox  extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val byteCon  = Input(UInt(2.W))
-    val ren      = Input(Bool())
-    val sign_sel = Input(Bool())
-    val addr     = Input(UInt(32.W))
-    val rdata    = Output(UInt(32.W))
-  })
-  addResource("MemReadBox.v")
-}
-class MemWriteBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val clk     = Input(Clock())
-    val wen     = Input(Bool())
-    val byteCon = Input(UInt(2.W))
-    val addr    = Input(UInt(32.W))
-    val wdata   = Input(UInt(32.W))
-  })
-  addResource("MemWriteBox.v")
-}
-
 class Memory extends Module {
-  val io          = IO(
+  val io = IO(
     new Bundle {
-      val conSignals = Input(new ConSignals)
-      val rs2data    = Input(UInt(32.W))
-      val aluResult  = Input(UInt(32.W))
-      val memRdata   = Output(UInt(32.W))
+      val execute   = Flipped(Decoupled(new ExecuteBus))
+      val memoryBus = Decoupled(new MemoryBus)
     }
   )
-  val memReadBox  = Module(new MemReadBox)
-  val memWriteBox = Module(new MemWriteBox)
-  memReadBox.io.byteCon  := io.conSignals.byteCon
-  memReadBox.io.ren      := io.conSignals.memRen
-  memReadBox.io.sign_sel := io.conSignals.signCon
-  memReadBox.io.addr     := io.aluResult
-  io.memRdata            := memReadBox.io.rdata
 
+  io.execute.ready   := true.B
+  io.memoryBus.valid := true.B
+  val in  = io.execute.bits
+  val out = io.memoryBus.bits
+
+  out.conSignals := in.conSignals
+  out.aluResult  := in.aluResult
+  out.pc         := in.pc
+  out.pcOffset   := in.pcOffset
+  out.rd         := in.rd
+  out.csrWdata   := in.csrWdata
+  out.csrAddr    := in.csrAddr
+
+  val memReadBox = Module(new MemReadBox)
+  memReadBox.io.byteCon  := in.conSignals.byteCon
+  memReadBox.io.ren      := in.conSignals.memRen
+  memReadBox.io.sign_sel := in.conSignals.signCon
+  memReadBox.io.addr     := in.aluResult
+  out.memRdata           := memReadBox.io.rdata
+  val memWriteBox = Module(new MemWriteBox)
   memWriteBox.io.clk     := this.clock
-  memWriteBox.io.wen     := io.conSignals.memWen
-  memWriteBox.io.byteCon := io.conSignals.byteCon
-  memWriteBox.io.addr    := io.aluResult
-  memWriteBox.io.wdata   := io.rs2data
+  memWriteBox.io.wen     := in.conSignals.memWen
+  memWriteBox.io.byteCon := in.conSignals.byteCon
+  memWriteBox.io.addr    := in.aluResult
+  memWriteBox.io.wdata   := in.rs2data
 }

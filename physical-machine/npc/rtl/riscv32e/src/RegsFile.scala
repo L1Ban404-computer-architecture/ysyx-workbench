@@ -5,15 +5,17 @@ import chisel3.util._
 
 class PcFile extends Module {
   val io = IO(new Bundle {
-    val in = Flipped(Decoupled(new DnpcBus))
-    val pc = Output(UInt(32.W))
+    val dnpc = Flipped(Decoupled(new DnpcBus))
+    val pc   = Decoupled(new PcBus)
   })
 
-  io.in.ready := true.B
+  io.dnpc.ready := true.B
+  io.pc.valid   := true.B
 
   val pcReg = RegInit("h80000000".U(32.W))
-  pcReg := Mux(io.in.valid, io.in.bits.dnpc, pcReg)
-  io.pc := pcReg
+  pcReg         := Mux(io.dnpc.valid, io.dnpc.bits.dnpc, pcReg)
+  io.pc.bits.pc := pcReg
+  io.pc.valid   := true.B
 
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
@@ -23,7 +25,7 @@ class PcFile extends Module {
 class GPRsFile extends Module {
   val io = IO(
     new Bundle {
-      val gprsReadBus  = Flipped(new GprReadBus)
+      val gprsReadBus  = new GprReadBus
       val gprsWriteBus = Flipped(Decoupled(new GprWriteBus))
     }
   )
@@ -50,12 +52,13 @@ object CSRs    extends Enumeration {
 class CSRsFile extends Module      {
   val io = IO(
     new Bundle {
-      val csrsRead  = Flipped(new CsrReadBus)
+      val csrsRead  = new CsrReadBus
       val csrsWrite = Flipped(Decoupled(new CsrWriteBus))
       val mtvecCSR  = Output(UInt(32.W))
       val mepcCSR   = Output(UInt(32.W))
     }
   )
+
   io.csrsWrite.ready := true.B
 
   // CSR init

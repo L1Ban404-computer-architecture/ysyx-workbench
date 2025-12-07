@@ -51,3 +51,25 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
   })
   addResource("InstReadBox.v")
 }
+
+class MemReadBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val byteCon  = Input(UInt(2.W))
+    val ren      = Input(Bool())
+    val sign_sel = Input(Bool())
+    val addr     = Input(UInt(32.W))
+    val rdata    = Output(UInt(32.W))
+  })
+  addResource("MemReadBox.v")
+}
+
+class MemWriteBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val clk     = Input(Clock())
+    val wen     = Input(Bool())
+    val byteCon = Input(UInt(2.W))
+    val addr    = Input(UInt(32.W))
+    val wdata   = Input(UInt(32.W))
+  })
+  addResource("MemWriteBox.v")
+}

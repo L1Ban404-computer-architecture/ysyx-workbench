@@ -4,37 +4,33 @@ import chisel3._
 import chisel3.util._
 
 class Core extends Module {
+  val fetch      = Module(new Fetch)
+  val decode     = Module(new Decoder)
+  val execute    = Module(new Execute)
+  val memory     = Module(new Memory)
+  val writeback  = Module(new WriteBack)
+  val pcRegFile  = Module(new PcFile)
+  val gprRegFile = Module(new GPRsFile)
+  val csrRegFile = Module(new CSRsFile)
 
-  // Instantiate 5 modules respectively
-  val fetch     = Module(new Fetch)
-  val decode    = Module(new Decoder)
-  val execute   = Module(new Execute)
-  val memory    = Module(new Memory)
-  val writeback = Module(new WriteBack)
+  StageConnect(pcRegFile.io.pc, fetch.io.pc)
+  StageConnect(fetch.io.instFetch, decode.io.instFetch)
+  StageConnect(decode.io.decode, execute.io.decode)
+  decode.io.gprRead <> gprRegFile.io.gprsReadBus
+  decode.io.csrRead <> csrRegFile.io.csrsRead
+  StageConnect(execute.io.execute, memory.io.execute)
+  StageConnect(memory.io.memoryBus, writeback.io.memory)
+  StageConnect(writeback.io.dnpcBus, pcRegFile.io.dnpc)
+  StageConnect(writeback.io.gprWbus, gprRegFile.io.gprsWriteBus)
+  StageConnect(writeback.io.csrWbus, csrRegFile.io.csrsWrite)
+}
 
-  fetch.io.conSignals     := decode.io.conSignals
-  fetch.io.mtvecCSR       := decode.io.mtvecCSR
-  fetch.io.mepcCSR        := decode.io.mepcCSR
-  fetch.io.aluResult      := execute.io.aluResult
-  fetch.io.pcOffset       := execute.io.pcOffset
-  decode.io.inst          := fetch.io.inst
-  decode.io.gprWdata      := writeback.io.regWdata
-  decode.io.csrWdata      := execute.io.csrWdata
-  decode.io.pc            := fetch.io.pc
-  execute.io.conSignals   := decode.io.conSignals
-  execute.io.csrdata      := decode.io.csrdata
-  execute.io.zimm         := decode.io.zimm
-  execute.io.pc           := fetch.io.pc
-  execute.io.rs1data      := decode.io.rs1data
-  execute.io.rs2data      := decode.io.rs2data
-  execute.io.imm          := decode.io.imm
-  memory.io.conSignals    := decode.io.conSignals
-  memory.io.aluResult     := execute.io.aluResult
-  memory.io.rs2data       := decode.io.rs2data
-  writeback.io.conSignals := decode.io.conSignals
-  writeback.io.csrData    := decode.io.csrdata
-  writeback.io.pcPlus4    := fetch.io.pcPlus4
-  writeback.io.aluResult  := execute.io.aluResult
-  writeback.io.pcOffset   := execute.io.pcOffset
-  writeback.io.memRdata   := memory.io.memRdata
+object StageConnect {
+  def apply[T <: Data](left: DecoupledIO[T], right: DecoupledIO[T]) = {
+    val arch = "single"
+    if (arch == "single") { right.bits := left.bits }
+    else if (arch == "multi") { right <> left }
+    else if (arch == "pipeline") { right <> RegEnable(left, left.fire) }
+    else if (arch == "ooo") { right <> Queue(left, 16) }
+  }
 }
