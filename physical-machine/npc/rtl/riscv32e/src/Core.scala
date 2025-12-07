@@ -20,6 +20,8 @@ class Core extends Module {
   decode.io.csrRead <> csrRegFile.io.csrsRead
   StageConnect(execute.io.execute, memory.io.execute)
   StageConnect(memory.io.memoryBus, writeback.io.memory)
+  writeback.io.mtvecCSR := csrRegFile.io.mtvecCSR
+  writeback.io.mepcCSR  := csrRegFile.io.mepcCSR
   StageConnect(writeback.io.dnpcBus, pcRegFile.io.dnpc)
   StageConnect(writeback.io.gprWbus, gprRegFile.io.gprsWriteBus)
   StageConnect(writeback.io.csrWbus, csrRegFile.io.csrsWrite)
@@ -28,8 +30,11 @@ class Core extends Module {
 object StageConnect {
   def apply[T <: Data](left: DecoupledIO[T], right: DecoupledIO[T]) = {
     val arch = "single"
-    if (arch == "single") { right.bits := left.bits }
-    else if (arch == "multi") { right <> left }
+    if (arch == "single") {
+      right.bits  := left.bits
+      right.valid := left.valid
+      left.ready  := right.ready
+    } else if (arch == "multi") { right <> left }
     else if (arch == "pipeline") { right <> RegEnable(left, left.fire) }
     else if (arch == "ooo") { right <> Queue(left, 16) }
   }
