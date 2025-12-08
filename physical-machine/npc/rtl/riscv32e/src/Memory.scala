@@ -37,7 +37,7 @@ class Memory extends Module {
   // memWriteBox.io.addr    := in.aluResult
   // memWriteBox.io.wdata   := in.rs2data
   val memReg = RegInit(VecInit(Seq.fill(256)(0.U(8.W)))) // 1KB memory4
-  val addr   = in.aluResult(9, 0)
+  val addr   = in.aluResult(7, 0)
   // Memory Read
   val rdata  = Wire(UInt(32.W))
   rdata        := 0.U
