@@ -15,7 +15,8 @@ object Core extends App {
     Array(
       "-disable-all-randomization",
       "-strip-debug-info",
-      "-default-layer-specialization=enable"
+      "-default-layer-specialization=enable",
+      "-lowering-options=disallowLocalVariables"
     )
   )
 }
