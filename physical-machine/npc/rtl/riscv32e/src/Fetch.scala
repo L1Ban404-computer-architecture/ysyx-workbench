@@ -13,10 +13,12 @@ class Fetch extends Module {
   io.pc.ready        := true.B
   io.instFetch.valid := true.B
 
-  val instReadBox = Module(new InstReadBox)
-  instReadBox.io.ren     := !reset.asBool
-  instReadBox.io.pc      := io.pc.bits.pc
-  io.instFetch.bits.inst := instReadBox.io.inst
+  // val instReadBox = Module(new InstReadBox)
+  // instReadBox.io.ren     := !reset.asBool
+  // instReadBox.io.pc      := io.pc.bits.pc
+  // io.instFetch.bits.inst := instReadBox.io.inst
+  val instMem = RegInit(VecInit(Seq.fill(256)(0.U(32.W))))
+  io.instFetch.bits.inst := instMem(io.pc.bits.pc(9, 2))
 
   io.instFetch.bits.pc := io.pc.bits.pc
 }
