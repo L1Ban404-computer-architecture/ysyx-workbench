@@ -31,8 +31,8 @@ class Core extends Module {
   StageConnect(writeback.io.gprWbus, gprRegFile.io.gprsWriteBus)
   StageConnect(writeback.io.csrWbus, csrRegFile.io.csrsWrite)
 
-  io.pcout  := fetch.io.pcout
-  io.instin := fetch.io.instFetch.bits.inst
+  io.pcout        := fetch.io.pcout
+  fetch.io.instin := io.instin
 }
 
 object StageConnect {
