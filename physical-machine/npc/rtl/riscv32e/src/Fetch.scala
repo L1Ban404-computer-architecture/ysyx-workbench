@@ -17,7 +17,7 @@ class Fetch extends Module {
   // instReadBox.io.ren     := !reset.asBool
   // instReadBox.io.pc      := io.pc.bits.pc
   // io.instFetch.bits.inst := instReadBox.io.inst
-  val instMem = RegInit(VecInit(Seq.fill(256)(0.U(32.W))))
+  val instMem = Reg(Vec(256, UInt(32.W)))
   io.instFetch.bits.inst := instMem(io.pc.bits.pc(9, 2))
 
   io.instFetch.bits.pc := io.pc.bits.pc

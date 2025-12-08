@@ -78,7 +78,7 @@ include $(PM_HOME)/scripts/native.mk
 include $(PM_HOME)/scripts/chisel.mk
 
 # Static Timing Analysis
-STA_DESIGN = NPC
+STA_DESIGN = Core
 STA_SDC_FILE = $(YOSYS_STA_HOME)/scripts/default.sdc
 STA_RTL_DIR = $(NPC_HOME)/build/generate
 STA_RTL_FILES = $(shell find $(STA_RTL_DIR) -name "*.v" -o -name "*.sv")
