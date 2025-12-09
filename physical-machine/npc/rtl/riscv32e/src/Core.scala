@@ -29,7 +29,7 @@ class Core extends Module {
 
 object StageConnect {
   def apply[T <: Data](left: DecoupledIO[T], right: DecoupledIO[T]) = {
-    val arch = "single"
+    val arch = "multi"
     if (arch == "single") {
       right.bits  := left.bits
       right.valid := true.B
