@@ -45,8 +45,10 @@ class InvalidInstBox extends BlackBox with HasBlackBoxResource {
 /*============= memory access =============*/
 class InstReadBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val pc   = Input(UInt(32.W))
-    val inst = Output(UInt(32.W))
+    val pc    = Input(UInt(32.W))
+    val clock = Input(Clock())
+    val reset = Input(Bool())
+    val inst  = Output(UInt(32.W))
   })
   addResource("InstReadBox.v")
 }
