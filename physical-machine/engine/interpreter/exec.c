@@ -68,6 +68,10 @@ static void engine_exec_once() {
   void cpu_exec_once(Decode *);
   cpu_exec_once(&s);
 
+  if (engine_state.state != ENGINE_RUNNING) {
+    return;
+  }
+
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(&s);
 #endif

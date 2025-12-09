@@ -15,7 +15,7 @@ class Decoder extends Module {
   )
 
   io.instFetch.ready := true.B
-  io.decode.valid    := true.B
+  io.decode.valid    := io.instFetch.valid
 
   val in  = io.instFetch.bits
   val out = io.decode.bits
@@ -72,9 +72,9 @@ class Decoder extends Module {
   out.csrdata     := io.csrRead.data
 
   val finBox = Module(new FinishBox)
-  finBox.io.finish := (in.inst === "h00100073".U) // ebreak
+  finBox.io.finish := (in.inst === "h00100073".U) && io.instFetch.valid // ebreak
   val invalidInstBox = Module(new InvalidInstBox)
   invalidInstBox.io.clock   := clock
   invalidInstBox.io.reset   := reset
-  invalidInstBox.io.invFlag := out.conSignals.invalidInst
+  invalidInstBox.io.invFlag := out.conSignals.invalidInst && io.instFetch.valid
 }

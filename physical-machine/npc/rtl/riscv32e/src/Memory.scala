@@ -12,7 +12,7 @@ class Memory extends Module {
   )
 
   io.execute.ready   := true.B
-  io.memoryBus.valid := true.B
+  io.memoryBus.valid := io.execute.valid
   val in  = io.execute.bits
   val out = io.memoryBus.bits
 
@@ -26,13 +26,13 @@ class Memory extends Module {
 
   val memReadBox = Module(new MemReadBox)
   memReadBox.io.byteCon  := in.conSignals.byteCon
-  memReadBox.io.ren      := in.conSignals.memRen
+  memReadBox.io.ren      := in.conSignals.memRen && io.execute.valid
   memReadBox.io.sign_sel := in.conSignals.signCon
   memReadBox.io.addr     := in.aluResult
   out.memRdata           := memReadBox.io.rdata
   val memWriteBox = Module(new MemWriteBox)
   memWriteBox.io.clk     := this.clock
-  memWriteBox.io.wen     := in.conSignals.memWen
+  memWriteBox.io.wen     := in.conSignals.memWen && io.execute.valid
   memWriteBox.io.byteCon := in.conSignals.byteCon
   memWriteBox.io.addr    := in.aluResult
   memWriteBox.io.wdata   := in.rs2data
