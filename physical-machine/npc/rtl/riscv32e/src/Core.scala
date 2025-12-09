@@ -4,11 +4,6 @@ import chisel3._
 import chisel3.util._
 
 class Core extends Module {
-  val io = IO(new Bundle {
-    val pcout  = Output(UInt(32.W))
-    val instin = Input(UInt(32.W))
-  })
-
   val fetch      = Module(new Fetch)
   val decode     = Module(new Decoder)
   val execute    = Module(new Execute)
@@ -30,9 +25,6 @@ class Core extends Module {
   StageConnect(writeback.io.dnpcBus, pcRegFile.io.dnpc)
   StageConnect(writeback.io.gprWbus, gprRegFile.io.gprsWriteBus)
   StageConnect(writeback.io.csrWbus, csrRegFile.io.csrsWrite)
-
-  io.pcout        := fetch.io.pcout
-  fetch.io.instin := io.instin
 }
 
 object StageConnect {
