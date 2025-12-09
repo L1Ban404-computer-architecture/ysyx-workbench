@@ -5,8 +5,8 @@ module InstReadBox (
   input clock,
   input pcValid,
   input [31:0] pc,
-  output reg instValid
-  output reg [31:0] inst,
+  output reg instValid,
+  output reg [31:0] inst
 );
   always @(posedge clock) begin
     if (reset || !pcValid) begin
