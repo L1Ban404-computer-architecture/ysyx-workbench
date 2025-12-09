@@ -3,6 +3,7 @@ import "DPI-C" function int inst_read(input int raddr);
 module InstReadBox (
   input [31:0] pc,
   input reset,
+  input clock,
   output reg [31:0] inst
 );
   always @(*) begin
