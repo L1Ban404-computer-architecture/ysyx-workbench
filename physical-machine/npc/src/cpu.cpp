@@ -49,12 +49,7 @@ static void invalid_inst(vaddr_t thispc) {
   set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
-extern "C" void cpu_exec_once(Decode *s) {
-  static int cycles = 0;
-  haltflag = false;
-  invflag = false;
-  debug_info = (DebugInfo){.cpu = &cpu, .s = s};
-
+void cpu_exec_cycle(Decode *s) {
   s->pc = cpu.pc;
   s->snpc = s->pc + 4;
 
@@ -71,9 +66,20 @@ extern "C" void cpu_exec_once(Decode *s) {
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
-  cycles++;
 
   s->dnpc = cpu.pc;
+}
+
+extern "C" void cpu_exec_once(Decode *s) {
+  static int cycles = 0;
+  haltflag = false;
+  invflag = false;
+  debug_info = (DebugInfo){.cpu = &cpu, .s = s};
+
+  for (int i = 0; i < 2; i++) {
+    cpu_exec_cycle(s);
+    cycles++;
+  }
 
   if (haltflag) {
     set_engine_state(ENGINE_END, s->pc, cpu.gpr[10]);
