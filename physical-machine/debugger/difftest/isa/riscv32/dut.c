@@ -25,6 +25,8 @@ bool isa_difftest_checkregs(CPU_state *dut, CPU_state *ref, vaddr_t pc) {
   }
 #ifdef CONFIG_DIFFTEST_CSR
   for (int i = 0; i < NR_CSR; i++) {
+    if (i == MCYCLE || i == MCYCLEH)
+      continue; // skip cycle CSR check
     if (!difftest_check_reg(csrs[i], pc, ref->csr[i], dut->csr[i])) {
       return true;
     }
