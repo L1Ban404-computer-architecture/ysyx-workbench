@@ -30,7 +30,11 @@ class Core extends Module {
 object StageConnect {
   def apply[T <: Data](left: DecoupledIO[T], right: DecoupledIO[T]) = {
     val arch = "single"
-    if (arch == "single" || arch == "multi") { right <> left }
+    if (arch == "single") {
+      right.bits  := left.bits
+      right.valid := true.B
+      left.ready  := true.B
+    } else if (arch == "multi") { right <> left }
     else if (arch == "pipeline") { right <> RegEnable(left, left.fire) }
     else if (arch == "ooo") { right <> Queue(left, 16) }
   }
