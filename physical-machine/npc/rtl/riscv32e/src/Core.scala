@@ -22,9 +22,9 @@ class Core extends Module {
   StageConnect(memory.io.memoryBus, writeback.io.memory)
   writeback.io.mtvecCSR := csrRegFile.io.mtvecCSR
   writeback.io.mepcCSR  := csrRegFile.io.mepcCSR
-  StageConnect(writeback.io.dnpcBus, pcRegFile.io.dnpc)
-  StageConnect(writeback.io.gprWbus, gprRegFile.io.gprsWriteBus)
-  StageConnect(writeback.io.csrWbus, csrRegFile.io.csrsWrite)
+  writeback.io.dnpcBus <> pcRegFile.io.dnpc
+  writeback.io.gprWbus <> gprRegFile.io.gprsWriteBus
+  writeback.io.csrWbus <> csrRegFile.io.csrsWrite
 }
 
 object StageConnect {
