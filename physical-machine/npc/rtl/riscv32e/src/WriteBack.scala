@@ -30,7 +30,7 @@ class WriteBack extends Module {
     )
   )
   io.dnpcBus.bits.dnpc := Mux(in.conSignals.ecall, io.mtvecCSR, Mux(in.conSignals.mret, io.mepcCSR, nextPc))
-  io.dnpcBus.valid := true.B
+  io.dnpcBus.valid := io.memory.valid
 
   // GPR Write Bus
   io.gprWbus.bits.rd   := in.rd
@@ -43,12 +43,12 @@ class WriteBack extends Module {
       ConFlags.RC_CSR.U(3.W)   -> in.csrWdata   // from CSR data
     )
   )
-  io.gprWbus.valid     := in.conSignals.regWen
+  io.gprWbus.valid     := in.conSignals.regWen && io.memory.valid
 
   // CSR Write Bus
   io.csrWbus.bits.conSignals := in.conSignals
   io.csrWbus.bits.pc         := in.pc
   io.csrWbus.bits.addr       := in.csrAddr
   io.csrWbus.bits.data       := in.csrWdata
-  io.csrWbus.valid           := in.conSignals.csrWen
+  io.csrWbus.valid           := in.conSignals.csrWen && io.memory.valid
 }

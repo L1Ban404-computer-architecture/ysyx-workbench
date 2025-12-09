@@ -1,16 +1,20 @@
 import "DPI-C" function int inst_read(input int raddr);
 
 module InstReadBox (
-  input [31:0] pc,
   input reset,
   input clock,
-  output reg [31:0] inst
+  input pcValid,
+  input [31:0] pc,
+  output reg instValid
+  output reg [31:0] inst,
 );
-  always @(*) begin
-    if (reset) begin
-      inst = 32'b0;
+  always @(posedge clock) begin
+    if (reset || !pcValid) begin
+      inst <= 32'b0;
+      instValid <= 1'b0;
     end else begin
-      inst = inst_read(pc);
+      inst <= inst_read(pc);
+      instValid <= 1'b1;
     end
   end
 endmodule

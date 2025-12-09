@@ -13,7 +13,7 @@ class Execute extends Module {
   )
 
   io.decode.ready  := true.B
-  io.execute.valid := true.B
+  io.execute.valid := io.decode.valid
   val in  = io.decode.bits
   val out = io.execute.bits
 
