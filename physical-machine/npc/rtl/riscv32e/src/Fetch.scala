@@ -14,7 +14,7 @@ class Fetch extends Module {
   io.instFetch.valid := true.B
 
   val instReadBox = Module(new InstReadBox)
-  instReadBox.io.ren     := !reset.asBool
+  instReadBox.io.reset   := reset.asBool
   instReadBox.io.pc      := io.pc.bits.pc
   io.instFetch.bits.inst := instReadBox.io.inst
 
