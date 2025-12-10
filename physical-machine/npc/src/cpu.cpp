@@ -129,7 +129,7 @@ extern "C" void init_cpu(const char *wave_file) {
   top->reset = 0;
 }
 extern "C" void close_cpu() {
-  cpu_exec_once(new Decode);
+  cpu_exec_cycle(new Decode);
   tfp->close();
   delete top;
   delete contextp;
