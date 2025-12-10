@@ -55,24 +55,39 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
   addResource("InstReadBox.v")
 }
 
-class MemReadBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
-    val byteCon  = Input(UInt(2.W))
-    val ren      = Input(Bool())
-    val sign_sel = Input(Bool())
-    val addr     = Input(UInt(32.W))
-    val rdata    = Output(UInt(32.W))
-  })
-  addResource("MemReadBox.v")
-}
+// class MemReadBox extends BlackBox with HasBlackBoxResource {
+//   val io = IO(new Bundle {
+//     val byteCon  = Input(UInt(2.W))
+//     val ren      = Input(Bool())
+//     val sign_sel = Input(Bool())
+//     val addr     = Input(UInt(32.W))
+//     val rdata    = Output(UInt(32.W))
+//   })
+//   addResource("MemReadBox.v")
+// }
 
-class MemWriteBox extends BlackBox with HasBlackBoxResource {
+// class MemWriteBox extends BlackBox with HasBlackBoxResource {
+//   val io = IO(new Bundle {
+//     val clk     = Input(Clock())
+//     val wen     = Input(Bool())
+//     val byteCon = Input(UInt(2.W))
+//     val addr    = Input(UInt(32.W))
+//     val wdata   = Input(UInt(32.W))
+//   })
+//   addResource("MemWriteBox.v")
+// }
+
+class MemBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val clk     = Input(Clock())
-    val wen     = Input(Bool())
-    val byteCon = Input(UInt(2.W))
-    val addr    = Input(UInt(32.W))
-    val wdata   = Input(UInt(32.W))
+    val clock    = Input(Clock())
+    val reset    = Input(Bool())
+    val addr     = Input(UInt(32.W))
+    val wen      = Input(Bool())
+    val ren      = Input(Bool())
+    val bytenum  = Input(UInt(8.W)) // 1, 2, or 4 bytes
+    val wdata    = Input(UInt(32.W))
+    val rdata    = Output(UInt(32.W))
+    val reqValid = Output(Bool())
   })
-  addResource("MemWriteBox.v")
+  addResource("MemBox.v")
 }
