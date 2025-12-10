@@ -24,9 +24,6 @@ module MemBox (
   reg state;
   reg [31:0] rdata_reg;
 
-  // Raw read data from memory
-  wire [31:0] raw_rdata = mem_read(addr);
-
   // Request valid when in WAIT state (operation completed)
   assign reqValid = (state == WAIT);
   assign rdata = rdata_reg;
@@ -42,7 +39,7 @@ module MemBox (
             mem_write(addr, wdata, bytenum);
             state <= WAIT;
           end else if (ren) begin
-            rdata_reg <= raw_rdata;
+            rdata_reg <= mem_read(addr);
             state <= WAIT;
           end
         end
