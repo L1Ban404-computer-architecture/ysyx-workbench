@@ -7,7 +7,7 @@
 #include <platform.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#define MAX_CYCLES 1000
+#define MAX_CYCLES -1
 
 extern CPU_state cpu;
 bool haltflag = false;
