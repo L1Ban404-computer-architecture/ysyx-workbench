@@ -135,7 +135,7 @@ extern "C" void close_cpu() {
 }
 
 // DPI-C
-extern "C" int mem_read(int raddr) { return paddr_read(raddr & ~0x3, 4); }
+extern "C" int mem_read(int raddr) { return paddr_read(raddr, 4); }
 extern "C" int inst_read(int raddr) {
   inst = paddr_ifetch(raddr, 4);
   return inst;
