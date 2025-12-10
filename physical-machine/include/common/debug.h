@@ -27,6 +27,7 @@ void engine_close();
 
 #define Assert(cond, format, ...)                                              \
   do {                                                                         \
+    assert(0);                                                                 \
     if (!(cond)) {                                                             \
       MUXDEF(                                                                  \
           CONFIG_TARGET_AM,                                                    \
@@ -35,7 +36,6 @@ void engine_close();
                                    ##__VA_ARGS__)));                           \
       IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));          \
       engine_close();                                                          \
-      assert(0);                                                               \
     }                                                                          \
   } while (0)
 
