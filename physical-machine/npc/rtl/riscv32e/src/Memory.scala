@@ -42,18 +42,31 @@ class Memory extends Module {
   // Sign/zero extension based on mask and sign control
   val rawRdata      = memBox.io.rdata
   val signCon       = in.conSignals.signCon
+  val addr_offset   = in.aluResult(1, 0) // address offset in word
+  // Extract data based on address offset and mask
+  val byte_data     = MuxCase(
+    0.U(8.W),
+    Seq(
+      (addr_offset === 0.U) -> rawRdata(7, 0),
+      (addr_offset === 1.U) -> rawRdata(15, 8),
+      (addr_offset === 2.U) -> rawRdata(23, 16),
+      (addr_offset === 3.U) -> rawRdata(31, 24)
+    )
+  )
+  val halfword_data = Mux(addr_offset(1), rawRdata(31, 16), rawRdata(15, 0))
+  // Sign/zero extend based on byteCon
   val extendedRdata = MuxCase(
     rawRdata,
     Seq(
       (!byteCon(1)) -> Mux(
         signCon,
-        Cat(Fill(24, rawRdata(7)), rawRdata(7, 0)), // sign-extend byte
-        Cat(0.U(24.W), rawRdata(7, 0))
+        Cat(Fill(24, byte_data(7)), byte_data), // sign-extend byte
+        Cat(0.U(24.W), byte_data)
       ), // zero-extend byte
       (!byteCon(3)) -> Mux(
         signCon,
-        Cat(Fill(16, rawRdata(15)), rawRdata(15, 0)), // sign-extend halfword
-        Cat(0.U(16.W), rawRdata(15, 0))
+        Cat(Fill(16, halfword_data(15)), halfword_data), // sign-extend halfword
+        Cat(0.U(16.W), halfword_data)
       ) // zero-extend halfword
     )
   )
