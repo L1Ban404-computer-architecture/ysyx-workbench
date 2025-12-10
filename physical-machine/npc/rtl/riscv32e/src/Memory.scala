@@ -62,12 +62,12 @@ class Memory extends Module {
   val extendedRdata = MuxCase(
     rawRdata,
     Seq(
-      (!byteCon(1)) -> Mux(
+      (!execute_reg.conSignals.byteCon(1)) -> Mux(
         signCon,
         Cat(Fill(24, byte_data(7)), byte_data), // sign-extend byte
         Cat(0.U(24.W), byte_data)
       ), // zero-extend byte
-      (!byteCon(3)) -> Mux(
+      (!execute_reg.conSignals.byteCon(1)) -> Mux(
         signCon,
         Cat(Fill(16, halfword_data(15)), halfword_data), // sign-extend halfword
         Cat(0.U(16.W), halfword_data)
