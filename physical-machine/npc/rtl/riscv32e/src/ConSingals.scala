@@ -40,10 +40,10 @@ object ConFlags {
   val PC_OFFSET_J = "b11"
   val PC_DC       = "b??"
   // ByteCon
-  val BY_B        = "b00"
-  val BY_H        = "b01"
-  val BY_W        = "b10"
-  val BY_DC       = "b??"
+  val BY_B        = "b0001"
+  val BY_H        = "b0011"
+  val BY_W        = "b1111"
+  val BY_DC       = "b????"
   // SignCon
   val SG_U        = "b0"
   val SG_S        = "b1"
@@ -91,7 +91,7 @@ class ConSignals extends Bundle {
   val branchNot   = Bool()
   val memWen      = Bool()
   val memRen      = Bool()
-  val byteCon     = UInt(2.W)
+  val byteCon     = UInt(4.W)
   val signCon     = Bool()
   val regWen      = Bool()
   val regCon      = UInt(3.W)

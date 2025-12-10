@@ -5,6 +5,7 @@
 #include <isa.h>
 #include <memory/paddr.h>
 #include <platform.h>
+#include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
 #define MAX_CYCLES -1
@@ -12,7 +13,8 @@
 extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
-bool updateflag = true;
+bool updateflag = false;
+uint64_t cycles = 0;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
@@ -49,37 +51,36 @@ static void invalid_inst(vaddr_t thispc) {
   set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
-void cpu_exec_cycle(Decode *s) {
-  s->pc = cpu.pc;
-  s->snpc = s->pc + 4;
-
-  updateflag = true;
+static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
-
-  s->isa.inst = inst;
-
-  updateflag = false;
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
   tfp->dump(contextp->time());
-
-  s->dnpc = cpu.pc;
+  cycles++;
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
-  static int cycles = 0;
   haltflag = false;
   invflag = false;
+  updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
-  for (int i = 0; i < 2; i++) {
-    cpu_exec_cycle(s);
-    cycles++;
+  s->pc = cpu.pc;
+  // Execute cycles until an instruction is retired
+  while (!updateflag && cycles < MAX_CYCLES) {
+    cpu_exec_cycle();
   }
+  // Update the CPU state
+  updateflag = false;
+  cpu_exec_cycle();
+
+  s->snpc = s->pc + 4;
+  s->isa.inst = inst;
+  s->dnpc = cpu.pc;
 
   if (haltflag) {
     set_engine_state(ENGINE_END, s->pc, cpu.gpr[10]);
@@ -125,18 +126,17 @@ extern "C" void init_cpu(const char *wave_file) {
   top->trace(tfp, 99);          // Trace signals
   tfp->open(wave_file);         // Output FST file
   top->reset = 1;
-  cpu_exec_once(new Decode());
+  cpu_exec_cycle();
   top->reset = 0;
 }
 extern "C" void close_cpu() {
-  cpu_exec_once(new Decode);
   tfp->close();
   delete top;
   delete contextp;
 }
 
 // DPI-C
-extern "C" int mem_read(int raddr) { return paddr_read(raddr & ~0x3, 4); }
+extern "C" int mem_read(int raddr) { return paddr_read(raddr, 4); }
 extern "C" int inst_read(int raddr) {
   inst = paddr_ifetch(raddr, 4);
   return inst;
@@ -158,7 +158,10 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
+extern "C" void cpu_pc_update(int pc, bool inst_end) {
+  cpu.pc = pc;
+  updateflag = inst_end;
+}
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);

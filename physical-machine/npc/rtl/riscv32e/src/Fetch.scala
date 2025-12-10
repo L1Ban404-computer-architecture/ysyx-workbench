@@ -9,8 +9,6 @@ class Fetch extends Module {
     val instFetch = Decoupled(new InstFetchBus)
   })
 
-  // 通常情况下内存需要支持pipline读写，但这里为了实现多周期而非流水线，
-  // 假设内存在读出的那个周期不能被访问
   val fetch_idle :: fetch_wait :: Nil = Enum(2)
   val fetchState                      = RegInit(fetch_idle)
 
