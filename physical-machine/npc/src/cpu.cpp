@@ -13,6 +13,7 @@ extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
 bool updateflag = false;
+int cycles = 0;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
@@ -49,27 +50,31 @@ static void invalid_inst(vaddr_t thispc) {
   set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
+static void cpu_exec_cycle() {
+  top->clock = 0;
+  top->eval();
+  contextp->timeInc(2);
+  tfp->dump(contextp->time());
+  top->clock = 1;
+  top->eval();
+  contextp->timeInc(4);
+  tfp->dump(contextp->time());
+  top->clock = 0;
+  top->eval();
+  contextp->timeInc(2);
+  tfp->dump(contextp->time());
+  cycles++;
+}
+
 extern "C" void cpu_exec_once(Decode *s) {
-  static int cycles = 0;
   haltflag = false;
   invflag = false;
+  updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   s->pc = cpu.pc;
   while (!updateflag) {
-    top->clock = 0;
-    top->eval();
-    contextp->timeInc(2);
-    tfp->dump(contextp->time());
-    top->clock = 1;
-    top->eval();
-    contextp->timeInc(4);
-    tfp->dump(contextp->time());
-    top->clock = 0;
-    top->eval();
-    contextp->timeInc(2);
-    tfp->dump(contextp->time());
-    cycles++;
+    cpu_exec_cycle();
   }
   s->snpc = s->pc + 4;
   s->isa.inst = inst;
@@ -119,7 +124,7 @@ extern "C" void init_cpu(const char *wave_file) {
   top->trace(tfp, 99);          // Trace signals
   tfp->open(wave_file);         // Output FST file
   top->reset = 1;
-  cpu_exec_once(new Decode());
+  cpu_exec_cycle();
   top->reset = 0;
 }
 extern "C" void close_cpu() {
