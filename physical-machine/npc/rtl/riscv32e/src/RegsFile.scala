@@ -10,16 +10,16 @@ class PcFile extends Module {
   })
 
   io.dnpc.ready := true.B
-  io.pc.valid   := true.B
 
   val pcReg = RegInit("h80000000".U(32.W))
   pcReg         := Mux(io.dnpc.valid, io.dnpc.bits.dnpc, pcReg)
   io.pc.bits.pc := pcReg
-  io.pc.valid   := true.B
+  io.pc.valid   := io.dnpc.valid
 
   val pcUpdateBox = Module(new PcUpdateBox)
-  pcUpdateBox.io.clock := clock
-  pcUpdateBox.io.pc    := pcReg
+  pcUpdateBox.io.clock    := clock
+  pcUpdateBox.io.pc       := pcReg
+  pcUpdateBox.io.inst_end := io.dnpc.valid
 }
 
 class GPRsFile extends Module {

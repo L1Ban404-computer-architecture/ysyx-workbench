@@ -5,8 +5,9 @@ import chisel3.util._
 /*============= Regs update =============*/
 class PcUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val clock = Input(Clock())
-    val pc    = Input(UInt(32.W))
+    val clock    = Input(Clock())
+    val pc       = Input(UInt(32.W))
+    val inst_end = Input(Bool())
   })
   addResource("PcUpdateBox.v")
 }

@@ -12,7 +12,7 @@
 extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
-bool updateflag = true;
+bool updateflag = false;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
@@ -49,37 +49,31 @@ static void invalid_inst(vaddr_t thispc) {
   set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
-void cpu_exec_cycle(Decode *s) {
-  s->pc = cpu.pc;
-  s->snpc = s->pc + 4;
-
-  updateflag = true;
-  top->clock = 0;
-  top->eval();
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-
-  s->isa.inst = inst;
-
-  updateflag = false;
-  top->clock = 1;
-  top->eval();
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-
-  s->dnpc = cpu.pc;
-}
-
 extern "C" void cpu_exec_once(Decode *s) {
   static int cycles = 0;
   haltflag = false;
   invflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
-  for (int i = 0; i < 2; i++) {
-    cpu_exec_cycle(s);
+  s->pc = cpu.pc;
+  while (!updateflag) {
+    top->clock = 0;
+    top->eval();
+    contextp->timeInc(2);
+    tfp->dump(contextp->time());
+    top->clock = 1;
+    top->eval();
+    contextp->timeInc(4);
+    tfp->dump(contextp->time());
+    top->clock = 0;
+    top->eval();
+    contextp->timeInc(2);
+    tfp->dump(contextp->time());
     cycles++;
   }
+  s->snpc = s->pc + 4;
+  s->isa.inst = inst;
+  s->dnpc = cpu.pc;
 
   if (haltflag) {
     set_engine_state(ENGINE_END, s->pc, cpu.gpr[10]);
@@ -129,12 +123,6 @@ extern "C" void init_cpu(const char *wave_file) {
   top->reset = 0;
 }
 extern "C" void close_cpu() {
-  top->clock = 0;
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
-  top->clock = 1;
-  contextp->timeInc(5);
-  tfp->dump(contextp->time());
   tfp->close();
   delete top;
   delete contextp;
@@ -163,7 +151,10 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc) { cpu.pc = pc; }
+extern "C" void cpu_pc_update(int pc, bool inst_end) {
+  cpu.pc = pc;
+  updateflag = inst_end;
+}
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);
   int right = svHigh(regs_array, 1);
