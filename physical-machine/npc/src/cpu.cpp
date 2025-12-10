@@ -7,7 +7,7 @@
 #include <platform.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#define MAX_CYCLES -1
+#define MAX_CYCLES 1000
 
 extern CPU_state cpu;
 bool haltflag = false;
@@ -73,7 +73,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   s->pc = cpu.pc;
-  while (!updateflag) {
+  while (!updateflag && cycles < MAX_CYCLES) {
     cpu_exec_cycle();
   }
   s->snpc = s->pc + 4;
