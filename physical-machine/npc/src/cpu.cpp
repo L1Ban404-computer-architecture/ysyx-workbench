@@ -53,15 +53,11 @@ static void invalid_inst(vaddr_t thispc) {
 static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
-  contextp->timeInc(2);
+  contextp->timeInc(5);
   tfp->dump(contextp->time());
   top->clock = 1;
   top->eval();
-  contextp->timeInc(4);
-  tfp->dump(contextp->time());
-  top->clock = 0;
-  top->eval();
-  contextp->timeInc(2);
+  contextp->timeInc(5);
   tfp->dump(contextp->time());
   cycles++;
 }
