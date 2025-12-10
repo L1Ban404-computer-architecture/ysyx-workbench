@@ -69,9 +69,14 @@ extern "C" void cpu_exec_once(Decode *s) {
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   s->pc = cpu.pc;
+  // Execute cycles until an instruction is retired
   while (!updateflag && cycles < MAX_CYCLES) {
     cpu_exec_cycle();
   }
+  // Update the CPU state
+  updateflag = false;
+  cpu_exec_cycle();
+
   s->snpc = s->pc + 4;
   s->isa.inst = inst;
   s->dnpc = cpu.pc;
