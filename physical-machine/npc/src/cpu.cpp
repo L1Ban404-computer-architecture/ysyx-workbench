@@ -5,6 +5,7 @@
 #include <isa.h>
 #include <memory/paddr.h>
 #include <platform.h>
+#include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
 #define MAX_CYCLES -1
@@ -13,7 +14,7 @@ extern CPU_state cpu;
 bool haltflag = false;
 bool invflag = false;
 bool updateflag = false;
-int cycles = 0;
+uint64_t cycles = 0;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
