@@ -33,8 +33,8 @@ void engine_close();
           printf(ANSI_FMT(format, ANSI_FG_RED) "\n", ##__VA_ARGS__),           \
           (fflush(stdout), fprintf(stderr, ANSI_FMT(format, ANSI_FG_RED) "\n", \
                                    ##__VA_ARGS__)));                           \
-      assert(0);                                                               \
       IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));          \
+      assert(0);                                                               \
       engine_close();                                                          \
     }                                                                          \
   } while (0)
