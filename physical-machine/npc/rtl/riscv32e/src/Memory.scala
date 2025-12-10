@@ -18,13 +18,17 @@ class Memory extends Module {
   val in  = io.execute.bits
   val out = io.memoryBus.bits
 
-  out.conSignals := in.conSignals
-  out.aluResult  := in.aluResult
-  out.pc         := in.pc
-  out.pcOffset   := in.pcOffset
-  out.rd         := in.rd
-  out.csrWdata   := in.csrWdata
-  out.csrAddr    := in.csrAddr
+  // Pipeline registers to buffer signals from execute stage
+  val execute_reg = RegInit(0.U.asTypeOf(new ExecuteBus))
+  execute_reg := Mux(io.execute.valid, in, execute_reg)
+  val direct_signal = Mux(io.execute.valid, in, execute_reg)
+  out.conSignals := direct_signal.conSignals
+  out.aluResult  := direct_signal.aluResult
+  out.pc         := direct_signal.pc
+  out.pcOffset   := direct_signal.pcOffset
+  out.rd         := direct_signal.rd
+  out.csrWdata   := direct_signal.csrWdata
+  out.csrAddr    := direct_signal.csrAddr
 
   // Calculate byte number from mask: 0001->1, 0011->2, 1111->4
   val byteCon = in.conSignals.byteCon
