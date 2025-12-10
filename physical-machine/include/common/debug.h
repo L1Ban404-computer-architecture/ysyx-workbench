@@ -27,6 +27,7 @@ void engine_close();
 
 #define Assert(cond, format, ...)                                              \
   do {                                                                         \
+    assert(0);                                                                 \
     if (!(cond)) {                                                             \
       MUXDEF(                                                                  \
           CONFIG_TARGET_AM,                                                    \
