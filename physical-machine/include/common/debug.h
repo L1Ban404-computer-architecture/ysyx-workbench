@@ -35,6 +35,7 @@ void engine_close();
                                    ##__VA_ARGS__)));                           \
       IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));          \
       engine_close();                                                          \
+      assert(0);                                                               \
     }                                                                          \
   } while (0)
 
