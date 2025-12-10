@@ -63,12 +63,12 @@ class Memory extends Module {
     rawRdata,
     Seq(
       (!execute_reg.conSignals.byteCon(1)) -> Mux(
-        signCon,
+        execute_reg.conSignals.signCon,
         Cat(Fill(24, byte_data(7)), byte_data), // sign-extend byte
         Cat(0.U(24.W), byte_data)
       ), // zero-extend byte
       (!execute_reg.conSignals.byteCon(3)) -> Mux(
-        signCon,
+        execute_reg.conSignals.signCon,
         Cat(Fill(16, halfword_data(15)), halfword_data), // sign-extend halfword
         Cat(0.U(16.W), halfword_data)
       ) // zero-extend halfword
