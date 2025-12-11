@@ -21,7 +21,7 @@ module MemBox (
   // LFSR instance for random delay generation
   wire [31:0] random_value;
   LFSR #(
-      .SEED(32'h_ABCD_EF00)
+      .SEED(32'h12345678)
   ) lfsr_inst (
       .clock(clock),
       .reset(reset),
@@ -34,8 +34,8 @@ module MemBox (
   localparam COMPLETE = 2'b10;
 
   reg [1:0] state;
-  reg [4:0] delay_counter;
-  reg [4:0] delay_target;
+  reg [3:0] delay_counter;
+  reg [3:0] delay_target;
   reg [31:0] rdata_reg;
 
   // Generate random delay (1-10 cycles) using lower bits of LFSR

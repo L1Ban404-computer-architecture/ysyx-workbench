@@ -2,7 +2,7 @@
 // This LFSR uses a 32-bit polynomial: x^32 + x^31 + x^29 + x^1 + 1
 
 module LFSR #(
-    parameter SEED = 32'h1_2345_6789  // Initial seed value
+    parameter SEED = 32'h12345678  // Initial seed value
 ) (
     input clock,
     input reset,
