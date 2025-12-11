@@ -35,13 +35,14 @@ class Memory extends Module {
   val bytenum = Mux(byteCon(3), 4.U(8.W), Mux(byteCon(1), 2.U(8.W), 1.U(8.W)))
 
   val memBox = Module(new MemBox)
-  memBox.io.clock   := this.clock
-  memBox.io.reset   := this.reset.asBool
-  memBox.io.addr    := in.aluResult
-  memBox.io.wen     := in.conSignals.memWen && io.execute.valid
-  memBox.io.ren     := in.conSignals.memRen && io.execute.valid
-  memBox.io.bytenum := bytenum
-  memBox.io.wdata   := in.rs2data
+  memBox.io.clock    := this.clock
+  memBox.io.reset    := this.reset.asBool
+  memBox.io.addr     := in.aluResult
+  memBox.io.reqValid := io.execute.valid
+  memBox.io.wen      := in.conSignals.memWen
+  memBox.io.ren      := in.conSignals.memRen
+  memBox.io.bytenum  := bytenum
+  memBox.io.wdata    := in.rs2data
 
   // Sign/zero extension based on mask and sign control
   val rawRdata      = memBox.io.rdata
@@ -79,22 +80,9 @@ class Memory extends Module {
   val accessFlag = io.execute.valid && (in.conSignals.memWen || in.conSignals.memRen)
   when(accessFlag) {
     memState := mem_wait
-  }.elsewhen(memBox.io.reqValid) {
+  }.elsewhen(memBox.io.respValid) {
     memState := mem_idle
   }
 
-  io.memoryBus.valid := memBox.io.reqValid || (io.execute.valid && !accessFlag)
-
-  // val memReadBox = Module(new MemReadBox)
-  // memReadBox.io.byteCon  := in.conSignals.byteCon
-  // memReadBox.io.ren      := in.conSignals.memRen && io.execute.valid
-  // memReadBox.io.sign_sel := in.conSignals.signCon
-  // memReadBox.io.addr     := in.aluResult
-  // out.memRdata           := memReadBox.io.rdata
-  // val memWriteBox = Module(new MemWriteBox)
-  // memWriteBox.io.clk     := this.clock
-  // memWriteBox.io.wen     := in.conSignals.memWen && io.execute.valid
-  // memWriteBox.io.byteCon := in.conSignals.byteCon
-  // memWriteBox.io.addr    := in.aluResult
-  // memWriteBox.io.wdata   := in.rs2data
+  io.memoryBus.valid := memBox.io.respValid || (io.execute.valid && !accessFlag)
 }
