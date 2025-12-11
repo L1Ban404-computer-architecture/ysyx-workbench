@@ -12,7 +12,7 @@ module InstReadBox (
   // LFSR instance for random delay generation
   wire [31:0] random_value;
   LFSR #(
-      .SEED(32'h66666666)
+      .SEED(32'h64164813)
   ) lfsr_inst (
       .clock(clock),
       .reset(reset),
