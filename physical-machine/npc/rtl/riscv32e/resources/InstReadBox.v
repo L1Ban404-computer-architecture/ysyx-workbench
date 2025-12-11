@@ -30,7 +30,7 @@ module InstReadBox (
   reg [31:0] inst_reg;
 
   // Generate random delay (1-5 cycles) using lower bits of LFSR
-  wire [7:0] random_delay = {3'b000, random_value[4:0]};
+  wire [7:0] random_delay = {4'b0000, random_value[3:0]};
   wire [7:0] actual_delay = (random_delay < 8'd1) ? 8'd1 : 
                             (random_delay > 8'd5) ? 8'd5 : random_delay;
 
