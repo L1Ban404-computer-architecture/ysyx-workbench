@@ -43,7 +43,7 @@ class LSU extends Module {
   memBox.io.reqRen     := in.conSignals.memRen
   memBox.io.reqBytenum := bytenum
   memBox.io.reqWdata   := in.rs2data
-
+  memBox.io.respReady  := true.B
   // Sign/zero extension based on mask and sign control
   val rawRdata      = memBox.io.respRdata
   val signCon       = in.conSignals.signCon

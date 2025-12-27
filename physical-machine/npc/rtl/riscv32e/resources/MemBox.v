@@ -6,8 +6,9 @@ import "DPI-C" function void mem_write(
 );
 
 module MemBox (
-    input         clock,
-    input         reset,
+    input clock,
+    input reset,
+
     input         reqValid,
     output        reqReady,
     input  [31:0] reqAddr,
@@ -15,8 +16,10 @@ module MemBox (
     input         reqRen,
     input  [ 7:0] reqBytenum,  // 1, 2, or 4 bytes
     input  [31:0] reqWdata,
+
     output [31:0] respRdata,
-    output        respValid
+    output        respValid,
+    input         respReady
 );
 
   // LFSR instance for random delay generation
@@ -77,7 +80,7 @@ module MemBox (
           end
         end
         COMPLETE: begin
-          state <= IDLE;
+          state <= respReady ? IDLE : COMPLETE;
         end
         default: state <= IDLE;
       endcase
