@@ -4,21 +4,21 @@ import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.decode._
 
-class Decoder extends Module {
+class IDU extends Module {
   val io = IO(
     new Bundle {
-      val instFetch = Flipped(Decoupled(new InstFetchBus))
-      val decode    = Decoupled(new DecodeBus)
-      val gprRead   = Flipped(new GprReadBus)
-      val csrRead   = Flipped(new CsrReadBus)
+      val ifBus   = Flipped(Decoupled(new IFBus))
+      val idBus   = Decoupled(new IDBus)
+      val gprRead = Flipped(new GprReadBus)
+      val csrRead = Flipped(new CsrReadBus)
     }
   )
 
-  io.instFetch.ready := true.B
-  io.decode.valid    := io.instFetch.valid
+  io.ifBus.ready := true.B
+  io.idBus.valid := io.ifBus.valid
 
-  val in  = io.instFetch.bits
-  val out = io.decode.bits
+  val in  = io.ifBus.bits
+  val out = io.idBus.bits
 
   out.pc      := in.pc
   out.rd      := in.inst(11, 7)
@@ -72,9 +72,9 @@ class Decoder extends Module {
   out.csrdata     := io.csrRead.data
 
   val finBox = Module(new FinishBox)
-  finBox.io.finish := (in.inst === "h00100073".U) && io.instFetch.valid // ebreak
+  finBox.io.finish := (in.inst === "h00100073".U) && io.ifBus.valid // ebreak
   val invalidInstBox = Module(new InvalidInstBox)
   invalidInstBox.io.clock   := clock
   invalidInstBox.io.reset   := reset
-  invalidInstBox.io.invFlag := out.conSignals.invalidInst && io.instFetch.valid
+  invalidInstBox.io.invFlag := out.conSignals.invalidInst && io.ifBus.valid
 }

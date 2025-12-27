@@ -3,19 +3,19 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
-class Execute extends Module {
+class EXU extends Module {
   import ConFlags._
   val io = IO(
     new Bundle {
-      val decode  = Flipped(Decoupled(new DecodeBus))
-      val execute = Decoupled(new ExecuteBus)
+      val idBus = Flipped(Decoupled(new IDBus))
+      val exBus = Decoupled(new EXBus)
     }
   )
 
-  io.decode.ready  := true.B
-  io.execute.valid := io.decode.valid
-  val in  = io.decode.bits
-  val out = io.execute.bits
+  io.idBus.ready := true.B
+  io.exBus.valid := io.idBus.valid
+  val in  = io.idBus.bits
+  val out = io.exBus.bits
 
   out.conSignals := in.conSignals
   out.rs2data    := in.rs2data

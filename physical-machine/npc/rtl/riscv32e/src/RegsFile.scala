@@ -6,7 +6,7 @@ import chisel3.util._
 class PcFile extends Module {
   val io = IO(new Bundle {
     val dnpc = Flipped(Decoupled(new DnpcBus))
-    val pc   = Decoupled(new PcBus)
+    val pc   = Decoupled(new PCBus)
   })
 
   io.dnpc.ready := true.B

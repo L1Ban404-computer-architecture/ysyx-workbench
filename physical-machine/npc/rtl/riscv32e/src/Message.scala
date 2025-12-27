@@ -6,7 +6,7 @@ import chisel3.util._
 class DnpcBus     extends Bundle {
   val dnpc = Output(UInt(32.W))
 }
-class PcBus       extends Bundle {
+class PCBus       extends Bundle {
   val pc = Output(UInt(32.W))
 }
 class GprReadBus  extends Bundle {
@@ -31,11 +31,11 @@ class CsrWriteBus extends Bundle {
 }
 
 /* ========== Units Bus ========== */
-class InstFetchBus extends Bundle {
+class IFBus extends Bundle {
   val pc   = Output(UInt(32.W))
   val inst = Output(UInt(32.W))
 }
-class DecodeBus    extends Bundle {
+class IDBus extends Bundle {
   val conSignals = Output(new ConSignals)
   val pc         = Output(UInt(32.W))
   val rd         = Output(UInt(5.W))
@@ -46,7 +46,7 @@ class DecodeBus    extends Bundle {
   val zimm       = Output(UInt(5.W))
   val csrdata    = Output(UInt(32.W))
 }
-class ExecuteBus   extends Bundle {
+class EXBus extends Bundle {
   val conSignals = Output(new ConSignals)
   val pc         = Output(UInt(32.W))
   val rd         = Output(UInt(5.W))
@@ -56,7 +56,7 @@ class ExecuteBus   extends Bundle {
   val csrWdata   = Output(UInt(32.W))
   val rs2data    = Output(UInt(32.W))
 }
-class MemoryBus    extends Bundle {
+class LSBus extends Bundle {
   val conSignals = Output(new ConSignals)
   val pc         = Output(UInt(32.W))
   val pcOffset   = Output(UInt(32.W))

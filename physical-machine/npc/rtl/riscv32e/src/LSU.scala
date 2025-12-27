@@ -3,25 +3,25 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
-class Memory extends Module {
+class LSU extends Module {
   val io                          = IO(
     new Bundle {
-      val execute   = Flipped(Decoupled(new ExecuteBus))
-      val memoryBus = Decoupled(new MemoryBus)
+      val exBus = Flipped(Decoupled(new EXBus))
+      val lsBus = Decoupled(new LSBus)
     }
   )
   val mem_idle :: mem_wait :: Nil = Enum(2)
   val memState                    = RegInit(mem_idle)
 
-  io.execute.ready := true.B
+  io.exBus.ready := true.B
 
-  val in  = io.execute.bits
-  val out = io.memoryBus.bits
+  val in  = io.exBus.bits
+  val out = io.lsBus.bits
 
   // Pipeline registers to buffer signals from execute stage
-  val execute_reg = RegInit(0.U.asTypeOf(new ExecuteBus))
-  execute_reg := Mux(io.execute.valid, in, execute_reg)
-  val direct_signal = Mux(io.execute.valid, in, execute_reg)
+  val execute_reg = RegInit(0.U.asTypeOf(new EXBus))
+  execute_reg := Mux(io.exBus.valid, in, execute_reg)
+  val direct_signal = Mux(io.exBus.valid, in, execute_reg)
   out.conSignals := direct_signal.conSignals
   out.aluResult  := direct_signal.aluResult
   out.pc         := direct_signal.pc
@@ -38,7 +38,7 @@ class Memory extends Module {
   memBox.io.clock    := this.clock
   memBox.io.reset    := this.reset.asBool
   memBox.io.addr     := in.aluResult
-  memBox.io.reqValid := io.execute.valid
+  memBox.io.reqValid := io.exBus.valid
   memBox.io.wen      := in.conSignals.memWen
   memBox.io.ren      := in.conSignals.memRen
   memBox.io.bytenum  := bytenum
@@ -77,12 +77,12 @@ class Memory extends Module {
   )
   out.memRdata := extendedRdata
 
-  val accessFlag = io.execute.valid && (in.conSignals.memWen || in.conSignals.memRen)
+  val accessFlag = io.exBus.valid && (in.conSignals.memWen || in.conSignals.memRen)
   when(accessFlag) {
     memState := mem_wait
   }.elsewhen(memBox.io.respValid) {
     memState := mem_idle
   }
 
-  io.memoryBus.valid := memBox.io.respValid || (io.execute.valid && !accessFlag)
+  io.lsBus.valid := memBox.io.respValid || (io.exBus.valid && !accessFlag)
 }
