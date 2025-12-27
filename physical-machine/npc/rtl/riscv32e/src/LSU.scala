@@ -35,17 +35,17 @@ class LSU extends Module {
   val bytenum = Mux(byteCon(3), 4.U(8.W), Mux(byteCon(1), 2.U(8.W), 1.U(8.W)))
 
   val memBox = Module(new MemBox)
-  memBox.io.clock    := this.clock
-  memBox.io.reset    := this.reset.asBool
-  memBox.io.addr     := in.aluResult
-  memBox.io.reqValid := io.exBus.valid
-  memBox.io.wen      := in.conSignals.memWen
-  memBox.io.ren      := in.conSignals.memRen
-  memBox.io.bytenum  := bytenum
-  memBox.io.wdata    := in.rs2data
+  memBox.io.clock      := this.clock
+  memBox.io.reset      := this.reset.asBool
+  memBox.io.reqValid   := io.exBus.valid
+  memBox.io.reqAddr    := in.aluResult
+  memBox.io.reqWen     := in.conSignals.memWen
+  memBox.io.reqRen     := in.conSignals.memRen
+  memBox.io.reqBytenum := bytenum
+  memBox.io.reqWdata   := in.rs2data
 
   // Sign/zero extension based on mask and sign control
-  val rawRdata      = memBox.io.rdata
+  val rawRdata      = memBox.io.respRdata
   val signCon       = in.conSignals.signCon
   val addr_offset   = in.aluResult(1, 0) // address offset in word
   // Extract data based on address offset and mask

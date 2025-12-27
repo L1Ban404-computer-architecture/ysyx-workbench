@@ -80,16 +80,17 @@ class InstReadBox extends BlackBox with HasBlackBoxResource {
 
 class MemBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
-    val clock     = Input(Clock())
-    val reset     = Input(Bool())
-    val reqValid  = Input(Bool())
-    val addr      = Input(UInt(32.W))
-    val wen       = Input(Bool())
-    val ren       = Input(Bool())
-    val bytenum   = Input(UInt(8.W)) // 1, 2, or 4 bytes
-    val wdata     = Input(UInt(32.W))
-    val rdata     = Output(UInt(32.W))
-    val respValid = Output(Bool())
+    val clock      = Input(Clock())
+    val reset      = Input(Bool())
+    val reqValid   = Input(Bool())
+    val reqReady   = Output(Bool())
+    val reqAddr    = Input(UInt(32.W))
+    val reqWen     = Input(Bool())
+    val reqRen     = Input(Bool())
+    val reqBytenum = Input(UInt(8.W)) // 1, 2, or 4 bytes
+    val reqWdata   = Input(UInt(32.W))
+    val respRdata  = Output(UInt(32.W))
+    val respValid  = Output(Bool())
   })
   addResource("MemBox.v")
 }

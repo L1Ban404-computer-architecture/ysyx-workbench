@@ -9,12 +9,13 @@ module MemBox (
     input         clock,
     input         reset,
     input         reqValid,
-    input  [31:0] addr,
-    input         wen,
-    input         ren,
-    input  [ 7:0] bytenum,   // 1, 2, or 4 bytes
-    input  [31:0] wdata,
-    output [31:0] rdata,
+    output        reqReady,
+    input  [31:0] reqAddr,
+    input         reqWen,
+    input         reqRen,
+    input  [ 7:0] reqBytenum,  // 1, 2, or 4 bytes
+    input  [31:0] reqWdata,
+    output [31:0] respRdata,
     output        respValid
 );
 
@@ -33,38 +34,38 @@ module MemBox (
   localparam PROCESSING = 2'b01;
   localparam COMPLETE = 2'b10;
 
-  reg [1:0] state;
-  reg [3:0] delay_counter;
-  reg [3:0] delay_target;
-  reg [31:0] rdata_reg;
+  reg  [ 1:0] state;
+  reg  [ 2:0] delay_counter;
+  reg  [ 2:0] delay_target;
+  reg  [31:0] respRdata_reg;
 
-  // Generate random delay (1-10 cycles) using lower bits of LFSR
-  wire [3:0] random_delay = random_value[3:0];
-  wire [3:0] actual_delay = (random_delay < 4'd1) ? 4'd1 : 
-                            (random_delay > 4'd10) ? 4'd10 : random_delay;
+  // Generate random delay (0-7 cycles) using lower bits of LFSR
+  wire [ 2:0] delay = random_value[2:0];
 
-  // Response valid when in COMPLETE state
+  // Ready when IDLE; response valid when in COMPLETE state
+  assign reqReady  = (state == IDLE);
   assign respValid = (state == COMPLETE);
-  assign rdata = respValid ? rdata_reg : 32'b0;
+  assign respRdata = respValid ? respRdata_reg : 32'b0;
 
   always @(posedge clock) begin
     if (reset) begin
       state <= IDLE;
-      delay_counter <= 4'b0;
-      delay_target <= 4'b0;
-      rdata_reg <= 32'b0;
+      delay_counter <= 3'b0;
+      delay_target <= 3'b0;
+      respRdata_reg <= 32'b0;
     end else begin
       case (state)
         IDLE: begin
-          if (reqValid && (wen || ren)) begin
-            if (wen) begin
-              mem_write(addr, wdata, bytenum);
-            end else if (ren) begin
-              rdata_reg <= mem_read(addr);
-            end
-            // Set random delay
-            delay_target <= actual_delay;
-            delay_counter <= 4'b0;
+          if (reqValid && reqWen) begin
+            mem_write(reqAddr, reqWdata, reqBytenum);
+            delay_target <= delay;
+            delay_counter <= 3'b0;
+            state <= PROCESSING;
+          end
+          if (reqValid && reqRen) begin
+            respRdata_reg <= mem_read(reqAddr);
+            delay_target <= delay;
+            delay_counter <= 3'b0;
             state <= PROCESSING;
           end
         end
