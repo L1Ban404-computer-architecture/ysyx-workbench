@@ -3,10 +3,10 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
-class Fetch extends Module {
+class IFU extends Module {
   val io = IO(new Bundle {
-    val pc        = Flipped(Decoupled(new PcBus))
-    val instFetch = Decoupled(new InstFetchBus)
+    val pc    = Flipped(Decoupled(new PCBus))
+    val ifBus = Decoupled(new IFBus)
   })
   io.pc.ready := true.B
 
@@ -15,8 +15,8 @@ class Fetch extends Module {
   instReadBox.io.reset   := this.reset.asBool
   instReadBox.io.pc      := io.pc.bits.pc
   instReadBox.io.pcValid := io.pc.valid
-  io.instFetch.bits.inst := instReadBox.io.inst
-  io.instFetch.valid     := instReadBox.io.instValid
+  io.ifBus.bits.inst     := instReadBox.io.inst
+  io.ifBus.valid         := instReadBox.io.instValid
 
-  io.instFetch.bits.pc := io.pc.bits.pc
+  io.ifBus.bits.pc := io.pc.bits.pc
 }

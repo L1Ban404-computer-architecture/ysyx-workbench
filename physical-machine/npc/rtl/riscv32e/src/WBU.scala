@@ -3,10 +3,10 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
-class WriteBack extends Module {
+class WBU extends Module {
   val io = IO(
     new Bundle {
-      val memory   = Flipped(Decoupled(new MemoryBus))
+      val lsBus    = Flipped(Decoupled(new LSBus))
       val dnpcBus  = Decoupled(new DnpcBus)
       val gprWbus  = Decoupled(new GprWriteBus)
       val csrWbus  = Decoupled(new CsrWriteBus)
@@ -14,8 +14,8 @@ class WriteBack extends Module {
       val mepcCSR  = Input(UInt(32.W))
     }
   )
-  io.memory.ready := true.B
-  val in = io.memory.bits
+  io.lsBus.ready := true.B
+  val in = io.lsBus.bits
 
   // DNPC Bus
   val pcPlus4  = in.pc + 4.U(32.W)
@@ -30,7 +30,7 @@ class WriteBack extends Module {
     )
   )
   io.dnpcBus.bits.dnpc := Mux(in.conSignals.ecall, io.mtvecCSR, Mux(in.conSignals.mret, io.mepcCSR, nextPc))
-  io.dnpcBus.valid := io.memory.valid
+  io.dnpcBus.valid := io.lsBus.valid
 
   // GPR Write Bus
   io.gprWbus.bits.rd   := in.rd
@@ -43,12 +43,12 @@ class WriteBack extends Module {
       ConFlags.RC_CSR.U(3.W)   -> in.csrWdata   // from CSR data
     )
   )
-  io.gprWbus.valid     := in.conSignals.regWen && io.memory.valid
+  io.gprWbus.valid     := in.conSignals.regWen && io.lsBus.valid
 
   // CSR Write Bus
   io.csrWbus.bits.conSignals := in.conSignals
   io.csrWbus.bits.pc         := in.pc
   io.csrWbus.bits.addr       := in.csrAddr
   io.csrWbus.bits.data       := in.csrWdata
-  io.csrWbus.valid           := in.conSignals.csrWen && io.memory.valid
+  io.csrWbus.valid           := in.conSignals.csrWen && io.lsBus.valid
 }
