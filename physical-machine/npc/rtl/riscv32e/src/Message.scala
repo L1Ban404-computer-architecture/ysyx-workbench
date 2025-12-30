@@ -31,8 +31,7 @@ class CsrWriteBus extends Bundle {
 }
 
 /* ========== Units Bus ========== */
-class IFBus extends Bundle {
-  val pc   = Output(UInt(32.W))
+class InstBus extends Bundle {
   val inst = Output(UInt(32.W))
 }
 class IDBus extends Bundle {
