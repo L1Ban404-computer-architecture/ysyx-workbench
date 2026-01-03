@@ -38,7 +38,7 @@ class LSU extends Module {
   memBox.io.clock      := this.clock
   memBox.io.reset      := this.reset.asBool
   memBox.io.reqValid   := io.exBus.valid
-  memBox.io.reqAddr    := in.aluResult
+  memBox.io.reqAddr    := in.aluResult & "hFFFFFFFC".U
   memBox.io.reqWen     := in.conSignals.memWen
   memBox.io.reqRen     := in.conSignals.memRen
   memBox.io.reqBytenum := bytenum
