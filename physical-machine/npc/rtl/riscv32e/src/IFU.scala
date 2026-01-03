@@ -18,10 +18,25 @@ class IFU extends Module {
 
   //  Fetch Address Queue(deepth=1)
   val regPcShakeHand = io.regPcBus.valid && io.regPcBus.ready
-  val instMemShakeHand = arvalid && arready
-  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
+
   val pc_reg = RegInit(0.U(32.W))
   val pc_reg_state = RegInit(PcRegState.FREE)
+
+  val araddr = Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
+  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+
+  // Instantiate instruction memory read box AXI4-Lite
+  val instMemBox = Module(new InstMemBox)
+  instMemBox.io.clock := this.clock
+  instMemBox.io.reset := this.reset.asBool
+  // Read address channel
+  instMemBox.io.araddr := araddr
+  instMemBox.io.arvalid := arvalid
+  val arready = instMemBox.io.arready
+
+  val instMemShakeHand = arvalid && arready
+  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
+
   when(regPcShakeHand) {
     pc_reg_state := PcRegState.PENDING
   }.elsewhen(instMemShakeHand) {
@@ -30,22 +45,12 @@ class IFU extends Module {
     pc_reg_state := PcRegState.FREE
   }
   io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
-  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
 
   when(regPcShakeHand) {
     pc_reg := io.regPcBus.bits.pc
   }
-  val araddr = Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
   io.ifBus.bits.pc := pc_reg
 
-  // Instantiate instruction memory read box AXI4-Lite
-  val instMemBox = Module(new InstMemBox)
-  instMemBox.io.clock := this.clock
-  instMemBox.io.reset := this.reset.asBool
-  // Read address channel(Queue deepth=1, don't need arready)
-  instMemBox.io.araddr := araddr
-  instMemBox.io.arvalid := arvalid
-  val arready = instMemBox.io.arready
   // Read data channel(ignore rresp)
   instMemBox.io.rready := io.ifBus.ready
   io.ifBus.valid := instMemBox.io.rvalid
