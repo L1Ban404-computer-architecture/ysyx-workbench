@@ -89,7 +89,7 @@ extern "C" void cpu_exec_once(Decode *s) {
     invalid_inst(s->pc);
   }
   if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
-    printf("Time out after executing %d cycles!\n", cycles);
+    printf("Time out after executing %ld cycles!\n", cycles);
     set_engine_state(ENGINE_ABORT, s->pc, cpu.gpr[10]);
   }
 

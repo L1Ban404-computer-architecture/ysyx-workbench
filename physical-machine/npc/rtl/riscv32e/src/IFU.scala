@@ -3,20 +3,56 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
+object PcRegState extends ChiselEnum {
+  // FREE: 可以接受新的PC请求
+  // PENDING: 已接受PC请求，等待发送到指令存储器
+  // INFLIGHT: 请求已发送，等待指令存储器响应与IDU握手完成
+  val FREE, PENDING, INFLIGHT = Value
+}
+
 class IFU extends Module {
   val io = IO(new Bundle {
-    val pc    = Flipped(Decoupled(new PCBus))
+    val regPcBus = Flipped(Decoupled(new PCBus))
     val ifBus = Decoupled(new IFBus)
   })
-  io.pc.ready := true.B
 
-  val instReadBox = Module(new InstReadBox)
-  instReadBox.io.clock   := this.clock
-  instReadBox.io.reset   := this.reset.asBool
-  instReadBox.io.pc      := io.pc.bits.pc
-  instReadBox.io.pcValid := io.pc.valid
-  io.ifBus.bits.inst     := instReadBox.io.inst
-  io.ifBus.valid         := instReadBox.io.instValid
+  //  Fetch Address Queue(deepth=1)
+  val regPcShakeHand = io.regPcBus.valid && io.regPcBus.ready
 
-  io.ifBus.bits.pc := io.pc.bits.pc
+  val pc_reg = RegInit(0.U(32.W))
+  val pc_reg_state = RegInit(PcRegState.FREE)
+
+  val araddr = Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
+  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+
+  // Instantiate instruction memory read box AXI4-Lite
+  val instMemBox = Module(new InstMemBox)
+  instMemBox.io.clock := this.clock
+  instMemBox.io.reset := this.reset.asBool
+  // Read address channel
+  instMemBox.io.araddr := araddr
+  instMemBox.io.arvalid := arvalid
+  val arready = instMemBox.io.arready
+
+  val instMemShakeHand = arvalid && arready
+  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
+
+  when(regPcShakeHand) {
+    pc_reg_state := PcRegState.PENDING
+  }.elsewhen(instMemShakeHand) {
+    pc_reg_state := PcRegState.INFLIGHT
+  }.elsewhen(iduShakeHand) {
+    pc_reg_state := PcRegState.FREE
+  }
+  io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
+
+  when(regPcShakeHand) {
+    pc_reg := io.regPcBus.bits.pc
+  }
+  io.ifBus.bits.pc := pc_reg
+
+  // Read data channel(ignore rresp)
+  instMemBox.io.rready := io.ifBus.ready
+  io.ifBus.valid := instMemBox.io.rvalid
+  io.ifBus.bits.inst := instMemBox.io.rdata
 }
