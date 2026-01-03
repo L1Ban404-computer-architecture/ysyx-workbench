@@ -18,10 +18,11 @@ class IFU extends Module {
 
   //  Fetch Address Queue(deepth=1)
   val regPcShakeHand = io.regPcBus.valid && io.regPcBus.ready
-  val instMemShakeHand = arvalid && arready
-  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
   val pc_reg = RegInit(0.U(32.W))
   val pc_reg_state = RegInit(PcRegState.FREE)
+  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+  val instMemShakeHand = arvalid && arready
+  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
   when(regPcShakeHand) {
     pc_reg_state := PcRegState.PENDING
   }.elsewhen(instMemShakeHand) {
@@ -30,7 +31,6 @@ class IFU extends Module {
     pc_reg_state := PcRegState.FREE
   }
   io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
-  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
 
   when(regPcShakeHand) {
     pc_reg := io.regPcBus.bits.pc
