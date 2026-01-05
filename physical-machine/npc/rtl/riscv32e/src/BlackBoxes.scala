@@ -67,7 +67,7 @@ class MemBox extends BlackBox with HasBlackBoxResource {
     val wvalid = Input(Bool())
     val wready = Output(Bool())
     // B channel (Write Response)
-    val bresp = Output(UInt(2.W))
+    // val bresp = Output(UInt(2.W))
     val bvalid = Output(Bool())
     val bready = Input(Bool())
   })
@@ -86,7 +86,7 @@ class InstMemBox extends BlackBox with HasBlackBoxResource {
 
     // R channel (Read Data)
     val rdata = Output(UInt(32.W))
-    val rresp = Output(UInt(2.W))
+    // val rresp = Output(UInt(2.W))
     val rvalid = Output(Bool())
     val rready = Input(Bool())
   })

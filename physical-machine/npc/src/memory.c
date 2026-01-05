@@ -155,6 +155,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     return;
   }
+  if (len == 0b0001)
+    len = 1;
+  else if (len == 0b0011)
+    len = 2;
+  else if (len == 0b1111)
+    len = 4;
   IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
   out_of_bound(addr);
 }

@@ -31,28 +31,28 @@ class LSU extends Module {
   when(exShakeHand) {
     exReg := io.exBus.bits
   }
-  // 非访存信号同步
-  io.lsBus.bits.aluResult := exReg.aluResult
-  io.lsBus.bits.pc := exReg.pc
-  io.lsBus.bits.pcOffset := exReg.pcOffset
-  io.lsBus.bits.rd := exReg.rd
-  io.lsBus.bits.csrWdata := exReg.csrWdata
-  io.lsBus.bits.csrAddr := exReg.csrAddr
-  io.lsBus.bits.conSignals := exReg.conSignals
   val req = Mux(exShakeHand, io.exBus.bits, exReg)
   val pass = !req.conSignals.memRen && !req.conSignals.memWen
+  // 非访存信号同步
+  io.lsBus.bits.aluResult := req.aluResult
+  io.lsBus.bits.pc := req.pc
+  io.lsBus.bits.pcOffset := req.pcOffset
+  io.lsBus.bits.rd := req.rd
+  io.lsBus.bits.csrWdata := req.csrWdata
+  io.lsBus.bits.csrAddr := req.csrAddr
+  io.lsBus.bits.conSignals := req.conSignals
 
   // ===== 读写请求状态 =====
   val exRegState = RegInit(ExRegState.FREE)
 
   when(exShakeHand) {
-    exRegState := Mux(pass, ExRegState.INFLIGHT, ExRegState.PENDING)
+    exRegState := Mux(pass, ExRegState.FREE, ExRegState.PENDING)
   }.elsewhen(memRShakeHand || memWShakeHand) {
     exRegState := ExRegState.INFLIGHT
   }.elsewhen(wbShakeHand) {
     exRegState := ExRegState.FREE
   }
-  io.exBus.ready := (exRegState === ExRegState.FREE) || wbShakeHand
+  io.exBus.ready := exRegState === ExRegState.FREE
 
   // ===== 存储器接口 (AXI4-Lite) =====
   val reqValid = (exRegState === ExRegState.PENDING) || exShakeHand;
@@ -83,7 +83,7 @@ class LSU extends Module {
   io.lsBus.valid := MuxCase(
     false.B,
     Seq(
-      pass -> (exRegState === ExRegState.INFLIGHT),
+      pass -> exShakeHand,
       req.conSignals.memRen -> memBox.io.rvalid,
       req.conSignals.memWen -> memBox.io.bvalid
     )
