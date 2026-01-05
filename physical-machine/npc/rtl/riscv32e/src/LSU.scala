@@ -46,7 +46,7 @@ class LSU extends Module {
   val exRegState = RegInit(ExRegState.FREE)
 
   when(exShakeHand) {
-    exRegState := Mux(pass, ExRegState.INFLIGHT, ExRegState.PENDING)
+    exRegState := Mux(pass, ExRegState.FREE, ExRegState.PENDING)
   }.elsewhen(memRShakeHand || memWShakeHand) {
     exRegState := ExRegState.INFLIGHT
   }.elsewhen(wbShakeHand) {
@@ -83,7 +83,7 @@ class LSU extends Module {
   io.lsBus.valid := MuxCase(
     false.B,
     Seq(
-      pass -> (exRegState === ExRegState.INFLIGHT),
+      pass -> exShakeHand,
       req.conSignals.memRen -> memBox.io.rvalid,
       req.conSignals.memWen -> memBox.io.bvalid
     )
