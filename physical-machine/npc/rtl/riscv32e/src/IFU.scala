@@ -16,26 +16,24 @@ class IFU extends Module {
     val ifBus = Decoupled(new IFBus)
   })
 
-  //  Fetch Address Queue(deepth=1)
-  val regPcShakeHand = io.regPcBus.valid && io.regPcBus.ready
+  // ===== 内部握手信号 =====
+  val regPcShakeHand = Wire(Bool())
+  val instMemShakeHand = Wire(Bool())
+  val iduShakeHand = Wire(Bool())
 
+  regPcShakeHand := io.regPcBus.valid && io.regPcBus.ready
+  iduShakeHand := io.ifBus.valid && io.ifBus.ready
+
+  // ===== PC 寄存器逻辑 =====
   val pc_reg = RegInit(0.U(32.W))
+
+  when(regPcShakeHand) {
+    pc_reg := io.regPcBus.bits.pc
+  }
+  io.ifBus.bits.pc := pc_reg
+
+  // ===== PC 寄存器状态机逻辑 =====
   val pc_reg_state = RegInit(PcRegState.FREE)
-
-  val araddr = Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
-  val arvalid = (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
-
-  // Instantiate instruction memory read box AXI4-Lite
-  val instMemBox = Module(new InstMemBox)
-  instMemBox.io.clock := this.clock
-  instMemBox.io.reset := this.reset.asBool
-  // Read address channel
-  instMemBox.io.araddr := araddr
-  instMemBox.io.arvalid := arvalid
-  val arready = instMemBox.io.arready
-
-  val instMemShakeHand = arvalid && arready
-  val iduShakeHand = io.ifBus.valid && io.ifBus.ready
 
   when(regPcShakeHand) {
     pc_reg_state := PcRegState.PENDING
@@ -46,12 +44,16 @@ class IFU extends Module {
   }
   io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
 
-  when(regPcShakeHand) {
-    pc_reg := io.regPcBus.bits.pc
-  }
-  io.ifBus.bits.pc := pc_reg
-
-  // Read data channel(ignore rresp)
+  // ===== 指令存储器接口 (AXI4-Lite) =====
+  val instMemBox = Module(new InstMemBox)
+  // 时钟与复位
+  instMemBox.io.clock := this.clock
+  instMemBox.io.reset := this.reset.asBool
+  // 读地址通道
+  instMemBox.io.araddr := Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
+  instMemBox.io.arvalid := (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+  instMemShakeHand := instMemBox.io.arvalid && instMemBox.io.arready
+  // 读数据通道 (忽略 rresp)
   instMemBox.io.rready := io.ifBus.ready
   io.ifBus.valid := instMemBox.io.rvalid
   io.ifBus.bits.inst := instMemBox.io.rdata
