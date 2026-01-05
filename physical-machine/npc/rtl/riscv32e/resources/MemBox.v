@@ -150,7 +150,7 @@ module MemBox (
         WRITE_EXEC: begin
           if (write_delay_counter >= write_delay_target) begin
             // Execute write after delay
-            mem_write(waddr_reg, wdata_reg, {28'b0, wstrb_reg});
+            mem_write(waddr_reg, wdata_reg, {4'b0, wstrb_reg});
             write_state <= WRITE_RESPONSE;
           end else begin
             write_delay_counter <= write_delay_counter + 1;
