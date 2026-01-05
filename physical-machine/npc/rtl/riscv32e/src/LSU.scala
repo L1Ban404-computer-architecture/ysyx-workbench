@@ -83,7 +83,7 @@ class LSU extends Module {
   io.lsBus.valid := MuxCase(
     false.B,
     Seq(
-      pass -> true.B,
+      pass -> (exRegState === ExRegState.INFLIGHT),
       req.conSignals.memRen -> memBox.io.rvalid,
       req.conSignals.memWen -> memBox.io.bvalid
     )
