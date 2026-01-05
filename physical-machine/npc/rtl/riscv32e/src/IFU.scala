@@ -52,10 +52,9 @@ class IFU extends Module {
   // 读地址通道
   instMemBox.io.araddr := Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
   instMemBox.io.arvalid := (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+  instMemShakeHand := instMemBox.io.arvalid && instMemBox.io.arready
   // 读数据通道 (忽略 rresp)
   instMemBox.io.rready := io.ifBus.ready
   io.ifBus.valid := instMemBox.io.rvalid
   io.ifBus.bits.inst := instMemBox.io.rdata
-  // 握手信号
-  instMemShakeHand := instMemBox.io.arvalid && instMemBox.io.arready
 }

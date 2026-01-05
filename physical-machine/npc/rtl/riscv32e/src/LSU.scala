@@ -3,6 +3,13 @@ package rtl.riscv32e
 import chisel3._
 import chisel3.util._
 
+object ExRegState extends ChiselEnum {
+  // FREE: 可以接受新的PC请求
+  // PENDING: 已接受PC请求，等待发送到指令存储器
+  // INFLIGHT: 请求已发送，等待指令存储器响应与IDU握手完成
+  val FREE, PENDING, INFLIGHT = Value
+}
+
 class LSU extends Module {
   val io = IO(
     new Bundle {
@@ -10,79 +17,96 @@ class LSU extends Module {
       val lsBus = Decoupled(new LSBus)
     }
   )
-  val mem_idle :: mem_wait :: Nil = Enum(2)
-  val memState = RegInit(mem_idle)
 
-  io.exBus.ready := true.B
+  // ===== 内部握手信号 =====
+  val exShakeHand = Wire(Bool())
+  val memRShakeHand = Wire(Bool())
+  val memWShakeHand = Wire(Bool())
+  val wbShakeHand = Wire(Bool())
+  exShakeHand := io.exBus.valid && io.exBus.ready
+  wbShakeHand := io.lsBus.valid && io.lsBus.ready
 
-  val in = io.exBus.bits
-  val out = io.lsBus.bits
+  // ===== 读写请求队列 =====
+  val exReg = RegInit(0.U.asTypeOf(new EXBus))
+  when(exShakeHand) {
+    exReg := io.exBus.bits
+  }
+  val req = Mux(exShakeHand, io.exBus.bits, exReg)
+  val pass = !req.conSignals.memRen && !req.conSignals.memWen
+  // 非访存信号同步
+  io.lsBus.bits.aluResult := req.aluResult
+  io.lsBus.bits.pc := req.pc
+  io.lsBus.bits.pcOffset := req.pcOffset
+  io.lsBus.bits.rd := req.rd
+  io.lsBus.bits.csrWdata := req.csrWdata
+  io.lsBus.bits.csrAddr := req.csrAddr
+  io.lsBus.bits.conSignals := req.conSignals
 
-  // Pipeline registers to buffer signals from execute stage
-  val execute_reg = RegInit(0.U.asTypeOf(new EXBus))
-  execute_reg := Mux(io.exBus.valid, in, execute_reg)
-  val direct_signal = Mux(io.exBus.valid, in, execute_reg)
-  out.conSignals := direct_signal.conSignals
-  out.aluResult := direct_signal.aluResult
-  out.pc := direct_signal.pc
-  out.pcOffset := direct_signal.pcOffset
-  out.rd := direct_signal.rd
-  out.csrWdata := direct_signal.csrWdata
-  out.csrAddr := direct_signal.csrAddr
+  // ===== 读写请求状态 =====
+  val exRegState = RegInit(ExRegState.FREE)
 
-  // Calculate byte number from mask: 0001->1, 0011->2, 1111->4
-  val byteCon = in.conSignals.byteCon
-  val bytenum = Mux(byteCon(3), 4.U(8.W), Mux(byteCon(1), 2.U(8.W), 1.U(8.W)))
+  when(exShakeHand) {
+    exRegState := Mux(pass, ExRegState.INFLIGHT, ExRegState.PENDING)
+  }.elsewhen(memRShakeHand || memWShakeHand) {
+    exRegState := ExRegState.INFLIGHT
+  }.elsewhen(wbShakeHand) {
+    exRegState := ExRegState.FREE
+  }
+  io.exBus.ready := (exRegState === ExRegState.FREE) || wbShakeHand
 
+  // ===== 存储器接口 (AXI4-Lite) =====
+  val reqValid = (exRegState === ExRegState.PENDING) || exShakeHand;
+  val memRdata = Wire(UInt(32.W))
+  val memRvalid = Wire(Bool())
   val memBox = Module(new MemBox)
+  // 时钟与复位
   memBox.io.clock := this.clock
   memBox.io.reset := this.reset.asBool
-  memBox.io.reqValid := io.exBus.valid
-  memBox.io.reqAddr := Mux(in.conSignals.memRen, in.aluResult & "hFFFFFFFC".U, in.aluResult)
-  memBox.io.reqWen := in.conSignals.memWen
-  memBox.io.reqRen := in.conSignals.memRen
-  memBox.io.reqBytenum := bytenum
-  memBox.io.reqWdata := in.rs2data
-  memBox.io.respReady := true.B
-  // Sign/zero extension based on mask and sign control
-  val rawRdata = memBox.io.respRdata
-  val signCon = in.conSignals.signCon
-  val addr_offset = in.aluResult(1, 0) // address offset in word
-  // Extract data based on address offset and mask
-  val byte_data = MuxCase(
-    0.U(8.W),
+  // 读地址通道
+  memBox.io.araddr := req.aluResult
+  memBox.io.arvalid := reqValid && req.conSignals.memRen
+  memRShakeHand := memBox.io.arvalid && memBox.io.arready
+  // 读数据通道 (忽略 rresp)
+  memBox.io.rready := io.lsBus.ready
+  memRdata := memBox.io.rdata
+  memRvalid := memBox.io.rvalid
+  // 写地址通道
+  memBox.io.awaddr := req.aluResult
+  memBox.io.awvalid := reqValid && req.conSignals.memWen
+  memWShakeHand := memBox.io.awvalid && memBox.io.awready
+  // 写数据通道 (共用写地址握手信号)
+  memBox.io.wdata := req.rs2data
+  memBox.io.wstrb := req.conSignals.byteCon
+  memBox.io.wvalid := memBox.io.awvalid
+  // 写响应通道 (忽略 bresp)
+  memBox.io.bready := true.B
+  io.lsBus.valid := MuxCase(
+    false.B,
     Seq(
-      (addr_offset === 0.U) -> rawRdata(7, 0),
-      (addr_offset === 1.U) -> rawRdata(15, 8),
-      (addr_offset === 2.U) -> rawRdata(23, 16),
-      (addr_offset === 3.U) -> rawRdata(31, 24)
+      pass -> (exRegState === ExRegState.INFLIGHT),
+      req.conSignals.memRen -> memBox.io.rvalid,
+      req.conSignals.memWen -> memBox.io.bvalid
     )
   )
-  val halfword_data = Mux(addr_offset(1), rawRdata(31, 16), rawRdata(15, 0))
-  // Sign/zero extend based on byteCon
+
+  // ===== 读数据处理 =====
+  val signCon = req.conSignals.signCon
+  val byte_data = memRdata(7, 0)
+  val halfword_data = memRdata(15, 0)
   val extendedRdata = MuxCase(
-    rawRdata,
+    memRdata,
     Seq(
-      (!execute_reg.conSignals.byteCon(1)) -> Mux(
-        execute_reg.conSignals.signCon,
+      (!req.conSignals.byteCon(1)) -> Mux(
+        req.conSignals.signCon,
         Cat(Fill(24, byte_data(7)), byte_data), // sign-extend byte
-        Cat(0.U(24.W), byte_data)
-      ), // zero-extend byte
-      (!execute_reg.conSignals.byteCon(3)) -> Mux(
-        execute_reg.conSignals.signCon,
+        Cat(0.U(24.W), byte_data) // zero-extend byte
+      ),
+      (!req.conSignals.byteCon(3)) -> Mux(
+        req.conSignals.signCon,
         Cat(Fill(16, halfword_data(15)), halfword_data), // sign-extend halfword
-        Cat(0.U(16.W), halfword_data)
-      ) // zero-extend halfword
+        Cat(0.U(16.W), halfword_data) // zero-extend halfword
+      )
     )
   )
-  out.memRdata := extendedRdata
-
-  val accessFlag = io.exBus.valid && (in.conSignals.memWen || in.conSignals.memRen)
-  when(accessFlag) {
-    memState := mem_wait
-  }.elsewhen(memBox.io.respValid) {
-    memState := mem_idle
-  }
-
-  io.lsBus.valid := memBox.io.respValid || (io.exBus.valid && !accessFlag)
+  io.lsBus.bits.memRdata := extendedRdata
 }
