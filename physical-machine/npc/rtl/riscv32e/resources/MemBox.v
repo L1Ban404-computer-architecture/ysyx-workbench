@@ -32,9 +32,9 @@ module MemBox (
     output        wready,
 
     // B channel (Write Response)
-    output [1:0] bresp,
-    output       bvalid,
-    input        bready
+    // output [1:0] bresp,
+    output bvalid,
+    input  bready
 );
 
   // LFSR instance for random delay generation
@@ -120,7 +120,7 @@ module MemBox (
   assign awready = (write_state == WRITE_IDLE);
   assign wready  = (write_state == WRITE_AW_PENDING);
   assign bvalid  = (write_state == WRITE_RESPONSE);
-  assign bresp   = 2'b00;  // OKAY response
+  // assign bresp   = 2'b00;  // OKAY response
 
   always @(posedge clock) begin
     if (reset) begin
