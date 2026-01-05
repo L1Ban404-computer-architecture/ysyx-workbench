@@ -52,7 +52,7 @@ class LSU extends Module {
   }.elsewhen(wbShakeHand) {
     exRegState := ExRegState.FREE
   }
-  io.exBus.ready := (exRegState === ExRegState.FREE) || wbShakeHand
+  io.exBus.ready := exRegState === ExRegState.FREE
 
   // ===== 存储器接口 (AXI4-Lite) =====
   val reqValid = (exRegState === ExRegState.PENDING) || exShakeHand;
