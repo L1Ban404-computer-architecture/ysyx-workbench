@@ -7,7 +7,7 @@ class MemBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
-    val bus = new AXI4LiteBus
+    val bus = Flipped(new AXI4LiteBus)
   })
   addResource("MemBox.v")
 }
