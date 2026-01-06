@@ -1,7 +1,8 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.core.ConSignals
 /* ========== Regs Bus ========== */
 class DnpcBus extends Bundle {
   val dnpc = Output(UInt(32.W))

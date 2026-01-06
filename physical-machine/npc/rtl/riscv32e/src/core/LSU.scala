@@ -1,7 +1,8 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.soc.AXI4LiteBus
 
 object ExRegState extends ChiselEnum {
   // FREE: 可以接受新的PC请求
@@ -15,6 +16,7 @@ class LSU extends Module {
     new Bundle {
       val exBus = Flipped(Decoupled(new EXBus))
       val lsBus = Decoupled(new LSBus)
+      val dataMemBus = new AXI4LiteBus
     }
   )
 
@@ -58,34 +60,30 @@ class LSU extends Module {
   val reqValid = (exRegState === ExRegState.PENDING) || exShakeHand;
   val memRdata = Wire(UInt(32.W))
   val memRvalid = Wire(Bool())
-  val memBox = Module(new MemBox)
-  // 时钟与复位
-  memBox.io.clock := this.clock
-  memBox.io.reset := this.reset.asBool
   // 读地址通道
-  memBox.io.araddr := req.aluResult
-  memBox.io.arvalid := reqValid && req.conSignals.memRen
-  memRShakeHand := memBox.io.arvalid && memBox.io.arready
+  io.dataMemBus.ar.addr := req.aluResult
+  io.dataMemBus.ar.valid := reqValid && req.conSignals.memRen
+  memRShakeHand := io.dataMemBus.ar.valid && io.dataMemBus.ar.ready
   // 读数据通道 (忽略 rresp)
-  memBox.io.rready := io.lsBus.ready
-  memRdata := memBox.io.rdata
-  memRvalid := memBox.io.rvalid
+  io.dataMemBus.r.ready := io.lsBus.ready
+  memRdata := io.dataMemBus.r.data
+  memRvalid := io.dataMemBus.r.valid
   // 写地址通道
-  memBox.io.awaddr := req.aluResult
-  memBox.io.awvalid := reqValid && req.conSignals.memWen
-  memWShakeHand := memBox.io.awvalid && memBox.io.awready
+  io.dataMemBus.aw.addr := req.aluResult
+  io.dataMemBus.aw.valid := reqValid && req.conSignals.memWen
+  memWShakeHand := io.dataMemBus.aw.valid && io.dataMemBus.aw.ready
   // 写数据通道 (共用写地址握手信号)
-  memBox.io.wdata := req.rs2data
-  memBox.io.wstrb := req.conSignals.byteCon
-  memBox.io.wvalid := memBox.io.awvalid
+  io.dataMemBus.w.data := req.rs2data
+  io.dataMemBus.w.strb := req.conSignals.byteCon
+  io.dataMemBus.w.valid := io.dataMemBus.aw.valid
   // 写响应通道 (忽略 bresp)
-  memBox.io.bready := true.B
+  io.dataMemBus.b.ready := true.B
   io.lsBus.valid := MuxCase(
     false.B,
     Seq(
       pass -> exShakeHand,
-      req.conSignals.memRen -> memBox.io.rvalid,
-      req.conSignals.memWen -> memBox.io.bvalid
+      req.conSignals.memRen -> io.dataMemBus.r.valid,
+      req.conSignals.memWen -> io.dataMemBus.b.valid
     )
   )
 

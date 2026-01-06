@@ -1,7 +1,9 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.core.{CsrUpdateBox, GprUpdateBox, PcUpdateBox}
+import rtl.riscv32e.core.{CsrReadBus, CsrWriteBus, DnpcBus, GprReadBus, GprWriteBus, PCBus}
 
 class PcFile extends Module {
   val io = IO(new Bundle {

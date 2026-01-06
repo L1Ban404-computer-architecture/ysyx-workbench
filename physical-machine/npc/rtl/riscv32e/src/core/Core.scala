@@ -1,9 +1,15 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.soc.AXI4LiteBus
 
 class Core extends Module {
+  val io = IO(new Bundle {
+    // to soc
+    val instMemBus = new AXI4LiteBus
+    val dataMemBus = new AXI4LiteBus
+  })
   val ifu = Module(new IFU)
   val idu = Module(new IDU)
   val exu = Module(new EXU)
@@ -12,6 +18,9 @@ class Core extends Module {
   val pcRegFile = Module(new PcFile)
   val gprRegFile = Module(new GPRsFile)
   val csrRegFile = Module(new CSRsFile)
+
+  io.instMemBus <> ifu.io.instMemBus
+  io.dataMemBus <> lsu.io.dataMemBus
 
   StageConnect(pcRegFile.io.pc, ifu.io.regPcBus)
   StageConnect(ifu.io.ifBus, idu.io.ifBus)
