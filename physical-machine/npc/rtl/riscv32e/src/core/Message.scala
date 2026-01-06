@@ -1,7 +1,8 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.core.ConSignals
 /* ========== Regs Bus ========== */
 class DnpcBus extends Bundle {
   val dnpc = Output(UInt(32.W))
@@ -65,37 +66,4 @@ class LSBus extends Bundle {
   val rd = Output(UInt(5.W))
   val aluResult = Output(UInt(32.W))
   val memRdata = Output(UInt(32.W))
-}
-
-class AXI4LiteBus extends Bundle {
-  // AXI4-Lite Master Read Address Channel
-  val ar = new Bundle {
-    val addr = Output(UInt(32.W))
-    val valid = Output(Bool())
-    val ready = Input(Bool())
-  }
-  // AXI4-Lite Master Read Data Channel
-  val r = new Bundle {
-    val data = Input(UInt(32.W))
-    val valid = Input(Bool())
-    val ready = Output(Bool())
-  }
-  // AXI4-Lite Master Write Address Channel
-  val aw = new Bundle {
-    val addr = Output(UInt(32.W))
-    val valid = Output(Bool())
-    val ready = Input(Bool())
-  }
-  // AXI4-Lite Master Write Data Channel
-  val w = new Bundle {
-    val data = Output(UInt(32.W))
-    val strb = Output(UInt(4.W))
-    val valid = Output(Bool())
-    val ready = Input(Bool())
-  }
-  // AXI4-Lite Master Write Response Channel
-  val b = new Bundle {
-    val valid = Input(Bool())
-    val ready = Output(Bool())
-  }
 }

@@ -10,31 +10,29 @@ module MemBox (
     input reset,
 
     // AR channel (Read Address)
-    input  [31:0] araddr,
-    input         arvalid,
-    output        arready,
+    input  [31:0] bus_ar_addr,
+    input         bus_ar_valid,
+    output        bus_ar_ready,
 
     // R channel (Read Data)
-    output [31:0] rdata,
-    output [ 1:0] rresp,
-    output        rvalid,
-    input         rready,
+    output [31:0] bus_r_data,
+    output        bus_r_valid,
+    input         bus_r_ready,
 
     // AW channel (Write Address)
-    input  [31:0] awaddr,
-    input         awvalid,
-    output        awready,
+    input  [31:0] bus_aw_addr,
+    input         bus_aw_valid,
+    output        bus_aw_ready,
 
     // W channel (Write Data)
-    input  [31:0] wdata,
-    input  [ 3:0] wstrb,
-    input         wvalid,
-    output        wready,
+    input  [31:0] bus_w_data,
+    input  [ 3:0] bus_w_strb,
+    input         bus_w_valid,
+    output        bus_w_ready,
 
     // B channel (Write Response)
-    // output [1:0] bresp,
-    output bvalid,
-    input  bready
+    output bus_b_valid,
+    input  bus_b_ready
 );
 
   // LFSR instance for random delay generation
@@ -59,12 +57,11 @@ module MemBox (
   reg  [31:0] rdata_reg;
 
   wire [ 2:0] read_delay = random_value[2:0];
-  wire        ar_handshake = arvalid && arready;
+  wire        ar_handshake = bus_ar_valid && bus_ar_ready;
 
-  assign arready = (read_state == READ_IDLE);
-  assign rvalid  = (read_state == READ_RESPONSE);
-  assign rdata   = rvalid ? rdata_reg : 32'b0;
-  assign rresp   = 2'b00;  // OKAY response
+  assign bus_ar_ready = (read_state == READ_IDLE);
+  assign bus_r_valid  = (read_state == READ_RESPONSE);
+  assign bus_r_data   = bus_r_valid ? rdata_reg : 32'b0;
 
   always @(posedge clock) begin
     if (reset) begin
@@ -76,7 +73,7 @@ module MemBox (
       case (read_state)
         READ_IDLE: begin
           if (ar_handshake) begin
-            rdata_reg <= mem_read(araddr);
+            rdata_reg <= mem_read(bus_ar_addr);
             read_delay_target <= read_delay;
             read_delay_counter <= 3'b0;
             read_state <= READ_PENDING;
@@ -90,7 +87,7 @@ module MemBox (
           end
         end
         READ_RESPONSE: begin
-          if (rready) begin
+          if (bus_r_ready) begin
             read_state <= READ_IDLE;
           end
         end
@@ -114,12 +111,12 @@ module MemBox (
   reg  [ 3:0] wstrb_reg;
 
   wire [ 2:0] write_delay = random_value[5:3];
-  wire        aw_handshake = awvalid && awready;
-  wire        w_handshake = wvalid && wready;
+  wire        aw_handshake = bus_aw_valid && bus_aw_ready;
+  wire        w_handshake = bus_w_valid && bus_w_ready;
 
-  assign awready = (write_state == WRITE_IDLE);
-  assign wready  = (write_state == WRITE_AW_PENDING);
-  assign bvalid  = (write_state == WRITE_RESPONSE);
+  assign bus_aw_ready = (write_state == WRITE_IDLE);
+  assign bus_w_ready  = (write_state == WRITE_AW_PENDING);
+  assign bus_b_valid  = (write_state == WRITE_RESPONSE);
   // assign bresp   = 2'b00;  // OKAY response
 
   always @(posedge clock) begin
@@ -134,14 +131,14 @@ module MemBox (
       case (write_state)
         WRITE_IDLE: begin
           if (aw_handshake) begin
-            waddr_reg   <= awaddr;
+            waddr_reg   <= bus_aw_addr;
             write_state <= WRITE_AW_PENDING;
           end
         end
         WRITE_AW_PENDING: begin
           if (w_handshake) begin
-            wdata_reg <= wdata;
-            wstrb_reg <= wstrb;
+            wdata_reg <= bus_w_data;
+            wstrb_reg <= bus_w_strb;
             write_delay_target <= write_delay;
             write_delay_counter <= 3'b0;
             write_state <= WRITE_EXEC;
@@ -157,7 +154,7 @@ module MemBox (
           end
         end
         WRITE_RESPONSE: begin
-          if (bready) begin
+          if (bus_b_ready) begin
             write_state <= WRITE_IDLE;
           end
         end

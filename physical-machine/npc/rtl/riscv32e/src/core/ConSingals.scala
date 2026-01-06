@@ -1,4 +1,4 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._

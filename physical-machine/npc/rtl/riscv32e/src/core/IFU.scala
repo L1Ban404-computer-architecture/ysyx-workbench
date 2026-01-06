@@ -1,7 +1,8 @@
-package rtl.riscv32e
+package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
+import rtl.riscv32e.soc.AXI4LiteBus
 
 object PcRegState extends ChiselEnum {
   // FREE: 可以接受新的PC请求
@@ -14,6 +15,7 @@ class IFU extends Module {
   val io = IO(new Bundle {
     val regPcBus = Flipped(Decoupled(new PCBus))
     val ifBus = Decoupled(new IFBus)
+    val instMemBus = new AXI4LiteBus
   })
 
   // ===== 内部握手信号 =====
@@ -45,16 +47,16 @@ class IFU extends Module {
   io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
 
   // ===== 指令存储器接口 (AXI4-Lite) =====
-  val instMemBox = Module(new InstMemBox)
-  // 时钟与复位
-  instMemBox.io.clock := this.clock
-  instMemBox.io.reset := this.reset.asBool
-  // 读地址通道
-  instMemBox.io.araddr := Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
-  instMemBox.io.arvalid := (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
-  instMemShakeHand := instMemBox.io.arvalid && instMemBox.io.arready
-  // 读数据通道 (忽略 rresp)
-  instMemBox.io.rready := io.ifBus.ready
-  io.ifBus.valid := instMemBox.io.rvalid
-  io.ifBus.bits.inst := instMemBox.io.rdata
+  io.instMemBus.ar.valid := (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+  io.instMemBus.ar.addr := Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
+  instMemShakeHand := io.instMemBus.ar.valid && io.instMemBus.ar.ready
+  io.instMemBus.r.ready := io.ifBus.ready
+  io.ifBus.valid := io.instMemBus.r.valid
+  io.ifBus.bits.inst := io.instMemBus.r.data
+  io.instMemBus.aw.valid := false.B
+  io.instMemBus.aw.addr := 0.U
+  io.instMemBus.w.valid := false.B
+  io.instMemBus.w.data := 0.U
+  io.instMemBus.w.strb := 0.U
+  io.instMemBus.b.ready := false.B
 }
