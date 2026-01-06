@@ -36,7 +36,7 @@ class AXI4LiteBus extends Bundle {
   }
 }
 
-class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Int, Int)]]) extends Module {
+class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Long, Long)]]) extends Module {
   val io = IO(new Bundle {
     val masters = Vec(masterCount, Flipped(new AXI4LiteBus))
     val slaves = Vec(slaveCount, new AXI4LiteBus)
