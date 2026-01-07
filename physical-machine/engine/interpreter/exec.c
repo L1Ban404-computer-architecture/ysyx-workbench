@@ -67,7 +67,6 @@ static void engine_exec_once() {
 
   void cpu_exec_once(Decode *);
   cpu_exec_once(&s);
-  exit(0);
 
   if (engine_state.state != ENGINE_RUNNING) {
     return;
@@ -94,6 +93,7 @@ static void engine_exec_once() {
     set_engine_state(ENGINE_ABORT, s.pc, 1);
   }
 #endif
+  exit(0);
 }
 
 void engine_exec(uint64_t n) {
