@@ -96,6 +96,7 @@ static void engine_exec_once() {
 }
 
 void engine_exec(uint64_t n) {
+  exit(0);
   if (engine_state.state == ENGINE_STOP)
     engine_state.state = ENGINE_RUNNING;
   else {
