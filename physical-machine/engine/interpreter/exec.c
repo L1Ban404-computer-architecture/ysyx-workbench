@@ -54,9 +54,7 @@ void disasm(Decode *s) {
   space_len = space_len * 3 + 1;
   memset(p, ' ', space_len);
   p += space_len;
-  printf("Executing instruction at PC = " FMT_WORD ": %08x\n", s->pc,
-         s->isa.inst);
-  exit(0);
+
   void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
   disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
               MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst,
@@ -70,6 +68,9 @@ static void engine_exec_once() {
 
   void cpu_exec_once(Decode *);
   cpu_exec_once(&s);
+  printf("Executing instruction at PC = " FMT_WORD ": %08x\n", s.pc,
+         s.isa.inst);
+  exit(0);
 
   if (engine_state.state != ENGINE_RUNNING) {
     return;
