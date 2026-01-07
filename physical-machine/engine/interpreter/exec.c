@@ -68,9 +68,6 @@ static void engine_exec_once() {
 
   void cpu_exec_once(Decode *);
   cpu_exec_once(&s);
-  printf("Executing instruction at PC = " FMT_WORD ": %08x\n", s.pc,
-         s.isa.inst);
-  exit(0);
 
   if (engine_state.state != ENGINE_RUNNING) {
     return;

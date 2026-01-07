@@ -81,7 +81,6 @@ extern "C" void cpu_exec_once(Decode *s) {
   cpu_exec_cycle();
 
   s->snpc = s->pc + 4;
-  s->isa.inst = inst;
   s->dnpc = cpu.pc;
 
   if (haltflag) {
