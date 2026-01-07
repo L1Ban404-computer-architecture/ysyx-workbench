@@ -16,8 +16,8 @@
 
 int main(int argc, char *argv[]) {
   engine_init(argc, argv);
-  return 0;
   engine_start();
+  return 0;
   engine_close();
   bool good = engine_ret_good();
   return !good;
