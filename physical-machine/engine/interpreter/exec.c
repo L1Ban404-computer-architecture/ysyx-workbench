@@ -82,12 +82,12 @@ static void engine_exec_once() {
     IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
   }
 #endif
-  exit(0);
   extern DebugInfo debug_info;
   IFDEF(CONFIG_SDB, sdb_step(&debug_info));
   IFDEF(CONFIG_TRACE, trace_step(&debug_info));
   IFDEF(CONFIG_DIFFTEST, bool diff = difftest_step(&debug_info));
   IFDEF(CONFIG_DEVICE, void device_step(); device_step(););
+  exit(0);
 #ifdef CONFIG_DIFFTEST
   if (diff) {
     printf(ANSI_FMT("%s\n", ANSI_FG_RED), s.logbuf);
