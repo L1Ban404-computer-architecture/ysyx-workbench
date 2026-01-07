@@ -112,8 +112,8 @@ bool difftest_step(DebugInfo *info) {
     is_skip_ref = false;
     return false;
   }
-  exit(0);
   ref_difftest_exec(1);
+  exit(0);
   ref_difftest_regcpy(&ref, DIFFTEST_TO_DUT);
   return isa_difftest_checkregs(info->cpu, &ref, info->s->dnpc);
 }
