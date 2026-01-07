@@ -7,6 +7,7 @@ import rtl.riscv32e.core.CSRs
 class PcUpdateBox extends BlackBox with HasBlackBoxResource {
   val io = IO(new Bundle {
     val clock = Input(Clock())
+    val reset = Input(Bool())
     val pc = Input(UInt(32.W))
     val inst_end = Input(Bool())
   })

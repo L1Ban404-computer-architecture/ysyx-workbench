@@ -1,5 +1,6 @@
 module PcUpdateBox (
     input        clock,
+    input        reset,
     input [31:0] pc,
     input        inst_end
 );
@@ -8,7 +9,7 @@ module PcUpdateBox (
 
   // Call cpu_pc_update combinationally to ensure latest PC value is read
   always @(*) begin
-    if (inst_end) begin
+    if (inst_end || reset) begin
       cpu_pc_update(pc);
     end
   end
