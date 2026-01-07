@@ -73,6 +73,7 @@ class LSU extends Module {
   io.dataMemBus.aw.valid := reqValid && req.conSignals.memWen
   memWShakeHand := io.dataMemBus.aw.valid && io.dataMemBus.aw.ready
   // 写数据通道 (共用写地址握手信号)
+  // 应该给每个通道设置独立的状态，后面再改进
   val wvalid = RegInit(false.B)
   when(io.dataMemBus.aw.valid && io.dataMemBus.aw.ready) {
     wvalid := true.B
