@@ -75,6 +75,7 @@ static void engine_exec_once() {
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(&s);
 #endif
+  exit(0);
 
 #ifdef CONFIG_ITRACE_COND
   if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
@@ -93,7 +94,6 @@ static void engine_exec_once() {
     set_engine_state(ENGINE_ABORT, s.pc, 1);
   }
 #endif
-  exit(0);
 }
 
 void engine_exec(uint64_t n) {
