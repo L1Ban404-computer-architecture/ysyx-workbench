@@ -85,8 +85,8 @@ static void engine_exec_once() {
   extern DebugInfo debug_info;
   IFDEF(CONFIG_SDB, sdb_step(&debug_info));
   IFDEF(CONFIG_TRACE, trace_step(&debug_info));
-  exit(0);
   IFDEF(CONFIG_DIFFTEST, bool diff = difftest_step(&debug_info));
+  exit(0);
   IFDEF(CONFIG_DEVICE, void device_step(); device_step(););
 #ifdef CONFIG_DIFFTEST
   if (diff) {
