@@ -71,9 +71,6 @@ extern "C" void cpu_exec_once(Decode *s) {
 
   s->pc = cpu.pc;
   s->isa.inst = paddr_ifetch(cpu.pc, 4);
-  printf("Executing instruction at PC = " FMT_WORD ": %08x\n", s->pc,
-         s->isa.inst);
-  exit(0);
 
   // Execute cycles until an instruction is retired
   while (!updateflag && cycles < MAX_CYCLES) {
