@@ -73,9 +73,15 @@ class LSU extends Module {
   io.dataMemBus.aw.valid := reqValid && req.conSignals.memWen
   memWShakeHand := io.dataMemBus.aw.valid && io.dataMemBus.aw.ready
   // 写数据通道 (共用写地址握手信号)
+  val wvalid = RegInit(false.B)
+  when(io.dataMemBus.aw.valid && io.dataMemBus.aw.ready) {
+    wvalid := true.B
+  }.elsewhen(io.dataMemBus.w.valid && io.dataMemBus.w.ready) {
+    wvalid := false.B
+  }
   io.dataMemBus.w.data := req.rs2data
   io.dataMemBus.w.strb := req.conSignals.byteCon
-  io.dataMemBus.w.valid := io.dataMemBus.aw.valid
+  io.dataMemBus.w.valid := wvalid
   // 写响应通道 (忽略 bresp)
   io.dataMemBus.b.ready := true.B
   io.lsBus.valid := MuxCase(
