@@ -47,8 +47,8 @@ class IFU extends Module {
   io.regPcBus.ready := (pc_reg_state === PcRegState.FREE) || iduShakeHand
 
   // ===== 指令存储器接口 (AXI4-Lite) =====
-  io.instMemBus.ar.valid := pc_reg_state === PcRegState.PENDING
-  io.instMemBus.ar.addr := pc_reg
+  io.instMemBus.ar.valid := (pc_reg_state === PcRegState.PENDING) || regPcShakeHand
+  io.instMemBus.ar.addr := Mux(regPcShakeHand, io.regPcBus.bits.pc, pc_reg)
   instMemShakeHand := io.instMemBus.ar.valid && io.instMemBus.ar.ready
   io.instMemBus.r.ready := io.ifBus.ready
   io.ifBus.valid := io.instMemBus.r.valid
