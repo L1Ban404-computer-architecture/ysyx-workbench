@@ -64,6 +64,7 @@ void disasm(Decode *s) {
 static void engine_exec_once() {
   Decode s;
   g_nr_guest_inst++;
+  exit(0);
 
   void cpu_exec_once(Decode *);
   cpu_exec_once(&s);
@@ -104,8 +105,6 @@ void engine_exec(uint64_t n) {
   }
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
-    exit(0);
-
     engine_exec_once();
     if (engine_state.state != ENGINE_RUNNING)
       break;
