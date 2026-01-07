@@ -112,26 +112,30 @@ class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[S
     }
   }
 
-  // 连接 master 和 slave
-  // slave → master（手动与或门）
+  // 连接 master 和 slave（使用寄存器值，避免组合回环）
+  // slave → master
   for (i <- 0 until masterCount) {
-    io.masters(i).ar.ready := io.slaves.zipWithIndex.map { case (s, j) => s.ar.ready && rConMatReg(i)(j) }.reduce(_ || _)
+    io.masters(i).ar.ready := io.slaves.zipWithIndex.map { case (s, j) => s.ar.ready && rConMatReg(i)(j) }
+      .reduce(_ || _)
     io.masters(i).r.valid := io.slaves.zipWithIndex.map { case (s, j) => s.r.valid && rConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).r.data := io.slaves.zipWithIndex.map { case (s, j) => Fill(32, rConMatReg(i)(j)) & s.r.data }
       .reduce(_ | _)
-    io.masters(i).aw.ready := io.slaves.zipWithIndex.map { case (s, j) => s.aw.ready && wConMatReg(i)(j) }.reduce(_ || _)
+    io.masters(i).aw.ready := io.slaves.zipWithIndex.map { case (s, j) => s.aw.ready && wConMatReg(i)(j) }
+      .reduce(_ || _)
     io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).b.valid := io.slaves.zipWithIndex.map { case (s, j) => s.b.valid && wConMatReg(i)(j) }.reduce(_ || _)
   }
-  // master → slave（手动与或门）
+  // master → slave
   for (j <- 0 until slaveCount) {
     io.slaves(j).ar.addr := io.masters.zipWithIndex.map { case (m, i) => Fill(32, rConMatReg(i)(j)) & m.ar.addr }
       .reduce(_ | _)
-    io.slaves(j).ar.valid := io.masters.zipWithIndex.map { case (m, i) => m.ar.valid && rConMatReg(i)(j) }.reduce(_ || _)
+    io.slaves(j).ar.valid := io.masters.zipWithIndex.map { case (m, i) => m.ar.valid && rConMatReg(i)(j) }
+      .reduce(_ || _)
     io.slaves(j).r.ready := io.masters.zipWithIndex.map { case (m, i) => m.r.ready && rConMatReg(i)(j) }.reduce(_ || _)
     io.slaves(j).aw.addr := io.masters.zipWithIndex.map { case (m, i) => Fill(32, wConMatReg(i)(j)) & m.aw.addr }
       .reduce(_ | _)
-    io.slaves(j).aw.valid := io.masters.zipWithIndex.map { case (m, i) => m.aw.valid && wConMatReg(i)(j) }.reduce(_ || _)
+    io.slaves(j).aw.valid := io.masters.zipWithIndex.map { case (m, i) => m.aw.valid && wConMatReg(i)(j) }
+      .reduce(_ || _)
     io.slaves(j).w.data := io.masters.zipWithIndex.map { case (m, i) => Fill(32, wConMatReg(i)(j)) & m.w.data }
       .reduce(_ | _)
     io.slaves(j).w.strb := io.masters.zipWithIndex.map { case (m, i) => Fill(4, wConMatReg(i)(j)) & m.w.strb }
