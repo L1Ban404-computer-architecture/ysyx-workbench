@@ -75,7 +75,6 @@ static void engine_exec_once() {
 #if defined(CONFIG_ITRACE) || defined(CONFIG_SDB)
   disasm(&s);
 #endif
-  exit(0);
 
 #ifdef CONFIG_ITRACE_COND
   if ((g_nr_guest_inst >= CONFIG_TRACE_START) &&
@@ -83,6 +82,7 @@ static void engine_exec_once() {
     IFDEF(ITRACE_COND, log_write("%s\n", s.logbuf););
   }
 #endif
+  exit(0);
   extern DebugInfo debug_info;
   IFDEF(CONFIG_SDB, sdb_step(&debug_info));
   IFDEF(CONFIG_TRACE, trace_step(&debug_info));
