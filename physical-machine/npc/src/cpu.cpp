@@ -70,6 +70,8 @@ extern "C" void cpu_exec_once(Decode *s) {
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   s->pc = cpu.pc;
+  s->isa.inst = paddr_ifetch(cpu.pc, 4);
+
   // Execute cycles until an instruction is retired
   while (!updateflag && cycles < MAX_CYCLES) {
     cpu_exec_cycle();
@@ -154,8 +156,6 @@ extern "C" void halt() {
 }
 
 extern "C" void cpu_pc_update(int pc) {
-  if (!top->reset)
-    inst = paddr_ifetch(cpu.pc, 4);
   cpu.pc = pc;
   updateflag = true;
 }
