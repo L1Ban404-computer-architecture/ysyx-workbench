@@ -96,7 +96,6 @@ static void engine_exec_once() {
 }
 
 void engine_exec(uint64_t n) {
-  exit(0);
   if (engine_state.state == ENGINE_STOP)
     engine_state.state = ENGINE_RUNNING;
   else {
@@ -105,6 +104,8 @@ void engine_exec(uint64_t n) {
   }
   uint64_t timer_start = get_time();
   for (; n > 0; n--) {
+    exit(0);
+
     engine_exec_once();
     if (engine_state.state != ENGINE_RUNNING)
       break;
