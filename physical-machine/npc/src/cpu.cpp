@@ -154,8 +154,9 @@ extern "C" void halt() {
 }
 
 extern "C" void cpu_pc_update(int pc) {
+  if (!top->reset)
+    inst = paddr_ifetch(cpu.pc, 4);
   cpu.pc = pc;
-  inst = paddr_ifetch(pc, 4);
   updateflag = true;
 }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
