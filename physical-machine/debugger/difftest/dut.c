@@ -87,9 +87,6 @@ void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port) {
 
   ref_difftest_memcpy(RESET_VECTOR, pmem, CONFIG_MSIZE, DIFFTEST_TO_REF);
   ref_difftest_regcpy(cpu, DIFFTEST_TO_REF);
-  // 打印cpu信息
-  isa_reg_display(cpu);
-  exit(0);
 }
 
 bool difftest_step(DebugInfo *info) {
