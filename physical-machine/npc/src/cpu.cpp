@@ -70,6 +70,8 @@ extern "C" void cpu_exec_once(Decode *s) {
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   s->pc = cpu.pc;
+  s->isa.inst = paddr_ifetch(cpu.pc, 4);
+
   // Execute cycles until an instruction is retired
   while (!updateflag && cycles < MAX_CYCLES) {
     cpu_exec_cycle();
@@ -79,7 +81,6 @@ extern "C" void cpu_exec_once(Decode *s) {
   cpu_exec_cycle();
 
   s->snpc = s->pc + 4;
-  s->isa.inst = inst;
   s->dnpc = cpu.pc;
 
   if (haltflag) {
@@ -137,14 +138,9 @@ extern "C" void close_cpu() {
 
 // DPI-C
 extern "C" int mem_read(int raddr) { return paddr_read(raddr, 4); }
-extern "C" int inst_read(int raddr) {
-  inst = paddr_ifetch(raddr, 4);
-  return inst;
-}
 extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   paddr_write(waddr, bytenum, wdata);
 }
-
 extern "C" void invalid() {
   invflag = true;
 #ifdef CONFIG_DIFFTEST
@@ -158,9 +154,9 @@ extern "C" void halt() {
 #endif
 }
 
-extern "C" void cpu_pc_update(int pc, bool inst_end) {
+extern "C" void cpu_pc_update(int pc) {
   cpu.pc = pc;
-  updateflag = inst_end;
+  updateflag = true;
 }
 extern "C" void cpu_gpr_update(const svOpenArrayHandle regs_array) {
   int left = svLow(regs_array, 1);

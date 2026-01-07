@@ -8,28 +8,29 @@ import rtl.riscv32e.core.{CsrReadBus, CsrWriteBus, DnpcBus, GprReadBus, GprWrite
 class PcFile extends Module {
   val io = IO(new Bundle {
     val dnpc = Flipped(Decoupled(new DnpcBus))
-    val pc   = Decoupled(new PCBus)
+    val pc = Decoupled(new PCBus)
   })
 
   io.dnpc.ready := true.B
 
   val pcvalid = RegInit(true.B)
-  val pcReg   = RegInit("h80000000".U(32.W))
-  pcvalid       := io.dnpc.valid
-  pcReg         := Mux(io.dnpc.valid, io.dnpc.bits.dnpc, pcReg)
+  val pcReg = RegInit("h80000000".U(32.W))
+  pcvalid := io.dnpc.valid
+  pcReg := Mux(io.dnpc.valid, io.dnpc.bits.dnpc, pcReg)
   io.pc.bits.pc := pcReg
-  io.pc.valid   := pcvalid
+  io.pc.valid := pcvalid
 
   val pcUpdateBox = Module(new PcUpdateBox)
-  pcUpdateBox.io.clock    := clock
-  pcUpdateBox.io.pc       := pcReg
+  pcUpdateBox.io.clock := clock
+  pcUpdateBox.io.reset := reset.asBool
+  pcUpdateBox.io.pc := io.dnpc.bits.dnpc
   pcUpdateBox.io.inst_end := io.dnpc.valid
 }
 
 class GPRsFile extends Module {
   val io = IO(
     new Bundle {
-      val gprsReadBus  = new GprReadBus
+      val gprsReadBus = new GprReadBus
       val gprsWriteBus = Flipped(Decoupled(new GprWriteBus))
     }
   )
@@ -43,23 +44,23 @@ class GPRsFile extends Module {
 
   when(io.gprsWriteBus.valid) {
     regs(io.gprsWriteBus.bits.rd) := io.gprsWriteBus.bits.data
-    regs(0)                       := 0.U
+    regs(0) := 0.U
   }
 
   val cpuGprUpdate = Module(new GprUpdateBox)
   cpuGprUpdate.io.regs := Cat(regs.reverse)
 }
 
-object CSRs    extends Enumeration {
+object CSRs extends Enumeration {
   val MSTATUS, MCYCLE, MCYCLEH, MCAUSE, MTVEC, MEPC, MVENDORID, MARCHID, NR_CSR = Value
 }
-class CSRsFile extends Module      {
+class CSRsFile extends Module {
   val io = IO(
     new Bundle {
-      val csrsRead  = new CsrReadBus
+      val csrsRead = new CsrReadBus
       val csrsWrite = Flipped(Decoupled(new CsrWriteBus))
-      val mtvecCSR  = Output(UInt(32.W))
-      val mepcCSR   = Output(UInt(32.W))
+      val mtvecCSR = Output(UInt(32.W))
+      val mepcCSR = Output(UInt(32.W))
     }
   )
 
@@ -74,14 +75,14 @@ class CSRsFile extends Module      {
   }))
 
   // CSR update logic
-  regs(CSRs.MCYCLE.id)  := regs(CSRs.MCYCLE.id) + 1.U
+  regs(CSRs.MCYCLE.id) := regs(CSRs.MCYCLE.id) + 1.U
   regs(CSRs.MCYCLEH.id) := Mux(
     regs(CSRs.MCYCLE.id) === "hffffffff".U(32.W),
     regs(CSRs.MCYCLEH.id) + 1.U,
     regs(CSRs.MCYCLEH.id)
   )
-  regs(CSRs.MCAUSE.id)  := Mux(io.csrsWrite.bits.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
-  regs(CSRs.MEPC.id)    := Mux(io.csrsWrite.bits.conSignals.ecall, io.csrsWrite.bits.pc, regs(CSRs.MEPC.id))
+  regs(CSRs.MCAUSE.id) := Mux(io.csrsWrite.bits.conSignals.ecall, "h0000000b".U(32.W), regs(CSRs.MCAUSE.id))
+  regs(CSRs.MEPC.id) := Mux(io.csrsWrite.bits.conSignals.ecall, io.csrsWrite.bits.pc, regs(CSRs.MEPC.id))
 
   // CSR write
   val index = MuxLookup(io.csrsWrite.bits.addr, 0.U)(
@@ -102,8 +103,8 @@ class CSRsFile extends Module      {
 
   // CSR read
   io.csrsRead.data := regs(index)
-  io.mtvecCSR      := regs(CSRs.MTVEC.id)
-  io.mepcCSR       := regs(CSRs.MEPC.id)
+  io.mtvecCSR := regs(CSRs.MTVEC.id)
+  io.mepcCSR := regs(CSRs.MEPC.id)
 
   // CSR update
   val cpuCsrUpdate = Module(new CsrUpdateBox)

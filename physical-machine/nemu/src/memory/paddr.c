@@ -13,6 +13,7 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "common/debug.h"
 #include <assert.h>
 #include <debugger.h>
 #include <device/mmio.h>
@@ -73,7 +74,7 @@ static void out_of_bound(paddr_t addr) {
 }
 
 word_t paddr_ifetch(paddr_t addr, int len) {
-  assert(in_pmem(addr));
+  Assert(in_pmem(addr), "PADDR_IFETCH out of bound: addr = " FMT_PADDR, addr);
   return host_read(guest_to_host(addr), len);
 }
 

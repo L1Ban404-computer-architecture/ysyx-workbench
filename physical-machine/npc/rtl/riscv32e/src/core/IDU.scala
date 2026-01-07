@@ -18,7 +18,7 @@ class IDU extends Module {
     }
   )
 
-  io.ifBus.ready := true.B
+  io.ifBus.ready := io.idBus.ready
   io.idBus.valid := io.ifBus.valid
 
   val inst = io.ifBus.bits.inst
