@@ -4,32 +4,32 @@ import chisel3._
 import chisel3.util._
 
 class AXI4LiteBus extends Bundle {
-  // AXI4-Lite Master Read Address Channel
+  // Read Address Channel
   val ar = new Bundle {
     val addr = Output(UInt(32.W))
     val valid = Output(Bool())
     val ready = Input(Bool())
   }
-  // AXI4-Lite Master Read Data Channel
+  // Read Data Channel
   val r = new Bundle {
     val data = Input(UInt(32.W))
     val valid = Input(Bool())
     val ready = Output(Bool())
   }
-  // AXI4-Lite Master Write Address Channel
+  // Write Address Channel
   val aw = new Bundle {
     val addr = Output(UInt(32.W))
     val valid = Output(Bool())
     val ready = Input(Bool())
   }
-  // AXI4-Lite Master Write Data Channel
+  // Write Data Channel
   val w = new Bundle {
     val data = Output(UInt(32.W))
     val strb = Output(UInt(4.W))
     val valid = Output(Bool())
     val ready = Input(Bool())
   }
-  // AXI4-Lite Master Write Response Channel
+  // Write Response Channel
   val b = new Bundle {
     val valid = Input(Bool())
     val ready = Output(Bool())

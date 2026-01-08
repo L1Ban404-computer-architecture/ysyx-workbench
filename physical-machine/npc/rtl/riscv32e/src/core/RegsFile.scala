@@ -2,29 +2,34 @@ package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
-import rtl.riscv32e.core.{CsrUpdateBox, GprUpdateBox, PcUpdateBox}
-import rtl.riscv32e.core.{CsrReadBus, CsrWriteBus, DnpcBus, GprReadBus, GprWriteBus, PCBus}
 
 class PcFile extends Module {
   val io = IO(new Bundle {
-    val dnpc = Flipped(Decoupled(new DnpcBus))
-    val pc = Decoupled(new PCBus)
+    val pcWBus = Flipped(Decoupled(new PCBus))
+    val pcRBus = Decoupled(new PCBus)
   })
+  val pcWShakeHand = io.pcWBus.valid && io.pcWBus.ready
+  val pcRShakeHand = io.pcRBus.valid && io.pcRBus.ready
 
-  io.dnpc.ready := true.B
-
-  val pcvalid = RegInit(true.B)
   val pcReg = RegInit("h80000000".U(32.W))
-  pcvalid := io.dnpc.valid
-  pcReg := Mux(io.dnpc.valid, io.dnpc.bits.dnpc, pcReg)
-  io.pc.bits.pc := pcReg
-  io.pc.valid := pcvalid
+  pcReg := Mux(pcWShakeHand, io.pcWBus.bits.pc, pcReg)
+  io.pcRBus.bits.pc := pcReg
+
+  val pcBusIdle :: pcBusWaitReady :: Nil = Enum(2)
+  val pcState = RegInit(pcBusWaitReady)
+  when(pcWShakeHand) {
+    pcState := pcBusWaitReady
+  }.elsewhen(pcRShakeHand) {
+    pcState := pcBusIdle
+  }
+  io.pcWBus.ready := (pcState === pcBusIdle) || pcRShakeHand
+  io.pcRBus.valid := (pcState === pcBusWaitReady)
 
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
-  pcUpdateBox.io.pc := io.dnpc.bits.dnpc
-  pcUpdateBox.io.inst_end := io.dnpc.valid
+  pcUpdateBox.io.pc := io.pcWBus.bits.pc
+  pcUpdateBox.io.inst_end := pcWShakeHand
 }
 
 class GPRsFile extends Module {
