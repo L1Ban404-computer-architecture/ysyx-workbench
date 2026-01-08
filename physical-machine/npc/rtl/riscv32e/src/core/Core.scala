@@ -22,7 +22,7 @@ class Core extends Module {
   io.instMemBus <> ifu.io.instMemBus
   io.dataMemBus <> lsu.io.dataMemBus
 
-  StageConnect(pcRegFile.io.pc, ifu.io.regPcBus)
+  StageConnect(pcRegFile.io.pcRBus, ifu.io.regPcBus)
   StageConnect(ifu.io.ifBus, idu.io.ifBus)
   StageConnect(idu.io.idBus, exu.io.idBus)
   idu.io.gprRead <> gprRegFile.io.gprsReadBus
@@ -31,7 +31,7 @@ class Core extends Module {
   StageConnect(lsu.io.lsBus, wbu.io.lsBus)
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
-  wbu.io.dnpcBus <> pcRegFile.io.dnpc
+  wbu.io.pcWBus <> pcRegFile.io.pcWBus
   wbu.io.gprWbus <> gprRegFile.io.gprsWriteBus
   wbu.io.csrWbus <> csrRegFile.io.csrsWrite
 }
