@@ -16,7 +16,7 @@ class PcFile extends Module {
   io.pcRBus.bits.pc := pcReg
 
   val pcBusIdle :: pcBusWaitReady :: Nil = Enum(2)
-  val pcState = RegInit(pcBusIdle)
+  val pcState = RegInit(pcBusWaitReady)
   when(pcWShakeHand) {
     pcState := pcBusWaitReady
   }.elsewhen(pcRShakeHand) {
