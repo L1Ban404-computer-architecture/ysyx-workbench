@@ -12,11 +12,7 @@ class IFU extends Module {
   })
 
   // ===== 保存 pc 信号 =====
-  val pcReg = RegInit(0.U(32.W))
-  when(io.pcRBus.fire) {
-    pcReg := io.pcRBus.bits.pc
-  }
-  io.ifBus.bits.pc := pcReg
+  io.ifBus.bits.pc := RegEnable(io.pcRBus.bits.pc, io.pcRBus.fire)
 
   // ===== 指令存储器接口 (AXI4-Lite) =====
   // Read Address Channel

@@ -36,13 +36,14 @@ class LSU extends Module {
   val req = Mux(exShakeHand, io.exBus.bits, exReg)
   val pass = !req.conSignals.memRen && !req.conSignals.memWen
   // 非访存信号同步
-  io.lsBus.bits.aluResult := req.aluResult
-  io.lsBus.bits.pc := req.pc
-  io.lsBus.bits.pcOffset := req.pcOffset
-  io.lsBus.bits.rd := req.rd
-  io.lsBus.bits.csrWdata := req.csrWdata
-  io.lsBus.bits.csrAddr := req.csrAddr
-  io.lsBus.bits.conSignals := req.conSignals
+  val synReg = RegEnable(io.exBus.bits, io.exBus.fire)
+  io.lsBus.bits.aluResult := synReg.aluResult
+  io.lsBus.bits.pc := synReg.pc
+  io.lsBus.bits.pcOffset := synReg.pcOffset
+  io.lsBus.bits.rd := synReg.rd
+  io.lsBus.bits.csrWdata := synReg.csrWdata
+  io.lsBus.bits.csrAddr := synReg.csrAddr
+  io.lsBus.bits.conSignals := synReg.conSignals
 
   // ===== 读写请求状态 =====
   val exRegState = RegInit(ExRegState.FREE)

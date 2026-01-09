@@ -28,7 +28,7 @@ class Core extends Module {
   idu.io.gprRead <> gprRegFile.io.gprsReadBus
   idu.io.csrRead <> csrRegFile.io.csrsRead
   // StageConnect(exu.io.exBus, lsu.io.exBus)
-  StageConnect(exu.io.exBus, lsu.io.exBus)
+  pipConnect(exu.io.exBus, lsu.io.exBus)
   StageConnect(lsu.io.lsBus, wbu.io.lsBus)
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
