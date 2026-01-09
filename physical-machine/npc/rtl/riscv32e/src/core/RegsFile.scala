@@ -8,28 +8,26 @@ class PcFile extends Module {
     val pcWBus = Flipped(Decoupled(new PCBus))
     val pcRBus = Decoupled(new PCBus)
   })
-  val pcWShakeHand = io.pcWBus.valid && io.pcWBus.ready
-  val pcRShakeHand = io.pcRBus.valid && io.pcRBus.ready
 
   val pcReg = RegInit("h80000000".U(32.W))
-  pcReg := Mux(pcWShakeHand, io.pcWBus.bits.pc, pcReg)
+  pcReg := Mux(io.pcWBus.fire, io.pcWBus.bits.pc, pcReg)
   io.pcRBus.bits.pc := pcReg
 
   val pcBusIdle :: pcBusWaitReady :: Nil = Enum(2)
   val pcState = RegInit(pcBusWaitReady)
-  when(pcWShakeHand) {
+  when(io.pcWBus.fire) {
     pcState := pcBusWaitReady
-  }.elsewhen(pcRShakeHand) {
+  }.elsewhen(io.pcRBus.fire) {
     pcState := pcBusIdle
   }
-  io.pcWBus.ready := (pcState === pcBusIdle) || pcRShakeHand
+  io.pcWBus.ready := (pcState === pcBusIdle) || io.pcRBus.fire
   io.pcRBus.valid := (pcState === pcBusWaitReady)
 
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
   pcUpdateBox.io.pc := io.pcWBus.bits.pc
-  pcUpdateBox.io.inst_end := pcWShakeHand
+  pcUpdateBox.io.inst_end := io.pcWBus.fire
 }
 
 class GPRsFile extends Module {
