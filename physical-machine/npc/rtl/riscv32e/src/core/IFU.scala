@@ -10,15 +10,21 @@ class IFU extends Module {
     val ifBus = Decoupled(new IFBus)
     val instMemBus = new AXI4LiteBus
   })
+  io.pcRBus.ready := io.ifBus.fire
 
-  // ===== 保存 pc 信号 =====
-  io.ifBus.bits.pc := RegEnable(io.pcRBus.bits.pc, io.pcRBus.fire)
+  // ===== IFU 状态机 =====
+  val addrWaitReady :: backWaitValid :: Nil = Enum(2)
+  val state = RegInit(addrWaitReady)
+  when(io.instMemBus.ar.fire) {
+    state := backWaitValid
+  }.elsewhen(io.instMemBus.r.fire) {
+    state := addrWaitReady
+  }
 
   // ===== 指令存储器接口 (AXI4-Lite) =====
   // Read Address Channel
-  io.instMemBus.ar.valid := io.pcRBus.valid
+  io.instMemBus.ar.valid := io.pcRBus.valid && (state === addrWaitReady)
   io.instMemBus.ar.bits.addr := io.pcRBus.bits.pc
-  io.pcRBus.ready := io.instMemBus.ar.ready
   // Read Data Channel
   io.instMemBus.r.ready := io.ifBus.ready
   io.ifBus.valid := io.instMemBus.r.valid
