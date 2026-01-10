@@ -11,6 +11,7 @@ class IFU extends Module {
     val instMemBus = new AXI4LiteBus
   })
   io.pcRBus.ready := io.ifBus.fire
+  io.ifBus.bits.pc := io.pcRBus.bits.pc
 
   // ===== IFU 状态机 =====
   val addrWaitReady :: backWaitValid :: Nil = Enum(2)
