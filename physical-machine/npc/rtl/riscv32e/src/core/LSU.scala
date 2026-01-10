@@ -12,6 +12,13 @@ class LSU extends Module {
       val dataMemBus = new AXI4LiteBus
     }
   )
+  io.lsBus.bits.aluResult := io.exBus.bits.aluResult
+  io.lsBus.bits.pc := io.exBus.bits.pc
+  io.lsBus.bits.pcOffset := io.exBus.bits.pcOffset
+  io.lsBus.bits.rd := io.exBus.bits.rd
+  io.lsBus.bits.csrWdata := io.exBus.bits.csrWdata
+  io.lsBus.bits.csrAddr := io.exBus.bits.csrAddr
+  io.lsBus.bits.conSignals := io.exBus.bits.conSignals
 
   // ===== LSU 状态机 =====
   val addrWaitReady :: dataWaitReady :: backWaitValid :: Nil = Enum(3)
