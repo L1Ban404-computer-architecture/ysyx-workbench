@@ -11,7 +11,7 @@ class PcFile extends Module {
 
   val pcReg = RegInit("h80000000".U(32.W))
   pcReg := Mux(io.pcWBus.fire, io.pcWBus.bits.pc, pcReg)
-  io.pcRBus.bits.pc := Mux(io.pcRBus.valid, pcReg, 0.U)
+  io.pcRBus.bits.pc := pcReg
 
   val pcBusIdle :: pcBusWaitReady :: Nil = Enum(2)
   val pcState = RegInit(pcBusWaitReady)
@@ -26,7 +26,7 @@ class PcFile extends Module {
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
-  pcUpdateBox.io.pc := io.pcRBus.bits.pc
+  pcUpdateBox.io.pc := pcReg
   pcUpdateBox.io.inst_end := io.pcWBus.fire
 }
 
