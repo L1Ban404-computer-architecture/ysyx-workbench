@@ -9,9 +9,9 @@ class AXI4LiteBus extends Bundle {
     val addr = Output(UInt(32.W))
   })
   // Read Data Channel
-  val r = Decoupled(new Bundle {
-    val data = Input(UInt(32.W))
-  })
+  val r = Flipped(Decoupled(new Bundle {
+    val data = Output(UInt(32.W))
+  }))
   // Write Address Channel
   val aw = Decoupled(new Bundle {
     val addr = Output(UInt(32.W))
@@ -22,7 +22,7 @@ class AXI4LiteBus extends Bundle {
     val strb = Output(UInt(4.W))
   })
   // Write Response Channel
-  val b = Decoupled(new Bundle {})
+  val b = Flipped(Decoupled(new Bundle {}))
 }
 
 class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Long, Long)]]) extends Module {
