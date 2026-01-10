@@ -26,7 +26,7 @@ class PcFile extends Module {
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
-  pcUpdateBox.io.pc := io.pcWBus.bits.pc
+  pcUpdateBox.io.pc := pcReg
   pcUpdateBox.io.inst_end := io.pcWBus.fire
 }
 
