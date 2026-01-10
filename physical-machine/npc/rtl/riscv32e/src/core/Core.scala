@@ -22,12 +22,13 @@ class Core extends Module {
   io.instMemBus <> ifu.io.instMemBus
   io.dataMemBus <> lsu.io.dataMemBus
 
-  StageConnect(pcRegFile.io.pcRBus, ifu.io.regPcBus)
+  StageConnect(pcRegFile.io.pcRBus, ifu.io.pcRBus)
   StageConnect(ifu.io.ifBus, idu.io.ifBus)
   StageConnect(idu.io.idBus, exu.io.idBus)
   idu.io.gprRead <> gprRegFile.io.gprsReadBus
   idu.io.csrRead <> csrRegFile.io.csrsRead
-  StageConnect(exu.io.exBus, lsu.io.exBus)
+  // StageConnect(exu.io.exBus, lsu.io.exBus)
+  pipConnect(exu.io.exBus, lsu.io.exBus)
   StageConnect(lsu.io.lsBus, wbu.io.lsBus)
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
@@ -46,5 +47,20 @@ object StageConnect {
     } else if (arch == "multi") { right <> left }
     else if (arch == "pipeline") { right <> RegEnable(left, left.fire) }
     else if (arch == "ooo") { right <> Queue(left, 16) }
+  }
+}
+
+object pipConnect {
+  def apply[T <: Data](left: DecoupledIO[T], right: DecoupledIO[T]) = {
+    val idle :: waitReady :: Nil = Enum(2)
+    val state = RegInit(idle)
+    when(left.fire) {
+      state := waitReady
+    }.elsewhen(right.fire) {
+      state := idle
+    }
+    left.ready := (state === idle) || right.fire
+    right.valid := (state === waitReady)
+    right.bits <> RegEnable(left.bits, left.fire)
   }
 }

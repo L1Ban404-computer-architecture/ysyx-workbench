@@ -4,13 +4,6 @@ import chisel3._
 import chisel3.util._
 import rtl.riscv32e.soc.AXI4LiteBus
 
-object ExRegState extends ChiselEnum {
-  // FREE: 可以接受新的PC请求
-  // PENDING: 已接受PC请求，等待发送到指令存储器
-  // INFLIGHT: 请求已发送，等待指令存储器响应与IDU握手完成
-  val FREE, PENDING, INFLIGHT = Value
-}
-
 class LSU extends Module {
   val io = IO(
     new Bundle {
@@ -19,95 +12,60 @@ class LSU extends Module {
       val dataMemBus = new AXI4LiteBus
     }
   )
+  io.lsBus.bits.aluResult := io.exBus.bits.aluResult
+  io.lsBus.bits.pc := io.exBus.bits.pc
+  io.lsBus.bits.pcOffset := io.exBus.bits.pcOffset
+  io.lsBus.bits.rd := io.exBus.bits.rd
+  io.lsBus.bits.csrWdata := io.exBus.bits.csrWdata
+  io.lsBus.bits.csrAddr := io.exBus.bits.csrAddr
+  io.lsBus.bits.conSignals := io.exBus.bits.conSignals
 
-  // ===== 内部握手信号 =====
-  val exShakeHand = Wire(Bool())
-  val memRShakeHand = Wire(Bool())
-  val memWShakeHand = Wire(Bool())
-  val wbShakeHand = Wire(Bool())
-  exShakeHand := io.exBus.valid && io.exBus.ready
-  wbShakeHand := io.lsBus.valid && io.lsBus.ready
-
-  // ===== 读写请求队列 =====
-  val exReg = RegInit(0.U.asTypeOf(new EXBus))
-  when(exShakeHand) {
-    exReg := io.exBus.bits
+  // ===== LSU 状态机 =====
+  val addrWaitReady :: dataWaitReady :: backWaitValid :: Nil = Enum(3)
+  val state = RegInit(addrWaitReady)
+  when(io.dataMemBus.ar.fire) {
+    state := Mux(io.exBus.bits.conSignals.memWen, dataWaitReady, backWaitValid)
+  }.elsewhen(io.dataMemBus.w.fire) {
+    state := backWaitValid;
+  }.elsewhen(io.dataMemBus.r.fire || io.dataMemBus.b.fire) {
+    state := addrWaitReady
   }
-  val req = Mux(exShakeHand, io.exBus.bits, exReg)
-  val pass = !req.conSignals.memRen && !req.conSignals.memWen
-  // 非访存信号同步
-  io.lsBus.bits.aluResult := req.aluResult
-  io.lsBus.bits.pc := req.pc
-  io.lsBus.bits.pcOffset := req.pcOffset
-  io.lsBus.bits.rd := req.rd
-  io.lsBus.bits.csrWdata := req.csrWdata
-  io.lsBus.bits.csrAddr := req.csrAddr
-  io.lsBus.bits.conSignals := req.conSignals
-
-  // ===== 读写请求状态 =====
-  val exRegState = RegInit(ExRegState.FREE)
-
-  when(exShakeHand) {
-    exRegState := Mux(pass, ExRegState.FREE, ExRegState.PENDING)
-  }.elsewhen(memRShakeHand || memWShakeHand) {
-    exRegState := ExRegState.INFLIGHT
-  }.elsewhen(wbShakeHand) {
-    exRegState := ExRegState.FREE
-  }
-  io.exBus.ready := exRegState === ExRegState.FREE
 
   // ===== 存储器接口 (AXI4-Lite) =====
-  val reqValid = (exRegState === ExRegState.PENDING) || exShakeHand;
-  val memRdata = Wire(UInt(32.W))
-  val memRvalid = Wire(Bool())
   // 读地址通道
-  io.dataMemBus.ar.addr := req.aluResult
-  io.dataMemBus.ar.valid := reqValid && req.conSignals.memRen
-  memRShakeHand := io.dataMemBus.ar.valid && io.dataMemBus.ar.ready
+  io.dataMemBus.ar.bits.addr := io.exBus.bits.aluResult
+  io.dataMemBus.ar.valid := io.exBus.bits.conSignals.memRen && io.exBus.valid && (state === addrWaitReady)
   // 读数据通道 (忽略 rresp)
   io.dataMemBus.r.ready := io.lsBus.ready
-  memRdata := io.dataMemBus.r.data
-  memRvalid := io.dataMemBus.r.valid
+  val memRdata = io.dataMemBus.r.bits.data
   // 写地址通道
-  io.dataMemBus.aw.addr := req.aluResult
-  io.dataMemBus.aw.valid := reqValid && req.conSignals.memWen
-  memWShakeHand := io.dataMemBus.aw.valid && io.dataMemBus.aw.ready
-  // 写数据通道 (共用写地址握手信号)
-  // 应该给每个通道设置独立的状态，后面再改进
-  val wvalid = RegInit(false.B)
-  when(io.dataMemBus.aw.valid && io.dataMemBus.aw.ready) {
-    wvalid := true.B
-  }.elsewhen(io.dataMemBus.w.valid && io.dataMemBus.w.ready) {
-    wvalid := false.B
-  }
-  io.dataMemBus.w.data := req.rs2data
-  io.dataMemBus.w.strb := req.conSignals.byteCon
-  io.dataMemBus.w.valid := wvalid
+  io.dataMemBus.aw.bits.addr := io.exBus.bits.aluResult
+  io.dataMemBus.aw.valid := io.exBus.bits.conSignals.memWen && io.exBus.valid && (state === addrWaitReady)
+  // 写数据通道
+  io.dataMemBus.w.bits.data := io.exBus.bits.rs2data
+  io.dataMemBus.w.bits.strb := io.exBus.bits.conSignals.byteCon
+  io.dataMemBus.w.valid := io.exBus.bits.conSignals.memWen && io.exBus.valid && (state === addrWaitReady || state === dataWaitReady)
   // 写响应通道 (忽略 bresp)
-  io.dataMemBus.b.ready := true.B
-  io.lsBus.valid := MuxCase(
-    false.B,
-    Seq(
-      pass -> exShakeHand,
-      req.conSignals.memRen -> io.dataMemBus.r.valid,
-      req.conSignals.memWen -> io.dataMemBus.b.valid
-    )
-  )
+  io.dataMemBus.b.ready := io.lsBus.ready
+
+  val pass = !io.exBus.bits.conSignals.memRen && !io.exBus.bits.conSignals.memWen && io.exBus.valid
+  io.lsBus.valid := pass || io.dataMemBus.r.valid || io.dataMemBus.b.valid
+  io.exBus.ready := io.lsBus.fire
 
   // ===== 读数据处理 =====
-  val signCon = req.conSignals.signCon
+  val signCon = io.exBus.bits.conSignals.signCon
   val byte_data = memRdata(7, 0)
   val halfword_data = memRdata(15, 0)
   val extendedRdata = MuxCase(
     memRdata,
     Seq(
-      (!req.conSignals.byteCon(1)) -> Mux(
-        req.conSignals.signCon,
+      (!io.exBus.bits.conSignals.byteCon(1)) -> Mux(
+        io.exBus.bits.conSignals.signCon,
         Cat(Fill(24, byte_data(7)), byte_data), // sign-extend byte
         Cat(0.U(24.W), byte_data) // zero-extend byte
       ),
-      (!req.conSignals.byteCon(3)) -> Mux(
-        req.conSignals.signCon,
+      (!io.exBus.bits.conSignals.byteCon(3)) -> Mux(
+        io.exBus.bits.conSignals.signCon,
         Cat(Fill(16, halfword_data(15)), halfword_data), // sign-extend halfword
         Cat(0.U(16.W), halfword_data) // zero-extend halfword
       )

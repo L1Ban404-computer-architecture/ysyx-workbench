@@ -10,23 +10,23 @@ module MemBox (
     input reset,
 
     // AR channel (Read Address)
-    input  [31:0] bus_ar_addr,
+    input  [31:0] bus_ar_bits_addr,
     input         bus_ar_valid,
     output        bus_ar_ready,
 
     // R channel (Read Data)
-    output [31:0] bus_r_data,
+    output [31:0] bus_r_bits_data,
     output        bus_r_valid,
     input         bus_r_ready,
 
     // AW channel (Write Address)
-    input  [31:0] bus_aw_addr,
+    input  [31:0] bus_aw_bits_addr,
     input         bus_aw_valid,
     output        bus_aw_ready,
 
     // W channel (Write Data)
-    input  [31:0] bus_w_data,
-    input  [ 3:0] bus_w_strb,
+    input  [31:0] bus_w_bits_data,
+    input  [ 3:0] bus_w_bits_strb,
     input         bus_w_valid,
     output        bus_w_ready,
 
@@ -60,8 +60,8 @@ module MemBox (
   wire        ar_handshake = bus_ar_valid && bus_ar_ready;
 
   assign bus_ar_ready = (read_state == READ_IDLE);
-  assign bus_r_valid  = (read_state == READ_RESPONSE);
-  assign bus_r_data   = bus_r_valid ? rdata_reg : 32'b0;
+  assign bus_r_valid = (read_state == READ_RESPONSE);
+  assign bus_r_bits_data = bus_r_valid ? rdata_reg : 32'b0;
 
   always @(posedge clock) begin
     if (reset) begin
@@ -73,7 +73,7 @@ module MemBox (
       case (read_state)
         READ_IDLE: begin
           if (ar_handshake) begin
-            rdata_reg <= mem_read(bus_ar_addr);
+            rdata_reg <= mem_read(bus_ar_bits_addr);
             read_delay_target <= read_delay;
             read_delay_counter <= 3'b0;
             read_state <= READ_PENDING;
@@ -131,14 +131,14 @@ module MemBox (
       case (write_state)
         WRITE_IDLE: begin
           if (aw_handshake) begin
-            waddr_reg   <= bus_aw_addr;
+            waddr_reg   <= bus_aw_bits_addr;
             write_state <= WRITE_AW_PENDING;
           end
         end
         WRITE_AW_PENDING: begin
           if (w_handshake) begin
-            wdata_reg <= bus_w_data;
-            wstrb_reg <= bus_w_strb;
+            wdata_reg <= bus_w_bits_data;
+            wstrb_reg <= bus_w_bits_strb;
             write_delay_target <= write_delay;
             write_delay_counter <= 3'b0;
             write_state <= WRITE_EXEC;

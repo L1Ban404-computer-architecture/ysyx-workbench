@@ -8,28 +8,26 @@ class PcFile extends Module {
     val pcWBus = Flipped(Decoupled(new PCBus))
     val pcRBus = Decoupled(new PCBus)
   })
-  val pcWShakeHand = io.pcWBus.valid && io.pcWBus.ready
-  val pcRShakeHand = io.pcRBus.valid && io.pcRBus.ready
 
   val pcReg = RegInit("h80000000".U(32.W))
-  pcReg := Mux(pcWShakeHand, io.pcWBus.bits.pc, pcReg)
+  pcReg := Mux(io.pcWBus.fire, io.pcWBus.bits.pc, pcReg)
   io.pcRBus.bits.pc := pcReg
 
   val pcBusIdle :: pcBusWaitReady :: Nil = Enum(2)
   val pcState = RegInit(pcBusWaitReady)
-  when(pcWShakeHand) {
+  when(io.pcWBus.fire) {
     pcState := pcBusWaitReady
-  }.elsewhen(pcRShakeHand) {
+  }.elsewhen(io.pcRBus.fire) {
     pcState := pcBusIdle
   }
-  io.pcWBus.ready := (pcState === pcBusIdle) || pcRShakeHand
+  io.pcWBus.ready := (pcState === pcBusIdle) || io.pcRBus.fire
   io.pcRBus.valid := (pcState === pcBusWaitReady)
 
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
   pcUpdateBox.io.pc := io.pcWBus.bits.pc
-  pcUpdateBox.io.inst_end := pcWShakeHand
+  pcUpdateBox.io.inst_end := io.pcWBus.fire
 }
 
 class GPRsFile extends Module {
@@ -90,7 +88,7 @@ class CSRsFile extends Module {
   regs(CSRs.MEPC.id) := Mux(io.csrsWrite.bits.conSignals.ecall, io.csrsWrite.bits.pc, regs(CSRs.MEPC.id))
 
   // CSR write
-  val index = MuxLookup(io.csrsWrite.bits.addr, 0.U)(
+  val writeIndex = MuxLookup(io.csrsWrite.bits.addr, 0.U)(
     Seq(
       0x300.U -> CSRs.MSTATUS.id.U,
       0xb00.U -> CSRs.MCYCLE.id.U,
@@ -103,11 +101,23 @@ class CSRsFile extends Module {
     )
   )
   when(io.csrsWrite.valid) {
-    regs(index) := io.csrsWrite.bits.data
+    regs(writeIndex) := io.csrsWrite.bits.data
   }
 
   // CSR read
-  io.csrsRead.data := regs(index)
+  val readIndex = MuxLookup(io.csrsRead.addr, 0.U)(
+    Seq(
+      0x300.U -> CSRs.MSTATUS.id.U,
+      0xb00.U -> CSRs.MCYCLE.id.U,
+      0xb80.U -> CSRs.MCYCLEH.id.U,
+      0x342.U -> CSRs.MCAUSE.id.U,
+      0x305.U -> CSRs.MTVEC.id.U,
+      0x341.U -> CSRs.MEPC.id.U,
+      0xf11.U -> CSRs.MVENDORID.id.U,
+      0xf12.U -> CSRs.MARCHID.id.U
+    )
+  )
+  io.csrsRead.data := regs(readIndex)
   io.mtvecCSR := regs(CSRs.MTVEC.id)
   io.mepcCSR := regs(CSRs.MEPC.id)
 
