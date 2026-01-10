@@ -88,7 +88,7 @@ class CSRsFile extends Module {
   regs(CSRs.MEPC.id) := Mux(io.csrsWrite.bits.conSignals.ecall, io.csrsWrite.bits.pc, regs(CSRs.MEPC.id))
 
   // CSR write
-  val index = MuxLookup(io.csrsWrite.bits.addr, 0.U)(
+  val writeIndex = MuxLookup(io.csrsWrite.bits.addr, 0.U)(
     Seq(
       0x300.U -> CSRs.MSTATUS.id.U,
       0xb00.U -> CSRs.MCYCLE.id.U,
@@ -101,11 +101,23 @@ class CSRsFile extends Module {
     )
   )
   when(io.csrsWrite.valid) {
-    regs(index) := io.csrsWrite.bits.data
+    regs(writeIndex) := io.csrsWrite.bits.data
   }
 
   // CSR read
-  io.csrsRead.data := regs(index)
+  val readIndex = MuxLookup(io.csrsRead.addr, 0.U)(
+    Seq(
+      0x300.U -> CSRs.MSTATUS.id.U,
+      0xb00.U -> CSRs.MCYCLE.id.U,
+      0xb80.U -> CSRs.MCYCLEH.id.U,
+      0x342.U -> CSRs.MCAUSE.id.U,
+      0x305.U -> CSRs.MTVEC.id.U,
+      0x341.U -> CSRs.MEPC.id.U,
+      0xf11.U -> CSRs.MVENDORID.id.U,
+      0xf12.U -> CSRs.MARCHID.id.U
+    )
+  )
+  io.csrsRead.data := regs(readIndex)
   io.mtvecCSR := regs(CSRs.MTVEC.id)
   io.mepcCSR := regs(CSRs.MEPC.id)
 
