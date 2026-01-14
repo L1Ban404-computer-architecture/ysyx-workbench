@@ -6,12 +6,14 @@ import rtl.riscv32e.core.Core
 
 class Soc extends Module {
   val core = Module(new Core)
-  val busArbiter = Module(new BusArbiter(2, 1, Seq(Seq((0x00000000L, 0xffffffffL)))))
+  val busArbiter = Module(new BusArbiter(2, 2, Seq(Seq((0x00000000L, 0xffffffffL)), Seq((0x10000000L, 0x10000004L)))))
   val memBox = Module(new MemBox)
+  val uart = Module(new UART)
+
   memBox.io.clock := clock
   memBox.io.reset := reset.asBool
-
   busArbiter.io.masters(0) <> core.io.instMemBus
   busArbiter.io.masters(1) <> core.io.dataMemBus
   busArbiter.io.slaves(0) <> memBox.io.bus
+  busArbiter.io.slaves(1) <> uart.io.bus
 }
