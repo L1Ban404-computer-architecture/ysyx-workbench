@@ -15,7 +15,7 @@ module DevUpdateBox (
 );
 
   always @(posedge clock) begin
-    if (!reset && devWrite) begin
+    if (!reset && devWrite[0]) begin
       dev_update(devType, devWrite, devAddr, devData);
     end
   end
