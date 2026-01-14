@@ -124,6 +124,8 @@ word_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
+  exit(0);
+
 #ifndef CONFIG_DEVICE
   if (addr == 0x10000000) {
     Assert(len == 1, "Only support writing one byte to UART");
