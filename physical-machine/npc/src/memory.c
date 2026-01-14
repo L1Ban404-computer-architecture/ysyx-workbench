@@ -127,7 +127,6 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 
 #ifndef CONFIG_DEVICE
   if (addr == 0x10000000) {
-    exit(0);
     Assert(len == 1, "Only support writing one byte to UART");
 #ifdef CONFIG_DIFFTEST
     difftest_skip_ref();
@@ -164,5 +163,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   else if (len == 0b1111)
     len = 4;
   IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
+  exit(0);
+
   out_of_bound(addr);
 }
