@@ -28,4 +28,12 @@ class UART extends Module {
   when(io.bus.w.fire) {
     printf("%c", printData)
   }
+
+  val devUpdateBox = Module(new DevUpdateBox)
+  devUpdateBox.io.clock := clock
+  devUpdateBox.io.reset := reset.asBool
+  devUpdateBox.io.devType := 1.U
+  devUpdateBox.io.devWrite := io.bus.w.fire.asUInt
+  devUpdateBox.io.devAddr := 0x10000000.U
+  devUpdateBox.io.devData := printData
 }

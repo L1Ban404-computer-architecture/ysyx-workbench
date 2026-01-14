@@ -11,3 +11,15 @@ class MemBox extends BlackBox with HasBlackBoxResource {
   })
   addResource("MemBox.v")
 }
+
+class DevUpdateBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val clock = Input(Clock())
+    val reset = Input(Bool())
+    val devType = Input(UInt(32.W))
+    val devWrite = Input(UInt(32.W))
+    val devAddr = Input(UInt(32.W))
+    val devData = Input(UInt(32.W))
+  })
+  addResource("DevUpdateBox.v")
+}

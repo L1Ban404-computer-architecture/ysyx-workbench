@@ -172,3 +172,17 @@ extern "C" void cpu_csr_update(const svOpenArrayHandle regs_array) {
     cpu.csr[i] = *(uint32_t *)svGetArrElemPtr1(regs_array, i);
   }
 }
+extern "C" void dev_update(int dev_type, int dev_write, int dev_addr,
+                           int dev_data) {
+#ifdef CONFIG_DIFFTEST
+  difftest_skip_ref();
+#endif
+#ifdef CONFIG_DTRACE
+  debug_info.paddrw_flag = dev_write;
+  debug_info.paddr = dev_addr;
+  debug_info.in_mem_flag = false;
+  debug_info.data = dev_data;
+  if (dev_type == 1)
+    debug_info.dev_name = "UART";
+#endif
+}
