@@ -1,0 +1,34 @@
+package rtl.riscv32e.soc
+import chisel3._
+import chisel3.util._
+
+class CLINT extends Module {
+  val io = IO(new Bundle {
+    val bus = Flipped(new AXI4LiteBus)
+  })
+
+  val addrWaitValid :: backWaitReady :: Nil = Enum(2)
+  val state = RegInit(addrWaitValid)
+  when(io.bus.ar.fire) {
+    state := backWaitReady
+  }.elsewhen(io.bus.r.fire) {
+    state := addrWaitValid
+  }
+  io.bus.ar.ready := (state === addrWaitValid)
+  io.bus.r.valid := (state === backWaitReady)
+  io.bus.aw.ready := false.B
+  io.bus.w.ready := false.B
+  io.bus.b.valid := false.B
+
+  val addrReg = RegEnable(io.bus.ar.bits.addr, io.bus.ar.fire)
+
+  val mtimeReg = RegInit(0.U(64.W))
+  mtimeReg := mtimeReg + 1.U
+
+  io.bus.r.bits.data := MuxLookup(addrReg, 0.U)(
+    Seq(
+      0x20000000.U -> mtimeReg(31, 0),
+      0x20000004.U -> mtimeReg(63, 32)
+    )
+  )
+}
