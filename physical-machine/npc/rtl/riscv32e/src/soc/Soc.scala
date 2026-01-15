@@ -13,7 +13,7 @@ class Soc extends Module {
     new BusArbiter(
       2,
       3,
-      Seq(Seq((0x20000000L, 0xffffffffL)), Seq((0x10000000L, 0x10000004L)), Seq((0x00000000L, 0x00000004L)))
+      Seq(Seq((0x80000000L, 0xffffffffL)), Seq((0x10000000L, 0x10000004L)), Seq((0x20000000L, 0x20000004L)))
     )
   )
 
