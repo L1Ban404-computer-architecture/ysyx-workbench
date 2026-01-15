@@ -184,5 +184,7 @@ extern "C" void dev_update(int dev_type, int dev_write, int dev_addr,
   debug_info.data = dev_data;
   if (dev_type == 1)
     debug_info.dev_name = "UART";
+  else if (dev_type == 2)
+    debug_info.dev_name = "CLINT";
 #endif
 }

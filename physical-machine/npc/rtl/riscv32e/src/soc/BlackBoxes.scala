@@ -17,7 +17,7 @@ class DevUpdateBox extends BlackBox with HasBlackBoxResource {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val devType = Input(UInt(32.W))
-    val devWrite = Input(UInt(32.W))
+    val devReadWrite = Input(UInt(32.W))
     val devAddr = Input(UInt(32.W))
     val devData = Input(UInt(32.W))
   })

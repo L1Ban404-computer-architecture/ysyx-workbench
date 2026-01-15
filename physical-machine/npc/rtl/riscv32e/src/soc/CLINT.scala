@@ -31,4 +31,12 @@ class CLINT extends Module {
       0x20000004.U -> mtimeReg(63, 32)
     )
   )
+
+  val devUpdateBox = Module(new DevUpdateBox)
+  devUpdateBox.io.clock := clock
+  devUpdateBox.io.reset := reset.asBool
+  devUpdateBox.io.devType := 2.U
+  devUpdateBox.io.devReadWrite := io.bus.r.fire.asUInt << 1
+  devUpdateBox.io.devAddr := addrReg
+  devUpdateBox.io.devData := io.bus.r.bits.data
 }
