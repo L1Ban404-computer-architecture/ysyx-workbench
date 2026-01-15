@@ -6,7 +6,7 @@ import rtl.riscv32e.core.Core
 
 class Soc extends Module {
   val core = Module(new Core)
-  val busArbiter = Module(new BusArbiter(2, 2, Seq(Seq((0x20000000L, 0xffffffffL)), Seq((0x10000000L, 0x10000004L)))))
+  val busArbiter = Module(new BusArbiter(2, 2, Seq(Seq((0x80000000L, 0xffffffffL)), Seq((0x10000000L, 0x10000004L)))))
   val memBox = Module(new MemBox)
   val uart = Module(new UART)
 
