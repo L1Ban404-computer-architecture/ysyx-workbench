@@ -81,39 +81,39 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-#ifndef CONFIG_DEVICE
-  if (addr == 0x20000000 || addr == 0x20000004) {
-    Assert(len == 4, "Only support reading one word to TIMER");
-    word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
-#ifdef CONFIG_DIFFTEST
-    difftest_skip_ref();
-#endif
-    return ret;
-  }
-#endif
+  // #ifndef CONFIG_DEVICE
+  //   if (addr == 0x20000000 || addr == 0x20000004) {
+  //     Assert(len == 4, "Only support reading one word to TIMER");
+  //     word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
+  // #ifdef CONFIG_DIFFTEST
+  //     difftest_skip_ref();
+  // #endif
+  //     return ret;
+  //   }
+  // #endif
 
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
     return ret;
   }
 
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
+  // IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
   return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
 
-#ifndef CONFIG_DEVICE
-  if (addr == 0x10000000) {
-    Assert(len == 1, "Only support writing one byte to UART");
-#ifdef CONFIG_DIFFTEST
-    difftest_skip_ref();
-#endif
-    putchar(data);
-    return;
-  }
-#endif
+  // #ifndef CONFIG_DEVICE
+  //   if (addr == 0x10000000) {
+  //     Assert(len == 1, "Only support writing one byte to UART");
+  // #ifdef CONFIG_DIFFTEST
+  //     difftest_skip_ref();
+  // #endif
+  //     putchar(data);
+  //     return;
+  //   }
+  // #endif
 
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
@@ -127,12 +127,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
     return;
   }
-  if (len == 0b0001)
-    len = 1;
-  else if (len == 0b0011)
-    len = 2;
-  else if (len == 0b1111)
-    len = 4;
-  IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
+  // if (len == 0b0001)
+  //   len = 1;
+  // else if (len == 0b0011)
+  //   len = 2;
+  // else if (len == 0b1111)
+  //   len = 4;
+  // IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
   out_of_bound(addr);
 }

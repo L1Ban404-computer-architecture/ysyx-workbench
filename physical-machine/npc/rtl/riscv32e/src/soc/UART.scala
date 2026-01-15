@@ -33,7 +33,7 @@ class UART extends Module {
   devUpdateBox.io.clock := clock
   devUpdateBox.io.reset := reset.asBool
   devUpdateBox.io.devType := 1.U
-  devUpdateBox.io.devWrite := io.bus.w.fire.asUInt
+  devUpdateBox.io.devReadWrite := io.bus.w.fire.asUInt
   devUpdateBox.io.devAddr := 0x10000000.U
   devUpdateBox.io.devData := printData
 }

@@ -9,14 +9,14 @@ module DevUpdateBox (
     input        clock,
     input        reset,
     input [31:0] devType,
-    input [31:0] devWrite,
+    input [31:0] devReadWrite,
     input [31:0] devAddr,
     input [31:0] devData
 );
 
   always @(posedge clock) begin
-    if (!reset && devWrite[0]) begin
-      dev_update(devType, devWrite, devAddr, devData);
+    if (!reset && (devReadWrite[0] || devReadWrite[1])) begin
+      dev_update(devType, {31'b0, devReadWrite[0]}, devAddr, devData);
     end
   end
 

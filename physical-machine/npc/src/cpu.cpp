@@ -8,7 +8,7 @@
 #include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#define MAX_CYCLES -1
+#define MAX_CYCLES -1L
 
 extern CPU_state cpu;
 bool haltflag = false;
@@ -184,5 +184,7 @@ extern "C" void dev_update(int dev_type, int dev_write, int dev_addr,
   debug_info.data = dev_data;
   if (dev_type == 1)
     debug_info.dev_name = "UART";
+  else if (dev_type == 2)
+    debug_info.dev_name = "CLINT";
 #endif
 }
