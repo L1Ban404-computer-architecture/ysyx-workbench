@@ -16,7 +16,7 @@ module DevUpdateBox (
 
   always @(posedge clock) begin
     if (!reset && (devReadWrite[0] || devReadWrite[1])) begin
-      dev_update(devType, devReadWrite[0], devAddr, devData);
+      dev_update(devType, {31'b0, devReadWrite[0]}, devAddr, devData);
     end
   end
 
