@@ -23,4 +23,5 @@ class Soc extends Module {
   busArbiter.io.masters(1) <> core.io.dataMemBus
   busArbiter.io.slaves(0) <> memBox.io.bus
   busArbiter.io.slaves(1) <> uart.io.bus
+  busArbiter.io.slaves(2) <> clint.io.bus
 }
