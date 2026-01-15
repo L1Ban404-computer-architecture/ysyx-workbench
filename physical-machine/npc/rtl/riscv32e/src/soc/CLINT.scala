@@ -23,7 +23,7 @@ class CLINT extends Module {
   val addrReg = RegEnable(io.bus.ar.bits.addr, io.bus.ar.fire)
 
   val mtimeReg = RegInit(0.U(64.W))
-  mtimeReg := mtimeReg + 10.U
+  mtimeReg := mtimeReg + 1.U
 
   io.bus.r.bits.data := MuxLookup(addrReg, 0.U)(
     Seq(

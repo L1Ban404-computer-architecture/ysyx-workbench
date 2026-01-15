@@ -81,23 +81,23 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-#ifndef CONFIG_DEVICE
-  if (addr == 0x20000000 || addr == 0x20000004) {
-    Assert(len == 4, "Only support reading one word to TIMER");
-    word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
-#ifdef CONFIG_DIFFTEST
-    difftest_skip_ref();
-#endif
-    return ret;
-  }
-#endif
+  // #ifndef CONFIG_DEVICE
+  //   if (addr == 0x20000000 || addr == 0x20000004) {
+  //     Assert(len == 4, "Only support reading one word to TIMER");
+  //     word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
+  // #ifdef CONFIG_DIFFTEST
+  //     difftest_skip_ref();
+  // #endif
+  //     return ret;
+  //   }
+  // #endif
 
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
     return ret;
   }
 
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
+  // IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
   return 0;
 }
