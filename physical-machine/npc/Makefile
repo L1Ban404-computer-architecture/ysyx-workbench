@@ -75,7 +75,7 @@ $(NPC_HOME)/src/cpu.cpp: $(NPC_HOME)/build/verilator/libVtop.a
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
 include $(PM_HOME)/scripts/native.mk
-include $(PM_HOME)/scripts/chisel.mk
+include $(PM_HOME)/scripts/chiselSoc.mk
 
 # Static Timing Analysis
 STA_DESIGN = Core
