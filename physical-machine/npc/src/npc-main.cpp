@@ -13,8 +13,10 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 #include <platform.h>
+#include <verilated.h>
 
 int main(int argc, char *argv[]) {
+  Verilated::commandArgs(argc, argv);
   engine_init(argc, argv);
   engine_start();
   engine_close();

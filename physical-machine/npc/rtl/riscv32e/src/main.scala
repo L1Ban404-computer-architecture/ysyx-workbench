@@ -1,3 +1,4 @@
+import rtl.riscv32e.soc.ysyx_25080230
 import rtl.riscv32e.soc.Soc
 
 import chisel3._
@@ -6,7 +7,7 @@ import _root_.circt.stage.ChiselStage
 
 object Core extends App {
   ChiselStage.emitSystemVerilogFile(
-    new Soc,
+    new ysyx_25080230,
     Array(
       "--target-dir",
       "./build/generate/",

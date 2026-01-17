@@ -7,6 +7,6 @@
 // it will be expanded as "x86/x86.h", "mips/mips32.h", ...
 
 #define SERIAL_PORT (0x10000000)
-#define RTC_ADDR (0x20000000)
+#define RTC_ADDR (0x02000000)
 
 #endif

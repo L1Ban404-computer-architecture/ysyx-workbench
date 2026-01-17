@@ -25,8 +25,8 @@
 
 # SRCS-BLACKLIST-$(CONFIG_TARGET_AM) += $(NEMU_HOME)/src/device/alarm.c
 		
-ifdef CONFIG_DEVICE
-ifndef CONFIG_TARGET_AM
-LIBS += $(shell sdl2-config --libs)
-endif
-endif
+# ifdef CONFIG_DEVICE
+# ifndef CONFIG_TARGET_AM
+# LIBS += $(shell sdl2-config --libs)
+# endif
+# endif

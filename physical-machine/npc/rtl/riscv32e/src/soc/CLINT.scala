@@ -27,8 +27,8 @@ class CLINT extends Module {
 
   io.bus.r.bits.data := MuxLookup(addrReg, 0.U)(
     Seq(
-      0x20000000.U -> mtimeReg(31, 0),
-      0x20000004.U -> mtimeReg(63, 32)
+      0x02000000.U -> mtimeReg(31, 0),
+      0x02000004.U -> mtimeReg(63, 32)
     )
   )
 
