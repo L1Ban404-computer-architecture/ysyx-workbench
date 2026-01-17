@@ -76,7 +76,7 @@ class ysyx_25080230 extends Module {
       masterCount = 2,
       slaveCount = 2,
       slaveArea = Seq(
-        Seq((0x80000000L, 0xffffffffL)),
+        Seq((0x20000000L, 0x20000fffL)),
         Seq((0x02000000L, 0x0200ffffL))
       )
     )
