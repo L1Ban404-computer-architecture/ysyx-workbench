@@ -3,4 +3,4 @@
 	url = git@gitee.com:L1Ban404/templates.git
 [submodule "ysyxSoC"]
 	path = ysyxSoC
-	url = git@github.com:OSCPU/ysyxSoC.git
+	url = git@gitee.com:L1Ban404/ysyx-soc.git
