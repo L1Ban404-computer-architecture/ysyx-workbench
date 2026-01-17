@@ -52,7 +52,6 @@ static void invalid_inst(vaddr_t thispc) {
 }
 
 static void cpu_exec_cycle() {
-
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
@@ -73,7 +72,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   s->isa.inst = paddr_ifetch(cpu.pc, 4);
 
   // Execute cycles until an instruction is retired
-  while (!updateflag && cycles < MAX_CYCLES) {
+  while (!updateflag && cycles < MAX_CYCLES && is_running()) {
     cpu_exec_cycle();
   }
   // Update the CPU state
