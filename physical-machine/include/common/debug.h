@@ -19,7 +19,13 @@
 #include <assert.h>
 #include <stdio.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 void engine_close();
+#ifdef __cplusplus
+}
+#endif
 
 #define Log(format, ...)                                                       \
   _Log(ANSI_FMT("[%s:%d %s] " format, ANSI_FG_BLUE) "\n", __FILE__, __LINE__,  \

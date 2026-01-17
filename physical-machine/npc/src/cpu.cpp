@@ -141,6 +141,8 @@ extern "C" int mem_read(int raddr) { return paddr_read(raddr, 4); }
 extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   paddr_write(waddr, bytenum, wdata);
 }
+extern "C" void flash_read(int32_t addr, int32_t *data) { assert(0); }
+extern "C" void mrom_read(int32_t addr, int32_t *data) { assert(0); }
 extern "C" void invalid() {
   invflag = true;
 #ifdef CONFIG_DIFFTEST

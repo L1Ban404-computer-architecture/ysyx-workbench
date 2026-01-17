@@ -3,6 +3,10 @@
 
 #include <common.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 enum { ENGINE_RUNNING, ENGINE_STOP, ENGINE_END, ENGINE_ABORT, ENGINE_QUIT };
 
 typedef struct {
@@ -32,5 +36,9 @@ static inline void set_engine_state(int state, vaddr_t pc, int halt_ret) {
   engine_state.halt_pc = pc;
   engine_state.halt_ret = halt_ret;
 }
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
