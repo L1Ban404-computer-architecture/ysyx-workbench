@@ -130,6 +130,7 @@ void engine_init(int argc, char *argv[]) {
   signal(SIGINT, handle_interrupt);
 
   welcome();
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 }
 
 #else // CONFIG_TARGET_AM
