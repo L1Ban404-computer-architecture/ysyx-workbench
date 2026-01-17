@@ -52,6 +52,8 @@ static void invalid_inst(vaddr_t thispc) {
 }
 
 static void cpu_exec_cycle() {
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
+
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
@@ -61,6 +63,7 @@ static void cpu_exec_cycle() {
   contextp->timeInc(5);
   tfp->dump(contextp->time());
   cycles++;
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
@@ -128,7 +131,6 @@ extern "C" void init_cpu(const char *wave_file) {
   top->reset = 1;
   cpu_exec_cycle();
   top->reset = 0;
-  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 }
 extern "C" void close_cpu() {
   tfp->close();
