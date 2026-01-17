@@ -10,8 +10,6 @@ object Core extends App {
     Array(
       "--target-dir",
       "./build/generate/",
-      "--output-file-format",
-      "verilog",
       "--split-verilog"
     ),
     Array(
