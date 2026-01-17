@@ -110,6 +110,7 @@ void engine_init(int argc, char *argv[]) {
   void init_disasm(); // disasm.c
   init_disasm();
 #endif
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 
   /* Initialize the processor. */
   void init_cpu(const char *wave_file); // $(platform)/init_exit.c
@@ -130,7 +131,6 @@ void engine_init(int argc, char *argv[]) {
   signal(SIGINT, handle_interrupt);
 
   welcome();
-  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 }
 
 #else // CONFIG_TARGET_AM
