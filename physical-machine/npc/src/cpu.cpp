@@ -52,7 +52,6 @@ static void invalid_inst(vaddr_t thispc) {
 }
 
 static void cpu_exec_cycle() {
-  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 
   top->clock = 0;
   top->eval();
@@ -63,7 +62,6 @@ static void cpu_exec_cycle() {
   contextp->timeInc(5);
   tfp->dump(contextp->time());
   cycles++;
-  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
