@@ -114,7 +114,6 @@ void engine_init(int argc, char *argv[]) {
   /* Initialize the processor. */
   void init_cpu(const char *wave_file); // $(platform)/init_exit.c
   init_cpu(wave_file);
-  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
   uint8_t *init_mem(char *img_file); // memory/paddr.c
   uint8_t *pmem = init_mem(img_file);
   void init_device(); // device/device.c

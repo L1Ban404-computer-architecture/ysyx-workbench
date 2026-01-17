@@ -119,6 +119,7 @@ extern "C" void cpu_exec_once(Decode *s) {
 
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
   contextp = new VerilatedContext;
   top = new Vtop{contextp};
   tfp = new VerilatedFstC;
