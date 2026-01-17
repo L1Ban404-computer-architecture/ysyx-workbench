@@ -68,7 +68,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   invflag = false;
   updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
-
+  printf("CPU exec once at pc = " FMT_WORD "\n", cpu.pc);
   s->pc = cpu.pc;
   s->isa.inst = paddr_ifetch(cpu.pc, 4);
 
