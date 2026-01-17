@@ -42,7 +42,7 @@ class ysyx_25080230 extends Module {
 
   val clint = Module(new CLINT)
   val core = Module(new Core)
-  val bus = new AXI4LiteBus
+  val bus = Wire(new AXI4LiteBus)
   bus.aw.ready := io.master.awready
   io.master.awvalid := bus.aw.valid
   io.master.awaddr := bus.aw.bits.addr
