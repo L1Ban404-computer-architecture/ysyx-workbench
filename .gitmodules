@@ -1,3 +1,6 @@
 [submodule "am-kernels/templates"]
 	path = am-kernels/templates
 	url = git@gitee.com:L1Ban404/templates.git
+[submodule "ysyxSoC"]
+	path = ysyxSoC
+	url = git@gitee.com:L1Ban404/ysyx-soc.git
