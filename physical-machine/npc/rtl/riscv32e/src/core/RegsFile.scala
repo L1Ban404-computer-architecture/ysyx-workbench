@@ -21,7 +21,7 @@ class PcFile extends Module {
     pcState := pcBusIdle
   }
   io.pcWBus.ready := (pcState === pcBusIdle) || io.pcRBus.fire
-  io.pcRBus.valid := (pcState === pcBusWaitReady)
+  io.pcRBus.valid := (pcState === pcBusWaitReady) && !reset.asBool
 
   val pcUpdateBox = Module(new PcUpdateBox)
   pcUpdateBox.io.clock := clock
