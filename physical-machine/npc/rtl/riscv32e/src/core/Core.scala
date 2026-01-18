@@ -35,6 +35,10 @@ class Core extends Module {
   wbu.io.pcWBus <> pcRegFile.io.pcWBus
   wbu.io.gprWbus <> gprRegFile.io.gprsWriteBus
   wbu.io.csrWbus <> csrRegFile.io.csrsWrite
+
+  val resetBox = Module(new ResetBox)
+  resetBox.io.clock := clock
+  resetBox.io.reset := reset.asBool
 }
 
 object StageConnect {
