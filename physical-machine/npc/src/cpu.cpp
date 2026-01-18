@@ -156,6 +156,11 @@ extern "C" void halt() {
   difftest_skip_ref();
 #endif
 }
+extern "C" void resetfun() {
+#ifdef CONFIG_DIFFTEST
+  difftest_skip_ref();
+#endif
+}
 
 extern "C" void cpu_pc_update(int pc) {
   cpu.pc = pc;

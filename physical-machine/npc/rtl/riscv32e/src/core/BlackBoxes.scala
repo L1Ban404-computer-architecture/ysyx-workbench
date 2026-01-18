@@ -44,3 +44,11 @@ class InvalidInstBox extends BlackBox with HasBlackBoxResource {
   })
   addResource("InvalidInstBox.v")
 }
+
+class ResetBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val clock = Input(Clock())
+    val reset = Input(Bool())
+  })
+  addResource("ResetBox.v")
+}

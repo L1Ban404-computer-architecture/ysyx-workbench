@@ -14,5 +14,3 @@
 #**************************************************************************************/
 
 DIRS-y += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)
-DIRS-BLACKLIST-y += $(NEMU_HOME)/src/cpu/isa/$(GUEST_ISA)/npc
-
