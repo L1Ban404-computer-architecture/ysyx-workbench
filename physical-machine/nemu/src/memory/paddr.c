@@ -26,8 +26,8 @@ extern IOMap *sram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
   IOMap *map = fetch_mmio_map(paddr);
-  exit(0);
   return map_addr_to_host(map, paddr);
+  exit(0);
 }
 
 // 只能从mrom中取指令
