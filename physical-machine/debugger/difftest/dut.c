@@ -67,7 +67,6 @@ void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port) {
           fprintf(stderr, ANSI_FMT("Can not load '%s', %s", ANSI_FG_RED) "\n",
                   ref_so_file, dlerror())));
   IFNDEF(CONFIG_TARGET_AM, extern FILE * log_fp; fflush(log_fp));
-  engine_close();
   assert(0);
 
   ref_difftest_memcpy = dlsym(handle, "difftest_memcpy");
