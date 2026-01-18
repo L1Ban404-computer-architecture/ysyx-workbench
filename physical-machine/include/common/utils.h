@@ -31,7 +31,6 @@ void log_write(const char *format, ...);
 #define _Log(...)                                                              \
   do {                                                                         \
     printf(__VA_ARGS__);                                                       \
-    assert(0);                                                                 \
     log_write(__VA_ARGS__);                                                    \
   } while (0)
 
