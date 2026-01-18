@@ -12,6 +12,7 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include "common/debug.h"
 #include <debugger.h>
 #include <device/map.h>
 #include <device/mmio.h>
@@ -26,8 +27,7 @@ extern IOMap *sram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
   IOMap *map = fetch_mmio_map(paddr);
-  exit(0);
-  printf("map name:%s\n", map->name);
+  Assert(map, "PADDR_TO_HOST failed! addr = " FMT_PADDR, paddr);
   return map_addr_to_host(map, paddr);
 }
 
