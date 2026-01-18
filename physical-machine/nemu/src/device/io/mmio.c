@@ -57,6 +57,7 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
     report_mmio_overlap(name, left, right, maps[i].name, maps[i].low,
                         maps[i].high);
   }
+  exit(0);
 
   maps[nr_map] = (IOMap){.name = name,
                          .low = addr,
@@ -65,7 +66,6 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
                          .callback = callback};
   Log("Add mmio map '%s' at [" FMT_PADDR ", " FMT_PADDR "]", maps[nr_map].name,
       maps[nr_map].low, maps[nr_map].high);
-  exit(0);
   nr_map++;
   return &maps[nr_map - 1];
 }
