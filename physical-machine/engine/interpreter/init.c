@@ -110,7 +110,7 @@ void engine_init(int argc, char *argv[]) {
   void init_disasm(); // disasm.c
   init_disasm();
 #endif
-
+  exit(0);
   /* Initialize the processor. */
   void init_cpu(const char *wave_file); // $(platform)/init_exit.c
   init_cpu(wave_file);
