@@ -25,8 +25,8 @@ extern IOMap *mrom_map;
 extern IOMap *sram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
-  exit(0);
   IOMap *map = fetch_mmio_map(paddr);
+  exit(0);
   return map_addr_to_host(map, paddr);
 }
 
