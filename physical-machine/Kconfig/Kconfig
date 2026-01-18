@@ -147,7 +147,9 @@ endmenu
 menu "Testing and Debugging"
 
 config SDB
+  depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
   bool "Application on SDB mode"
+  default y
 config SDB_WP
   depends on SDB
   bool "Application on SDB watch points"
@@ -225,10 +227,10 @@ config DIFFTEST_CSR
 
 choice
   prompt "Reference design"
-  default DIFFTEST_REF_SPIKE if ISA_riscv
+  default DIFFTEST_REF_NEMU if ISA_riscv
   default DIFFTEST_REF_KVM if ISA_x86
   default DIFFTEST_REF_QEMU
-  default DIFFTEST_REF_NEMU
+  default DIFFTEST_REF_SPIKE
   depends on DIFFTEST
 config DIFFTEST_REF_QEMU
   bool "QEMU, communicate with socket"
