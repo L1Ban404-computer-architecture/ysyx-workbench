@@ -103,6 +103,7 @@ uint8_t *init_mem(char *img_file) {
     };
     memcpy(mrom_map->space, img, sizeof(img));
   }
+  exit(0);
   return mrom_map->space;
 }
 
