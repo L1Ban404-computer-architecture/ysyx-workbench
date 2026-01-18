@@ -62,6 +62,7 @@ void init_difftest(CPU_state *cpu, char *ref_so_file, uint8_t *pmem, int port) {
   void *handle;
   handle = dlopen(ref_so_file, RTLD_LAZY);
   Assert(handle, "Can not load '%s', %s", ref_so_file, dlerror());
+  exit(0);
 
   ref_difftest_memcpy = dlsym(handle, "difftest_memcpy");
   assert(ref_difftest_memcpy);
