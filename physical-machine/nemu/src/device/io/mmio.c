@@ -67,6 +67,7 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
       maps[nr_map].low, maps[nr_map].high);
 
   nr_map++;
+  assert(0);
   return &maps[nr_map - 1];
 }
 
