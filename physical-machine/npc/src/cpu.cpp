@@ -156,7 +156,7 @@ extern "C" void halt() {
   difftest_skip_ref();
 #endif
 }
-extern "C" void reset() {
+extern "C" void resetfun() {
 #ifdef CONFIG_DIFFTEST
   difftest_skip_ref();
 #endif
