@@ -110,10 +110,10 @@ void engine_init(int argc, char *argv[]) {
   void init_disasm(); // disasm.c
   init_disasm();
 #endif
-  exit(0);
   /* Initialize the processor. */
   void init_cpu(const char *wave_file); // $(platform)/init_exit.c
   init_cpu(wave_file);
+  exit(0);
   uint8_t *init_mem(char *img_file); // memory/paddr.c
   uint8_t *pmem = init_mem(img_file);
   void init_device(); // device/device.c
