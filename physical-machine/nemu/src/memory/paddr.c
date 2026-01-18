@@ -26,6 +26,7 @@ extern IOMap *sram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
   IOMap *map = fetch_mmio_map(paddr);
+  printf("map name:%s\n", map->name);
   return map_addr_to_host(map, paddr);
 }
 
