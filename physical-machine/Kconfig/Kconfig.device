@@ -1,5 +1,4 @@
 menuconfig DEVICE
-  depends on !TARGET_SHARE
   bool "Devices"
   default y
   help
@@ -40,6 +39,7 @@ endif # HAS_SRAM
 
 # SERIAL
 menuconfig HAS_SERIAL
+  depends on !TARGET_SHARE
   bool "Enable serial"
   default y
 
@@ -60,6 +60,7 @@ endif # HAS_SERIAL
 
 # TIMER
 menuconfig HAS_TIMER
+  depends on !TARGET_SHARE
   bool "Enable timer"
   default y
 
@@ -76,6 +77,7 @@ endif # HAS_TIMER
 
 # KEYBOARD
 menuconfig HAS_KEYBOARD
+  depends on !TARGET_SHARE
   bool "Enable keyboard"
   default n
 if HAS_KEYBOARD
@@ -90,6 +92,7 @@ endif # HAS_KEYBOARD
 
 # VGA
 menuconfig HAS_VGA
+  depends on !TARGET_SHARE
   bool "Enable VGA"
   default n
 if HAS_VGA
@@ -119,6 +122,7 @@ endif # HAS_VGA
 # AUDIO
 if !TARGET_AM
 menuconfig HAS_AUDIO
+  depends on !TARGET_SHARE
   bool "Enable audio"
   default n
 if HAS_AUDIO
@@ -139,6 +143,7 @@ endif # HAS_AUDIO
 
 # DISK
 menuconfig HAS_DISK
+  depends on !TARGET_SHARE
   bool "Enable disk"
   default n
 
@@ -159,6 +164,7 @@ endif # HAS_DISK
 
 # SDCARD
 menuconfig HAS_SDCARD
+  depends on !TARGET_SHARE
   bool "Enable sdcard"
   default n
 
