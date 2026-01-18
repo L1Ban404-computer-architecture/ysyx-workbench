@@ -49,7 +49,7 @@ class LSU extends Module {
   io.dataMemBus.b.ready := io.lsBus.ready
 
   val pass = !io.exBus.bits.conSignals.memRen && !io.exBus.bits.conSignals.memWen && io.exBus.valid
-  io.lsBus.valid := pass || io.dataMemBus.r.valid || io.dataMemBus.b.valid
+  io.lsBus.valid := pass || ((io.dataMemBus.r.valid || io.dataMemBus.b.valid) && (state === backWaitValid))
   io.exBus.ready := io.lsBus.fire
 
   // ===== 读数据处理 =====
