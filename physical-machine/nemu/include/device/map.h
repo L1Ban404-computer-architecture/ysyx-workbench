@@ -38,6 +38,11 @@ static inline bool map_inside(IOMap *map, paddr_t addr) {
   return (addr >= map->low && addr <= map->high);
 }
 
+static inline uint8_t *map_addr_to_host(IOMap *map, paddr_t addr) {
+  paddr_t offset = addr - map->low;
+  return (uint8_t *)map->space + offset;
+}
+
 static inline int find_mapid_by_addr(IOMap *maps, int size, paddr_t addr) {
   int i;
   for (i = 0; i < size; i++) {
@@ -50,8 +55,8 @@ static inline int find_mapid_by_addr(IOMap *maps, int size, paddr_t addr) {
 
 void add_pio_map(const char *name, ioaddr_t addr, void *space, uint32_t len,
                  io_callback_t callback);
-void add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
-                  io_callback_t callback);
+IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
+                    io_callback_t callback);
 
 word_t map_read(paddr_t addr, int len, IOMap *map);
 void map_write(paddr_t addr, int len, word_t data, IOMap *map);

@@ -25,9 +25,15 @@ extern DebugInfo debug_info;
 static IOMap maps[NR_MAP] = {};
 static int nr_map = 0;
 
-static IOMap *fetch_mmio_map(paddr_t addr) {
-  int mapid = find_mapid_by_addr(maps, nr_map, addr);
-  return (mapid == -1 ? NULL : &maps[mapid]);
+IOMap *fetch_mmio_map(paddr_t addr) {
+  IOMap *map = NULL;
+  for (int i = 0; i < NR_MAP; i++) {
+    if (map_inside(maps + i, addr)) {
+      map = maps + i;
+      break;
+    }
+  }
+  return map;
 }
 
 static void report_mmio_overlap(const char *name1, paddr_t l1, paddr_t r1,
@@ -38,18 +44,18 @@ static void report_mmio_overlap(const char *name1, paddr_t l1, paddr_t r1,
 }
 
 /* device interface */
-void add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
-                  io_callback_t callback) {
+IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
+                    io_callback_t callback) {
   assert(nr_map < NR_MAP);
   paddr_t left = addr, right = addr + len - 1;
-  if (in_pmem(left) || in_pmem(right)) {
-    report_mmio_overlap(name, left, right, "pmem", PMEM_LEFT, PMEM_RIGHT);
-  }
+  // if (in_pmem(left) || in_pmem(right)) {
+  //   report_mmio_overlap(name, left, right, "pmem", PMEM_LEFT, PMEM_RIGHT);
+  // }
   for (int i = 0; i < nr_map; i++) {
-    if (left <= maps[i].high && right >= maps[i].low) {
-      report_mmio_overlap(name, left, right, maps[i].name, maps[i].low,
-                          maps[i].high);
-    }
+    if (likely(left > maps[i].high || right < maps[i].low))
+      continue;
+    report_mmio_overlap(name, left, right, maps[i].name, maps[i].low,
+                        maps[i].high);
   }
 
   maps[nr_map] = (IOMap){.name = name,
@@ -61,23 +67,21 @@ void add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
       maps[nr_map].low, maps[nr_map].high);
 
   nr_map++;
+  return &maps[nr_map - 1];
 }
 
-/* bus interface */
+// mrom和sram的读写会在paddr.c提前截断
 word_t mmio_read(paddr_t addr, int len) {
   IOMap *map = fetch_mmio_map(addr);
   Assert(map != NULL, "cannot find mmio map for addr " FMT_PADDR, addr);
   word_t ret = map_read(addr, len, map);
 #ifdef CONFIG_DTRACE
-  extern bool updateflag;
-  if (updateflag) {
-    debug_info.paddrr_flag = true;
-    debug_info.paddr = addr;
-    debug_info.len = len;
-    debug_info.in_mem_flag = false;
-    debug_info.data = ret;
-    debug_info.dev_name = map->name;
-  }
+  debug_info.paddrr_flag = true;
+  debug_info.paddr = addr;
+  debug_info.len = len;
+  debug_info.in_mem_flag = false;
+  debug_info.data = ret;
+  debug_info.dev_name = map->name;
 #endif
   IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
   return ret;

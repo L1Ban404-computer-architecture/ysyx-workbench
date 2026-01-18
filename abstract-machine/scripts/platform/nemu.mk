@@ -9,8 +9,10 @@ AM_SRCS := platform/nemu/trm.c \
 
 CFLAGS    += -fdata-sections -ffunction-sections
 CFLAGS    += -I$(AM_HOME)/am/src/platform/nemu/include
-LDSCRIPTS += $(AM_HOME)/scripts/linker.ld
-LDFLAGS   += --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
+LDSCRIPTS += $(AM_HOME)/scripts/soclinker.ld
+LDFLAGS   += --defsym=_rom_start=0x20000000
+LDFLAGS   += --defsym=_entry_offset=0x0
+LDFLAGS   += --defsym=_ram_start=0x0f000000
 LDFLAGS   += --gc-sections -e _start
 NEMUFLAGS += -e $(IMAGE).elf
 NEMUFLAGS += -l $(shell dirname $(IMAGE).elf)/nemu-log.txt
