@@ -15,8 +15,8 @@
 
 DIRS-y += $(NEMU_HOME)/src/device/io
 SRCS-$(CONFIG_DEVICE) += $(NEMU_HOME)/src/device/device.c $(NEMU_HOME)/src/device/alarm.c $(NEMU_HOME)/src/device/intr.c
-SRCS-$(CONFIG_HAS_SERIAL) += $(NEMU_HOME)/src/device/mrom.c
-SRCS-$(CONFIG_HAS_SERIAL) += $(NEMU_HOME)/src/device/sram.c
+SRCS-$(CONFIG_HAS_MROM) += $(NEMU_HOME)/src/device/mrom.c
+SRCS-$(CONFIG_HAS_SRAM) += $(NEMU_HOME)/src/device/sram.c
 SRCS-$(CONFIG_HAS_SERIAL) += $(NEMU_HOME)/src/device/serial.c
 SRCS-$(CONFIG_HAS_TIMER) += $(NEMU_HOME)/src/device/timer.c
 SRCS-$(CONFIG_HAS_KEYBOARD) += $(NEMU_HOME)/src/device/keyboard.c
