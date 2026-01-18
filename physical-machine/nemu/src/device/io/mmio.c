@@ -57,7 +57,6 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
     report_mmio_overlap(name, left, right, maps[i].name, maps[i].low,
                         maps[i].high);
   }
-  exit(0);
 
   maps[nr_map] = (IOMap){.name = name,
                          .low = addr,
