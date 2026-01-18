@@ -20,6 +20,8 @@
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n,
                               bool direction) {
+  extern void init_device();
+  init_device();
   if (direction == DIFFTEST_TO_REF)
     memcpy(guest_to_host(addr), buf, n);
   else if (direction == DIFFTEST_TO_DUT)
