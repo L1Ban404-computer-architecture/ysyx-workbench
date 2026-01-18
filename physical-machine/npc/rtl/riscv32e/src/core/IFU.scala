@@ -28,7 +28,7 @@ class IFU extends Module {
   io.instMemBus.ar.bits.addr := io.pcRBus.bits.pc
   // Read Data Channel
   io.instMemBus.r.ready := io.ifBus.ready
-  io.ifBus.valid := io.instMemBus.r.valid
+  io.ifBus.valid := io.instMemBus.r.valid && (state === backWaitValid)
   io.ifBus.bits.inst := io.instMemBus.r.bits.data
   // Write Address Channel
   io.instMemBus.aw.valid := false.B

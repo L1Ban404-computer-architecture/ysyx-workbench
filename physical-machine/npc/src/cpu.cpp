@@ -68,12 +68,11 @@ extern "C" void cpu_exec_once(Decode *s) {
   invflag = false;
   updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
-
   s->pc = cpu.pc;
   s->isa.inst = paddr_ifetch(cpu.pc, 4);
 
   // Execute cycles until an instruction is retired
-  while (!updateflag && cycles < MAX_CYCLES) {
+  while (!updateflag && cycles < MAX_CYCLES && is_running()) {
     cpu_exec_cycle();
   }
   // Update the CPU state
@@ -142,7 +141,9 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
   paddr_write(waddr, bytenum, wdata);
 }
 extern "C" void flash_read(int32_t addr, int32_t *data) { assert(0); }
-extern "C" void mrom_read(int32_t addr, int32_t *data) { assert(0); }
+extern "C" void mrom_read(int32_t addr, int32_t *data) {
+  *data = paddr_read(addr, 4);
+}
 extern "C" void invalid() {
   invflag = true;
 #ifdef CONFIG_DIFFTEST
