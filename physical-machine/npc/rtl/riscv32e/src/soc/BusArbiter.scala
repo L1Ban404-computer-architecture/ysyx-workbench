@@ -23,7 +23,9 @@ class AXI4LiteBus extends Bundle {
     val strb = Output(UInt(4.W))
   })
   // Write Response Channel
-  val b = Flipped(Decoupled(new Bundle {}))
+  val b = Flipped(Decoupled(new Bundle {
+    val resp = Output(UInt(2.W))
+  }))
 }
 
 class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Long, Long)]]) extends Module {
@@ -118,6 +120,9 @@ class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[S
       .reduce(_ || _)
     io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).b.valid := io.slaves.zipWithIndex.map { case (s, j) => s.b.valid && wConMatReg(i)(j) }.reduce(_ || _)
+    io.masters(i).b.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(2, wConMatReg(i)(j)) & s.b.bits.resp
+    }.reduce(_ | _)
   }
   // master → slave
   for (j <- 0 until slaveCount) {

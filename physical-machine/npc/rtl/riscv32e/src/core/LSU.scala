@@ -10,6 +10,7 @@ class LSU extends Module {
       val exBus = Flipped(Decoupled(new EXBus))
       val lsBus = Decoupled(new LSBus)
       val dataMemBus = new AXI4LiteBus
+      val excpBus = Decoupled(new ExcpBus)
     }
   )
   io.lsBus.bits.aluResult := io.exBus.bits.aluResult
@@ -72,4 +73,14 @@ class LSU extends Module {
     )
   )
   io.lsBus.bits.memRdata := extendedRdata
+  // ===== 异常处理 =====
+  io.excpBus.valid := (io.dataMemBus.r.valid && (state === backWaitValid) && (io.dataMemBus.r.bits.resp =/= 0.U)) ||
+    (io.dataMemBus.b.valid && (state === backWaitValid) && (io.dataMemBus.b.bits.resp =/= 0.U))
+  io.excpBus.bits.pc := io.exBus.bits.pc
+  io.excpBus.bits.cause := Mux(
+    io.dataMemBus.r.valid,
+    5.U, // Load access fault
+    7.U // Store/AMO access fault
+  )
+  io.excpBus.bits.tval := io.exBus.bits.aluResult
 }

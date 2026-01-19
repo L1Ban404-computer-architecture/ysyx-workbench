@@ -60,6 +60,7 @@ class ysyx_25080230 extends Module {
   io.master.wlast := true.B
   io.master.bready := bus.b.ready
   bus.b.valid := io.master.bvalid
+  bus.b.bits.resp := io.master.bresp
   bus.ar.ready := io.master.arready
   io.master.arvalid := bus.ar.valid
   io.master.araddr := bus.ar.bits.addr
