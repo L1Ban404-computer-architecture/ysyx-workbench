@@ -70,6 +70,7 @@ class ysyx_25080230 extends Module {
   io.master.rready := bus.r.ready
   bus.r.valid := io.master.rvalid
   bus.r.bits.data := io.master.rdata
+  bus.r.bits.resp := io.master.rresp
 
   val busArbiter = Module(
     new BusArbiter(
