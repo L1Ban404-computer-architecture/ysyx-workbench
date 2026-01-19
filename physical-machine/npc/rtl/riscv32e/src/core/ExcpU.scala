@@ -12,5 +12,7 @@ class ExcpU extends Module {
   io.lsuExcpBus.ready := true.B
 
   val excpBox = Module(new ExcpBox)
-  excpBox.io.excpBux <> Mux(io.ifExcpBus.valid, io.ifExcpBus, io.lsuExcpBus)
+  val bus = Mux(io.ifExcpBus.valid, io.ifExcpBus, io.lsuExcpBus)
+  excpBox.io.excpBux.valid := bus.valid
+  excpBox.io.excpBux.bits := bus.bits
 }
