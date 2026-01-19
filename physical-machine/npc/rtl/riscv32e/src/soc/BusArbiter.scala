@@ -110,8 +110,10 @@ class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[S
     io.masters(i).r.valid := io.slaves.zipWithIndex.map { case (s, j) => s.r.valid && rConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).r.bits.data := io.slaves.zipWithIndex.map { case (s, j) =>
       Fill(32, rConMatReg(i)(j)) & s.r.bits.data
-    }
-      .reduce(_ | _)
+    }.reduce(_ | _)
+    io.masters(i).r.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(2, rConMatReg(i)(j)) & s.r.bits.resp
+    }.reduce(_ | _)
     io.masters(i).aw.ready := io.slaves.zipWithIndex.map { case (s, j) => s.aw.ready && wConMatReg(i)(j) }
       .reduce(_ || _)
     io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ || _)
