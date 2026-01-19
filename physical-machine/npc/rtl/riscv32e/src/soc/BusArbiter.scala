@@ -11,6 +11,7 @@ class AXI4LiteBus extends Bundle {
   // Read Data Channel
   val r = Flipped(Decoupled(new Bundle {
     val data = Output(UInt(32.W))
+    val resp = Output(UInt(2.W))
   }))
   // Write Address Channel
   val aw = Decoupled(new Bundle {
@@ -22,7 +23,9 @@ class AXI4LiteBus extends Bundle {
     val strb = Output(UInt(4.W))
   })
   // Write Response Channel
-  val b = Flipped(Decoupled(new Bundle {}))
+  val b = Flipped(Decoupled(new Bundle {
+    val resp = Output(UInt(2.W))
+  }))
 }
 
 class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Long, Long)]]) extends Module {
@@ -109,12 +112,17 @@ class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[S
     io.masters(i).r.valid := io.slaves.zipWithIndex.map { case (s, j) => s.r.valid && rConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).r.bits.data := io.slaves.zipWithIndex.map { case (s, j) =>
       Fill(32, rConMatReg(i)(j)) & s.r.bits.data
-    }
-      .reduce(_ | _)
+    }.reduce(_ | _)
+    io.masters(i).r.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(2, rConMatReg(i)(j)) & s.r.bits.resp
+    }.reduce(_ | _)
     io.masters(i).aw.ready := io.slaves.zipWithIndex.map { case (s, j) => s.aw.ready && wConMatReg(i)(j) }
       .reduce(_ || _)
     io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ || _)
     io.masters(i).b.valid := io.slaves.zipWithIndex.map { case (s, j) => s.b.valid && wConMatReg(i)(j) }.reduce(_ || _)
+    io.masters(i).b.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(2, wConMatReg(i)(j)) & s.b.bits.resp
+    }.reduce(_ | _)
   }
   // master → slave
   for (j <- 0 until slaveCount) {

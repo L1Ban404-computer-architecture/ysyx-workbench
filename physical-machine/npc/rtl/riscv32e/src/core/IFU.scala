@@ -9,6 +9,7 @@ class IFU extends Module {
     val pcRBus = Flipped(Decoupled(new PCBus))
     val ifBus = Decoupled(new IFBus)
     val instMemBus = new AXI4LiteBus
+    val excpBus = Decoupled(new ExcpBus)
   })
   io.pcRBus.ready := io.ifBus.fire
   io.ifBus.bits.pc := io.pcRBus.bits.pc
@@ -39,4 +40,10 @@ class IFU extends Module {
   io.instMemBus.w.bits.strb := 0.U
   // Write Response Channel
   io.instMemBus.b.ready := false.B
+
+  // ===== 异常处理 =====
+  io.excpBus.valid := io.instMemBus.r.valid && (state === backWaitValid) && (io.instMemBus.r.bits.resp =/= 0.U)
+  io.excpBus.bits.pc := 0.U
+  io.excpBus.bits.cause := 0.U
+  io.excpBus.bits.tval := 0.U
 }

@@ -16,9 +16,11 @@ class CLINT extends Module {
   }
   io.bus.ar.ready := (state === addrWaitValid)
   io.bus.r.valid := (state === backWaitReady)
+  io.bus.r.bits.resp := 0.U
   io.bus.aw.ready := false.B
   io.bus.w.ready := false.B
   io.bus.b.valid := false.B
+  io.bus.b.bits.resp := 0.U
 
   val addrReg = RegEnable(io.bus.ar.bits.addr, io.bus.ar.fire)
 

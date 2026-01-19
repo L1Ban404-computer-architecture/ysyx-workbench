@@ -64,3 +64,10 @@ class LSBus extends Bundle {
   val aluResult = Output(UInt(32.W))
   val memRdata = Output(UInt(32.W))
 }
+
+/* ========== Exception Bus ========== */
+class ExcpBus extends Bundle {
+  val pc = Output(UInt(32.W))
+  val cause = Output(UInt(32.W))
+  val tval = Output(UInt(32.W))
+}

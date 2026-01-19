@@ -37,4 +37,7 @@ image: image-dep
 run: insert-arg
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
 
+gdb: insert-arg
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
+
 .PHONY: insert-arg

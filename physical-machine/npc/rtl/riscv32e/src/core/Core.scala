@@ -15,6 +15,7 @@ class Core extends Module {
   val exu = Module(new EXU)
   val lsu = Module(new LSU)
   val wbu = Module(new WBU)
+  val excpU = Module(new ExcpU)
   val pcRegFile = Module(new PcFile)
   val gprRegFile = Module(new GPRsFile)
   val csrRegFile = Module(new CSRsFile)
@@ -30,6 +31,8 @@ class Core extends Module {
   // StageConnect(exu.io.exBus, lsu.io.exBus)
   pipConnect(exu.io.exBus, lsu.io.exBus)
   StageConnect(lsu.io.lsBus, wbu.io.lsBus)
+  excpU.io.ifExcpBus <> ifu.io.excpBus
+  excpU.io.lsuExcpBus <> lsu.io.excpBus
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
   wbu.io.pcWBus <> pcRegFile.io.pcWBus
