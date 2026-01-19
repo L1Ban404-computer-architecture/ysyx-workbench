@@ -11,6 +11,7 @@ class AXI4LiteBus extends Bundle {
   // Read Data Channel
   val r = Flipped(Decoupled(new Bundle {
     val data = Output(UInt(32.W))
+    val resp = Output(UInt(2.W))
   }))
   // Write Address Channel
   val aw = Decoupled(new Bundle {
