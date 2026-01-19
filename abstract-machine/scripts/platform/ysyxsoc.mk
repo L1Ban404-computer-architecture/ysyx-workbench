@@ -13,10 +13,7 @@ CFLAGS  += -DISA_H=\"riscv/riscv.h\"
 
 CFLAGS    += -fdata-sections -ffunction-sections
 LDSCRIPTS += $(AM_HOME)/scripts/soclinker.ld
-LDFLAGS   += --defsym=_rom_start=0x20000000
-LDFLAGS   += --defsym=_entry_offset=0x0
-LDFLAGS   += --defsym=_ram_start=0x0f000000
-LDFLAGS   += --gc-sections -e _start
+LDFLAGS   += --gc-sections
 NPCFLAGS += -e $(IMAGE).elf
 NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/NPC-log.txt
 NPCFLAGS += -t $(shell dirname $(IMAGE).elf)/NPC-trace.txt
