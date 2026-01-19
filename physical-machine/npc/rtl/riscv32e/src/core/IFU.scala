@@ -15,12 +15,12 @@ class IFU extends Module {
   io.ifBus.bits.pc := io.pcRBus.bits.pc
 
   // ===== IFU 状态机 =====
-  val addrWaitReady :: backWaitValid :: Nil = Enum(2)
+  val addrWaitReady :: backWaitValid :: exception :: Nil = Enum(3)
   val state = RegInit(addrWaitReady)
   when(io.instMemBus.ar.fire) {
     state := backWaitValid
   }.elsewhen(io.instMemBus.r.fire) {
-    state := addrWaitReady
+    state := Mux(io.instMemBus.r.bits.resp =/= 0.U, exception, addrWaitReady)
   }
 
   // ===== 指令存储器接口 (AXI4-Lite) =====
@@ -42,8 +42,9 @@ class IFU extends Module {
   io.instMemBus.b.ready := false.B
 
   // ===== 异常处理 =====
-  io.excpBus.valid := io.instMemBus.r.valid && (state === backWaitValid) && (io.instMemBus.r.bits.resp =/= 0.U)
-  io.excpBus.bits.pc := 0.U
-  io.excpBus.bits.cause := 0.U
-  io.excpBus.bits.tval := 0.U
+  // 出现异常后直接终止，故无需考虑exception到addrWaitReady的状态转移
+  io.excpBus.valid := (state === exception)
+  io.excpBus.bits.pc := io.pcRBus.bits.pc
+  io.excpBus.bits.cause := 1.U // 1: Instruction Access Fault
+  io.excpBus.bits.tval := io.pcRBus.bits.pc
 }
