@@ -21,24 +21,28 @@ class LSU extends Module {
   io.lsBus.bits.csrAddr := io.exBus.bits.csrAddr
   io.lsBus.bits.conSignals := io.exBus.bits.conSignals
 
+  val memRexcp = Wire(Bool())
+  val memWexcp = Wire(Bool())
+
   // ===== LSU 状态机 =====
-  val addrWaitReady :: dataWaitReady :: backWaitValid :: Nil = Enum(3)
+  val addrWaitReady :: dataWaitReady :: backWaitValid :: exception :: Nil = Enum(4)
   val state = RegInit(addrWaitReady)
   when(io.dataMemBus.ar.fire) {
     state := Mux(io.exBus.bits.conSignals.memWen, dataWaitReady, backWaitValid)
   }.elsewhen(io.dataMemBus.w.fire) {
     state := backWaitValid;
   }.elsewhen(io.dataMemBus.r.fire || io.dataMemBus.b.fire) {
-    state := addrWaitReady
+    state := Mux(memRexcp | memWexcp, exception, addrWaitReady)
   }
 
   // ===== 存储器接口 (AXI4-Lite) =====
   // 读地址通道
   io.dataMemBus.ar.bits.addr := io.exBus.bits.aluResult
   io.dataMemBus.ar.valid := io.exBus.bits.conSignals.memRen && io.exBus.valid && (state === addrWaitReady)
-  // 读数据通道 (忽略 rresp)
+  // 读数据通道
   io.dataMemBus.r.ready := io.lsBus.ready
   val memRdata = io.dataMemBus.r.bits.data
+  memRexcp := io.dataMemBus.r.bits.resp =/= 0.U
   // 写地址通道
   io.dataMemBus.aw.bits.addr := io.exBus.bits.aluResult
   io.dataMemBus.aw.valid := io.exBus.bits.conSignals.memWen && io.exBus.valid && (state === addrWaitReady)
@@ -46,8 +50,9 @@ class LSU extends Module {
   io.dataMemBus.w.bits.data := io.exBus.bits.rs2data
   io.dataMemBus.w.bits.strb := io.exBus.bits.conSignals.byteCon
   io.dataMemBus.w.valid := io.exBus.bits.conSignals.memWen && io.exBus.valid && (state === addrWaitReady || state === dataWaitReady)
-  // 写响应通道 (忽略 bresp)
+  // 写响应通道
   io.dataMemBus.b.ready := io.lsBus.ready
+  memWexcp := io.dataMemBus.b.bits.resp =/= 0.U
 
   val pass = !io.exBus.bits.conSignals.memRen && !io.exBus.bits.conSignals.memWen && io.exBus.valid
   io.lsBus.valid := pass || ((io.dataMemBus.r.valid || io.dataMemBus.b.valid) && (state === backWaitValid))
@@ -73,9 +78,10 @@ class LSU extends Module {
     )
   )
   io.lsBus.bits.memRdata := extendedRdata
+
   // ===== 异常处理 =====
-  io.excpBus.valid := (io.dataMemBus.r.valid && (state === backWaitValid) && (io.dataMemBus.r.bits.resp =/= 0.U)) ||
-    (io.dataMemBus.b.valid && (state === backWaitValid) && (io.dataMemBus.b.bits.resp =/= 0.U))
+  // 出现异常后直接终止，故无需考虑exception到addrWaitReady的状态转移
+  io.excpBus.valid := (state === exception)
   io.excpBus.bits.pc := io.exBus.bits.pc
   io.excpBus.bits.cause := Mux(
     io.dataMemBus.r.valid,

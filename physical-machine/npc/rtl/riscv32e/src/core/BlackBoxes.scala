@@ -52,3 +52,10 @@ class ResetBox extends BlackBox with HasBlackBoxResource {
   })
   addResource("ResetBox.v")
 }
+
+class ExcpBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val excpBux = Flipped(Decoupled(new ExcpBus))
+  })
+  addResource("ExcpBox.v")
+}

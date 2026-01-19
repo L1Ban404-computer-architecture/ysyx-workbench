@@ -161,6 +161,12 @@ extern "C" void resetfun() {
   difftest_skip_ref();
 #endif
 }
+extern "C" void npc_excp(int pc, int cause, int tval) {
+  set_engine_state(ENGINE_ABORT, pc, cause);
+  error_log("NPC received exception at PC = " FMT_WORD
+            ", cause = %d, tval = " FMT_WORD "\n",
+            pc, cause, tval);
+};
 
 extern "C" void cpu_pc_update(int pc) {
   cpu.pc = pc;
