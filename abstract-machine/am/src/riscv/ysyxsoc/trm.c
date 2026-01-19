@@ -3,13 +3,14 @@
 #include <klib.h>
 
 extern char _heap_start;
+extern char _heap_end;
 int main(const char *args);
 
 extern char _ram_start;
 #define RAM_SIZE 0x1fff
 #define RAM_END ((uintptr_t)&_ram_start + RAM_SIZE)
 
-Area heap = RANGE(&_heap_start, RAM_END);
+Area heap = RANGE(&_heap_start, &_heap_end);
 static const char mainargs[MAINARGS_MAX_LEN] =
     TOSTRING(MAINARGS_PLACEHOLDER); // defined in CFLAGS
 
