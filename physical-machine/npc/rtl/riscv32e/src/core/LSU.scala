@@ -101,9 +101,9 @@ class LSU extends Module {
   )
   memRdataSign := MuxLookup(addr(1, 0), 0.U)(
     Seq(
-      0.U -> memRdataRaw(7),
+      0.U -> Mux(io.exBus.bits.conSignals.byteCon(0), memRdataRaw(15), memRdataRaw(7)),
       1.U -> memRdataRaw(15),
-      2.U -> memRdataRaw(23),
+      2.U -> Mux(io.exBus.bits.conSignals.byteCon(0), memRdataRaw(31), memRdataRaw(23)),
       3.U -> memRdataRaw(31)
     )
   )
