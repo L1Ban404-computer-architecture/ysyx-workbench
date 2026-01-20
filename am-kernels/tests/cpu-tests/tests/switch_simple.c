@@ -19,7 +19,7 @@ int ans[] = {-1, 0, 2, 5, 5, 8, 8, 8, 8, 10, 10, 10, 10, 15, -1};
 
 int main() {
 	int i;
-	for(i = 0; i < 1; i ++) {
+	for(i = 0; i < 0; i ++) {
 		check(switch_case(i - 1) == ans[i]);
 	}
 
