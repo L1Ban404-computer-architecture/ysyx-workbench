@@ -1,5 +1,4 @@
 import rtl.riscv32e.soc.ysyx_25080230
-import rtl.riscv32e.soc.Soc
 
 import chisel3._
 import chisel3.util._
