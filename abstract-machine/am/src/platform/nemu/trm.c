@@ -26,9 +26,9 @@ void _trm_init() {
   // asm volatile("csrr %0, marchid" : "=r"(marchid));
   // printf("id: %s_%d\n", mvendorid, marchid);
   extern char _data;
-  extern char _edata;
+  // extern char _edata;
   extern char _data_load;
-  memcpy(&_data, &_data_load, &_edata - &_data);
+  memcpy(&_data, &_data_load, 10);
   int ret = main(mainargs);
   halt(ret);
 }
