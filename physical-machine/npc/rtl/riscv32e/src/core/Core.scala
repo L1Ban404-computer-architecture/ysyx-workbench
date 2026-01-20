@@ -2,13 +2,13 @@ package rtl.riscv32e.core
 
 import chisel3._
 import chisel3.util._
-import rtl.riscv32e.soc.AXI4LiteBus
+import rtl.riscv32e.soc.AXI4Bus
 
 class Core extends Module {
   val io = IO(new Bundle {
     // to soc
-    val instMemBus = new AXI4LiteBus
-    val dataMemBus = new AXI4LiteBus
+    val instMemBus = new AXI4Bus
+    val dataMemBus = new AXI4Bus
   })
   val ifu = Module(new IFU)
   val idu = Module(new IDU)

@@ -2,36 +2,12 @@ package rtl.riscv32e.soc
 
 import chisel3._
 import chisel3.util._
-
-class AXI4LiteBus extends Bundle {
-  // Read Address Channel
-  val ar = Decoupled(new Bundle {
-    val addr = Output(UInt(32.W))
-  })
-  // Read Data Channel
-  val r = Flipped(Decoupled(new Bundle {
-    val data = Output(UInt(32.W))
-    val resp = Output(UInt(2.W))
-  }))
-  // Write Address Channel
-  val aw = Decoupled(new Bundle {
-    val addr = Output(UInt(32.W))
-  })
-  // Write Data Channel
-  val w = Decoupled(new Bundle {
-    val data = Output(UInt(32.W))
-    val strb = Output(UInt(4.W))
-  })
-  // Write Response Channel
-  val b = Flipped(Decoupled(new Bundle {
-    val resp = Output(UInt(2.W))
-  }))
-}
+import os.size
 
 class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[Seq[(Long, Long)]]) extends Module {
   val io = IO(new Bundle {
-    val masters = Vec(masterCount, Flipped(new AXI4LiteBus))
-    val slaves = Vec(slaveCount, new AXI4LiteBus)
+    val masters = Vec(masterCount, Flipped(new AXI4Bus))
+    val slaves = Vec(slaveCount, new AXI4Bus)
   })
   require(slaveArea.length == slaveCount, s"slaveArea length (${slaveArea.length}) must equal slaveCount ($slaveCount)")
 
@@ -107,45 +83,48 @@ class BusArbiter(val masterCount: Int, val slaveCount: Int, val slaveArea: Seq[S
   // 连接 master 和 slave（使用寄存器值，避免组合回环）
   // slave → master
   for (i <- 0 until masterCount) {
-    io.masters(i).ar.ready := io.slaves.zipWithIndex.map { case (s, j) => s.ar.ready && rConMatReg(i)(j) }
-      .reduce(_ || _)
-    io.masters(i).r.valid := io.slaves.zipWithIndex.map { case (s, j) => s.r.valid && rConMatReg(i)(j) }.reduce(_ || _)
-    io.masters(i).r.bits.data := io.slaves.zipWithIndex.map { case (s, j) =>
-      Fill(32, rConMatReg(i)(j)) & s.r.bits.data
-    }.reduce(_ | _)
-    io.masters(i).r.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
-      Fill(2, rConMatReg(i)(j)) & s.r.bits.resp
-    }.reduce(_ | _)
     io.masters(i).aw.ready := io.slaves.zipWithIndex.map { case (s, j) => s.aw.ready && wConMatReg(i)(j) }
-      .reduce(_ || _)
-    io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ || _)
-    io.masters(i).b.valid := io.slaves.zipWithIndex.map { case (s, j) => s.b.valid && wConMatReg(i)(j) }.reduce(_ || _)
-    io.masters(i).b.bits.resp := io.slaves.zipWithIndex.map { case (s, j) =>
-      Fill(2, wConMatReg(i)(j)) & s.b.bits.resp
-    }.reduce(_ | _)
+      .reduce(_ | _)
+
+    io.masters(i).w.ready := io.slaves.zipWithIndex.map { case (s, j) => s.w.ready && wConMatReg(i)(j) }.reduce(_ | _)
+
+    io.masters(i).b.valid := io.slaves.zipWithIndex.map { case (s, j) => s.b.valid && wConMatReg(i)(j) }.reduce(_ | _)
+    io.masters(i).b.bits := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(s.b.bits.asUInt.getWidth, wConMatReg(i)(j)) & s.b.bits.asUInt
+    }.reduce(_ | _).asTypeOf(new AXI4B)
+
+    io.masters(i).ar.ready := io.slaves.zipWithIndex.map { case (s, j) => s.ar.ready && rConMatReg(i)(j) }
+      .reduce(_ | _)
+
+    io.masters(i).r.valid := io.slaves.zipWithIndex.map { case (s, j) => s.r.valid && rConMatReg(i)(j) }.reduce(_ | _)
+    io.masters(i).r.bits := io.slaves.zipWithIndex.map { case (s, j) =>
+      Fill(s.r.bits.asUInt.getWidth, rConMatReg(i)(j)) & s.r.bits.asUInt
+    }.reduce(_ | _).asTypeOf(new AXI4R)
   }
   // master → slave
   for (j <- 0 until slaveCount) {
-    io.slaves(j).ar.bits.addr := io.masters.zipWithIndex.map { case (m, i) =>
-      Fill(32, rConMatReg(i)(j)) & m.ar.bits.addr
-    }
-      .reduce(_ | _)
-    io.slaves(j).ar.valid := io.masters.zipWithIndex.map { case (m, i) => m.ar.valid && rConMatReg(i)(j) }
-      .reduce(_ || _)
-    io.slaves(j).r.ready := io.masters.zipWithIndex.map { case (m, i) => m.r.ready && rConMatReg(i)(j) }.reduce(_ || _)
-    io.slaves(j).aw.bits.addr := io.masters.zipWithIndex.map { case (m, i) =>
-      Fill(32, wConMatReg(i)(j)) & m.aw.bits.addr
-    }
-      .reduce(_ | _)
     io.slaves(j).aw.valid := io.masters.zipWithIndex.map { case (m, i) => m.aw.valid && wConMatReg(i)(j) }
-      .reduce(_ || _)
-    io.slaves(j).w.bits.data := io.masters.zipWithIndex.map { case (m, i) =>
-      Fill(32, wConMatReg(i)(j)) & m.w.bits.data
-    }
       .reduce(_ | _)
-    io.slaves(j).w.bits.strb := io.masters.zipWithIndex.map { case (m, i) => Fill(4, wConMatReg(i)(j)) & m.w.bits.strb }
+    io.slaves(j).aw.bits := io.masters.zipWithIndex.map { case (m, i) =>
+      Fill(m.aw.bits.asUInt.getWidth, wConMatReg(i)(j)) & m.aw.bits.asUInt
+    }.reduce(_ | _).asTypeOf(new AXI4AW)
+
+    io.slaves(j).w.valid := io.masters.zipWithIndex.map { case (m, i) => m.w.valid && wConMatReg(i)(j) }
       .reduce(_ | _)
-    io.slaves(j).w.valid := io.masters.zipWithIndex.map { case (m, i) => m.w.valid && wConMatReg(i)(j) }.reduce(_ || _)
-    io.slaves(j).b.ready := io.masters.zipWithIndex.map { case (m, i) => m.b.ready && wConMatReg(i)(j) }.reduce(_ || _)
+    io.slaves(j).w.bits := io.masters.zipWithIndex.map { case (m, i) =>
+      Fill(m.w.bits.asUInt.getWidth, wConMatReg(i)(j)) & m.w.bits.asUInt
+    }.reduce(_ | _).asTypeOf(new AXI4W)
+
+    io.slaves(j).b.ready := io.masters.zipWithIndex.map { case (m, i) => m.b.ready && wConMatReg(i)(j) }
+      .reduce(_ | _)
+
+    io.slaves(j).ar.valid := io.masters.zipWithIndex.map { case (m, i) => m.ar.valid && rConMatReg(i)(j) }
+      .reduce(_ | _)
+    io.slaves(j).ar.bits := io.masters.zipWithIndex.map { case (m, i) =>
+      Fill(m.ar.bits.asUInt.getWidth, rConMatReg(i)(j)) & m.ar.bits.asUInt
+    }.reduce(_ | _).asTypeOf(new AXI4AR)
+
+    io.slaves(j).r.ready := io.masters.zipWithIndex.map { case (m, i) => m.r.ready && rConMatReg(i)(j) }
+      .reduce(_ | _)
   }
 }

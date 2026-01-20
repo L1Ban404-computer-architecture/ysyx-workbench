@@ -4,7 +4,7 @@ import chisel3.util._
 
 class CLINT extends Module {
   val io = IO(new Bundle {
-    val bus = Flipped(new AXI4LiteBus)
+    val bus = Flipped(new AXI4Bus)
   })
 
   val addrWaitValid :: backWaitReady :: Nil = Enum(2)
@@ -14,13 +14,16 @@ class CLINT extends Module {
   }.elsewhen(io.bus.r.fire) {
     state := addrWaitValid
   }
-  io.bus.ar.ready := (state === addrWaitValid)
-  io.bus.r.valid := (state === backWaitReady)
-  io.bus.r.bits.resp := 0.U
   io.bus.aw.ready := false.B
   io.bus.w.ready := false.B
   io.bus.b.valid := false.B
   io.bus.b.bits.resp := 0.U
+  io.bus.b.bits.id := 0.U
+  io.bus.ar.ready := (state === addrWaitValid)
+  io.bus.r.valid := (state === backWaitReady)
+  io.bus.r.bits.resp := 0.U
+  io.bus.r.bits.last := true.B
+  io.bus.r.bits.id := 0.U
 
   val addrReg = RegEnable(io.bus.ar.bits.addr, io.bus.ar.fire)
 
