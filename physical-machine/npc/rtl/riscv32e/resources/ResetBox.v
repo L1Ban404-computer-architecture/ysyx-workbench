@@ -3,7 +3,7 @@ module ResetBox (
     input clock,
     input reset
 );
-  always @(posedge clock) begin
+  always @(*) begin
     if (reset) begin
       resetfun();
     end
