@@ -28,7 +28,6 @@ void _trm_init() {
   extern char _data;
   extern char _edata;
   extern char _data_load;
-  putch('a');
   memcpy(&_data, &_data_load, &_edata - &_data);
   int ret = main(mainargs);
   halt(ret);
