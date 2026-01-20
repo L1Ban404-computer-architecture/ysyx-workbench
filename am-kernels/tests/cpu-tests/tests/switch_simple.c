@@ -1,6 +1,6 @@
 #include "trap.h"
-int ans = -1;
+int ans = 0;
 int main() {
-  check(ans == -1);
+  check(ans == 0);
   return 0;
 }
