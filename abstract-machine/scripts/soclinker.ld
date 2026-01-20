@@ -43,7 +43,7 @@ SECTIONS {
   /* 堆 */
   . = _bss_end;
   _heap_start = ALIGN(8);
-  _stack_size = 0x1000;
+  _stack_size = 0x30;
   _stack_end = _ram_end;
   _stack_start = _stack_end - _stack_size;
   _heap_end = _stack_start;
