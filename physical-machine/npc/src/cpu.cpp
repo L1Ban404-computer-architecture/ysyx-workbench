@@ -142,7 +142,7 @@ extern "C" void mem_write(int waddr, int wdata, char bytenum) {
 }
 extern "C" void flash_read(int32_t addr, int32_t *data) { assert(0); }
 extern "C" void mrom_read(int32_t addr, int32_t *data) {
-  *data = paddr_read(addr, 4);
+  *data = paddr_read(addr & ~3, 4);
 }
 extern "C" void invalid() {
   invflag = true;
