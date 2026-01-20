@@ -66,6 +66,7 @@ class LSU extends Module {
   // 写数据通道
   io.dataMemBus.w.bits.data := memWdata
   io.dataMemBus.w.bits.strb := memWstrb
+  io.dataMemBus.w.bits.last := true.B
   io.dataMemBus.w.valid := io.exBus.bits.conSignals.memWen && io.exBus.valid && (state === addrWaitReady || state === dataWaitReady)
   // 写响应通道
   io.dataMemBus.b.ready := io.lsBus.ready
