@@ -28,8 +28,9 @@ SECTIONS {
   .data : {
     _data = .;
     *(.data*)
+    *(.sdata*)
+    _edata = .;
   } > SRAM AT> MROM
-  _edata = ALIGN(8);
   _data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : {
