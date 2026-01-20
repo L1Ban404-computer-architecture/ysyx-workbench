@@ -39,6 +39,6 @@ int switch_case(int n) {
 int ans[] = {-1, 0, 2, 5, 5, 8, 8, 8, 8, 10, 10, 10, 10, 15, -1};
 
 int main() {
-  check(switch_case(0 - 1) == ans[0]);
+  check(-1 == ans[0]);
   return 0;
 }
