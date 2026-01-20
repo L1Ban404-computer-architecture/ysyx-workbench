@@ -28,10 +28,12 @@ void _trm_init() {
   // asm volatile("csrr %0, mvendorid" : "=r"(mvendorid[0]));
   // asm volatile("csrr %0, marchid" : "=r"(marchid));
   // printf("id: %s_%d\n", mvendorid, marchid);
-  extern char _data;
-  extern char _edata;
-  extern char _data_load;
-  memcpy(&_data, &_data_load, &_edata - &_data);
+  extern char _data_load[], _data[], _edata[];
+  extern char _bss_start[], _bss_end[];
+  for (char *d = _data, *s = _data_load; d < _edata;)
+    *d++ = *s++;
+  for (char *b = _bss_start; b < _bss_end;)
+    *b++ = 0;
   int ret = main(mainargs);
   halt(ret);
 }
