@@ -36,7 +36,7 @@ void _trm_init() {
     *b++ = 0;
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, 0b00000001);
   outb(SERIAL_PORT + SERIAL_MSB_OFFSET, 0b00000000);
-  outb(SERIAL_PORT + SERIAL_LSB_OFFSET, 0b00001000);
+  outb(SERIAL_PORT + SERIAL_LSB_OFFSET, 0b10000000);
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, 0b00000000);
   int ret = main(mainargs);
   halt(ret);
