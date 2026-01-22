@@ -60,7 +60,7 @@ void cpu_csr_update(const svOpenArrayHandle regs_array) {
   }
 }
 
-void ls_update(unsigned char readEn, unsigned char writeEn, unsigned char addr,
+void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
                unsigned char byteCon, unsigned char sign, int rdata,
                int wdata) {
 #ifdef CONFIG_DIFFTEST
