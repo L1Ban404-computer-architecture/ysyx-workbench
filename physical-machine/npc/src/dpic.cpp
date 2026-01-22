@@ -104,6 +104,7 @@ void ls_update(unsigned char readEn, unsigned char writeEn, unsigned char addr,
   debug_info.in_mem_flag = in_mem;
   debug_info.paddrr_flag = readEn;
   debug_info.paddrw_flag = writeEn;
+  debug_info.len = byteCon;
   debug_info.paddr = addr;
   debug_info.data = readEn ? rdata : wdata;
   IFDEF(CONFIG_DTRACE, debug_info.dev_name = dev_name;)
