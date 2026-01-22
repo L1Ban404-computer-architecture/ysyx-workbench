@@ -15,7 +15,8 @@ static const char mainargs[MAINARGS_MAX_LEN] =
     TOSTRING(MAINARGS_PLACEHOLDER); // defined in CFLAGS
 
 void putch(char ch) {
-  inb(SERIAL_PORT + SERIAL_IIR_OFFSET);
+  while (inb(SERIAL_PORT + SERIAL_IIR_OFFSET) != 0b11000010)
+    ;
   outb(SERIAL_PORT, ch);
 }
 
