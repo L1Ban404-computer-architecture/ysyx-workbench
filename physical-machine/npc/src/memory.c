@@ -21,22 +21,12 @@
 #include <platform.h>
 #include <stdbool.h>
 
-extern DebugInfo debug_info;
-
-#if defined(CONFIG_PMEM_MALLOC)
-static uint8_t *pmem = NULL;
-#else // CONFIG_PMEM_GARRAY
 static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
-#endif
 
 uint8_t *guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 uint8_t *init_mem(char *img_file) {
-#if defined(CONFIG_PMEM_MALLOC)
-  pmem = malloc(CONFIG_MSIZE);
-  assert(pmem);
-#endif
   IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
@@ -81,58 +71,18 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-  // #ifndef CONFIG_DEVICE
-  //   if (addr == 0x20000000 || addr == 0x20000004) {
-  //     Assert(len == 4, "Only support reading one word to TIMER");
-  //     word_t ret = get_time() >> (addr == 0x20000000 ? 0 : 32);
-  // #ifdef CONFIG_DIFFTEST
-  //     difftest_skip_ref();
-  // #endif
-  //     return ret;
-  //   }
-  // #endif
-
   if (likely(in_pmem(addr))) {
     word_t ret = host_read(guest_to_host(addr), len);
     return ret;
   }
-
-  // IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
   return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
-
-  // #ifndef CONFIG_DEVICE
-  //   if (addr == 0x10000000) {
-  //     Assert(len == 1, "Only support writing one byte to UART");
-  // #ifdef CONFIG_DIFFTEST
-  //     difftest_skip_ref();
-  // #endif
-  //     putchar(data);
-  //     return;
-  //   }
-  // #endif
-
   if (likely(in_pmem(addr))) {
     host_write(guest_to_host(addr), len, data);
-#ifdef CONFIG_MTRACE
-    debug_info.paddrw_flag = true;
-    debug_info.paddrr_flag = false;
-    debug_info.paddr = addr;
-    debug_info.len = len;
-    debug_info.in_mem_flag = true;
-    debug_info.data = data;
-#endif
     return;
   }
-  // if (len == 0b0001)
-  //   len = 1;
-  // else if (len == 0b0011)
-  //   len = 2;
-  // else if (len == 0b1111)
-  //   len = 4;
-  // IFDEF(CONFIG_DEVICE, return mmio_write(addr, len, data));
   out_of_bound(addr);
 }
