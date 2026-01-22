@@ -7,6 +7,9 @@
 // it will be expanded as "x86/x86.h", "mips/mips32.h", ...
 
 #define SERIAL_PORT (0x10000000)
+#define SERIAL_LCR_OFFSET (0x00000003)
+#define SERIAL_LSB_OFFSET (0x00000000)
+#define SERIAL_MSB_OFFSET (0x00000001)
 #define RTC_ADDR (0x02000000)
 
 #endif
