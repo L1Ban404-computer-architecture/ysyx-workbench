@@ -10,7 +10,7 @@ module LSUpdateBox (
   import "DPI-C" function void ls_update(
     input byte readEn,
     input byte writeEn,
-    input byte addr,
+    input int  addr,
     input byte byteCon,
     input byte sign,
     input int  rdata,
@@ -19,9 +19,9 @@ module LSUpdateBox (
 
   always @(*) begin
     if (readEn) begin
-      ls_update(1, 0, addr, byteCon, sign, rdata, 0);
+      ls_update(1, 0, addr, {{6{1'b0}}, byteCon}, {{7{1'b0}}, sign}, rdata, 0);
     end else if (writeEn) begin
-      ls_update(0, 1, addr, byteCon, 0, 0, wdata);
+      ls_update(0, 1, addr, {{6{1'b0}}, byteCon}, 0, 0, wdata);
     end
   end
 
