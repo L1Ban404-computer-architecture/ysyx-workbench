@@ -59,3 +59,17 @@ class ExcpBox extends BlackBox with HasBlackBoxResource {
   })
   addResource("ExcpBox.v")
 }
+
+/*============= Load/Store flags =============*/
+class LSUpdateBox extends BlackBox with HasBlackBoxResource {
+  val io = IO(new Bundle {
+    val readEn = Input(Bool())
+    val writeEn = Input(Bool())
+    val addr = Input(UInt(32.W))
+    val byteCon = Input(UInt(2.W))
+    val sign = Input(Bool())
+    val rdata = Input(UInt(32.W))
+    val wdata = Input(UInt(32.W))
+  })
+  addResource("LSUpdateBox.v")
+}

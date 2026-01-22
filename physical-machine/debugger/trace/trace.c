@@ -110,14 +110,16 @@ void trace_step(DebugInfo *info) {
   if (info->in_mem_flag) {
     if (info->paddrw_flag)
       ring_log_write(MEM_LOG,
-                     "WRITE PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
+                     "WRITE PMEM %s: pc = " FMT_WORD ", addr = " FMT_PADDR
                      ", len = %d, data = %d\n",
-                     info->s->pc, info->paddr, info->len, info->data);
+                     info->dev_name, info->s->pc, info->paddr, info->len,
+                     info->data);
     if (info->paddrr_flag)
       ring_log_write(MEM_LOG,
-                     "READ  PMEM: pc = " FMT_WORD ", addr = " FMT_PADDR
+                     "READ PMEM %s: pc = " FMT_WORD ", addr = " FMT_PADDR
                      ", len = %d, data = %d\n",
-                     info->s->pc, info->paddr, info->len, info->data);
+                     info->dev_name, info->s->pc, info->paddr, info->len,
+                     info->data);
   }
 #endif
 

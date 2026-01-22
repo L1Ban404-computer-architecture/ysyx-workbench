@@ -13,6 +13,9 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
+INC_PATH += $(NPC_HOME)/include $(NPC_HOME)/build/verilator  $(VERILATOR_HOME)/include $(VERILATOR_HOME)/include/vltstd
+DIRS-y += $(NPC_HOME)/src
+
 # DIRS-y += $(NEMU_HOME)/src/device/io
 # SRCS-$(CONFIG_DEVICE) += $(NEMU_HOME)/src/device/device.c $(NEMU_HOME)/src/device/alarm.c $(NEMU_HOME)/src/device/intr.c
 # SRCS-$(CONFIG_HAS_SERIAL) += $(NEMU_HOME)/src/device/serial.c

@@ -135,4 +135,14 @@ class LSU extends Module {
     7.U // Store/AMO access fault
   )
   io.excpBus.bits.tval := io.exBus.bits.aluResult
+
+  // 访存信息同步
+  val lsUpdateBox = Module(new LSUpdateBox)
+  lsUpdateBox.io.readEn := io.dataMemBus.r.fire
+  lsUpdateBox.io.writeEn := io.dataMemBus.w.fire
+  lsUpdateBox.io.addr := addr
+  lsUpdateBox.io.byteCon := io.exBus.bits.conSignals.byteCon
+  lsUpdateBox.io.sign := io.exBus.bits.conSignals.signCon
+  lsUpdateBox.io.rdata := memRdata
+  lsUpdateBox.io.wdata := memWdata
 }

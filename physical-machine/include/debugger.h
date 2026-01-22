@@ -19,7 +19,7 @@ typedef struct DebugInfo {
   word_t paddr;
   word_t len;
   word_t data;
-  IFDEF(CONFIG_DTRACE, const char *dev_name);
+  const char *dev_name;
 #endif
 
 #ifdef CONFIG_FTRACE
