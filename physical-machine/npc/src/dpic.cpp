@@ -109,18 +109,5 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   debug_info.data = readEn ? rdata : wdata;
   IFDEF(CONFIG_DTRACE, debug_info.dev_name = dev_name;)
 #endif
-
-  if (!debug_info.in_mem_flag) {
-    if (debug_info.paddrw_flag)
-      printf("WRITE DEV %s: pc = " FMT_WORD ", addr = " FMT_PADDR
-             ", len = %d, data = %d\n",
-             debug_info.dev_name, debug_info.s->pc, debug_info.paddr,
-             debug_info.len, debug_info.data);
-    if (debug_info.paddrr_flag)
-      printf("READ  DEV %s: pc = " FMT_WORD ", addr = " FMT_PADDR
-             ", len = %d, data = %d\n",
-             debug_info.dev_name, debug_info.s->pc, debug_info.paddr,
-             debug_info.len, debug_info.data);
-  }
 }
 }
