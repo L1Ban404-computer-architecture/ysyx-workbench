@@ -69,6 +69,7 @@ LIBS += -lz -lreadline -ldl -pie
 ARCHIVES += $(NPC_HOME)/build/verilator/libVtop.a $(NPC_HOME)/build/verilator/libverilated.a
 $(NPC_HOME)/build/verilator/libverilated.a: $(NPC_HOME)/build/verilator/libVtop.a
 $(NPC_HOME)/src/cpu.cpp: $(NPC_HOME)/build/verilator/libVtop.a
+$(NPC_HOME)/src/dpic.cpp: $(NPC_HOME)/build/verilator/libVtop.a
 
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
