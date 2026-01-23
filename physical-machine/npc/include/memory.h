@@ -52,16 +52,16 @@ typedef enum {
 
 // 设备列表（用于遍历）
 static const AddressRange addr_map[ADDR_MAP_NUM] = {
-    [ADDR_CLINT] = {0x02000000, 0x0200ffff, "CLINT", false},
-    [ADDR_SRAM] = {0x0f000000, 0x0fffffff, "SRAM", true},
-    [ADDR_UART] = {0x10000000, 0x10000fff, "UART", false},
-    [ADDR_MROM] = {0x20000000, 0x20000fff, "MROM", true},
-    [ADDR_VGA] = {0x21000000, 0x211fffff, "VGA", false},
-    [ADDR_FLASH] = {0x30000000, 0x3fffffff, "Flash", true},
-    [ADDR_CHIPLINK_MMIO] = {0x40000000, 0x7fffffff, "ChipLink MMIO", false},
-    [ADDR_PSRAM] = {0x80000000, 0x9fffffff, "PSRAM", true},
-    [ADDR_SDRAM] = {0xa0000000, 0xbfffffff, "SDRAM", true},
-    [ADDR_CHIPLINK_MEM] = {0xc0000000, 0xffffffff, "ChipLink MEM", true}};
+    {0x02000000, 0x0200ffff, "CLINT", false},
+    {0x0f000000, 0x0fffffff, "SRAM", true},
+    {0x10000000, 0x10000fff, "UART", false},
+    {0x20000000, 0x20000fff, "MROM", true},
+    {0x21000000, 0x211fffff, "VGA", false},
+    {0x30000000, 0x3fffffff, "Flash", true},
+    {0x40000000, 0x7fffffff, "ChipLink MMIO", false},
+    {0x80000000, 0x9fffffff, "PSRAM", true},
+    {0xa0000000, 0xbfffffff, "SDRAM", true},
+    {0xc0000000, 0xffffffff, "ChipLink MEM", true}};
 
 extern uint8_t mrom[MROM_SIZE] PG_ALIGN;
 extern uint8_t flash[FLASH_SIZE] PG_ALIGN;
