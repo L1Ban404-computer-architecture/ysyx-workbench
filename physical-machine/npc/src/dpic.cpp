@@ -1,8 +1,6 @@
 #include <Vtop.h>
-#include <cstdio>
 #include <debugger.h>
-#include <map.h>
-#include <memory/paddr.h>
+#include <memory.h>
 #include <platform.h>
 
 extern CPU_state cpu;
@@ -10,9 +8,11 @@ extern DebugInfo debug_info;
 
 extern "C" {
 
-void flash_read(int32_t addr, int32_t *data) { assert(0); }
+void flash_read(int32_t addr, int32_t *data) {
+  data = (int32_t *)guest_to_flash(addr & ~3);
+}
 void mrom_read(int32_t addr, int32_t *data) {
-  *data = paddr_read(addr & ~3, 4);
+  data = (int32_t *)guest_to_mrom(addr & ~3);
 }
 
 void invalid() {
@@ -73,9 +73,9 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   const char *dev_name = "";
 
   // 查找地址对应的设备或内存
-  uint32_t full_addr = (uint32_t)addr;
-  for (int i = 0; i < sizeof(addr_map) / sizeof(addr_map[0]); i++) {
-    if (full_addr >= addr_map[i].start && full_addr <= addr_map[i].end) {
+  for (int i = 0; i < ADDR_MAP_NUM; i++) {
+    if ((paddr_t)addr >= addr_map[i].start &&
+        (paddr_t)addr <= addr_map[i].end) {
       dev_name = addr_map[i].name;
       in_mem = addr_map[i].is_memory;
       break;
