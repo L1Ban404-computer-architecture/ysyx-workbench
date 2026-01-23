@@ -1,13 +1,12 @@
 #include <Vtop.h>
-#include <cpu/decode.h>
-#include <cstdint>
-#include <debugger.h>
-#include <isa.h>
-#include <memory/paddr.h>
-#include <platform.h>
-#include <sys/types.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
+
+#include <cpu/decode.h>
+#include <debugger.h>
+#include <memory.h>
+#include <platform.h>
+
 #define MAX_CYCLES -1L
 
 extern CPU_state cpu;
@@ -25,8 +24,8 @@ VerilatedFstC *tfp = nullptr;
 static void invalid_inst(vaddr_t thispc) {
   uint32_t temp[2];
   vaddr_t pc = thispc;
-  temp[0] = paddr_ifetch(pc, 4);
-  temp[1] = paddr_ifetch(pc + 4, 4);
+  temp[0] = mem_read(pc);
+  temp[1] = mem_read(pc + 4);
 
   uint8_t *p = (uint8_t *)temp;
   printf("invalid opcode(PC = " FMT_WORD "):\n"
@@ -69,7 +68,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
   s->pc = cpu.pc;
-  s->isa.inst = paddr_ifetch(cpu.pc, 4);
+  s->isa.inst = mem_read(cpu.pc);
 
   // Execute cycles until an instruction is retired
   while (!updateflag && cycles < MAX_CYCLES && is_running()) {

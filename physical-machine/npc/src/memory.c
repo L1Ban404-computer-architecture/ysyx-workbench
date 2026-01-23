@@ -12,22 +12,13 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include <memory.h>
 
-#include <debugger.h>
-#include <device/mmio.h>
-#include <isa.h>
-#include <memory/host.h>
-#include <memory/paddr.h>
-#include <platform.h>
-#include <stdbool.h>
-
-static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
-
-uint8_t *guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
-paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
+uint8_t mrom[MROM_SIZE] PG_ALIGN = {};
+uint8_t flash[FLASH_SIZE] PG_ALIGN = {};
 
 uint8_t *init_mem(char *img_file) {
-  IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
+  memset(mrom, rand(), MROM_SIZE);
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
   if (img_file) {
@@ -37,7 +28,7 @@ uint8_t *init_mem(char *img_file) {
     long size = ftell(fp);
     Log("The image is %s, size = %ld", img_file, size);
     fseek(fp, 0, SEEK_SET);
-    int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
+    int ret = fread(guest_to_mrom(RESET_VECTOR), size, 1, fp);
     assert(ret == 1);
     fclose(fp);
   } else {
@@ -48,41 +39,17 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as npc_trap)
         0xdeadbeef, // some data
     };
-    memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
+    memcpy(guest_to_mrom(RESET_VECTOR), img, sizeof(img));
   }
-  return pmem;
-}
-
-static void out_of_bound(paddr_t addr) {
-  extern CPU_state cpu;
-  engine_state.state = ENGINE_ABORT;
-  engine_state.halt_pc = cpu.pc;
-  error_log("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR
-            ", " FMT_PADDR "] at pc = " FMT_WORD,
-            addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
-}
-
-word_t paddr_ifetch(paddr_t addr, int len) {
-  if (likely(in_pmem(addr))) {
-    return host_read(guest_to_host(addr), len);
+  //////////////
+  for (int i = 0; i < FLASH_SIZE; i++) {
+    flash[i] = (uint8_t)i;
   }
-  out_of_bound(addr);
-  return 0;
-}
-
-word_t paddr_read(paddr_t addr, int len) {
-  if (likely(in_pmem(addr))) {
-    word_t ret = host_read(guest_to_host(addr), len);
-    return ret;
-  }
-  out_of_bound(addr);
-  return 0;
-}
-
-void paddr_write(paddr_t addr, int len, word_t data) {
-  if (likely(in_pmem(addr))) {
-    host_write(guest_to_host(addr), len, data);
-    return;
-  }
-  out_of_bound(addr);
+  uint32_t img[] = {
+      0x12345678, // auipc t0,0
+      0x11451511, // sb  zero,16(t0)
+  };
+  memcpy(guest_to_flash(addr_map[ADDR_FLASH].start), img, sizeof(img));
+  //////////////
+  return mrom;
 }
