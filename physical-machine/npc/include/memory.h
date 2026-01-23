@@ -80,7 +80,7 @@ static inline uint8_t *guest_to_mrom(paddr_t paddr) {
 static inline uint8_t *guest_to_flash(paddr_t paddr) {
   if (paddr >= addr_map[ADDR_FLASH].start &&
       paddr <= addr_map[ADDR_FLASH].end) {
-    return &flash[paddr];
+    return &flash[paddr - addr_map[ADDR_FLASH].start];
   } else {
     Assert(0, "paddr out of flash range: " FMT_PADDR, paddr);
   }
