@@ -9,6 +9,7 @@ extern DebugInfo debug_info;
 extern "C" {
 
 void flash_read(int32_t addr, int32_t *data) {
+  printf("flash read addr: 0x%08x\n\n\n\n\n\n", addr);
   *data = *(int32_t *)guest_to_flash(addr & ~3);
 }
 void mrom_read(int32_t addr, int32_t *data) {
