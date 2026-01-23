@@ -13,7 +13,6 @@ void flash_read(int32_t addr, int32_t *data) {
 }
 void mrom_read(int32_t addr, int32_t *data) {
   *data = *(int32_t *)guest_to_mrom(addr & ~3);
-  printf("mrom read addr: " FMT_WORD ", data: %08x\n", addr, *data);
 }
 
 void invalid() {
