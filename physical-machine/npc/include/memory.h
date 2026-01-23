@@ -82,6 +82,7 @@ static inline uint8_t *guest_to_flash(paddr_t paddr) {
       paddr <= addr_map[ADDR_FLASH].end) {
     return &flash[paddr - addr_map[ADDR_FLASH].start];
   } else {
+    return 0;
     Assert(0, "paddr out of flash range: " FMT_PADDR, paddr);
   }
 }
