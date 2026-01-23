@@ -71,6 +71,7 @@ extern "C" {
 #endif
 
 static inline uint8_t *guest_to_mrom(paddr_t paddr) {
+  Assert(0, "paddr out of mrom range: " FMT_PADDR, paddr);
   if (paddr >= addr_map[ADDR_MROM].start && paddr <= addr_map[ADDR_MROM].end) {
     return &mrom[paddr - addr_map[ADDR_MROM].start];
   } else {
