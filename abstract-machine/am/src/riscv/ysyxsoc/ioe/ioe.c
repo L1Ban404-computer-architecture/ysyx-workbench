@@ -6,9 +6,12 @@ void __am_timer_init();
 void __am_timer_rtc(AM_TIMER_RTC_T *);
 void __am_timer_uptime(AM_TIMER_UPTIME_T *);
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
-void __am_spi_config(AM_SPI_CONFIG_T *cfg);
-void __am_spi_tx(AM_SPI_TX_T *cfg);
-void __am_spi_rx(AM_SPI_RX_T *cfg);
+void __am_spi_config(AM_SPI_CONFIG_T *);
+void __am_spi_tx(AM_SPI_TX_T *);
+void __am_spi_rx(AM_SPI_RX_T *);
+void __am_flash_config(AM_FLASH_CONFIG_T *);
+void __am_flash_req(AM_FLASH_REQ_T *);
+void __am_flash_res(AM_FLASH_RES_T *);
 
 static void __am_timer_config(AM_TIMER_CONFIG_T *cfg) {
   cfg->present = true;
@@ -28,6 +31,9 @@ static void *lut[128] = {
     [AM_SPI_CONFIG] = __am_spi_config,
     [AM_SPI_TX] = __am_spi_tx,
     [AM_SPI_RX] = __am_spi_rx,
+    [AM_FLASH_CONFIG] = __am_flash_config,
+    [AM_FLASH_REQ] = __am_flash_req,
+    [AM_FLASH_RES] = __am_flash_res,
 };
 
 static void fail(void *buf) { panic("access nonexist register"); }

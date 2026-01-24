@@ -14,5 +14,6 @@
 #define SERIAL_IIR_OFFSET (0x00000002)
 #define RTC_ADDR (0x02000000)
 #define SPI_ADDR (0x10001000)
+#define FLASH_ADDR (0x30000000)
 
 #endif
