@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <stdint.h>
 
-#define CTRL 0b0010100101000000
+#define CTRL 0b0010000101000000
 #define SS 0b00000001
 
 #define DIVIDER_OFFSET 0x14
@@ -24,7 +24,7 @@ void __am_flash_res(AM_FLASH_RES_T *rx) {
 }
 
 void __am_flash_req(AM_FLASH_REQ_T *tx) {
-  uint32_t inst = ((tx->addr & 0xFFFFFF) << 8) | (0x03);
+  uint32_t inst = (tx->addr & 0xFFFFFF) | (0x03 << 24);
   // write command
   outl(SPI_ADDR + 0x00, inst);
   outl(SPI_ADDR + 0x04, inst);
