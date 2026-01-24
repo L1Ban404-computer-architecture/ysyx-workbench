@@ -20,7 +20,7 @@ void __am_flash_res(AM_FLASH_RES_T *rx) {
   // read
   while ((inw(SPI_ADDR + CTRL_OFFSET) & 0x0100) != 0)
     ;
-  rx->data = inl(SPI_ADDR + 0x04);
+  rx->data = inl(SPI_ADDR + 0x00);
 }
 
 void __am_flash_req(AM_FLASH_REQ_T *tx) {
