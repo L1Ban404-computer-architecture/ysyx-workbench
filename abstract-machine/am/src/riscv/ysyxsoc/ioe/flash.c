@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <stdint.h>
 
-#define CTRL 0b0010111100010000
+#define CTRL 0b0010111101000000
 #define SS 0b00000001
 
 #define DIVIDER_OFFSET 0x14
