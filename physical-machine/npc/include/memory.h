@@ -97,6 +97,7 @@ static inline uint32_t mem_read(paddr_t paddr) {
     return *(uint32_t *)guest_to_flash(paddr);
   } else if (paddr >= addr_map[ADDR_SRAM].start &&
              paddr <= addr_map[ADDR_SRAM].end) {
+    /////////////tmp solution for sram read/////////////
     difftest_skip_ref();
     return *(uint32_t *)guest_to_mrom(addr_map[ADDR_MROM].start);
   } else {
