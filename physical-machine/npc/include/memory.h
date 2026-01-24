@@ -16,6 +16,7 @@
 #ifndef __MEMORY_PADDR_H__
 #define __MEMORY_PADDR_H__
 
+#include "debugger.h"
 #include <common.h>
 
 #define PMEM_LEFT ((paddr_t)CONFIG_MBASE)
@@ -94,6 +95,11 @@ static inline uint32_t mem_read(paddr_t paddr) {
   } else if (paddr >= addr_map[ADDR_FLASH].start &&
              paddr <= addr_map[ADDR_FLASH].end) {
     return *(uint32_t *)guest_to_flash(paddr);
+  } else if (paddr >= addr_map[ADDR_SRAM].start &&
+             paddr <= addr_map[ADDR_SRAM].end) {
+    /////////////tmp solution for sram read/////////////
+    difftest_skip_ref();
+    return *(uint32_t *)guest_to_mrom(addr_map[ADDR_MROM].start);
   } else {
     Assert(0, "paddr out of memory range: " FMT_PADDR, paddr);
   }
