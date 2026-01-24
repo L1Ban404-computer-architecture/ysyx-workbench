@@ -13,7 +13,7 @@
 void __am_flash_config(AM_FLASH_CONFIG_T *cfg) {
   // configure SPI for flash
   outw(SPI_ADDR + DIVIDER_OFFSET, cfg->divider);
-  outb(SPI_ADDR + SS_OFFSET, cfg->ss);
+  outb(SPI_ADDR + SS_OFFSET, SS);
 };
 
 void __am_flash_res(AM_FLASH_RES_T *rx) {
