@@ -42,12 +42,11 @@ uint8_t *init_mem(char *img_file) {
     memcpy(guest_to_mrom(RESET_VECTOR), img, sizeof(img));
   }
   //////////////
-  for (int i = 0; i < FLASH_SIZE; i++) {
-    flash[i] = (uint8_t)i;
-  }
   uint32_t img[] = {
-      0x12345678, // auipc t0,0
-      0x11451511, // sb  zero,16(t0)
+      0x12345678,
+      0x11451511,
+      0xdeadbeef,
+      0xabcdef01,
   };
   memcpy(guest_to_flash(addr_map[ADDR_FLASH].start), img, sizeof(img));
   //////////////

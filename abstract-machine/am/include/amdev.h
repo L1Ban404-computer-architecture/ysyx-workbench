@@ -37,9 +37,12 @@ AM_DEVREG(21, NET_CONFIG, RD, bool present);
 AM_DEVREG(22, NET_STATUS, RD, int rx_len, tx_len);
 AM_DEVREG(23, NET_TX, WR, Area buf);
 AM_DEVREG(24, NET_RX, WR, Area buf);
-AM_DEVREG(25, SPI_CONFIG, WR, uint16_t divider; uint8_t ss; uint16_t ctrl);
-AM_DEVREG(26, SPI_TX, WR, uint32_t data0, data1, data2, data3);
+AM_DEVREG(25, SPI_CONFIG, WR, uint16_t divider; uint8_t ss);
+AM_DEVREG(26, SPI_TX, WR, uint32_t data0, data1, data2, data3; uint16_t ctrl);
 AM_DEVREG(27, SPI_RX, RD, uint32_t data0, data1, data2, data3);
+AM_DEVREG(28, FLASH_CONFIG, WR, uint16_t divider; uint8_t ss);
+AM_DEVREG(29, FLASH_REQ, WR, uint32_t addr);
+AM_DEVREG(30, FLASH_RES, RD, uint32_t data);
 // Input
 
 #define AM_KEYS(_)                                                             \
