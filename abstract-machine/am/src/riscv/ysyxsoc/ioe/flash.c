@@ -24,7 +24,7 @@ void __am_flash_res(AM_FLASH_RES_T *rx) {
 }
 
 void __am_flash_req(AM_FLASH_REQ_T *tx) {
-  uint32_t inst = (0x03 << 24) | (tx->addr & 0xFFFFFF);
+  uint32_t inst = ((tx->addr & 0xFFFFFF) << 8) | (0x03);
   // write command
   outl(SPI_ADDR + 0x00, inst);
   outl(SPI_ADDR + 0x04, inst);
