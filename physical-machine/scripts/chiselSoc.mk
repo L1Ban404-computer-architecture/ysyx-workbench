@@ -13,7 +13,10 @@ $(VLIST):$(SCALASRCS)
 
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
-VERILATOR_CXXFLAGS += $(CFLAGS)
+VERILATOR_CXXFLAGS += $(call remove_quote,$(CONFIG_CC_OPT))
+VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_LTO),-flto,)
+VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_DEBUG),-Og -ggdb3,)
+VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_ASAN),-fsanitize=address,)
 VERILATOR_CXXFLAGS += --cc --build --trace-fst --autoflush --prefix Vtop --Mdir $(VERILATOR_DIR)
 VERILATOR_CXXFLAGS += --timescale "1ns/1ns" --no-timing --top-module ysyxSoCFull
 VERILATOR_CXXFLAGS += -I$(abspath $(SOC_HOME)/perip/uart16550/rtl) -I$(abspath $(SOC_HOME)/perip/spi/rtl)
