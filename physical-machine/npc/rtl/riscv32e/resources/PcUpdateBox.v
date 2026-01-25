@@ -10,7 +10,7 @@ module PcUpdateBox (
   // Call cpu_pc_update combinationally to ensure latest PC value is read
   always @(*) begin
     if (reset) begin
-      cpu_pc_update(32'h20000000);
+      cpu_pc_update(32'h30000000);
     end else if (inst_end) begin
       cpu_pc_update(pc);
     end

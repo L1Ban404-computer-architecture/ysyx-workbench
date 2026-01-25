@@ -7,7 +7,7 @@
 #include <memory.h>
 #include <platform.h>
 
-#define MAX_CYCLES -1L
+#define MAX_CYCLES 0 // 0 means no limit
 
 extern CPU_state cpu;
 bool haltflag = false;
@@ -71,7 +71,8 @@ extern "C" void cpu_exec_once(Decode *s) {
   s->isa.inst = mem_read(cpu.pc);
 
   // Execute cycles until an instruction is retired
-  while (!updateflag && cycles < MAX_CYCLES && is_running()) {
+  while (!updateflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
+         is_running()) {
     cpu_exec_cycle();
   }
   // Update the CPU state
@@ -87,7 +88,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   if (invflag) {
     invalid_inst(s->pc);
   }
-  if (MAX_CYCLES > 0 && cycles >= MAX_CYCLES) {
+  if (MAX_CYCLES != 0 && cycles >= MAX_CYCLES) {
     printf("Time out after executing %ld cycles!\n", cycles);
     set_engine_state(ENGINE_ABORT, s->pc, cpu.gpr[10]);
   }
@@ -125,7 +126,8 @@ extern "C" void init_cpu(const char *wave_file) {
   top->trace(tfp, 99);          // Trace signals
   tfp->open(wave_file);         // Output FST file
   top->reset = 1;
-  cpu_exec_cycle();
+  for (int i = 0; i < 10; i++)
+    cpu_exec_cycle();
   top->reset = 0;
 }
 extern "C" void close_cpu() {
