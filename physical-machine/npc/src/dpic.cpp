@@ -12,8 +12,7 @@ extern "C" {
 
 void flash_read(int32_t addr, int32_t *data) {
   // *data = *(int32_t *)guest_to_flash(addr & ~3);
-  Assert(addr >= CONFIG_MBASE && addr < CONFIG_MBASE + CONFIG_MSIZE,
-         "physical address is out of bound");
+  Assert(addr < CONFIG_MSIZE, "physical address is out of bound");
   *data = *(int32_t *)(flash + (addr & ~3));
 }
 void mrom_read(int32_t addr, int32_t *data) {
