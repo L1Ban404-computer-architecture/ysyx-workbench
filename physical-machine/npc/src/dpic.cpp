@@ -1,4 +1,5 @@
 #include <Vtop.h>
+#include <cassert>
 #include <debugger.h>
 #include <memory.h>
 #include <platform.h>
@@ -65,6 +66,7 @@ void cpu_csr_update(const svOpenArrayHandle regs_array) {
 void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
                unsigned char byteCon, unsigned char sign, int rdata,
                int wdata) {
+  assert(0);
 
   bool in_mem = false;
   const char *dev_name = "";
