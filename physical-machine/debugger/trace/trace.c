@@ -88,11 +88,11 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
   extern fun_list *funs;
   static int call_cnt = 0;
   fun_list *cur = funs;
-  // while (cur) {
-  //   if ((dnpc >= cur->pc) && (dnpc < cur->pc + cur->size))
-  //     break;
-  //   cur = cur->next;
-  // }
+  while (cur) {
+    if ((dnpc >= cur->pc) && (dnpc < cur->pc + cur->size))
+      break;
+    cur = cur->next;
+  }
   if (type)
     call_cnt++;
   else
