@@ -31,7 +31,7 @@ class Fetch extends Module {
   })
 
   // PC register and update logic
-  val pcReg = RegInit("h20000000".U(32.W))
+  val pcReg = RegInit("h30000000".U(32.W))
   io.pc := pcReg
   io.pcPlus4 := pcReg + 4.U(32.W)
   val pcAlu = io.aluResult & ~1.U(32.W)
