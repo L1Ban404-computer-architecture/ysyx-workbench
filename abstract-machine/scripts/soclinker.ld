@@ -1,26 +1,26 @@
 ENTRY(_start)
 
 MEMORY {
-  MROM (rx) : ORIGIN = 0x20000000, LENGTH = 4K
+  FLASH (rx) : ORIGIN = 0x30000000, LENGTH = 16M
   SRAM (rwx): ORIGIN = 0x0f000000, LENGTH = 8K
 }
 
-_mrom_end = ORIGIN(MROM) + LENGTH(MROM);
+_flash_end = ORIGIN(FLASH) + LENGTH(FLASH);
 _sram_end = ORIGIN(SRAM) + LENGTH(SRAM);
 
 SECTIONS {
   /* ROM */
-  . = ORIGIN(MROM);
+  . = ORIGIN(FLASH);
 
   .text : {
     *(entry)
     *(.text*)
     _etext = .;
-  } > MROM
+  } > FLASH
 
   .rodata : {
     *(.rodata*)
-  } > MROM
+  } > FLASH
 
   /* RAM */
   . = ORIGIN(SRAM);
@@ -30,7 +30,7 @@ SECTIONS {
     *(.data*)
     *(.sdata*)
     _edata = .;
-  } > SRAM AT> MROM
+  } > SRAM AT> FLASH
   _data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : {
@@ -46,5 +46,5 @@ SECTIONS {
   _heap_start = ALIGN(8);
   _heap_end = _stack_start;
 
-  ASSERT(_data_load + SIZEOF(.data) <= _mrom_end, "ROM overflow")
+  ASSERT(_data_load + SIZEOF(.data) <= _flash_end, "ROM overflow")
 }

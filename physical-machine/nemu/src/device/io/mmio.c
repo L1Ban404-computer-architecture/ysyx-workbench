@@ -69,7 +69,7 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
   return &maps[nr_map - 1];
 }
 
-// mrom和sram的读写会在paddr.c提前截断
+// flash和sram的读写会在paddr.c提前截断
 word_t mmio_read(paddr_t addr, int len) {
   IOMap *map = fetch_mmio_map(addr);
   Assert(map != NULL, "cannot find mmio map for addr " FMT_PADDR, addr);

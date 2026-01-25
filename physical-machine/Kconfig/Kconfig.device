@@ -11,18 +11,18 @@ config HAS_PORT_IO
   default y if ISA_x86
   default n
 
-# MROM 
-menuconfig HAS_MROM
-  bool "Enable mrom"
+# FLASH 
+menuconfig HAS_FLASH
+  bool "Enable flash"
   default y
-if HAS_MROM
-config MROM_BASE
-  hex "Base address of the mrom"
-  default 0x20000000
-config MROM_SIZE
-  hex "Size of the mrom"
-  default 0xfff
-endif # HAS_MROM
+if HAS_FLASH
+config FLASH_BASE
+  hex "Base address of the flash"
+  default 0x30000000
+config FLASH_SIZE
+  hex "Size of the flash"
+  default 0x01000000
+endif # HAS_FLASH
 
 # SRAM
 menuconfig HAS_SRAM
