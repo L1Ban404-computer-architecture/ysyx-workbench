@@ -97,8 +97,10 @@ static inline uint32_t mem_read(paddr_t paddr) {
     return *(uint32_t *)guest_to_flash(paddr);
   } else if (paddr >= addr_map[ADDR_SRAM].start &&
              paddr <= addr_map[ADDR_SRAM].end) {
-    /////////////tmp solution for sram read/////////////
+/////////////tmp solution for sram read/////////////
+#ifdef CONFIG_DIFFTEST
     difftest_skip_ref();
+#endif
     return *(uint32_t *)guest_to_mrom(addr_map[ADDR_MROM].start);
   } else {
     Assert(0, "paddr out of memory range: " FMT_PADDR, paddr);
