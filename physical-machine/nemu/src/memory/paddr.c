@@ -22,7 +22,7 @@
 #include <platform.h>
 
 extern DebugInfo debug_info;
-extern IOMap *mrom_map;
+extern IOMap *flash_map;
 extern IOMap *sram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
@@ -31,11 +31,11 @@ uint8_t *guest_to_host(paddr_t paddr) {
   return map_addr_to_host(map, paddr);
 }
 
-// 只能从mrom中取指令
+// 只能从flash中取指令
 word_t paddr_ifetch(paddr_t addr, int len) {
-  Assert(map_inside(mrom_map, addr),
+  Assert(map_inside(flash_map, addr),
          "PADDR_IFETCH out of bound: addr = " FMT_PADDR, addr);
-  return host_read(map_addr_to_host(mrom_map, addr), len);
+  return host_read(map_addr_to_host(flash_map, addr), len);
 }
 
 word_t paddr_read(paddr_t addr, int len) {
@@ -50,8 +50,8 @@ word_t paddr_read(paddr_t addr, int len) {
 #endif
     return ret;
   }
-  if (likely(map_inside(mrom_map, addr))) {
-    word_t ret = host_read(map_addr_to_host(mrom_map, addr), len);
+  if (likely(map_inside(flash_map, addr))) {
+    word_t ret = host_read(map_addr_to_host(flash_map, addr), len);
 #ifdef CONFIG_MTRACE
     debug_info.paddrr_flag = true;
     debug_info.paddr = addr;
@@ -82,17 +82,17 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 }
 
 uint8_t *init_mem(char *img_file) {
-  memset(mrom_map->space, rand(), CONFIG_MROM_SIZE);
+  memset(flash_map->space, rand(), CONFIG_FLASH_SIZE);
   if (img_file) {
     FILE *fp = fopen(img_file, "rb");
     Assert(fp, "Can not open '%s'", img_file);
     fseek(fp, 0, SEEK_END);
     long size = ftell(fp);
     Log("The image is %s, size = %ld", img_file, size);
-    Assert(size <= CONFIG_MROM_SIZE, "Image size (%ld) exceeds MROM size (%d)",
-           size, CONFIG_MROM_SIZE);
+    Assert(size <= CONFIG_FLASH_SIZE,
+           "Image size (%ld) exceeds FLASH size (%d)", size, CONFIG_FLASH_SIZE);
     fseek(fp, 0, SEEK_SET);
-    int ret = fread(mrom_map->space, size, 1, fp);
+    int ret = fread(flash_map->space, size, 1, fp);
     assert(ret == 1);
     fclose(fp);
   } else {
@@ -103,9 +103,9 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as nemu_trap)
         0xdeadbeef, // some data
     };
-    memcpy(mrom_map->space, img, sizeof(img));
+    memcpy(flash_map->space, img, sizeof(img));
   }
-  return mrom_map->space;
+  return flash_map->space;
 }
 
 // #if defined(CONFIG_PMEM_MALLOC)

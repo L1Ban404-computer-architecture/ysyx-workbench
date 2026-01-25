@@ -21,7 +21,7 @@
 #include <platform.h>
 #endif
 
-void init_mrom();
+void init_flash();
 void init_sram();
 void init_map();
 void init_serial();
@@ -81,7 +81,7 @@ void init_device() {
   IFDEF(CONFIG_TARGET_AM, ioe_init());
   init_map();
 
-  IFDEF(CONFIG_HAS_MROM, init_mrom());
+  IFDEF(CONFIG_HAS_FLASH, init_flash());
   IFDEF(CONFIG_HAS_SRAM, init_sram());
   IFDEF(CONFIG_HAS_SERIAL, init_serial());
   IFDEF(CONFIG_HAS_TIMER, init_timer());
