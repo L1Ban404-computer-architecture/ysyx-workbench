@@ -41,13 +41,5 @@ uint8_t *init_mem(char *img_file) {
     };
     memcpy(guest_to_flash(RESET_VECTOR), img, sizeof(img));
   }
-  //////////////
-  uint32_t img[] = {
-      0x100007b7, 0x04800713, 0x00e78023, 0x04500713, 0x00e78023,
-      0x04c00713, 0x00e78023, 0x00e78023, 0x04f00713, 0x00e78023,
-      0x00a00713, 0x00e78023, 0x00008067,
-  };
-  memcpy(guest_to_flash(addr_map[ADDR_FLASH].start), img, sizeof(img));
-  //////////////
   return flash;
 }
