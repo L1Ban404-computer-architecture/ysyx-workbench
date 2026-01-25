@@ -125,7 +125,8 @@ extern "C" void init_cpu(const char *wave_file) {
   top->trace(tfp, 99);          // Trace signals
   tfp->open(wave_file);         // Output FST file
   top->reset = 1;
-  cpu_exec_cycle();
+  for (int i = 0; i < 10; i++)
+    cpu_exec_cycle();
   top->reset = 0;
 }
 extern "C" void close_cpu() {
