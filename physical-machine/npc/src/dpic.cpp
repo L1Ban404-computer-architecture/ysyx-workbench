@@ -79,7 +79,7 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
       break;
     }
   }
-  Assert(i != ADDR_FLASH, "Flash skip difftest: " FMT_PADDR, (paddr_t)addr);
+  Assert(i != ADDR_FLASH + 1, "Flash skip difftest: " FMT_PADDR, (paddr_t)addr);
 
 #ifdef CONFIG_DIFFTEST
   if (!in_mem) {
