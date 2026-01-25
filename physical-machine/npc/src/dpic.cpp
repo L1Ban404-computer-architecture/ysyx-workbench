@@ -66,7 +66,6 @@ void cpu_csr_update(const svOpenArrayHandle regs_array) {
 void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
                unsigned char byteCon, unsigned char sign, int rdata,
                int wdata) {
-  assert(0);
 
   bool in_mem = false;
   const char *dev_name = "";
@@ -82,8 +81,10 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   }
 
 #ifdef CONFIG_DIFFTEST
-  if (!in_mem)
+  if (!in_mem) {
+    assert(0);
     difftest_skip_ref();
+  }
 #endif
 
 #if defined(CONFIG_MTRACE) || defined(CONFIG_DTRACE)
