@@ -18,7 +18,7 @@ uint8_t mrom[MROM_SIZE] PG_ALIGN = {};
 uint8_t flash[FLASH_SIZE] PG_ALIGN = {};
 
 uint8_t *init_mem(char *img_file) {
-  memset(mrom, rand(), MROM_SIZE);
+  memset(flash, rand(), FLASH_SIZE);
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
   if (img_file) {
@@ -28,7 +28,7 @@ uint8_t *init_mem(char *img_file) {
     long size = ftell(fp);
     Log("The image is %s, size = %ld", img_file, size);
     fseek(fp, 0, SEEK_SET);
-    int ret = fread(guest_to_mrom(RESET_VECTOR), size, 1, fp);
+    int ret = fread(guest_to_flash(RESET_VECTOR), size, 1, fp);
     assert(ret == 1);
     fclose(fp);
   } else {
@@ -39,7 +39,7 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as npc_trap)
         0xdeadbeef, // some data
     };
-    memcpy(guest_to_mrom(RESET_VECTOR), img, sizeof(img));
+    memcpy(guest_to_flash(RESET_VECTOR), img, sizeof(img));
   }
   //////////////
   uint32_t img[] = {
@@ -49,5 +49,5 @@ uint8_t *init_mem(char *img_file) {
   };
   memcpy(guest_to_flash(addr_map[ADDR_FLASH].start), img, sizeof(img));
   //////////////
-  return mrom;
+  return flash;
 }

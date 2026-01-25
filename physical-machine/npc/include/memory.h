@@ -16,6 +16,7 @@
 #ifndef __MEMORY_PADDR_H__
 #define __MEMORY_PADDR_H__
 
+#include "common/debug.h"
 #include "debugger.h"
 #include <common.h>
 
@@ -101,7 +102,7 @@ static inline uint32_t mem_read(paddr_t paddr) {
 #ifdef CONFIG_DIFFTEST
     difftest_skip_ref();
 #endif
-    return *(uint32_t *)guest_to_mrom(addr_map[ADDR_MROM].start);
+    Assert(0, "paddr in sram range: " FMT_PADDR, paddr);
   } else {
     Assert(0, "paddr out of memory range: " FMT_PADDR, paddr);
   }
