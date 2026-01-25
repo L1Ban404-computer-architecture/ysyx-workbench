@@ -78,7 +78,7 @@ fun_list *get_fun_list(Elf_Word sym_num) {
       cur = head;
       continue;
     }
-    cur->next = malloc(sizeof(fun_list));
+    cur->next = calloc(1, sizeof(fun_list));
     cur = cur->next;
     assert(cur);
     strncpy(cur->name, str_sec + sym_tab[i].st_name, 127);
