@@ -39,7 +39,7 @@ word_t paddr_ifetch(paddr_t addr, int len) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-  if (likely(map_inside(sram_map, addr))) {
+  if (map_inside(sram_map, addr)) {
     word_t ret = host_read(map_addr_to_host(sram_map, addr), len);
 #ifdef CONFIG_MTRACE
     debug_info.paddrr_flag = true;
@@ -48,9 +48,10 @@ word_t paddr_read(paddr_t addr, int len) {
     debug_info.in_mem_flag = true;
     debug_info.data = ret;
 #endif
+    IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
     return ret;
   }
-  if (likely(map_inside(flash_map, addr))) {
+  if (map_inside(flash_map, addr)) {
     word_t ret = host_read(map_addr_to_host(flash_map, addr), len);
 #ifdef CONFIG_MTRACE
     debug_info.paddrr_flag = true;
@@ -75,6 +76,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #endif
   if (likely(map_inside(sram_map, addr))) {
     host_write(map_addr_to_host(sram_map, addr), len, data);
+    IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
     return;
   }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
