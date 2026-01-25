@@ -65,11 +65,7 @@ void cpu_csr_update(const svOpenArrayHandle regs_array) {
 void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
                unsigned char byteCon, unsigned char sign, int rdata,
                int wdata) {
-#ifdef CONFIG_DIFFTEST
-  difftest_skip_ref();
-#endif
 
-#if defined(CONFIG_MTRACE) || defined(CONFIG_DTRACE)
   bool in_mem = false;
   const char *dev_name = "";
 
@@ -82,6 +78,13 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
       break;
     }
   }
+
+#ifdef CONFIG_DIFFTEST
+  if (!in_mem)
+    difftest_skip_ref();
+#endif
+
+#if defined(CONFIG_MTRACE) || defined(CONFIG_DTRACE)
   debug_info.in_mem_flag = in_mem;
   debug_info.paddrr_flag = readEn;
   debug_info.paddrw_flag = writeEn;
@@ -91,4 +94,4 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   IFDEF(CONFIG_DTRACE, debug_info.dev_name = dev_name;)
 #endif
 }
-}
+} // extern "C"
