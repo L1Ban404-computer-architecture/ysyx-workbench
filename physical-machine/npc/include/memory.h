@@ -74,6 +74,8 @@ extern uint8_t flash[FLASH_SIZE] PG_ALIGN;
 extern "C" {
 #endif
 
+word_t paddr_read(paddr_t addr, int len);
+
 static inline uint8_t *guest_to_mrom(paddr_t paddr) {
   if (paddr >= addr_map[ADDR_MROM].start && paddr <= addr_map[ADDR_MROM].end) {
     return &mrom[paddr - addr_map[ADDR_MROM].start];
@@ -87,24 +89,6 @@ static inline uint8_t *guest_to_flash(paddr_t paddr) {
     return &flash[paddr - addr_map[ADDR_FLASH].start];
   } else {
     Assert(0, "paddr out of flash range: " FMT_PADDR, paddr);
-  }
-}
-
-static inline uint32_t mem_read(paddr_t paddr) {
-  if (paddr >= addr_map[ADDR_MROM].start && paddr <= addr_map[ADDR_MROM].end) {
-    return *(uint32_t *)guest_to_mrom(paddr);
-  } else if (paddr >= addr_map[ADDR_FLASH].start &&
-             paddr <= addr_map[ADDR_FLASH].end) {
-    return *(uint32_t *)guest_to_flash(paddr);
-  } else if (paddr >= addr_map[ADDR_SRAM].start &&
-             paddr <= addr_map[ADDR_SRAM].end) {
-/////////////tmp solution for sram read/////////////
-#ifdef CONFIG_DIFFTEST
-    difftest_skip_ref();
-#endif
-    Assert(0, "paddr in sram range: " FMT_PADDR, paddr);
-  } else {
-    Assert(0, "paddr out of memory range: " FMT_PADDR, paddr);
   }
 }
 
