@@ -12,6 +12,7 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include "common/debug.h"
 #include <memory.h>
 
 uint8_t mrom[MROM_SIZE] PG_ALIGN = {};
@@ -42,4 +43,11 @@ uint8_t *init_mem(char *img_file) {
     memcpy(guest_to_flash(RESET_VECTOR), img, sizeof(img));
   }
   return flash;
+}
+
+word_t paddr_read(paddr_t addr, int len) {
+  Assert(addr >= CONFIG_MBASE && addr + len - 1 < CONFIG_MBASE + CONFIG_MSIZE,
+         "physical address is out of bound");
+  word_t mask = (1ULL << (len * 8)) - 1;
+  return *(word_t *)(flash + addr - CONFIG_MBASE) & mask;
 }

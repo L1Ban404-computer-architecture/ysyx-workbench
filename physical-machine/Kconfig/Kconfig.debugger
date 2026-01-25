@@ -116,4 +116,9 @@ config DIFFTEST_REF_NAME
   default "spike" if DIFFTEST_REF_SPIKE
   default "nemu-interpreter" if DIFFTEST_REF_NEMU
   default "none"
+
+config WAVE_OUTPUT
+  depends on CORE_NPC
+  bool "Enable wave output"
+  default y
 endmenu

@@ -19,13 +19,13 @@ DebugInfo debug_info;
 uint32_t inst = 0;
 VerilatedContext *contextp = nullptr;
 Vtop *top = nullptr;
-VerilatedFstC *tfp = nullptr;
+IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void invalid_inst(vaddr_t thispc) {
   uint32_t temp[2];
   vaddr_t pc = thispc;
-  temp[0] = mem_read(pc);
-  temp[1] = mem_read(pc + 4);
+  temp[0] = paddr_read(pc, 4);
+  temp[1] = paddr_read(pc + 4, 4);
 
   uint8_t *p = (uint8_t *)temp;
   printf("invalid opcode(PC = " FMT_WORD "):\n"
@@ -54,11 +54,11 @@ static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
   contextp->timeInc(5);
-  tfp->dump(contextp->time());
+  IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
-  tfp->dump(contextp->time());
+  IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   cycles++;
 }
 
@@ -68,7 +68,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
   s->pc = cpu.pc;
-  s->isa.inst = mem_read(cpu.pc);
+  s->isa.inst = paddr_read(cpu.pc, 4);
 
   // Execute cycles until an instruction is retired
   while (!updateflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
@@ -121,17 +121,18 @@ extern "C" void cpu_exec_once(Decode *s) {
 extern "C" void init_cpu(const char *wave_file) {
   contextp = new VerilatedContext;
   top = new Vtop{contextp};
-  tfp = new VerilatedFstC;
-  Verilated::traceEverOn(true); // Trace enabled
-  top->trace(tfp, 99);          // Trace signals
-  tfp->open(wave_file);         // Output FST file
+  IFDEF(CONFIG_WAVE_OUTPUT, tfp = new VerilatedFstC;);
+  IFDEF(CONFIG_WAVE_OUTPUT, Verilated::traceEverOn(true););
+  IFDEF(CONFIG_WAVE_OUTPUT, top->trace(tfp, 99););
+  IFDEF(CONFIG_WAVE_OUTPUT, tfp->open(wave_file););
   top->reset = 1;
   for (int i = 0; i < 10; i++)
     cpu_exec_cycle();
   top->reset = 0;
 }
 extern "C" void close_cpu() {
-  tfp->close();
+  IFDEF(CONFIG_WAVE_OUTPUT, tfp->close(););
   delete top;
   delete contextp;
+  IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
 }
