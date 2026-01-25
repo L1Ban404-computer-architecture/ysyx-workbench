@@ -93,10 +93,10 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
   //     break;
   //   cur = cur->next;
   // }
-  // if (type)
-  //   call_cnt++;
-  // else
-  //   call_cnt = call_cnt > 0 ? call_cnt - 1 : 0;
+  if (type)
+    call_cnt++;
+  else
+    call_cnt = call_cnt > 0 ? call_cnt - 1 : 0;
   if (cur)
     ring_log_write(FUN_LOG, "0x%08X[%d]:%s[%s@0x%08X]\n", pc, call_cnt,
                    type ? "CALL" : "RET ", cur->name, dnpc);
