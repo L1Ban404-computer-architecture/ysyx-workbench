@@ -69,9 +69,9 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
 
   bool in_mem = false;
   const char *dev_name = "";
-
+  int i = 0;
   // 查找地址对应的设备或内存
-  for (int i = 0; i < ADDR_MAP_NUM; i++) {
+  for (i = 0; i < ADDR_MAP_NUM; i++) {
     if ((paddr_t)addr >= addr_map[i].start &&
         (paddr_t)addr <= addr_map[i].end) {
       dev_name = addr_map[i].name;
@@ -82,7 +82,7 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
 
 #ifdef CONFIG_DIFFTEST
   if (!in_mem) {
-    Assert(0, "Difftest only supports memory access logging!");
+    Assert(i == ADDR_FLASH, "Flash skip difftest: " FMT_PADDR, (paddr_t)addr);
     difftest_skip_ref();
   }
 #endif
