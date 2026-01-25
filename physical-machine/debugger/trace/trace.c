@@ -97,8 +97,13 @@ void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
     call_cnt++;
   else
     call_cnt = call_cnt > 0 ? call_cnt - 1 : 0;
-  ring_log_write(FUN_LOG, "0x%08X[%d]:%s[%s@0x%08X]\n", pc, call_cnt,
-                 type ? "CALL" : "RET ", cur->name, dnpc);
+  if (cur)
+    ring_log_write(FUN_LOG, "0x%08X[%d]:%s[%s@0x%08X]\n", pc, call_cnt,
+                   type ? "CALL" : "RET ", cur->name, dnpc);
+  else {
+    error_log("Function not found at pc = 0x%08X, for dnpc = 0x%08X", pc, dnpc);
+  }
+  return;
 }
 
 void trace_step(DebugInfo *info) {
