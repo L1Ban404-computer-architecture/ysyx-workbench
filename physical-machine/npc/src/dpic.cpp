@@ -82,7 +82,7 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
 
 #ifdef CONFIG_DIFFTEST
   if (!in_mem) {
-    assert(0);
+    Assert(0, "Difftest only supports memory access logging!");
     difftest_skip_ref();
   }
 #endif
