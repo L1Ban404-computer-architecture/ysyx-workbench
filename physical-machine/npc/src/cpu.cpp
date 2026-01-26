@@ -135,4 +135,5 @@ extern "C" void close_cpu() {
   delete top;
   delete contextp;
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
+  Log("cpu time spent = %ld cycles", cycles);
 }
