@@ -15,7 +15,7 @@ $(VLIST):$(SCALASRCS)
 VERILATOR_DIR = $(BUILD_DIR)/verilator
 VERILATOR_CXXFLAGS += $(call remove_quote,$(CONFIG_CC_OPT))
 VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_LTO),-flto,)
-VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_DEBUG),-Og -ggdb3,)
+VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_DEBUG),-O2 -gdb,)
 VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_ASAN),-fsanitize=address,)
 VERILATOR_CXXFLAGS += $(if $(CONFIG_WAVE_OUTPUT), --trace-fst --trace-max-size 1073741824)  # 1GB
 VERILATOR_CXXFLAGS += --cc --build --autoflush --prefix Vtop --Mdir $(VERILATOR_DIR)
