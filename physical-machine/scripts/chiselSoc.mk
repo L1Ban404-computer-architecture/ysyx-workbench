@@ -14,8 +14,6 @@ $(VLIST):$(SCALASRCS)
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
 VERILATOR_CXXFLAGS += $(call remove_quote,$(CONFIG_CC_OPT))
-VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_LTO),-flto,)
-VERILATOR_CXXFLAGS += $(if $(CONFIG_CC_ASAN),-fsanitize=address,)
 VERILATOR_CXXFLAGS += $(if $(CONFIG_WAVE_OUTPUT), --trace-fst --trace-max-size 1073741824)  # 1GB
 VERILATOR_CXXFLAGS += -O2 --cc --build --autoflush --prefix Vtop --Mdir $(VERILATOR_DIR)
 VERILATOR_CXXFLAGS += --timescale "1ns/1ns" --no-timing --top-module ysyxSoCFull
