@@ -21,10 +21,11 @@ void halt(int code) {
 }
 
 void _trm_init() {
-  // uint32_t mvendorid[2] = {0}, marchid;
-  // asm volatile("csrr %0, mvendorid" : "=r"(mvendorid[0]));
-  // asm volatile("csrr %0, marchid" : "=r"(marchid));
-  // printf("id: %s_%d\n", mvendorid, marchid);
+  uint32_t mvendorid[2] = {0}, marchid;
+  asm volatile("csrr %0, mvendorid" : "=r"(mvendorid[0]));
+  asm volatile("csrr %0, marchid" : "=r"(marchid));
+  printf("id: %s_%d\n", mvendorid, marchid);
+
   extern char _data_load[], _data[], _edata[];
   extern char _bss_start[], _bss_end[];
   for (char *d = _data, *s = _data_load; d < _edata;)

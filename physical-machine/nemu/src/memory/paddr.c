@@ -24,6 +24,7 @@
 extern DebugInfo debug_info;
 extern IOMap *flash_map;
 extern IOMap *sram_map;
+extern IOMap *psram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
   IOMap *map = fetch_mmio_map(paddr);
@@ -49,6 +50,17 @@ word_t paddr_read(paddr_t addr, int len) {
     debug_info.data = ret;
 #endif
     IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
+    return ret;
+  }
+  if (map_inside(psram_map, addr)) {
+    word_t ret = host_read(map_addr_to_host(psram_map, addr), len);
+#ifdef CONFIG_MTRACE
+    debug_info.paddrr_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = true;
+    debug_info.data = ret;
+#endif
     return ret;
   }
   if (map_inside(flash_map, addr)) {
@@ -77,6 +89,10 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(map_inside(sram_map, addr))) {
     host_write(map_addr_to_host(sram_map, addr), len, data);
     IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
+    return;
+  }
+  if (likely(map_inside(psram_map, addr))) {
+    host_write(map_addr_to_host(psram_map, addr), len, data);
     return;
   }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);

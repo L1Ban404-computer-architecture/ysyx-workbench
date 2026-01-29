@@ -23,6 +23,7 @@
 
 void init_flash();
 void init_sram();
+void init_psram();
 void init_map();
 void init_serial();
 void init_timer();
@@ -83,6 +84,7 @@ void init_device() {
 
   IFDEF(CONFIG_HAS_FLASH, init_flash());
   IFDEF(CONFIG_HAS_SRAM, init_sram());
+  IFDEF(CONFIG_HAS_PSRAM, init_psram());
   IFDEF(CONFIG_HAS_SERIAL, init_serial());
   IFDEF(CONFIG_HAS_TIMER, init_timer());
   IFDEF(CONFIG_HAS_VGA, init_vga());

@@ -37,6 +37,19 @@ config SRAM_SIZE
   default 0x1fff
 endif # HAS_SRAM
 
+# PSRAM
+menuconfig HAS_PSRAM
+  bool "Enable psram"
+  default y
+if HAS_PSRAM
+config PSRAM_BASE
+  hex "Base address of the psram"
+  default 0x80000000
+config PSRAM_SIZE
+  hex "Size of the psram"
+  default 0x00400000
+endif # HAS_PSRAM
+
 # SERIAL
 menuconfig HAS_SERIAL
   depends on !TARGET_SHARE

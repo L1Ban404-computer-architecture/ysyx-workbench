@@ -16,6 +16,7 @@
 #include <SDL2/SDL.h>
 #include <common.h>
 #include <device/map.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -82,12 +83,11 @@ void init_audio() {
               audio_io_handler);
 #else
   add_mmio_map("audio", CONFIG_AUDIO_CTL_MMIO, (void *)audio_base, space_size,
-               audio_io_handler);
+               audio_io_handler, false);
 #endif
 
   sbuf = (uint8_t *)new_space(CONFIG_SB_SIZE);
-  add_mmio_map("audio-sbuf", CONFIG_SB_ADDR, sbuf, CONFIG_SB_SIZE, NULL);
-
+  add_mmio_map("audio-sbuf", CONFIG_SB_ADDR, sbuf, CONFIG_SB_SIZE, NULL, false);
   audio_base[reg_sbuf_size] = CONFIG_SB_SIZE;
   audio_base[reg_count] = 0;
 }
