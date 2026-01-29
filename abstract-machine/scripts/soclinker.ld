@@ -1,30 +1,44 @@
 ENTRY(_start)
 
 MEMORY {
-  FLASH (rx) : ORIGIN = 0x30000000, LENGTH = 16M
-  SRAM (rwx): ORIGIN = 0x0f000000, LENGTH = 8K
-  PSRAM (rwx): ORIGIN = 0x80000000, LENGTH = 4M
+  FLASH (rx)  : ORIGIN = 0x30000000, LENGTH = 16M
+  SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K
+  PSRAM (rwx) : ORIGIN = 0x80000000, LENGTH = 4M
 }
 
-_flash_end = ORIGIN(FLASH) + LENGTH(FLASH);
-_sram_end = ORIGIN(SRAM) + LENGTH(SRAM);
-_psram_end = ORIGIN(PSRAM) + LENGTH(PSRAM);
+_flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
+_sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
+_psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
 
 SECTIONS {
-  /* ROM */
+  /* FLASH */
   . = ORIGIN(FLASH);
 
+  .entry : {
+    KEEP(*(.entry))
+    KEEP(*(.entry._bootloader))
+  } > FLASH
+
+  /* SRAM */
+  . = ORIGIN(SRAM);
+
   .text : {
-    *(entry)
+    _text = .;
     *(.text*)
     _etext = .;
-  } > FLASH
+  } > SRAM AT> FLASH
+  _text_load = LOADADDR(.text);
+
+  /* PSRAM */
+  . = ORIGIN(PSRAM);
 
   .rodata : {
-    *(.rodata*)
-  } > FLASH
+  _rodata_start = .;
+  *(.rodata*)
+  _rodata_end = .;
+  } > PSRAM AT> FLASH
+  _rodata_load = LOADADDR(.rodata);
 
-  /* RAM */
   .data : {
     _data = .;
     *(.data*)
@@ -41,7 +55,7 @@ SECTIONS {
   } > PSRAM
 
   _heap_start = ALIGN(8);
-  _heap_end = _psram_end;
+  _heap_end   = _psram_end;
 
   _stack_pointer = _sram_end;
 }

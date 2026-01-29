@@ -43,10 +43,7 @@ void halt(int code) {
     ;
 }
 
-void bootloader();
-
 void _trm_init() {
-  bootloader();
   serial_init();
   message();
   int ret = main(mainargs);

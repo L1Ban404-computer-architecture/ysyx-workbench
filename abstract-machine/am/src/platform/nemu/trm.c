@@ -20,10 +20,9 @@ void halt(int code) {
     ;
 }
 
-void bootloader();
 void message();
+
 void _trm_init() {
-  bootloader();
   message();
   int ret = main(mainargs);
   halt(ret);
