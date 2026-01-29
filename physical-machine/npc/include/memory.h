@@ -61,7 +61,7 @@ static const AddressRange addr_map[ADDR_MAP_NUM] = {
     {0x10001000, 0x10001fff, "SPI", false},
     {0x20000000, 0x20000fff, "MROM", true},
     {0x21000000, 0x211fffff, "VGA", false},
-    {0x30000000, 0x3fffffff, "Flash", false},
+    {0x30000000, 0x3fffffff, "Flash", true},
     {0x40000000, 0x7fffffff, "ChipLink MMIO", false},
     {0x80000000, 0x9fffffff, "PSRAM", true},
     {0xa0000000, 0xbfffffff, "SDRAM", true},
