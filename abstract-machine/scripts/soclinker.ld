@@ -24,7 +24,7 @@ SECTIONS {
     *(.rodata*)
   } > FLASH
 
-  /* PSRAM */
+  /* RAM */
   .data : {
     _data = .;
     *(.data*)
@@ -43,6 +43,5 @@ SECTIONS {
   _heap_start = ALIGN(8);
   _heap_end = _psram_end;
 
-  /* SRAM */
   _stack_pointer = _sram_end;
 }
