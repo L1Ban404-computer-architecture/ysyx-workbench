@@ -1,6 +1,7 @@
 AM_SRCS := riscv/ysyxsoc/start.S \
            riscv/ysyxsoc/cte.c \
            riscv/ysyxsoc/trap.S \
+           riscv/ysyxsoc/bootloader.c \
            platform/dummy/vme.c \
            platform/dummy/mpe.c
 
