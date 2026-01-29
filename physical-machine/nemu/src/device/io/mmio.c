@@ -45,7 +45,7 @@ static void report_mmio_overlap(const char *name1, paddr_t l1, paddr_t r1,
 
 /* device interface */
 IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
-                    io_callback_t callback) {
+                    io_callback_t callback, bool in_mem) {
   assert(nr_map < NR_MAP);
   paddr_t left = addr, right = addr + len - 1;
   // if (in_pmem(left) || in_pmem(right)) {
@@ -62,7 +62,8 @@ IOMap *add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len,
                          .low = addr,
                          .high = addr + len - 1,
                          .space = space,
-                         .callback = callback};
+                         .callback = callback,
+                         .in_mem = in_mem};
   Log("Add mmio map '%s' at [" FMT_PADDR ", " FMT_PADDR "]", maps[nr_map].name,
       maps[nr_map].low, maps[nr_map].high);
   nr_map++;
@@ -78,7 +79,7 @@ word_t mmio_read(paddr_t addr, int len) {
   debug_info.paddrr_flag = true;
   debug_info.paddr = addr;
   debug_info.len = len;
-  debug_info.in_mem_flag = false;
+  debug_info.in_mem_flag = map->in_mem;
   debug_info.data = ret;
   debug_info.dev_name = map->name;
 #endif
@@ -94,7 +95,7 @@ void mmio_write(paddr_t addr, int len, word_t data) {
   debug_info.paddrr_flag = false;
   debug_info.paddr = addr;
   debug_info.len = len;
-  debug_info.in_mem_flag = false;
+  debug_info.in_mem_flag = map->in_mem;
   debug_info.data = data;
   debug_info.dev_name = map->name;
 #endif
