@@ -34,12 +34,14 @@ void _trm_init() {
     *d++ = *s++;
   for (char *b = _bss_start; b < _bss_end;)
     *b++ = 0;
+
   char lcr = inb(SERIAL_PORT + SERIAL_LCR_OFFSET);
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, 0b11000001);
   outb(SERIAL_PORT + SERIAL_MSB_OFFSET, 0b00000000);
   outb(SERIAL_PORT + SERIAL_LSB_OFFSET, 0b00000001);
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, lcr);
   outb(SERIAL_PORT + SERIAL_IER_OFFSET, 0b00000010);
+
   uint32_t mvendorid[2] = {0}, marchid;
   asm volatile("csrr %0, mvendorid" : "=r"(mvendorid[0]));
   asm volatile("csrr %0, marchid" : "=r"(marchid));
