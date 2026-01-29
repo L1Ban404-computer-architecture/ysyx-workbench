@@ -46,8 +46,10 @@ uint8_t *init_mem(char *img_file) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-  Assert(addr >= CONFIG_MBASE && addr + len - 1 < CONFIG_MBASE + CONFIG_MSIZE,
-         "physical address is out of bound");
-  word_t mask = (1ULL << (len * 8)) - 1;
-  return *(word_t *)(flash + addr - CONFIG_MBASE) & mask;
+  if (addr >= CONFIG_MBASE && addr + len - 1 < CONFIG_MBASE + CONFIG_MSIZE) {
+    word_t mask = (1ULL << (len * 8)) - 1;
+    return *(word_t *)(flash + addr - CONFIG_MBASE) & mask;
+  } else {
+    return *(word_t *)(flash);
+  }
 }

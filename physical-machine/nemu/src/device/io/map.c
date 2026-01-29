@@ -13,6 +13,8 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
+#include "common/debug.h"
+#include <assert.h>
 #include <device/map.h>
 #include <isa.h>
 #include <memory/host.h>

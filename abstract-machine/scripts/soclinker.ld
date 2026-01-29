@@ -28,6 +28,7 @@ SECTIONS {
     _etext = .;
   } > SRAM AT> FLASH
   _text_load = LOADADDR(.text);
+  ASSERT(_etext <= ORIGIN(SRAM) + LENGTH(SRAM), "ERROR: .text exceeds SRAM!")
 
   /* PSRAM */
   . = ORIGIN(PSRAM);
