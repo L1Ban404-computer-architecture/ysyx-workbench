@@ -19,17 +19,17 @@ SECTIONS {
     KEEP(*(.entry._bootloader))
   } > FLASH
 
+  /* PSRAM */
+  . = ORIGIN(PSRAM);
+
   .text : {
     . = ALIGN(4);
     _text = .;
     *(.text*)
     . = ALIGN(4);
     _etext = .;
-  } > FLASH
+  } > PSRAM AT> FLASH
   _text_load = LOADADDR(.text);
-
-  /* PSRAM */
-  . = ORIGIN(PSRAM);
 
   .rodata : {
   . = ALIGN(4);
