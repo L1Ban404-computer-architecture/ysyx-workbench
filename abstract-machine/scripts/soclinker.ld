@@ -1,10 +1,10 @@
 ENTRY(_start)
 
-MEMORY {
+/* MEMORY {
   FLASH (rx)  : ORIGIN = 0x30000000, LENGTH = 16M
   SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K
   PSRAM (rwx) : ORIGIN = 0x80000000, LENGTH = 4M
-}
+} */
 
 _flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
 _psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
