@@ -6,8 +6,8 @@ __attribute__((section(".entry._bootloader"), used)) void _bootloader() {
   uint32_t *d = (uint32_t *)_text;
   uint32_t *s = (uint32_t *)_text_load;
   uint32_t *end = (uint32_t *)_etext;
-  // while (d < end)
-  //   *d++ = *s++;
+  while (d < end)
+    *d++ = *s++;
 
   // 复制 .rodata 段从 FLASH 到 PSRAM
   extern char _rodata_load[], _rodata_start[], _rodata_end[];
