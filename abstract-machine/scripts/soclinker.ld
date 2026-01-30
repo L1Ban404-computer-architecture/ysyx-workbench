@@ -2,12 +2,12 @@ ENTRY(_start)
 
 MEMORY {
   FLASH (rx)  : ORIGIN = 0x30000000, LENGTH = 16M
-  SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K
+  /* SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K */
   PSRAM (rwx) : ORIGIN = 0x80000000, LENGTH = 4M
 }
 
 _flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
-_sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
+/* _sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM); */
 _psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
 
 SECTIONS {
@@ -55,5 +55,6 @@ SECTIONS {
   _heap_end   = _psram_end;
 
   /* SRAM */
-  _stack_pointer = _sram_end;
+  /* _stack_pointer = _sram_end; */
+  _stack_pointer = _psram_end;
 }
