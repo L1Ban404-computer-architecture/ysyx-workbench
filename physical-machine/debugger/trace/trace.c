@@ -87,6 +87,9 @@ void ring_log_write(int target, const char *format, ...) {
 void fun_log_write(vaddr_t pc, vaddr_t dnpc, bool type) {
   extern fun_list *funs;
   static int call_cnt = 0;
+  // static int func_cnt = 0;
+  // if (func_cnt++ == 4000)
+  //   Assert(0, "format");
   fun_list *cur = funs;
   while (cur) {
     if ((dnpc >= cur->pc) && (dnpc < cur->pc + cur->size))
