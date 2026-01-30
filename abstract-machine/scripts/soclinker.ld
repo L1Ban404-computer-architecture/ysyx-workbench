@@ -64,5 +64,5 @@ SECTIONS {
 
   /* SRAM */
   /* _stack_pointer = _sram_end; */
-  _stack_pointer = _psram_end;
+  _stack_pointer = _sram_end;
 }
