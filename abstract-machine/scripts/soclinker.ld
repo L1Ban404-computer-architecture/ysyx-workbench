@@ -19,19 +19,15 @@ SECTIONS {
     KEEP(*(.entry._bootloader))
   } > FLASH
 
-  /* SRAM */
-  . = ORIGIN(SRAM);
+  /* PSRAM */
+  . = ORIGIN(PSRAM);
 
   .text : {
     _text = .;
     *(.text*)
     _etext = .;
-  } > SRAM AT> FLASH
+  } > PSRAM AT> FLASH
   _text_load = LOADADDR(.text);
-  ASSERT(_etext <= ORIGIN(SRAM) + LENGTH(SRAM), "ERROR: .text exceeds SRAM!")
-
-  /* PSRAM */
-  . = ORIGIN(PSRAM);
 
   .rodata : {
   _rodata_start = .;
@@ -58,5 +54,6 @@ SECTIONS {
   _heap_start = ALIGN(8);
   _heap_end   = _psram_end;
 
+  /* SRAM */
   _stack_pointer = _sram_end;
 }
