@@ -226,11 +226,11 @@ static uint32_t eval(int p, int q, int *err_code) {
       return 0;
     if (tokens[op].type == TK_PR) // 指针运算符
     {
-      if (val1 < PMEM_LEFT || val1 > PMEM_RIGHT) {
-        printf("pointer overflows: %#010x\n", val1);
-        *err_code = p;
-        return 0;
-      }
+      // if (val1 < PMEM_LEFT || val1 > PMEM_RIGHT) {
+      //   printf("pointer overflows: %#010x\n", val1);
+      //   *err_code = p;
+      //   return 0;
+      // }
       return paddr_read_sdb(val1, 4);
     }
     printf("Unidentified monocular operator %d\n", tokens[op].type);
