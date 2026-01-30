@@ -217,14 +217,6 @@ static int cmd_x(char *args) {
   uint32_t val1 = strtoul(arg1, &endptr1, 0);
   uint32_t val2 = strtoul(arg2, &endptr2, 0);
 
-  if (*endptr1 != '\0') {
-    printf("Please enter a positive integer as arg1.\n");
-    return 0;
-  }
-  if (*endptr2 != '\0' || val2 < PMEM_LEFT || val2 > PMEM_RIGHT) {
-    printf("Invalid address.\n");
-    return 0;
-  }
   for (int i = 0; i < val1; i++) {
     printf("0X%08X: 0X%08X\n", val2, paddr_read_sdb(val2, 4));
     val2 = val2 + 4;
