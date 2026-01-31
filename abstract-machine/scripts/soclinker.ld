@@ -10,6 +10,7 @@ _flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
 _psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
 _sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
 
+/* 必须确保每个写入flash的段大小都是8的整数倍，以便 bootloader 以8字节为单位快速加载 */
 SECTIONS {
   /* FLASH */
   . = ORIGIN(FLASH);
@@ -41,7 +42,7 @@ SECTIONS {
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
   _rodata_load = LOADADDR(.rodata);
-    
+
   . = ALIGN(8);
   .data : {
     *(.data*)
