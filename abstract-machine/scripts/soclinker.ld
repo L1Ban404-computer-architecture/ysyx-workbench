@@ -34,6 +34,7 @@ SECTIONS {
   _text_load = LOADADDR(.text);
 
   .rodata : {
+  . = ALIGN(8);
   _rodata = .;
   *(.rodata*)
   . = ALIGN(8);
