@@ -2,10 +2,10 @@
 
 __attribute__((section(".entry._bootloader"), used)) void _bootloader() {
   // 复制 .text 段从 FLASH 到 PSRAM
-  extern char _text_load[], _text[], _etext[];
-  uint8_t *d = (uint8_t *)_text;
+  extern char _text_load[], _text_start[], _text_end[];
+  uint8_t *d = (uint8_t *)_text_start;
   uint8_t *s = (uint8_t *)_text_load;
-  uint8_t *end = (uint8_t *)_etext;
+  uint8_t *end = (uint8_t *)_text_end;
   while (d < end)
     *d++ = *s++;
 
