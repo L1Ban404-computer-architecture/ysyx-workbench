@@ -23,43 +23,43 @@ SECTIONS {
   . = ORIGIN(PSRAM);
 
   .text : {
-    . = ALIGN(8);
+    . = ALIGN(4);
     _text = .;
     *(.text*)
-    . = ALIGN(8);
+    . = ALIGN(4);
     _etext = .;
   } > PSRAM AT> FLASH
   _text_load = LOADADDR(.text);
 
   .rodata : {
-  . = ALIGN(8);
+  . = ALIGN(4);
   _rodata_start = .;
   *(.rodata*)
-  . = ALIGN(8);
+  . = ALIGN(4);
   _rodata_end = .;
   } > PSRAM AT> FLASH
   _rodata_load = LOADADDR(.rodata);
 
   .data : {
-    . = ALIGN(8);
+    . = ALIGN(4);
     _data = .;
     *(.data*)
     *(.sdata*)
-    . = ALIGN(8);
+    . = ALIGN(4);
     _edata = .;
   } > PSRAM AT> FLASH
   _data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : {
-    . = ALIGN(8);
+    . = ALIGN(4);
     _bss_start = .;
     *(.bss*)
     *(.sbss*)
-    . = ALIGN(8);
+    . = ALIGN(4);
     _bss_end = .;
   } > PSRAM
 
-  _heap_start = ALIGN(8);
+  _heap_start = ALIGN(4);
   _heap_end   = _psram_end;
 
   /* SRAM */
