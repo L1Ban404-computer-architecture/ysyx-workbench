@@ -12,11 +12,12 @@ _sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
 
 SECTIONS {
   /* FLASH */
-  . = ORIGIN(FLASH);
 
   .entry : {
+    . = ORIGIN(FLASH);
     KEEP(*(.entry))
     KEEP(*(.entry._bootloader))
+    . = ALIGN(8);
   } > FLASH
 
   /* PSRAM */
