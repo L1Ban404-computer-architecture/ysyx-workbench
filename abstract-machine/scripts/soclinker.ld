@@ -32,10 +32,10 @@ SECTIONS {
   _text_load = LOADADDR(.text);
 
   .rodata : {
-  . = ALIGN(4);
+  . = ALIGN(8);
   _rodata_start = .;
   *(.rodata*)
-  . = ALIGN(4);
+  . = ALIGN(8);
   _rodata_end = .;
   } > PSRAM AT> FLASH
   _rodata_load = LOADADDR(.rodata);
