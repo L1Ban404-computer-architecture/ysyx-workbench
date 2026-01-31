@@ -32,8 +32,9 @@ SECTIONS {
   _text_load = LOADADDR(.text);
 
   .rodata : {
-  . = ALIGN(8);
-  *(.rodata*)
+    . = ALIGN(8);
+    *(.rodata*)
+    . = ALIGN(8);
   } > PSRAM AT> FLASH
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
@@ -43,6 +44,7 @@ SECTIONS {
     . = ALIGN(8);
     *(.data*)
     *(.sdata*)
+    . = ALIGN(8);
   } > PSRAM AT> FLASH
   _data_start = ADDR(.data);
   _data_end   = ADDR(.data) + SIZEOF(.data);
@@ -52,6 +54,7 @@ SECTIONS {
     . = ALIGN(8);
     *(.bss*)
     *(.sbss*)
+    . = ALIGN(8);
   } > PSRAM
   _bss_start = ADDR(.bss);
   _bss_end   = ADDR(.bss) + SIZEOF(.bss);
