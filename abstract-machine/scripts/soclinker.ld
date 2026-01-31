@@ -35,10 +35,10 @@ SECTIONS {
 
   .rodata : {
   . = ALIGN(8);
-  /* _rodata_start = .; */
+  _rodata = .;
   *(.rodata*)
   . = ALIGN(8);
-  /* _rodata_end = .; */
+  _erodata = .;
   } > PSRAM AT> FLASH
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
