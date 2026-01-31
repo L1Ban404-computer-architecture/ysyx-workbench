@@ -26,7 +26,7 @@ SECTIONS {
     . = ALIGN(8);
     _text = .;
     *(.text*)
-    . = ALIGN(4);
+    . = ALIGN(8);
     _etext = .;
   } > PSRAM AT> FLASH
   _text_load = LOADADDR(.text);
