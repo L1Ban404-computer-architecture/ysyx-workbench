@@ -1,6 +1,17 @@
 #include <stdint.h>
+// first stage bootloader
+__attribute__((section(".entry.fsbl"), used)) void _fsbl() {
+  // 复制 ssbl 段从 FLASH 到 PSRAM
+  extern char _ssbl_load[], _ssbl_start[], _ssbl_end[];
+  uint64_t *d = (uint64_t *)_ssbl_start;
+  uint64_t *s = (uint64_t *)_ssbl_load;
+  uint64_t *end = (uint64_t *)_ssbl_end;
+  while (d < end)
+    *d++ = *s++;
+}
 
-__attribute__((section(".entry._bootloader"), used)) void _bootloader() {
+// second stage bootloader
+__attribute__((section(".entry.ssbl"), used)) void _ssbl() {
   // 复制 .text 段从 FLASH 到 PSRAM
   extern char _text_load[], _text_start[], _text_end[];
   uint64_t *d = (uint64_t *)_text_start;

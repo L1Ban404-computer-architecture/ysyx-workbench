@@ -18,9 +18,21 @@ SECTIONS {
   . = ALIGN(8);
   .entry : {
     KEEP(*(.entry))
-    KEEP(*(.entry._bootloader))
+    KEEP(*(.entry.fsbl))
     . = ALIGN(8);
   } > FLASH
+
+  /* SRAM */
+  . = ORIGIN(SRAM);
+
+  . = ALIGN(8);
+  .entry.ssbl : {
+    KEEP(*(.entry.ssbl))
+    . = ALIGN(8);
+  } > SRAM AT> FLASH
+  _ssbl_start = ADDR(.entry.ssbl);
+  _ssbl_end   = ADDR(.entry.ssbl) + SIZEOF(.entry.ssbl);
+  _ssbl_load = LOADADDR(.entry.ssbl);
 
   /* PSRAM */
   . = ORIGIN(PSRAM);
@@ -65,6 +77,5 @@ SECTIONS {
   _heap_start = ALIGN(8);
   _heap_end   = _psram_end;
 
-  /* SRAM */
   _stack_pointer = _sram_end;
 }
