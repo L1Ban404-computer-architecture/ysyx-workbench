@@ -23,7 +23,7 @@ SECTIONS {
   . = ORIGIN(PSRAM);
 
   .text : {
-    /* . = ALIGN(8); */
+    . = ALIGN(4);
     _text = .;
     *(.text*)
     . = ALIGN(4);
