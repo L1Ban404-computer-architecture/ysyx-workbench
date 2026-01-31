@@ -24,21 +24,15 @@ SECTIONS {
 
   .text : {
     . = ALIGN(8);
-    _text = .;
     *(.text*)
-    . = ALIGN(4);
-    _etext = .;
   } > PSRAM AT> FLASH
   _text_start = ADDR(.text);
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text);
 
   .rodata : {
-  _rodata = .;
   . = ALIGN(8);
   *(.rodata*)
-  . = ALIGN(8);
-  _erodata = .;
   } > PSRAM AT> FLASH
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
@@ -46,27 +40,24 @@ SECTIONS {
 
   .data : {
     . = ALIGN(8);
-    _data = .;
     *(.data*)
     *(.sdata*)
-    . = ALIGN(8);
-    _edata = .;
   } > PSRAM AT> FLASH
+  _data_start = ADDR(.data);
+  _data_end   = ADDR(.data) + SIZEOF(.data);
   _data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : {
     . = ALIGN(8);
-    _bss_start = .;
     *(.bss*)
     *(.sbss*)
-    . = ALIGN(8);
-    _bss_end = .;
   } > PSRAM
+  _bss_start = ADDR(.bss);
+  _bss_end   = ADDR(.bss) + SIZEOF(.bss);
 
   _heap_start = ALIGN(8);
   _heap_end   = _psram_end;
 
   /* SRAM */
-  /* _stack_pointer = _sram_end; */
   _stack_pointer = _sram_end;
 }

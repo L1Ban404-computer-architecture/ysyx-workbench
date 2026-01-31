@@ -18,10 +18,10 @@ __attribute__((section(".entry._bootloader"), used)) void _bootloader() {
     *d++ = *s++;
 
   // 复制 .data 段从 FLASH 到 PSRAM
-  extern char _data_load[], _data[], _edata[];
-  d = (uint8_t *)_data;
+  extern char _data_load[], _data_start[], _data_end[];
+  d = (uint8_t *)_data_start;
   s = (uint8_t *)_data_load;
-  end = (uint8_t *)_edata;
+  end = (uint8_t *)_data_end;
   while (d < end)
     *d++ = *s++;
 
