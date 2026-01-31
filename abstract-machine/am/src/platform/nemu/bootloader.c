@@ -1,6 +1,7 @@
 #include <stdint.h>
 // first stage bootloader
 __attribute__((section(".entry.fsbl"), used)) void _fsbl() {
+  // 复制 ssbl 段从 FLASH 到 PSRAM
   extern char _ssbl_load[], _ssbl_start[], _ssbl_end[];
   uint64_t *d = (uint64_t *)_ssbl_start;
   uint64_t *s = (uint64_t *)_ssbl_load;
