@@ -12,9 +12,10 @@ _sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
 
 SECTIONS {
   /* FLASH */
+  . = ORIGIN(FLASH);
 
+  . = ALIGN(8);
   .entry : {
-    . = ORIGIN(FLASH);
     KEEP(*(.entry))
     KEEP(*(.entry._bootloader))
     . = ALIGN(8);
@@ -23,8 +24,8 @@ SECTIONS {
   /* PSRAM */
   . = ORIGIN(PSRAM);
 
+  . = ALIGN(8);
   .text : {
-    . = ALIGN(8);
     *(.text*)
     . = ALIGN(8);
   } > PSRAM AT> FLASH
@@ -32,17 +33,17 @@ SECTIONS {
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text);
 
+  . = ALIGN(8);
   .rodata : {
-    . = ALIGN(8);
     *(.rodata*)
     . = ALIGN(8);
   } > PSRAM AT> FLASH
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
   _rodata_load = LOADADDR(.rodata);
-
+    
+  . = ALIGN(8);
   .data : {
-    . = ALIGN(8);
     *(.data*)
     *(.sdata*)
     . = ALIGN(8);
@@ -51,8 +52,8 @@ SECTIONS {
   _data_end   = ADDR(.data) + SIZEOF(.data);
   _data_load = LOADADDR(.data);
 
+  . = ALIGN(8);
   .bss (NOLOAD) : {
-    . = ALIGN(8);
     *(.bss*)
     *(.sbss*)
     . = ALIGN(8);
