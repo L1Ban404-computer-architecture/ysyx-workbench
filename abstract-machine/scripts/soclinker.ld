@@ -40,7 +40,7 @@ SECTIONS {
   .text : {
     *(.text*)
     . = ALIGN(8);
-  } > PSRAM AT> FLASH
+  } > SRAM AT> FLASH
   _text_start = ADDR(.text);
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text);
