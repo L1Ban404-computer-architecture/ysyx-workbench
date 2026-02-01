@@ -4,11 +4,13 @@ MEMORY {
   FLASH (rx)  : ORIGIN = 0x30000000, LENGTH = 16M
   SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K
   PSRAM (rwx) : ORIGIN = 0x80000000, LENGTH = 4M
+  SDRAM (rwx) : ORIGIN = 0xa0000000, LENGTH = 32M
 }
 
 _flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
-_psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
 _sram_end   = ORIGIN(SRAM)   + LENGTH(SRAM);
+_psram_end  = ORIGIN(PSRAM)  + LENGTH(PSRAM);
+_sdram_end  = ORIGIN(SDRAM)  + LENGTH(SDRAM);
 
 /* 必须确保每个写入flash的段大小都是8的整数倍，以便 bootloader 以8字节为单位快速加载 */
 SECTIONS {
@@ -34,9 +36,6 @@ SECTIONS {
   _ssbl_end   = ADDR(.entry.ssbl) + SIZEOF(.entry.ssbl);
   _ssbl_load = LOADADDR(.entry.ssbl);
 
-  /* PSRAM */
-  . = ORIGIN(PSRAM);
-
   . = ALIGN(8);
   .text : {
     *(.text*)
@@ -45,6 +44,9 @@ SECTIONS {
   _text_start = ADDR(.text);
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text);
+
+  /* PSRAM */
+  . = ORIGIN(PSRAM);
 
   . = ALIGN(8);
   .rodata : {
