@@ -20,7 +20,7 @@
 #include <memory/host.h>
 #include <memory/vaddr.h>
 
-#define IO_SPACE_MAX (32 * 1024 * 1024)
+#define IO_SPACE_MAX (1 << 26)
 
 static uint8_t *io_space = NULL;
 static uint8_t *p_space = NULL;

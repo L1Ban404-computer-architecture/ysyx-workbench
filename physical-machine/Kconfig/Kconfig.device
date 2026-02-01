@@ -34,7 +34,7 @@ config SRAM_BASE
   default 0x0f000000
 config SRAM_SIZE
   hex "Size of the sram"
-  default 0x1fff
+  default 0x00002000
 endif # HAS_SRAM
 
 # PSRAM
@@ -50,6 +50,19 @@ config PSRAM_SIZE
   default 0x00400000
 endif # HAS_PSRAM
 
+# SDRAM
+menuconfig HAS_SDRAM
+  bool "Enable sdram"
+  default y
+if HAS_SDRAM
+config SDRAM_BASE
+  hex "Base address of the sdram"
+  default 0xa0000000
+config SDRAM_SIZE
+  hex "Size of the sdram"
+  default 0x02000000
+endif # HAS_SDRAM
+
 # SERIAL
 menuconfig HAS_SERIAL
   depends on !TARGET_SHARE
@@ -64,7 +77,7 @@ config SERIAL_PORT
 
 config SERIAL_MMIO
   hex "MMIO address of the serial controller"
-  default 0xa00003f8
+  default 0x10000000
 
 config SERIAL_INPUT_FIFO
   bool "Enable input FIFO with /tmp/nemu.serial"
@@ -85,7 +98,7 @@ config RTC_PORT
 
 config RTC_MMIO
   hex "MMIO address of the timer"
-  default 0xa0000048
+  default 0x02000000
 endif # HAS_TIMER
 
 # KEYBOARD

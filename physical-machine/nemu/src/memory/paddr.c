@@ -24,7 +24,7 @@
 extern DebugInfo debug_info;
 extern IOMap *flash_map;
 extern IOMap *sram_map;
-extern IOMap *psram_map;
+extern IOMap *sdram_map;
 
 uint8_t *guest_to_host(paddr_t paddr) {
   IOMap *map = fetch_mmio_map(paddr);
@@ -48,18 +48,20 @@ word_t paddr_read(paddr_t addr, int len) {
     debug_info.len = len;
     debug_info.in_mem_flag = true;
     debug_info.data = ret;
+    debug_info.dev_name = "sram";
 #endif
     IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
     return ret;
   }
-  if (map_inside(psram_map, addr)) {
-    word_t ret = host_read(map_addr_to_host(psram_map, addr), len);
+  if (map_inside(sdram_map, addr)) {
+    word_t ret = host_read(map_addr_to_host(sdram_map, addr), len);
 #ifdef CONFIG_MTRACE
     debug_info.paddrr_flag = true;
     debug_info.paddr = addr;
     debug_info.len = len;
     debug_info.in_mem_flag = true;
     debug_info.data = ret;
+    debug_info.dev_name = "sdram";
 #endif
     return ret;
   }
@@ -71,6 +73,7 @@ word_t paddr_read(paddr_t addr, int len) {
     debug_info.len = len;
     debug_info.in_mem_flag = true;
     debug_info.data = ret;
+    debug_info.dev_name = "flash";
 #endif
     return ret;
   }
@@ -79,20 +82,29 @@ word_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
-#ifdef CONFIG_MTRACE
-  debug_info.paddrw_flag = true;
-  debug_info.paddr = addr;
-  debug_info.len = len;
-  debug_info.in_mem_flag = true;
-  debug_info.data = data;
-#endif
   if (likely(map_inside(sram_map, addr))) {
+#ifdef CONFIG_MTRACE
+    debug_info.paddrw_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = true;
+    debug_info.data = data;
+    debug_info.dev_name = "sram";
+#endif
     host_write(map_addr_to_host(sram_map, addr), len, data);
     IFDEF(CONFIG_DIFFTEST, difftest_skip_ref());
     return;
   }
-  if (likely(map_inside(psram_map, addr))) {
-    host_write(map_addr_to_host(psram_map, addr), len, data);
+  if (likely(map_inside(sdram_map, addr))) {
+#ifdef CONFIG_MTRACE
+    debug_info.paddrw_flag = true;
+    debug_info.paddr = addr;
+    debug_info.len = len;
+    debug_info.in_mem_flag = true;
+    debug_info.data = data;
+    debug_info.dev_name = "sdram";
+#endif
+    host_write(map_addr_to_host(sdram_map, addr), len, data);
     return;
   }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
