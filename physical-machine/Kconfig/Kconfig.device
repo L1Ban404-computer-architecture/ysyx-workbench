@@ -14,7 +14,8 @@ config HAS_PORT_IO
 # FLASH 
 menuconfig HAS_FLASH
   bool "Enable flash"
-  default y
+  default y if CORE_NEMU
+  default n
 if HAS_FLASH
 config FLASH_BASE
   hex "Base address of the flash"
@@ -27,7 +28,8 @@ endif # HAS_FLASH
 # SRAM
 menuconfig HAS_SRAM
   bool "Enable sram"
-  default y
+  default y if CORE_NEMU
+  default n
 if HAS_SRAM
 config SRAM_BASE
   hex "Base address of the sram"
@@ -40,7 +42,8 @@ endif # HAS_SRAM
 # PSRAM
 menuconfig HAS_PSRAM
   bool "Enable psram"
-  default y
+  default y if CORE_NEMU
+  default n
 if HAS_PSRAM
 config PSRAM_BASE
   hex "Base address of the psram"
@@ -53,7 +56,8 @@ endif # HAS_PSRAM
 # SDRAM
 menuconfig HAS_SDRAM
   bool "Enable sdram"
-  default y
+  default y if CORE_NEMU
+  default n
 if HAS_SDRAM
 config SDRAM_BASE
   hex "Base address of the sdram"
@@ -67,7 +71,8 @@ endif # HAS_SDRAM
 menuconfig HAS_SERIAL
   depends on !TARGET_SHARE
   bool "Enable serial"
-  default y
+  default y if CORE_NEMU
+  default n
 
 if HAS_SERIAL
 config SERIAL_PORT
@@ -88,7 +93,8 @@ endif # HAS_SERIAL
 menuconfig HAS_TIMER
   depends on !TARGET_SHARE
   bool "Enable timer"
-  default y
+  default y if CORE_NEMU
+  default n
 
 if HAS_TIMER
 config RTC_PORT
