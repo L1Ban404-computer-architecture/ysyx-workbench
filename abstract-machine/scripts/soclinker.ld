@@ -36,17 +36,27 @@ SECTIONS {
   _ssbl_end   = ADDR(.entry.ssbl) + SIZEOF(.entry.ssbl);
   _ssbl_load = LOADADDR(.entry.ssbl);
 
+  /* 超小程序专用 */
+  . = ALIGN(8);
+  .text : {
+    *(.text*)
+    . = ALIGN(8);
+  } > SRAM AT> FLASH
+  _text_start = ADDR(.text);
+  _text_end   = ADDR(.text) + SIZEOF(.text);
+  _text_load = LOADADDR(.text);
+
   /* PSRAM */
   . = ORIGIN(PSRAM);
 
-  . = ALIGN(8);
+  /* . = ALIGN(8);
   .text : {
     *(.text*)
     . = ALIGN(8);
   } > PSRAM AT> FLASH
   _text_start = ADDR(.text);
   _text_end   = ADDR(.text) + SIZEOF(.text);
-  _text_load = LOADADDR(.text);
+  _text_load = LOADADDR(.text); */
 
   . = ALIGN(8);
   .rodata : {
