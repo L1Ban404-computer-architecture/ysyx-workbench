@@ -1,11 +1,11 @@
 #include <Vtop.h>
-#include <verilated.h>
-#include <verilated_fst_c.h>
-
 #include <cpu/decode.h>
 #include <debugger.h>
 #include <memory.h>
+#include <nvboard.h>
 #include <platform.h>
+#include <verilated.h>
+#include <verilated_fst_c.h>
 
 #define MAX_CYCLES 0 // 0 means no limit
 
@@ -53,10 +53,12 @@ static void invalid_inst(vaddr_t thispc) {
 static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
+  nvboard_update();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   top->clock = 1;
   top->eval();
+  nvboard_update();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   cycles++;
@@ -116,7 +118,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   INSTPAT_END();
   return;
 }
-
+void nvboard_bind_all_pins(Vtop *top);
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
   contextp = new VerilatedContext;
@@ -125,6 +127,8 @@ extern "C" void init_cpu(const char *wave_file) {
   IFDEF(CONFIG_WAVE_OUTPUT, Verilated::traceEverOn(true););
   IFDEF(CONFIG_WAVE_OUTPUT, top->trace(tfp, 99););
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->open(wave_file););
+  IFDEF(CONFIG_DEVICE, nvboard_bind_all_pins(top););
+  IFDEF(CONFIG_DEVICE, nvboard_init(););
   top->reset = 1;
   for (int i = 0; i < 10; i++)
     cpu_exec_cycle();
@@ -135,5 +139,6 @@ extern "C" void close_cpu() {
   delete top;
   delete contextp;
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
+  IFDEF(CONFIG_DEVICE, nvboard_quit(););
   Log("cpu time spent = %ld cycles", cycles);
 }
