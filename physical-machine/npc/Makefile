@@ -40,7 +40,7 @@ include $(FILELIST_MK)
 DIRS-BLACKLIST-y += $(DIRS-BLACKLIST)
 SRCS-BLACKLIST-y += $(SRCS-BLACKLIST) $(shell find -L $(DIRS-BLACKLIST-y) -name "*.c" -o -name "*.cpp")
 SRCS-y += $(shell find -L $(DIRS-y) -name "*.c" -o -name "*.cpp")
-SRCS = $(filter-out $(SRCS-BLACKLIST-y),$(SRCS-y))
+SRCS += $(filter-out $(SRCS-BLACKLIST-y),$(SRCS-y))
 
 # Extract compiler and options from menuconfig
 ifneq ($(CONFIG_CC),)
@@ -60,8 +60,19 @@ CFLAGS_BUILD += -Wno-format-overflow
 CFLAGS_TRACE += -DITRACE_COND=$(if $(CONFIG_ITRACE_COND),$(call remove_quote,$(CONFIG_ITRACE_COND)),true)
 CFLAGS  += $(CFLAGS_BUILD) $(CFLAGS_TRACE) -D__GUEST_ISA__=$(GUEST_ISA)
 CXXFLAGS = $(CFLAGS)
-
 LDFLAGS += $(CFLAGS_BUILD)
+
+# libnvboard for device simulation
+ifdef CONFIG_DEVICE
+include $(NVBOARD_HOME)/scripts/nvboard.mk
+CFLAGS += -I$(NVBOARD_HOME)/usr/include
+AUTO_BINF_CPP = $(NPC_HOME)/build/auto_binf.cpp 
+NXDC_CONSTRAINT = $(NPC_HOME)/ysyxSoC.nxdc
+$(shell python $(NVBOARD_HOME)/scripts/auto_pin_bind.py $(NXDC_CONSTRAINT) $(AUTO_BINF_CPP))
+SRCS += $(AUTO_BINF_CPP)
+LIBS += -lSDL2 -lSDL2_image
+ARCHIVES += $(NVBOARD_ARCHIVE)
+endif
 
 # npc build
 CFLAGS += -Wno-sign-compare

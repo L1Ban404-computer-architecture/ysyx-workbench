@@ -29,6 +29,7 @@ $(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
 	    $(VSRCS)
 
 rtl: $(VLIST)
+	make -C $(SOC_HOME) verilog
 
 verilate: $(VERILATOR_DIR)/libVtop.a
 

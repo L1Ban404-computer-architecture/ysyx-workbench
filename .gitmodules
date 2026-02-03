@@ -4,3 +4,6 @@
 [submodule "ysyxSoC"]
 	path = ysyxSoC
 	url = git@gitee.com:L1Ban404/ysyx-soc.git
+[submodule "nvboard"]
+	path = nvboard
+	url = https://github.com/NJU-ProjectN/nvboard.git
