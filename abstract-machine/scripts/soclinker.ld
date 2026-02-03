@@ -4,7 +4,7 @@ MEMORY {
   FLASH (rx)  : ORIGIN = 0x30000000, LENGTH = 16M
   SRAM  (rwx) : ORIGIN = 0x0f000000, LENGTH = 8K
   PSRAM (rwx) : ORIGIN = 0x80000000, LENGTH = 4M
-  SDRAM (rwx) : ORIGIN = 0xa0000000, LENGTH = 32M
+  SDRAM (rwx) : ORIGIN = 0xa0000000, LENGTH = 128M
 }
 
 _flash_end  = ORIGIN(FLASH)  + LENGTH(FLASH);
@@ -35,6 +35,16 @@ SECTIONS {
   _ssbl_start = ADDR(.entry.ssbl);
   _ssbl_end   = ADDR(.entry.ssbl) + SIZEOF(.entry.ssbl);
   _ssbl_load = LOADADDR(.entry.ssbl);
+
+  /* 超小程序专用 */
+  /* . = ALIGN(8);
+  .text : {
+    *(.text*)
+    . = ALIGN(8);
+  } > SRAM AT> FLASH
+  _text_start = ADDR(.text);
+  _text_end   = ADDR(.text) + SIZEOF(.text);
+  _text_load = LOADADDR(.text); */
 
   /* SDRAM */
   . = ORIGIN(SDRAM);
