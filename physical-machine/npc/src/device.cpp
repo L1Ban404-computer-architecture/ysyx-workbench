@@ -8,5 +8,5 @@ void init_device() {
   nvboard_init();
 }
 void close_device() { nvboard_quit(); }
-void device_step() { nvboard_update(); }
+void device_step() {}
 }

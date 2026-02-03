@@ -1,11 +1,11 @@
 #include <Vtop.h>
-#include <verilated.h>
-#include <verilated_fst_c.h>
-
 #include <cpu/decode.h>
 #include <debugger.h>
 #include <memory.h>
+#include <nvboard.h>
 #include <platform.h>
+#include <verilated.h>
+#include <verilated_fst_c.h>
 
 #define MAX_CYCLES 0 // 0 means no limit
 
@@ -53,10 +53,12 @@ static void invalid_inst(vaddr_t thispc) {
 static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
+  nvboard_update();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   top->clock = 1;
   top->eval();
+  nvboard_update();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   cycles++;
