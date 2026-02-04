@@ -2,7 +2,7 @@
 #include <cpu/decode.h>
 #include <debugger.h>
 #include <memory.h>
-#include <nvboard.h>
+IFDEF(CONFIG_DEVICE, #include<nvboard.h>)
 #include <platform.h>
 #include <verilated.h>
 #include <verilated_fst_c.h>
@@ -53,12 +53,12 @@ static void invalid_inst(vaddr_t thispc) {
 static void cpu_exec_cycle() {
   top->clock = 0;
   top->eval();
-  nvboard_update();
+  IFDEF(CONFIG_DEVICE, nvboard_update(););
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   top->clock = 1;
   top->eval();
-  nvboard_update();
+  IFDEF(CONFIG_DEVICE, nvboard_update(););
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   cycles++;
