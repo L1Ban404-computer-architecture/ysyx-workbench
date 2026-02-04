@@ -119,6 +119,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   return;
 }
 void nvboard_bind_all_pins(Vtop *top);
+void set_divisor(uint16_t d);
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
   contextp = new VerilatedContext;
@@ -129,6 +130,7 @@ extern "C" void init_cpu(const char *wave_file) {
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->open(wave_file););
   IFDEF(CONFIG_DEVICE, nvboard_bind_all_pins(top););
   IFDEF(CONFIG_DEVICE, nvboard_init(););
+  IFDEF(CONFIG_DEVICE, set_divisor(1););
   top->reset = 1;
   for (int i = 0; i < 10; i++)
     cpu_exec_cycle();
