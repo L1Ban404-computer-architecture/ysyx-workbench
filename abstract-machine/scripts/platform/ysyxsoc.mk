@@ -12,6 +12,7 @@ AM_SRCS += riscv/ysyxsoc/ioe/ioe.c \
            riscv/ysyxsoc/ioe/input.c \
            riscv/ysyxsoc/ioe/spi.c \
            riscv/ysyxsoc/ioe/flash.c \
+           riscv/ysyxsoc/ioe/uart.c \
 
 CFLAGS  += -DISA_H=\"riscv/riscv.h\"
 
