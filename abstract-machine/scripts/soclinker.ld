@@ -46,14 +46,14 @@ SECTIONS {
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text); */
 
-  /* PSRAM */
-  . = ORIGIN(PSRAM);
+  /* SDRAM */
+  . = ORIGIN(SDRAM);
 
   . = ALIGN(8);
   .text : {
     *(.text*)
     . = ALIGN(8);
-  } > PSRAM AT> FLASH
+  } > SDRAM AT> FLASH
   _text_start = ADDR(.text);
   _text_end   = ADDR(.text) + SIZEOF(.text);
   _text_load = LOADADDR(.text);
@@ -62,7 +62,7 @@ SECTIONS {
   .rodata : {
     *(.rodata*)
     . = ALIGN(8);
-  } > PSRAM AT> FLASH
+  } > SDRAM AT> FLASH
   _rodata_start = ADDR(.rodata);
   _rodata_end   = ADDR(.rodata) + SIZEOF(.rodata);
   _rodata_load = LOADADDR(.rodata);
@@ -72,7 +72,7 @@ SECTIONS {
     *(.data*)
     *(.sdata*)
     . = ALIGN(8);
-  } > PSRAM AT> FLASH
+  } > SDRAM AT> FLASH
   _data_start = ADDR(.data);
   _data_end   = ADDR(.data) + SIZEOF(.data);
   _data_load = LOADADDR(.data);
@@ -82,12 +82,12 @@ SECTIONS {
     *(.bss*)
     *(.sbss*)
     . = ALIGN(8);
-  } > PSRAM
+  } > SDRAM
   _bss_start = ADDR(.bss);
   _bss_end   = ADDR(.bss) + SIZEOF(.bss);
 
   _heap_start = ALIGN(8);
-  _heap_end   = _psram_end;
+  _heap_end   = _sdram_end;
 
   _stack_pointer = _sram_end;
 }
