@@ -15,19 +15,14 @@ static const char mainargs[MAINARGS_MAX_LEN] =
     TOSTRING(MAINARGS_PLACEHOLDER); // defined in CFLAGS
 
 void serial_init() {
-  // char lcr = inb(SERIAL_PORT + SERIAL_LCR_OFFSET);
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, 0b10000011);
   outb(SERIAL_PORT + SERIAL_MSB_OFFSET, 0b00000000);
   outb(SERIAL_PORT + SERIAL_LSB_OFFSET, 0b00000001);
   outb(SERIAL_PORT + SERIAL_LCR_OFFSET, 0b00000011);
-  outb(SERIAL_PORT + SERIAL_IER_OFFSET, 0b00000011);
+  outb(SERIAL_PORT + SERIAL_IER_OFFSET, 0b00000001);
 }
 
-void putch(char ch) {
-  // while (inb(SERIAL_PORT + SERIAL_IIR_OFFSET) != 0b11000010)
-  //   ;
-  outb(SERIAL_PORT, ch);
-}
+void putch(char ch) { outb(SERIAL_PORT, ch); }
 
 void message() {
   uint32_t mvendorid[2] = {0}, marchid;
