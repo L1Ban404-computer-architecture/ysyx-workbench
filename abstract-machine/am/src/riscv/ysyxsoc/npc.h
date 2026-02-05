@@ -16,5 +16,6 @@
 #define SPI_ADDR (0x10001000)
 #define FLASH_ADDR (0x30000000)
 #define KEY_ADDR (0x10011000)
+#define FB_ADDR (0x21000000)
 
 #endif
