@@ -1,5 +1,6 @@
 #include "../npc.h"
 #include <am.h>
+#include <klib.h>
 #include <stdint.h>
 
 void __am_gpu_init() {}
@@ -16,6 +17,7 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   const int w = 1024;
   uint32_t *pixels = ctl->pixels;
   uintptr_t addr0 = FB_ADDR + ctl->y * w * 4 + ctl->x * 4;
+  printf("x=%d y=%d addr0=%d\n", ctl->x, ctl->y, addr0);
   for (int i = 0; i < ctl->h; i++) {
     uintptr_t addr = addr0 + i * w * 4;
     for (int j = 0; j < ctl->w; j++) {
