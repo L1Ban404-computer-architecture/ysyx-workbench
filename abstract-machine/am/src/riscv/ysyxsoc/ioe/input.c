@@ -6,7 +6,7 @@ int ps2code_to_keycode(uint8_t ps2code);
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   uint8_t ps2code = inb(KEY_ADDR);
-  static bool keydown = true;
+  static bool keydown = false;
   kbd->keycode = ps2code_to_keycode(ps2code);
   kbd->keydown = keydown && (kbd->keycode != AM_KEY_NONE);
   if (ps2code == 0xf0) {
