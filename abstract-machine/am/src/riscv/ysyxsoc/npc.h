@@ -15,5 +15,6 @@
 #define RTC_ADDR (0x02000000)
 #define SPI_ADDR (0x10001000)
 #define FLASH_ADDR (0x30000000)
+#define KEY_ADDR (0x10011000)
 
 #endif
