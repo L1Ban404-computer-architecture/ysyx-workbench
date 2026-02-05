@@ -2,6 +2,8 @@
 #include <nemu.h>
 #include <stdint.h>
 
+#define SYNC_ADDR (VGACTL_ADDR + 4)
+
 void __am_gpu_init() {
   // int i;
   // int w = inw(VGACTL_ADDR + 2); // TODO: get the correct width
