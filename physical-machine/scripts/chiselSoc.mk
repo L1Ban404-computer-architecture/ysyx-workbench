@@ -2,7 +2,6 @@
 ISA ?= riscv32e
 BUILD_DIR = $(NPC_HOME)/build
 $(shell mkdir -p $(BUILD_DIR))
-$(make -C $(SOC_HOME) verilog)
 
 # Generate VSRC from Chisel sources
 RTL_DIR = $(NPC_HOME)/rtl/$(ISA)
