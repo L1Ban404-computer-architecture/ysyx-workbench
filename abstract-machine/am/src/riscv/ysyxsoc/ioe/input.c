@@ -1,5 +1,6 @@
 #include "../npc.h"
 #include <am.h>
+#include <klib.h>
 
 int ps2code_to_keycode(uint8_t ps2code);
 
@@ -14,6 +15,8 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   if (kbd->keycode != AM_KEY_NONE) {
     keydown = true;
   }
+  if(keydown)
+    printf("Key Down: %d\n", kbd->keycode);
 }
 
 int ps2code_to_keycode(uint8_t ps2code) {
