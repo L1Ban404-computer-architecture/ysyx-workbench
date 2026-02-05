@@ -24,8 +24,8 @@ void serial_init() {
 }
 
 void putch(char ch) {
-  while (inb(SERIAL_PORT + SERIAL_IIR_OFFSET) != 0b11000010)
-    ;
+  // while (inb(SERIAL_PORT + SERIAL_IIR_OFFSET) != 0b11000010)
+  //   ;
   outb(SERIAL_PORT, ch);
 }
 
