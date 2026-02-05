@@ -58,6 +58,7 @@ static void cpu_exec_cycle() {
   top->eval();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
+  IFDEF(CONFIG_DEVICE, nvboard_update(););
   top->clock = 1;
   top->eval();
   contextp->timeInc(5);
