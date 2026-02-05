@@ -1,5 +1,5 @@
+#include "../npc.h"
 #include <am.h>
-#include <npc.h>
 #include <stdint.h>
 
 void __am_gpu_init() {}
