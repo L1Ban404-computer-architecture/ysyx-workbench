@@ -6,6 +6,8 @@ void __am_timer_init();
 void __am_timer_rtc(AM_TIMER_RTC_T *);
 void __am_timer_uptime(AM_TIMER_UPTIME_T *);
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
+void __am_uart_config(AM_INPUT_CONFIG_T *);
+void __am_uart_rx(AM_UART_RX_T *);
 void __am_spi_config(AM_SPI_CONFIG_T *);
 void __am_spi_tx(AM_SPI_TX_T *);
 void __am_spi_rx(AM_SPI_RX_T *);
@@ -18,7 +20,6 @@ static void __am_timer_config(AM_TIMER_CONFIG_T *cfg) {
   cfg->has_rtc = true;
 }
 static void __am_input_config(AM_INPUT_CONFIG_T *cfg) { cfg->present = true; }
-static void __am_uart_config(AM_INPUT_CONFIG_T *cfg) { cfg->present = false; }
 
 typedef void (*handler_t)(void *buf);
 static void *lut[128] = {
@@ -28,6 +29,7 @@ static void *lut[128] = {
     [AM_INPUT_CONFIG] = __am_input_config,
     [AM_INPUT_KEYBRD] = __am_input_keybrd,
     [AM_UART_CONFIG] = __am_uart_config,
+    [AM_UART_RX] = __am_uart_rx,
     [AM_SPI_CONFIG] = __am_spi_config,
     [AM_SPI_TX] = __am_spi_tx,
     [AM_SPI_RX] = __am_spi_rx,

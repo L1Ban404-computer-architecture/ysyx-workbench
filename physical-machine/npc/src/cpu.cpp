@@ -53,14 +53,13 @@ static void invalid_inst(vaddr_t thispc) {
 }
 
 static void cpu_exec_cycle() {
+  IFDEF(CONFIG_DEVICE, nvboard_update(););
   top->clock = 0;
   top->eval();
-  IFDEF(CONFIG_DEVICE, nvboard_update(););
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   top->clock = 1;
   top->eval();
-  IFDEF(CONFIG_DEVICE, nvboard_update(););
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
   cycles++;
