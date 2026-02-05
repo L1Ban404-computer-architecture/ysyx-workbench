@@ -5,15 +5,14 @@ int ps2code_to_keycode(uint8_t ps2code);
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   uint8_t ps2code = inb(KEY_ADDR);
-  static uint8_t keystate = 0;
+  static uint8_t keydown = true;
+  kbd->keydown = keydown;
+  kbd->keycode = ps2code_to_keycode(ps2code);
   if (ps2code == 0xf0) {
-    keystate = -1;
-    kbd->keydown = (keystate == 1);
-    kbd->keycode = AM_KEY_NONE;
-  } else {
-    keystate = (keystate == -1) ? 0 : 1;
-    kbd->keydown = (keystate == 1);
-    kbd->keycode = ps2code_to_keycode(ps2code);
+    keydown = false;
+  }
+  if (kbd->keycode != AM_KEY_NONE) {
+    keydown = true;
   }
 }
 
