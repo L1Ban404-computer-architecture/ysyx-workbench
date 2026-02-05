@@ -2,6 +2,7 @@
 ISA ?= riscv32e
 BUILD_DIR = $(NPC_HOME)/build
 $(shell mkdir -p $(BUILD_DIR))
+$(make -C $(SOC_HOME) verilog)
 
 # Generate VSRC from Chisel sources
 RTL_DIR = $(NPC_HOME)/rtl/$(ISA)
@@ -9,7 +10,6 @@ SCALASRCS = $(shell find $(abspath $(RTL_DIR)/src/) -name "*.scala")
 VLIST = $(BUILD_DIR)/generate/filelist.f
 $(VLIST):$(SCALASRCS)
 	$(call git_commit, "generate verilog")
-	make -C $(SOC_HOME) verilog
 	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(ISA).run
 
 # Generate ARCHIVES from Verilog sources
