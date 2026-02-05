@@ -7,5 +7,4 @@ void __am_uart_rx(AM_UART_RX_T *rx) {
          inb(SERIAL_PORT + SERIAL_IIR_OFFSET) != 0b11001100)
     ;
   rx->data = inb(SERIAL_PORT);
-  outb(SERIAL_PORT, rx->data);
 }
