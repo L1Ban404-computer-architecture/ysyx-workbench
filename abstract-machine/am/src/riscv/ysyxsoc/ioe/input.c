@@ -16,8 +16,6 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   if (kbd->keycode != AM_KEY_NONE) {
     keydown = true;
   }
-  kbd->keycode = 0;
-  kbd->keydown = 0;
   // printf("%d : %d\n", kbd->keydown, kbd->keycode);
 }
 
