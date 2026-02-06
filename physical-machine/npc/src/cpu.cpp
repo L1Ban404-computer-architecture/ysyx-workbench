@@ -19,8 +19,8 @@ uint64_t cycles = 0;
 DebugInfo debug_info;
 
 uint32_t inst = 0;
-VerilatedContext *contextp = nullptr;
-Vtop *top = nullptr;
+extern VerilatedContext *contextp;
+extern Vtop *top;
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void invalid_inst(vaddr_t thispc) {
@@ -122,8 +122,6 @@ extern "C" void cpu_exec_once(Decode *s) {
 void nvboard_bind_all_pins(Vtop *top);
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
-  contextp = new VerilatedContext;
-  top = new Vtop{contextp};
   IFDEF(CONFIG_WAVE_OUTPUT, tfp = new VerilatedFstC;);
   IFDEF(CONFIG_WAVE_OUTPUT, Verilated::traceEverOn(true););
   IFDEF(CONFIG_WAVE_OUTPUT, top->trace(tfp, 99););

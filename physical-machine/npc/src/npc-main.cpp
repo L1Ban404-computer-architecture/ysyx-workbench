@@ -12,11 +12,17 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include <Vtop.h>
 #include <platform.h>
 #include <verilated.h>
 
+VerilatedContext *contextp = nullptr;
+Vtop *top = nullptr;
+
 int main(int argc, char *argv[]) {
-  Verilated::commandArgs(argc, argv);
+  contextp = new VerilatedContext;
+  contextp->commandArgs(argc, argv);
+  top = new Vtop{contextp};
   engine_init(argc, argv);
   engine_start();
   engine_close();
