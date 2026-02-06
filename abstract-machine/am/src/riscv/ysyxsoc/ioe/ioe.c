@@ -11,6 +11,9 @@ void __am_uart_rx(AM_UART_RX_T *);
 void __am_spi_config(AM_SPI_CONFIG_T *);
 void __am_spi_tx(AM_SPI_TX_T *);
 void __am_spi_rx(AM_SPI_RX_T *);
+void __am_gpu_config(AM_GPU_CONFIG_T *);
+void __am_gpu_status(AM_GPU_STATUS_T *);
+void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *);
 void __am_flash_config(AM_FLASH_CONFIG_T *);
 void __am_flash_req(AM_FLASH_REQ_T *);
 void __am_flash_res(AM_FLASH_RES_T *);
@@ -33,6 +36,9 @@ static void *lut[128] = {
     [AM_SPI_CONFIG] = __am_spi_config,
     [AM_SPI_TX] = __am_spi_tx,
     [AM_SPI_RX] = __am_spi_rx,
+    [AM_GPU_CONFIG] = __am_gpu_config,
+    [AM_GPU_FBDRAW] = __am_gpu_fbdraw,
+    [AM_GPU_STATUS] = __am_gpu_status,
     [AM_FLASH_CONFIG] = __am_flash_config,
     [AM_FLASH_REQ] = __am_flash_req,
     [AM_FLASH_RES] = __am_flash_res,
