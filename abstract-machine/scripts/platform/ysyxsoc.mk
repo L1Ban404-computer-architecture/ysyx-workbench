@@ -13,6 +13,7 @@ AM_SRCS += riscv/ysyxsoc/ioe/ioe.c \
            riscv/ysyxsoc/ioe/spi.c \
            riscv/ysyxsoc/ioe/flash.c \
            riscv/ysyxsoc/ioe/uart.c \
+           riscv/ysyxsoc/ioe/gpu.c \
 
 CFLAGS  += -DISA_H=\"riscv/riscv.h\"
 
@@ -37,9 +38,9 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin -j
 
 gdb: insert-arg
-	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin -j
 
 .PHONY: insert-arg
