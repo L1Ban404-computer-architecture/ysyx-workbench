@@ -61,8 +61,8 @@ static void cpu_exec_cycle() {
   top->eval();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
-  cycles++;
   IFDEF(CONFIG_DEVICE, nvboard_update(););
+  cycles++;
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
