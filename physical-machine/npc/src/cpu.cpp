@@ -12,15 +12,17 @@
 #define MAX_CYCLES 0 // 0 means no limit
 
 extern CPU_state cpu;
+extern VerilatedContext *contextp;
+extern Vtop *top;
+
 bool haltflag = false;
 bool invflag = false;
 bool updateflag = false;
-uint64_t cycles = 0;
 DebugInfo debug_info;
-
 uint32_t inst = 0;
-extern VerilatedContext *contextp;
-extern Vtop *top;
+uint64_t cycles = 0;
+uint64_t instcnt = 0;
+
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void invalid_inst(vaddr_t thispc) {
@@ -117,6 +119,7 @@ extern "C" void cpu_exec_once(Decode *s) {
           debug_info.mret_flag = true;);
 #endif
   INSTPAT_END();
+  instcnt++;
   return;
 }
 void nvboard_bind_all_pins(Vtop *top);
@@ -139,5 +142,6 @@ extern "C" void close_cpu() {
   delete contextp;
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
   IFDEF(CONFIG_DEVICE, nvboard_quit(););
-  Log("cpu time spent = %ld cycles", cycles);
+  Log("cpu time spent = %ld cycles, %ld instructions.", cycles, instcnt);
+  Log("The CPI = %f", (double)cycles / instcnt);
 }
