@@ -143,5 +143,5 @@ extern "C" void close_cpu() {
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
   IFDEF(CONFIG_DEVICE, nvboard_quit(););
   Log("cpu time spent = %ld cycles, %ld instructions.", cycles, instcnt);
-  Log("The CPI = %f", (double)cycles / instcnt);
+  Log("The IPC = %f", (double)instcnt / cycles);
 }
