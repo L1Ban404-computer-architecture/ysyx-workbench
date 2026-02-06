@@ -3,7 +3,7 @@
 #include <debugger.h>
 #include <memory.h>
 #ifdef CONFIG_DEVICE
-#include<nvboard.h>
+#include <nvboard.h>
 #endif
 #include <platform.h>
 #include <verilated.h>
@@ -122,6 +122,9 @@ extern "C" void cpu_exec_once(Decode *s) {
 void nvboard_bind_all_pins(Vtop *top);
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
+  int argc = 0;
+  char **argv = nullptr;
+  Verilated::commandArgs(argc, argv);
   contextp = new VerilatedContext;
   top = new Vtop{contextp};
   IFDEF(CONFIG_WAVE_OUTPUT, tfp = new VerilatedFstC;);
