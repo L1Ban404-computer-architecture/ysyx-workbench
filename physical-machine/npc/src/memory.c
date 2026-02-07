@@ -15,10 +15,10 @@
 #include "common/debug.h"
 #include <memory.h>
 
-uint8_t flash[FLASH_SIZE] PG_ALIGN = {};
+uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 
 uint8_t *init_mem(char *img_file) {
-  memset(flash, rand(), FLASH_SIZE);
+  memset(pmem, rand(), CONFIG_MSIZE);
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT,
       PMEM_RIGHT);
   if (img_file) {
@@ -28,7 +28,7 @@ uint8_t *init_mem(char *img_file) {
     long size = ftell(fp);
     Log("The image is %s, size = %ld", img_file, size);
     fseek(fp, 0, SEEK_SET);
-    int ret = fread(guest_to_flash(RESET_VECTOR), size, 1, fp);
+    int ret = fread(pmem, size, 1, fp);
     assert(ret == 1);
     fclose(fp);
   } else {
@@ -39,16 +39,16 @@ uint8_t *init_mem(char *img_file) {
         0x00100073, // ebreak (used as npc_trap)
         0xdeadbeef, // some data
     };
-    memcpy(guest_to_flash(RESET_VECTOR), img, sizeof(img));
+    memcpy(pmem, img, sizeof(img));
   }
-  return flash;
+  return pmem;
 }
 
 word_t paddr_read(paddr_t addr, int len) {
   if (addr >= CONFIG_MBASE && addr + len - 1 < CONFIG_MBASE + CONFIG_MSIZE) {
     word_t mask = (1ULL << (len * 8)) - 1;
-    return *(word_t *)(flash + addr - CONFIG_MBASE) & mask;
+    return *(word_t *)(pmem + addr - CONFIG_MBASE) & mask;
   } else {
-    return *(word_t *)(flash);
+    return *(word_t *)(pmem);
   }
 }

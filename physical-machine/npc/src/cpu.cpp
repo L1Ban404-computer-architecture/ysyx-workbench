@@ -1,3 +1,4 @@
+#include "common/debug.h"
 #include <Vtop.h>
 #include <cpu/decode.h>
 #include <debugger.h>
@@ -26,31 +27,7 @@ uint64_t instcnt = 0;
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void invalid_inst(vaddr_t thispc) {
-  uint32_t temp[2];
-  vaddr_t pc = thispc;
-  temp[0] = paddr_read(pc, 4);
-  temp[1] = paddr_read(pc + 4, 4);
-
-  uint8_t *p = (uint8_t *)temp;
-  printf("invalid opcode(PC = " FMT_WORD "):\n"
-         "\t%02x %02x %02x %02x %02x %02x %02x %02x ...\n"
-         "\t%08x %08x...\n",
-         thispc, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], temp[0],
-         temp[1]);
-  printf("There are two cases which will trigger this unexpected exception:\n"
-         "1. The instruction at PC = " FMT_WORD " is not implemented.\n"
-         "2. Something is implemented incorrectly.\n",
-         thispc);
-  printf("Find this PC(" FMT_WORD
-         ") in the disassembling result to distinguish which case it is.\n\n",
-         thispc);
-  printf(ANSI_FMT("If it is the first case, see\n%s\nfor more details.\n\n"
-                  "If it is the second case, remember:\n"
-                  "* The machine is always right!\n"
-                  "* Every line of untested code is always wrong!\n\n",
-                  ANSI_FG_RED),
-         isa_logo);
-
+  error_log("invalid opcode(PC = " FMT_WORD "):\n", thispc);
   set_engine_state(ENGINE_ABORT, thispc, -1);
 }
 
@@ -132,7 +109,7 @@ extern "C" void init_cpu(const char *wave_file) {
   IFDEF(CONFIG_DEVICE, nvboard_bind_all_pins(top););
   IFDEF(CONFIG_DEVICE, nvboard_init(););
   top->reset = 1;
-  for (int i = 0; i < 10; i++)
+  for (int i = 0; i < 11; i++)
     cpu_exec_cycle();
   top->reset = 0;
 }
