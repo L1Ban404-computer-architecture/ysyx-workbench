@@ -50,7 +50,7 @@ extern "C" void cpu_exec_once(Decode *s) {
   updateflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
   s->pc = cpu.pc;
-  s->isa.inst = paddr_read(cpu.pc, 4);
+  s->isa.inst = paddr_read(CONFIG_MBASE, 4);
 
   // Execute cycles until an instruction is retired
   while (!updateflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
