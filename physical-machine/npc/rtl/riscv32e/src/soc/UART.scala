@@ -26,6 +26,8 @@ class UART extends Module {
   io.bus.aw.ready := (state === addrWaitValid)
   io.bus.w.ready := (state === dataWaitValid)
   io.bus.b.valid := (state === backWaitReady)
+  io.bus.b.bits.resp := 0.U
+  io.bus.b.bits.id := 0.U
 
   val printData = io.bus.w.bits.data(7, 0)
   when(io.bus.w.fire) {
