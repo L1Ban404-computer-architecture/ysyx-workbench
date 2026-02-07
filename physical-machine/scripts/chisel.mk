@@ -9,7 +9,7 @@ SCALASRCS = $(shell find $(abspath $(RTL_DIR)/src/) -name "*.scala")
 VLIST = $(BUILD_DIR)/generate/filelist.f
 $(VLIST):$(SCALASRCS)
 	$(call git_commit, "generate verilog")
-	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(ISA).run
+	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(ISA).runMain Core
 
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
