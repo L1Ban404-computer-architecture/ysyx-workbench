@@ -45,10 +45,20 @@ uint8_t *init_mem(char *img_file) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-  if (addr >= CONFIG_MBASE && addr + len - 1 < CONFIG_MBASE + CONFIG_MSIZE) {
-    word_t mask = (1ULL << (len * 8)) - 1;
-    return *(word_t *)(pmem + addr - CONFIG_MBASE) & mask;
-  } else {
-    return *(word_t *)(pmem);
+  Assert(addr >= CONFIG_MBASE && addr + 4 - 1 < CONFIG_MBASE + CONFIG_MSIZE,
+         "physical address is out of bound" FMT_PADDR, addr);
+  return *(word_t *)(pmem + (addr & ~3) - CONFIG_MBASE);
+}
+
+void paddr_write(paddr_t addr, word_t data, uint8_t mask) {
+  Assert(addr >= CONFIG_MBASE && addr + 4 - 1 < CONFIG_MBASE + CONFIG_MSIZE,
+         "physical address is out of bound" FMT_PADDR, addr);
+  word_t old_data = *(word_t *)(pmem + (addr & ~3) - CONFIG_MBASE);
+  word_t mask_ext = 0;
+  for (int i = 0; i < 4; i++) {
+    bool bytemask = (mask & (1 << i)) != 0;
+    mask_ext = (mask_ext >> 8) | (bytemask ? 0xFF000000 : 0x00000000);
   }
+  word_t new_data = (old_data & (~mask_ext)) | (data & mask_ext);
+  *(word_t *)(pmem + (addr & ~3) - CONFIG_MBASE) = new_data;
 }

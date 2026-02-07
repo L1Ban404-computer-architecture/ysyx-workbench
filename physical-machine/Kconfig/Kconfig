@@ -77,6 +77,10 @@ config CORE
   default "NEMU" if CORE_NEMU
   default "NPC"
 
+config YSYXSOC
+  depends on CORE_NPC
+  bool "YSYX SoC"
+  default y
 
 if MODE_SYSTEM
 source "../Kconfig/Kconfig.build"
