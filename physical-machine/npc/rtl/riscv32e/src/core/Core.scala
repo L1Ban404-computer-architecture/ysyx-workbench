@@ -4,7 +4,9 @@ import chisel3._
 import chisel3.util._
 import rtl.riscv32e.soc.AXI4Bus
 
-class Core extends Module {
+class Core(
+  implicit val config: CoreConfig = CoreConfig())
+    extends Module {
   val io = IO(new Bundle {
     // to soc
     val instMemBus = new AXI4Bus

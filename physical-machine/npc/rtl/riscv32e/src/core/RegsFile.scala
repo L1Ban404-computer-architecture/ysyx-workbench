@@ -3,13 +3,15 @@ package rtl.riscv32e.core
 import chisel3._
 import chisel3.util._
 
-class PcFile extends Module {
+class PcFile(
+  implicit val config: CoreConfig)
+    extends Module {
   val io = IO(new Bundle {
     val pcWBus = Flipped(Decoupled(new PCBus))
     val pcRBus = Decoupled(new PCBus)
   })
 
-  val pcReg = RegInit("h80000000".U(32.W))
+  val pcReg = RegInit(config.pcInit.U(32.W))
   pcReg := Mux(io.pcWBus.fire, io.pcWBus.bits.pc, pcReg)
   io.pcRBus.bits.pc := pcReg
 
@@ -23,7 +25,7 @@ class PcFile extends Module {
   io.pcWBus.ready := (pcState === pcBusIdle) || io.pcRBus.fire
   io.pcRBus.valid := (pcState === pcBusWaitReady) && !reset.asBool
 
-  val pcUpdateBox = Module(new PcUpdateBox)
+  val pcUpdateBox = Module(new PcUpdateBox(config.pcInit))
   pcUpdateBox.io.clock := clock
   pcUpdateBox.io.reset := reset.asBool
   pcUpdateBox.io.pc := io.pcWBus.bits.pc

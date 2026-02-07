@@ -1,4 +1,6 @@
-module PcUpdateBox (
+module PcUpdateBox #(
+    parameter PC_INIT = 32'h80000000
+) (
     input clock,
     input reset,
     input [31:0] pc,
@@ -10,7 +12,7 @@ module PcUpdateBox (
     // Call cpu_pc_update combinationally to ensure latest PC value is read
     always @(*) begin
         if (reset) begin
-            cpu_pc_update(32'h80000000);
+            cpu_pc_update(PC_INIT);
         end else if (inst_end) begin
             cpu_pc_update(pc);
         end

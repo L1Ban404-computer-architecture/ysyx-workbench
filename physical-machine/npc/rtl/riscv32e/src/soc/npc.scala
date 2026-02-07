@@ -3,13 +3,14 @@ package rtl.riscv32e.soc
 import chisel3._
 import chisel3.util._
 import rtl.riscv32e.core.Core
+import rtl.riscv32e.core.CoreConfig
 
 class npc extends Module {
 
   val clint = Module(new CLINT)
   val uart = Module(new UART)
   val mem = Module(new SimMem)
-  val core = Module(new Core)
+  val core = Module(new Core()(CoreConfig(pcInit = 0x80000000L)))
 
   val busArbiter = Module(
     new BusArbiter(
