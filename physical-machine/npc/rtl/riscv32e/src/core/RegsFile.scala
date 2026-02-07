@@ -9,7 +9,7 @@ class PcFile extends Module {
     val pcRBus = Decoupled(new PCBus)
   })
 
-  val pcReg = RegInit("h30000000".U(32.W))
+  val pcReg = RegInit("h80000000".U(32.W))
   pcReg := Mux(io.pcWBus.fire, io.pcWBus.bits.pc, pcReg)
   io.pcRBus.bits.pc := pcReg
 

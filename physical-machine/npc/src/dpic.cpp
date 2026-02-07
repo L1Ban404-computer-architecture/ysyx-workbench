@@ -1,6 +1,7 @@
 #include "common/debug.h"
 #include <Vtop.h>
 #include <cassert>
+#include <cstdint>
 #include <debugger.h>
 #include <memory.h>
 #include <platform.h>
@@ -94,5 +95,15 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   debug_info.data = readEn ? rdata : wdata;
   IFDEF(CONFIG_DTRACE, debug_info.dev_name = dev_name;)
 #endif
+} // ls_update
+
+uint32_t mem_access(int32_t addr, int32_t wdata, uint8_t wmask, uint8_t wen) {
+  if (wen) {
+    paddr_write((paddr_t)addr, (word_t)wdata, wmask);
+    return 0;
+  } else {
+    return (uint32_t)paddr_read((paddr_t)addr, 4);
+  }
 }
+
 } // extern "C"

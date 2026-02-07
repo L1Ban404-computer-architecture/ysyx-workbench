@@ -68,6 +68,7 @@ extern uint8_t pmem[CONFIG_MSIZE] PG_ALIGN;
 extern "C" {
 #endif
 word_t paddr_read(paddr_t addr, int len);
+void paddr_write(paddr_t addr, word_t data, uint8_t mask);
 #ifdef __cplusplus
 }
 #endif
