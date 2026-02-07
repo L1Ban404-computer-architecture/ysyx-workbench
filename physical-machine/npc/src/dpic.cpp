@@ -15,10 +15,7 @@ void flash_read(int32_t addr, int32_t *data) {
   Assert(addr < CONFIG_MSIZE, "physical address is out of bound");
   *data = *(int32_t *)(flash + (addr & ~3));
 }
-void mrom_read(int32_t addr, int32_t *data) {
-  assert(0);
-  // *data = *(int32_t *)guest_to_mrom(addr & ~3);
-}
+void mrom_read(int32_t addr, int32_t *data) { assert(0); }
 
 void invalid() {
   extern bool invflag;

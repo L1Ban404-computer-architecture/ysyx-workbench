@@ -15,7 +15,6 @@
 #include "common/debug.h"
 #include <memory.h>
 
-uint8_t mrom[MROM_SIZE] PG_ALIGN = {};
 uint8_t flash[FLASH_SIZE] PG_ALIGN = {};
 
 uint8_t *init_mem(char *img_file) {

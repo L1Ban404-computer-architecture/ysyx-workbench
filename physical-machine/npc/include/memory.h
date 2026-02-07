@@ -49,9 +49,7 @@ typedef enum {
 } AddrMapIndex;
 
 // 各模块大小定义（用于数组声明）
-#define MROM_SIZE (0x20000fff - 0x20000000 + 1)
 #define FLASH_SIZE (0x3fffffff - 0x30000000 + 1)
-#define SRAM_SIZE (0x0fffffff - 0x0f000000 + 1)
 
 // 设备列表（用于遍历）
 static const AddressRange addr_map[ADDR_MAP_NUM] = {
@@ -67,7 +65,6 @@ static const AddressRange addr_map[ADDR_MAP_NUM] = {
     {0xa0000000, 0xbfffffff, "SDRAM", true},
     {0xc0000000, 0xffffffff, "ChipLink MEM", true}};
 
-extern uint8_t mrom[MROM_SIZE] PG_ALIGN;
 extern uint8_t flash[FLASH_SIZE] PG_ALIGN;
 
 #ifdef __cplusplus
@@ -76,13 +73,6 @@ extern "C" {
 
 word_t paddr_read(paddr_t addr, int len);
 
-static inline uint8_t *guest_to_mrom(paddr_t paddr) {
-  if (paddr >= addr_map[ADDR_MROM].start && paddr <= addr_map[ADDR_MROM].end) {
-    return &mrom[paddr - addr_map[ADDR_MROM].start];
-  } else {
-    Assert(0, "paddr out of mrom range: " FMT_PADDR, paddr);
-  }
-}
 static inline uint8_t *guest_to_flash(paddr_t paddr) {
   if (paddr >= addr_map[ADDR_FLASH].start &&
       paddr <= addr_map[ADDR_FLASH].end) {
