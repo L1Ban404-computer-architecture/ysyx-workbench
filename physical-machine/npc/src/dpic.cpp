@@ -1,6 +1,7 @@
 #include "common/debug.h"
 #include <Vtop.h>
 #include <cassert>
+#include <cstdint>
 #include <debugger.h>
 #include <memory.h>
 #include <platform.h>
@@ -11,14 +12,10 @@ extern DebugInfo debug_info;
 extern "C" {
 
 void flash_read(int32_t addr, int32_t *data) {
-  // *data = *(int32_t *)guest_to_flash(addr & ~3);
   Assert(addr < CONFIG_MSIZE, "physical address is out of bound");
-  *data = *(int32_t *)(flash + (addr & ~3));
+  *data = *(int32_t *)(pmem + (addr & ~3));
 }
-void mrom_read(int32_t addr, int32_t *data) {
-  assert(0);
-  // *data = *(int32_t *)guest_to_mrom(addr & ~3);
-}
+void mrom_read(int32_t addr, int32_t *data) { assert(0); }
 
 void invalid() {
   extern bool invflag;
@@ -98,5 +95,15 @@ void ls_update(unsigned char readEn, unsigned char writeEn, int addr,
   debug_info.data = readEn ? rdata : wdata;
   IFDEF(CONFIG_DTRACE, debug_info.dev_name = dev_name;)
 #endif
+} // ls_update
+
+uint32_t mem_access(int32_t addr, int32_t wdata, uint8_t wmask, uint8_t wen) {
+  if (wen) {
+    paddr_write((paddr_t)addr, (word_t)wdata, wmask);
+    return 0;
+  } else {
+    return (uint32_t)paddr_read((paddr_t)addr, 4);
+  }
 }
+
 } // extern "C"

@@ -3,6 +3,7 @@ package rtl.riscv32e.soc
 import chisel3._
 import chisel3.util._
 import rtl.riscv32e.core.Core
+import rtl.riscv32e.core.CoreConfig
 
 class ysyx_25080230 extends Module {
   val io = IO(new Bundle {
@@ -12,7 +13,7 @@ class ysyx_25080230 extends Module {
   })
 
   val clint = Module(new CLINT)
-  val core = Module(new Core)
+  val core = Module(new Core()(CoreConfig(pcInit = 0x30000000L)))
 
   val busArbiter = Module(
     new BusArbiter(

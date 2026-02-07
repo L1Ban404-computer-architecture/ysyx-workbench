@@ -4,7 +4,7 @@ import chisel3._
 import chisel3.util._
 import rtl.riscv32e.core.CSRs
 /*============= Regs update =============*/
-class PcUpdateBox extends BlackBox with HasBlackBoxResource {
+class PcUpdateBox(pcInit: Long) extends BlackBox(Map("PC_INIT" -> pcInit)) with HasBlackBoxResource {
   val io = IO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
