@@ -3,7 +3,7 @@
 #include <debugger.h>
 #include <memory.h>
 #ifdef CONFIG_DEVICE
-#include<nvboard.h>
+#include <nvboard.h>
 #endif
 #include <platform.h>
 #include <verilated.h>
@@ -12,15 +12,17 @@
 #define MAX_CYCLES 0 // 0 means no limit
 
 extern CPU_state cpu;
+extern VerilatedContext *contextp;
+extern Vtop *top;
+
 bool haltflag = false;
 bool invflag = false;
 bool updateflag = false;
-uint64_t cycles = 0;
 DebugInfo debug_info;
-
 uint32_t inst = 0;
-VerilatedContext *contextp = nullptr;
-Vtop *top = nullptr;
+uint64_t cycles = 0;
+uint64_t instcnt = 0;
+
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void invalid_inst(vaddr_t thispc) {
@@ -61,8 +63,8 @@ static void cpu_exec_cycle() {
   top->eval();
   contextp->timeInc(5);
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->dump(contextp->time()););
-  cycles++;
   IFDEF(CONFIG_DEVICE, nvboard_update(););
+  cycles++;
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
@@ -117,13 +119,12 @@ extern "C" void cpu_exec_once(Decode *s) {
           debug_info.mret_flag = true;);
 #endif
   INSTPAT_END();
+  instcnt++;
   return;
 }
 void nvboard_bind_all_pins(Vtop *top);
 // engine-API
 extern "C" void init_cpu(const char *wave_file) {
-  contextp = new VerilatedContext;
-  top = new Vtop{contextp};
   IFDEF(CONFIG_WAVE_OUTPUT, tfp = new VerilatedFstC;);
   IFDEF(CONFIG_WAVE_OUTPUT, Verilated::traceEverOn(true););
   IFDEF(CONFIG_WAVE_OUTPUT, top->trace(tfp, 99););
@@ -141,5 +142,6 @@ extern "C" void close_cpu() {
   delete contextp;
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
   IFDEF(CONFIG_DEVICE, nvboard_quit(););
-  Log("cpu time spent = %ld cycles", cycles);
+  Log("cpu time spent = %ld cycles, %ld instructions.", cycles, instcnt);
+  Log("The IPC = %f", (double)instcnt / cycles);
 }
