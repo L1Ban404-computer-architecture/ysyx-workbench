@@ -21,3 +21,20 @@ object Core extends App {
     )
   )
 }
+
+object Soc extends App {
+  ChiselStage.emitSystemVerilogFile(
+    new ysyx_25080230,
+    Array(
+      "--target-dir",
+      "./build/generate/",
+      "--split-verilog"
+    ),
+    Array(
+      "-disable-all-randomization",
+      "-strip-debug-info",
+      "-default-layer-specialization=enable",
+      "-lowering-options=disallowLocalVariables"
+    )
+  )
+}
