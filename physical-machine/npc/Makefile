@@ -68,7 +68,6 @@ include $(NVBOARD_HOME)/scripts/nvboard.mk
 CFLAGS += -I$(NVBOARD_HOME)/usr/include
 AUTO_BINF_CPP = $(NPC_HOME)/build/auto_binf.cpp 
 NXDC_CONSTRAINT = $(SOC_HOME)/ysyxSoC.nxdc
-# verilate: nvboard-archive
 $(shell python $(NVBOARD_HOME)/scripts/auto_pin_bind.py $(NXDC_CONSTRAINT) $(AUTO_BINF_CPP))
 SRCS += $(AUTO_BINF_CPP)
 LIBS += -lSDL2 -lSDL2_image
@@ -86,7 +85,12 @@ $(NPC_HOME)/src/dpic.cpp: $(NPC_HOME)/build/verilator/libVtop.a
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
 include $(PM_HOME)/scripts/native.mk
+ifdef CONFIG_YSYXSOC
 include $(PM_HOME)/scripts/chiselSoc.mk
+else
+include $(PM_HOME)/scripts/chisel.mk
+endif
+
 
 # Static Timing Analysis
 STA_DESIGN = Core

@@ -17,9 +17,10 @@ module SimMemBox (
 
     assign rdata = (ren) ? mem_access(addr, 0, 0, 0) : 32'b0;
 
+    reg [31:0] unused;
     always @(posedge clock) begin
         if (wen) begin
-            mem_access(addr, wdata, {4'b0, wmask}, 1);
+            unused = mem_access(addr, wdata, {4'b0, wmask}, 1);
         end
     end
 
