@@ -6,8 +6,6 @@
 #include <common.h>
 #include <pip-stage.h>
 
-extern uint64_t instcnt; // Global instruction counter
-
 PipStage::PipStage()
     : cyclesbegin(0), pc(0), inst(0), ifcost(0), lscost(0), idcost(0),
       excost(0), wbcost(0), inst_type(InstType::Other), endflag(false) {}
@@ -39,12 +37,11 @@ void PipStage::updateLog() {
   }
 
   // I: Instruction begin
-  log_file_ << "I\t" << insn_id << "\t" << insn_id << "\t0\n";
+  log_file_ << "I\t" << insn_id << "\t" << pc << "\t0\n";
 
   // L: Label with PC and instruction encoding
-  log_file_ << "L\t" << insn_id << "\t0\t" << std::hex << std::setfill('0')
-            << std::setw(8) << pc << ":0x" << std::setw(8) << inst << std::dec
-            << " ";
+  log_file_ << "L\t" << insn_id << "\t0\t" << std::hex << "0x" << std::setw(8)
+            << inst << std::dec << " ";
 
   // Add instruction type description
   switch (inst_type) {
@@ -103,6 +100,15 @@ void PipStage::closeLog() {
   if (log_file_.is_open()) {
     log_file_.close();
   }
+}
+
+void PipStage::updatecnt() {
+  type_cnts[static_cast<uint8_t>(inst_type)]++;
+  type_stage_cycles[static_cast<uint8_t>(inst_type)][0] += ifcost;
+  type_stage_cycles[static_cast<uint8_t>(inst_type)][1] += idcost;
+  type_stage_cycles[static_cast<uint8_t>(inst_type)][2] += excost;
+  type_stage_cycles[static_cast<uint8_t>(inst_type)][3] += lscost;
+  type_stage_cycles[static_cast<uint8_t>(inst_type)][4] += wbcost;
 }
 
 PipStage::InstType PipStage::decodeInstType(uint32_t inst) {

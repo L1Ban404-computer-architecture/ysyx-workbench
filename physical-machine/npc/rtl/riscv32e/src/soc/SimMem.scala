@@ -60,11 +60,20 @@ class SimMem extends Module {
       // Accept read or write address
       io.bus.ar.ready := true.B
       io.bus.aw.ready := true.B
+      io.bus.w.ready := true.B
 
       when(io.bus.ar.fire) {
         arAddr := io.bus.ar.bits.addr
         arId := io.bus.ar.bits.id
         state := sReadResp
+      }.elsewhen(io.bus.w.fire && io.bus.aw.fire) {
+        awAddr := io.bus.aw.bits.addr
+        awId := io.bus.aw.bits.id
+        box.io.wen := true.B
+        box.io.addr := io.bus.aw.bits.addr
+        box.io.wdata := io.bus.w.bits.data
+        box.io.wmask := io.bus.w.bits.strb
+        state := sWriteResp
       }.elsewhen(io.bus.aw.fire) {
         awAddr := io.bus.aw.bits.addr
         awId := io.bus.aw.bits.id

@@ -20,6 +20,8 @@ extern Vtop *top;
 DebugInfo debug_info;
 uint64_t cycles = 0;
 uint64_t instcnt = 0;
+uint64_t type_cnts[6] = {0};
+uint64_t type_stage_cycles[6][5] = {{0}};
 
 PipStage *pip = nullptr;
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
@@ -54,6 +56,7 @@ extern "C" void cpu_exec_once(Decode *s) {
          is_running()) {
     cpu_exec_cycle();
   }
+  pip->updatecnt();
 #ifdef CONFIG_PIPSTAGE_OUTPUT
   pip->updateLog();
 #endif
@@ -132,4 +135,21 @@ extern "C" void close_cpu() {
   IFDEF(CONFIG_DEVICE, nvboard_quit(););
   Log("cpu time spent = %ld cycles, %ld instructions.", cycles, instcnt);
   Log("The IPC = %f", (double)instcnt / cycles);
+  const char *type_names[6] = {"Compute", "Load", "Store",
+                               "Branch",  "Jump", "Other"};
+  const char *stage_names[5] = {"IF", "ID", "EX", "LS", "WB"};
+  _Log("Instruction type counts:\n");
+  for (int i = 0; i < 6; i++) {
+    _Log("  %-7s : %lu\n", type_names[i], type_cnts[i]);
+  }
+  _Log("Instruction type stage cycles:\n");
+  _Log("  %-7s  %-8s %-8s %-8s %-8s %-8s\n", "Type", stage_names[0],
+       stage_names[1], stage_names[2], stage_names[3], stage_names[4]);
+  for (int i = 0; i < 6; i++) {
+    double denom = (type_cnts[i] == 0) ? 1.0 : (double)type_cnts[i];
+    _Log("  %-7s  %-8.2f %-8.2f %-8.2f %-8.2f %-8.2f\n", type_names[i],
+         type_stage_cycles[i][0] / denom, type_stage_cycles[i][1] / denom,
+         type_stage_cycles[i][2] / denom, type_stage_cycles[i][3] / denom,
+         type_stage_cycles[i][4] / denom);
+  }
 }

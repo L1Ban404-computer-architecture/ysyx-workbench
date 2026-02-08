@@ -5,7 +5,6 @@
 #include <platform.h>
 
 extern CPU_state cpu;
-extern uint64_t cycles;
 extern DebugInfo debug_info;
 
 static uint64_t thiscycles = 0;
