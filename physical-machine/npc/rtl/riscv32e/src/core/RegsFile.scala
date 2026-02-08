@@ -24,12 +24,6 @@ class PcFile(
   }
   io.pcWBus.ready := (pcState === pcBusIdle) || io.pcRBus.fire
   io.pcRBus.valid := (pcState === pcBusWaitReady) && !reset.asBool
-
-  val pcUpdateBox = Module(new PcUpdateBox(config.pcInit))
-  pcUpdateBox.io.clock := clock
-  pcUpdateBox.io.reset := reset.asBool
-  pcUpdateBox.io.pc := io.pcWBus.bits.pc
-  pcUpdateBox.io.inst_end := io.pcWBus.fire
 }
 
 class GPRsFile extends Module {
@@ -51,9 +45,6 @@ class GPRsFile extends Module {
     regs(io.gprsWriteBus.bits.rd) := io.gprsWriteBus.bits.data
     regs(0) := 0.U
   }
-
-  val cpuGprUpdate = Module(new GprUpdateBox)
-  cpuGprUpdate.io.regs := Cat(regs.reverse)
 }
 
 object CSRs extends Enumeration {
@@ -124,6 +115,7 @@ class CSRsFile extends Module {
   io.mepcCSR := regs(CSRs.MEPC.id)
 
   // CSR update
+  // 由于csr更新机制比较特殊，单独做一个模块处理
   val cpuCsrUpdate = Module(new CsrUpdateBox)
   cpuCsrUpdate.io.regs := Cat(regs.reverse)
 }

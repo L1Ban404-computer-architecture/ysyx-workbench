@@ -7,7 +7,6 @@ import chisel3.util.experimental.decode._
 class IDU extends Module {
   val io = IO(
     new Bundle {
-
       val ifBus = Flipped(Decoupled(new IFBus))
       val idBus = Decoupled(new IDBus)
       val gprRead = Flipped(new GprReadBus)
@@ -15,6 +14,7 @@ class IDU extends Module {
     }
   )
 
+  // 组合直通
   io.ifBus.ready := io.idBus.ready
   io.idBus.valid := io.ifBus.valid
 
@@ -25,11 +25,11 @@ class IDU extends Module {
   out.rd := inst(11, 7)
   out.csrAddr := inst(31, 20)
 
-  // Decode
+  // Decode -> 控制信号
   val allPossibleInst = DecoderTable.instructionPatterns
   val decodeTable = new DecodeTable(allPossibleInst, Seq(DecoderEntryField))
   val decodeResult = decodeTable.decode(inst)
-  out.conSignals := decodeResult(DecoderEntryField) // Immediate generation
+  out.conSignals := decodeResult(DecoderEntryField)
 
   // Immediate Generation
   val immI = Cat(Fill(20, inst(31)), inst(31, 20))
@@ -71,11 +71,4 @@ class IDU extends Module {
   out.zimm := inst(19, 15)
   io.csrRead.addr := inst(31, 20)
   out.csrdata := io.csrRead.data
-
-  val finBox = Module(new FinishBox)
-  finBox.io.finish := (inst === "h00100073".U) && io.ifBus.valid // ebreak
-  val invalidInstBox = Module(new InvalidInstBox)
-  invalidInstBox.io.clock := clock
-  invalidInstBox.io.reset := reset
-  invalidInstBox.io.invFlag := out.conSignals.invalidInst && io.ifBus.valid
 }

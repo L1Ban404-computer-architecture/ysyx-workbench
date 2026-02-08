@@ -10,7 +10,6 @@ class LSU extends Module {
       val exBus = Flipped(Decoupled(new EXBus))
       val lsBus = Decoupled(new LSBus)
       val dataMemBus = new AXI4Bus
-      val excpBus = Decoupled(new ExcpBus)
     }
   )
   io.lsBus.bits.aluResult := io.exBus.bits.aluResult
@@ -20,6 +19,10 @@ class LSU extends Module {
   io.lsBus.bits.csrWdata := io.exBus.bits.csrWdata
   io.lsBus.bits.csrAddr := io.exBus.bits.csrAddr
   io.lsBus.bits.conSignals := io.exBus.bits.conSignals
+  val memWstrb = Wire(UInt(4.W))
+  val memWdata = Wire(UInt(32.W))
+  io.lsBus.bits.memWdata := memWdata
+  io.lsBus.bits.memWstrb := memWstrb
 
   val memRexcp = Wire(Bool())
   val memWexcp = Wire(Bool())
@@ -37,14 +40,12 @@ class LSU extends Module {
   }
 
   // ===== 写数据准备 =====
-  val memWstrb = Wire(UInt(4.W))
   memWstrb := DontCare
   switch(io.exBus.bits.conSignals.byteCon) {
     is(0.U) { memWstrb := 1.U << addr(1, 0) }
     is(1.U) { memWstrb := 3.U << addr(1, 0) }
     is(2.U) { memWstrb := "b1111".U }
   }
-  val memWdata = Wire(UInt(32.W))
   val memWdataRaw = io.exBus.bits.rs2data
   memWdata := MuxLookup(addr(1, 0), 0.U)(
     Seq(
@@ -80,6 +81,7 @@ class LSU extends Module {
   io.dataMemBus.ar.bits.burst := 0.U
   // 读数据通道
   io.dataMemBus.r.ready := io.lsBus.ready
+  io.lsBus.bits.resp := io.dataMemBus.r.bits.resp
   val memRdataRaw = io.dataMemBus.r.bits.data
   memRexcp := io.dataMemBus.r.bits.resp =/= 0.U
 
@@ -124,25 +126,4 @@ class LSU extends Module {
     is(2.U) { memRdata := memRdataShifted }
   }
   io.lsBus.bits.memRdata := memRdata
-
-  // ===== 异常处理 =====
-  // 出现异常后直接终止，故无需考虑exception到addrWaitReady的状态转移
-  io.excpBus.valid := (state === exception)
-  io.excpBus.bits.pc := io.exBus.bits.pc
-  io.excpBus.bits.cause := Mux(
-    io.dataMemBus.r.valid,
-    5.U, // Load access fault
-    7.U // Store/AMO access fault
-  )
-  io.excpBus.bits.tval := io.exBus.bits.aluResult
-
-  // 访存信息同步
-  val lsUpdateBox = Module(new LSUpdateBox)
-  lsUpdateBox.io.readEn := io.dataMemBus.r.fire
-  lsUpdateBox.io.writeEn := io.dataMemBus.w.fire
-  lsUpdateBox.io.addr := addr
-  lsUpdateBox.io.byteCon := io.exBus.bits.conSignals.byteCon
-  lsUpdateBox.io.sign := io.exBus.bits.conSignals.signCon
-  lsUpdateBox.io.rdata := memRdata
-  lsUpdateBox.io.wdata := memWdata
 }

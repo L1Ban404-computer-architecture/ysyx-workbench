@@ -3,6 +3,7 @@
 #include <cpu/decode.h>
 #include <debugger.h>
 #include <memory.h>
+#include <pip-stage.h>
 #ifdef CONFIG_DEVICE
 #include <nvboard.h>
 #endif
@@ -16,20 +17,11 @@ extern CPU_state cpu;
 extern VerilatedContext *contextp;
 extern Vtop *top;
 
-bool haltflag = false;
-bool invflag = false;
-bool updateflag = false;
 DebugInfo debug_info;
-uint32_t inst = 0;
 uint64_t cycles = 0;
 uint64_t instcnt = 0;
 
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
-
-static void invalid_inst(vaddr_t thispc) {
-  error_log("invalid opcode(PC = " FMT_WORD "):\n", thispc);
-  set_engine_state(ENGINE_ABORT, thispc, -1);
-}
 
 static void cpu_exec_cycle() {
   top->clock = 0;
@@ -45,35 +37,24 @@ static void cpu_exec_cycle() {
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
-  haltflag = false;
-  invflag = false;
-  updateflag = false;
+  pip_stages.endflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
-  s->pc = cpu.pc;
-  s->isa.inst = paddr_read(CONFIG_MBASE, 4);
 
   // Execute cycles until an instruction is retired
-  while (!updateflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
+  while (!pip_stages.endflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
          is_running()) {
     cpu_exec_cycle();
   }
   // Update the CPU state
-  updateflag = false;
   cpu_exec_cycle();
 
+  s->pc = pip_stages.pc;
   s->snpc = s->pc + 4;
   s->dnpc = cpu.pc;
+  s->isa.inst = pip_stages.inst;
 
-  if (haltflag) {
-    set_engine_state(ENGINE_END, s->pc, cpu.gpr[10]);
-  }
-  if (invflag) {
-    invalid_inst(s->pc);
-  }
-  if (MAX_CYCLES != 0 && cycles >= MAX_CYCLES) {
-    printf("Time out after executing %ld cycles!\n", cycles);
-    set_engine_state(ENGINE_ABORT, s->pc, cpu.gpr[10]);
-  }
+  Assert(MAX_CYCLES == 0 || cycles < MAX_CYCLES,
+         "Time out after executing %ld cycles!\n", cycles);
 
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, ...)                                            \

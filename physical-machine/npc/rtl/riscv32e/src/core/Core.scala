@@ -17,7 +17,6 @@ class Core(
   val exu = Module(new EXU)
   val lsu = Module(new LSU)
   val wbu = Module(new WBU)
-  val excpU = Module(new ExcpU)
   val pcRegFile = Module(new PcFile)
   val gprRegFile = Module(new GPRsFile)
   val csrRegFile = Module(new CSRsFile)
@@ -33,17 +32,28 @@ class Core(
   // StageConnect(exu.io.exBus, lsu.io.exBus)
   pipConnect(exu.io.exBus, lsu.io.exBus)
   StageConnect(lsu.io.lsBus, wbu.io.lsBus)
-  excpU.io.ifExcpBus <> ifu.io.excpBus
-  excpU.io.lsuExcpBus <> lsu.io.excpBus
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
   wbu.io.pcWBus <> pcRegFile.io.pcWBus
   wbu.io.gprWbus <> gprRegFile.io.gprsWriteBus
   wbu.io.csrWbus <> csrRegFile.io.csrsWrite
 
-  val resetBox = Module(new ResetBox)
-  resetBox.io.clock := clock
-  resetBox.io.reset := reset.asBool
+  val debugger = Module(new Debugger)
+  debugger.io.pcVaild := pcRegFile.io.pcRBus.valid
+  debugger.io.pcBits := pcRegFile.io.pcRBus.bits
+  debugger.io.ifVaild := ifu.io.ifBus.valid
+  debugger.io.ifBits := ifu.io.ifBus.bits
+  debugger.io.idVaild := idu.io.idBus.valid
+  debugger.io.idBits := idu.io.idBus.bits
+  debugger.io.exVaild := exu.io.exBus.valid
+  debugger.io.exBits := exu.io.exBus.bits
+  debugger.io.lsVaild := lsu.io.lsBus.valid
+  debugger.io.lsBits := lsu.io.lsBus.bits
+  debugger.io.pcWVaild := wbu.io.pcWBus.valid
+  debugger.io.pcWBits := wbu.io.pcWBus.bits
+  debugger.io.gprWVaild := wbu.io.gprWbus.valid
+  debugger.io.gprWBits := wbu.io.gprWbus.bits
+
 }
 
 object StageConnect {

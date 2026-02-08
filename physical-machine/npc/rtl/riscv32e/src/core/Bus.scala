@@ -32,6 +32,7 @@ class CsrWriteBus extends Bundle {
 class IFBus extends Bundle {
   val pc = Output(UInt(32.W))
   val inst = Output(UInt(32.W))
+  val resp = Output(UInt(2.W))
 }
 class IDBus extends Bundle {
   val conSignals = Output(new ConSignals)
@@ -63,6 +64,9 @@ class LSBus extends Bundle {
   val rd = Output(UInt(5.W))
   val aluResult = Output(UInt(32.W))
   val memRdata = Output(UInt(32.W))
+  val memWdata = Output(UInt(32.W))
+  val memWstrb = Output(UInt(4.W))
+  val resp = Output(UInt(2.W))
 }
 
 /* ========== Exception Bus ========== */
