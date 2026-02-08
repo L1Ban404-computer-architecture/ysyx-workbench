@@ -105,7 +105,7 @@ void sdb_mainloop() {
       args = NULL;
     }
 
-#ifdef CONFIG_DEVICE
+#if defined(CONFIG_DEVICE) && defined(CONFIG_CORE_NEMU)
     extern void sdl_clear_event_queue();
     sdl_clear_event_queue();
 #endif

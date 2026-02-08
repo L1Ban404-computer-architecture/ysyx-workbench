@@ -27,7 +27,7 @@ LDFLAGS   += --gc-sections -e _start
 NPCFLAGS += -e $(IMAGE).elf
 NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/NPC-log.txt
 NPCFLAGS += -t $(shell dirname $(IMAGE).elf)/NPC-trace.txt
-NPCFLAGS += -w $(shell dirname $(IMAGE).elf)/NPC-wave.fst
+NPCFLAGS += -w $(shell dirname $(IMAGE).elf)
 
 MAINARGS_MAX_LEN = 64
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here

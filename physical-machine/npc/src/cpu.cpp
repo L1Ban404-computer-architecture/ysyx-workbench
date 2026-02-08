@@ -21,6 +21,7 @@ DebugInfo debug_info;
 uint64_t cycles = 0;
 uint64_t instcnt = 0;
 
+PipStage *pip = nullptr;
 IFDEF(CONFIG_WAVE_OUTPUT, VerilatedFstC *tfp = nullptr);
 
 static void cpu_exec_cycle() {
@@ -37,21 +38,21 @@ static void cpu_exec_cycle() {
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
-  pip_stages.endflag = false;
+  pip->endflag = false;
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   // Execute cycles until an instruction is retired
-  while (!pip_stages.endflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
+  while (!pip->endflag && (MAX_CYCLES == 0 || cycles < MAX_CYCLES) &&
          is_running()) {
     cpu_exec_cycle();
   }
   // Update the CPU state
   cpu_exec_cycle();
 
-  s->pc = pip_stages.pc;
+  s->pc = pip->pc;
   s->snpc = s->pc + 4;
   s->dnpc = cpu.pc;
-  s->isa.inst = pip_stages.inst;
+  s->isa.inst = pip->inst;
 
   Assert(MAX_CYCLES == 0 || cycles < MAX_CYCLES,
          "Time out after executing %ld cycles!\n", cycles);
@@ -77,18 +78,35 @@ extern "C" void cpu_exec_once(Decode *s) {
           debug_info.mret_flag = true;);
 #endif
   INSTPAT_END();
+#ifdef CONFIG_PIPSTAGE_OUTPUT
+  pip->updateLog();
+#endif
   instcnt++;
   return;
 }
-void nvboard_bind_all_pins(Vtop *top);
+
 // engine-API
-extern "C" void init_cpu(const char *wave_file) {
-  IFDEF(CONFIG_WAVE_OUTPUT, tfp = new VerilatedFstC;);
-  IFDEF(CONFIG_WAVE_OUTPUT, Verilated::traceEverOn(true););
-  IFDEF(CONFIG_WAVE_OUTPUT, top->trace(tfp, 99););
-  IFDEF(CONFIG_WAVE_OUTPUT, tfp->open(wave_file););
-  IFDEF(CONFIG_DEVICE, nvboard_bind_all_pins(top););
-  IFDEF(CONFIG_DEVICE, nvboard_init(););
+extern "C" void init_cpu(const char *build_path) {
+#ifdef CONFIG_WAVE_OUTPUT
+  tfp = new VerilatedFstC;
+  Verilated::traceEverOn(true);
+  top->trace(tfp, 99);
+  char wave_file[256];
+  snprintf(wave_file, sizeof(wave_file), "%s/NPC-wave.fst", build_path);
+  tfp->open(wave_file);
+#endif
+#ifdef CONFIG_DEVICE
+  void nvboard_bind_all_pins(Vtop * top);
+  nvboard_bind_all_pins(top);
+  nvboard_init();
+#endif
+#ifdef CONFIG_PIPSTAGE_OUTPUT
+  pip = new PipStage();
+  char pip_file[256];
+  snprintf(pip_file, sizeof(pip_file), "%s/NPC-pip-stage.log", build_path);
+  pip->openLog(pip_file);
+#endif
+  cpu.pc = RESET_VECTOR;
   top->reset = 1;
   for (int i = 0; i < 11; i++)
     cpu_exec_cycle();
@@ -96,6 +114,10 @@ extern "C" void init_cpu(const char *wave_file) {
 }
 extern "C" void close_cpu() {
   IFDEF(CONFIG_WAVE_OUTPUT, tfp->close(););
+#ifdef CONFIG_PIPSTAGE_OUTPUT
+  pip->closeLog();
+#endif
+  delete pip;
   delete top;
   delete contextp;
   IFDEF(CONFIG_WAVE_OUTPUT, delete tfp;);
