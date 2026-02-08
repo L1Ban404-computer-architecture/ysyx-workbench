@@ -1,25 +1,101 @@
-#include "common/debug.h"
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <string>
+
 #include <common.h>
 #include <pip-stage.h>
 
+extern uint64_t instcnt; // Global instruction counter
+
 PipStage::PipStage()
     : cyclesbegin(0), pc(0), inst(0), ifcost(0), lscost(0), idcost(0),
-      excost(0), wbcost(0), inst_type(InstType::Other), endflag(false),
-      log_open_(false) {}
+      excost(0), wbcost(0), inst_type(InstType::Other), endflag(false) {}
 
 void PipStage::openLog(const std::string &path) {
   if (log_file_.is_open()) {
     log_file_.close();
   }
   log_file_.open(path, std::ios::out | std::ios::trunc);
-  log_open_ = log_file_.is_open();
-  Log("PipStage log opened: %s (status: %s)", path.c_str(),
-      log_open_ ? "success" : "failed");
+  Assert(log_file_.is_open(), "Log file is not open");
+  Log("PipStage log opened: %s", path.c_str());
+  log_file_ << "Kanata\t0004\n";
 }
 
 void PipStage::updateLog() {
-  Assert(log_open_, "Log file is not open");
-  log_file_ << "PIP_STAGE_LOG_PLACEHOLDER\n";
+  // Use global instruction counter as instruction ID
+  uint64_t insn_id = instcnt;
+
+  // Get stage names based on instruction type
+  const char *if_stage = "IF";
+  const char *id_stage = "ID";
+  const char *ex_stage = "EX";
+  const char *ls_stage = "LS";
+  const char *wb_stage = "WB";
+
+  // C: Cycle advance (use absolute cycle at start of instruction)
+  if (insn_id == 0) {
+    log_file_ << "C=\t" << cyclesbegin << "\n";
+  }
+
+  // I: Instruction begin
+  log_file_ << "I\t" << insn_id << "\t" << insn_id << "\t0\n";
+
+  // L: Label with PC and instruction encoding
+  log_file_ << "L\t" << insn_id << "\t0\t" << std::hex << std::setfill('0')
+            << std::setw(8) << pc << ":0x" << std::setw(8) << inst << std::dec
+            << " ";
+
+  // Add instruction type description
+  switch (inst_type) {
+  case InstType::Load:
+    log_file_ << "Load";
+    break;
+  case InstType::Store:
+    log_file_ << "Store";
+    break;
+  case InstType::Branch:
+    log_file_ << "Branch";
+    break;
+  case InstType::Jump:
+    log_file_ << "Jump";
+    break;
+  case InstType::Compute:
+    log_file_ << "Compute";
+    break;
+  default:
+    log_file_ << "Other";
+  }
+  log_file_ << "\n";
+  // S/E: Pipeline stages
+  // IF stage
+  log_file_ << "S\t" << insn_id << "\t0\t" << if_stage << "\n";
+  log_file_ << "C\t" << ifcost << "\n";
+  log_file_ << "E\t" << insn_id << "\t0\t" << if_stage << "\n";
+
+  // ID stage
+  log_file_ << "S\t" << insn_id << "\t0\t" << id_stage << "\n";
+  log_file_ << "C\t" << idcost << "\n";
+  log_file_ << "E\t" << insn_id << "\t0\t" << id_stage << "\n";
+
+  // EX stage
+  log_file_ << "S\t" << insn_id << "\t0\t" << ex_stage << "\n";
+  log_file_ << "C\t" << excost << "\n";
+  log_file_ << "E\t" << insn_id << "\t0\t" << ex_stage << "\n";
+
+  // LS stage
+  log_file_ << "S\t" << insn_id << "\t0\t" << ls_stage << "\n";
+  log_file_ << "C\t" << lscost << "\n";
+  log_file_ << "E\t" << insn_id << "\t0\t" << ls_stage << "\n";
+
+  // WB stage
+  log_file_ << "S\t" << insn_id << "\t0\t" << wb_stage << "\n";
+  log_file_ << "C\t" << wbcost << "\n";
+  log_file_ << "E\t" << insn_id << "\t0\t" << wb_stage << "\n";
+
+  // R: Instruction retire (0 = retire, 1 = flush)
+  log_file_ << "R\t" << insn_id << "\t" << insn_id << "\t0\n";
+
   log_file_.flush();
 }
 
@@ -27,7 +103,6 @@ void PipStage::closeLog() {
   if (log_file_.is_open()) {
     log_file_.close();
   }
-  log_open_ = false;
 }
 
 PipStage::InstType PipStage::decodeInstType(uint32_t inst) {

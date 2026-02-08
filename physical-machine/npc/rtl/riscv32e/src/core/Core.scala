@@ -24,14 +24,14 @@ class Core(
   io.instMemBus <> ifu.io.instMemBus
   io.dataMemBus <> lsu.io.dataMemBus
 
-  StageConnect(pcRegFile.io.pcRBus, ifu.io.pcRBus)
-  StageConnect(ifu.io.ifBus, idu.io.ifBus)
-  StageConnect(idu.io.idBus, exu.io.idBus)
+  pipConnect(pcRegFile.io.pcRBus, ifu.io.pcRBus)
+  pipConnect(ifu.io.ifBus, idu.io.ifBus)
+  pipConnect(idu.io.idBus, exu.io.idBus)
   idu.io.gprRead <> gprRegFile.io.gprsReadBus
   idu.io.csrRead <> csrRegFile.io.csrsRead
   // StageConnect(exu.io.exBus, lsu.io.exBus)
   pipConnect(exu.io.exBus, lsu.io.exBus)
-  StageConnect(lsu.io.lsBus, wbu.io.lsBus)
+  pipConnect(lsu.io.lsBus, wbu.io.lsBus)
   wbu.io.mtvecCSR := csrRegFile.io.mtvecCSR
   wbu.io.mepcCSR := csrRegFile.io.mepcCSR
   wbu.io.pcWBus <> pcRegFile.io.pcWBus
@@ -40,18 +40,26 @@ class Core(
 
   val debugger = Module(new Debugger)
   debugger.io.pcVaild := pcRegFile.io.pcRBus.valid
+  debugger.io.pcReady := pcRegFile.io.pcRBus.ready
   debugger.io.pcBits := pcRegFile.io.pcRBus.bits
+
   debugger.io.ifVaild := ifu.io.ifBus.valid
+  debugger.io.ifReady := ifu.io.ifBus.ready
   debugger.io.ifBits := ifu.io.ifBus.bits
   debugger.io.idVaild := idu.io.idBus.valid
+  debugger.io.idReady := idu.io.idBus.ready
   debugger.io.idBits := idu.io.idBus.bits
   debugger.io.exVaild := exu.io.exBus.valid
+  debugger.io.exReady := exu.io.exBus.ready
   debugger.io.exBits := exu.io.exBus.bits
   debugger.io.lsVaild := lsu.io.lsBus.valid
+  debugger.io.lsReady := lsu.io.lsBus.ready
   debugger.io.lsBits := lsu.io.lsBus.bits
   debugger.io.pcWVaild := wbu.io.pcWBus.valid
+  debugger.io.pcWReady := wbu.io.pcWBus.ready
   debugger.io.pcWBits := wbu.io.pcWBus.bits
   debugger.io.gprWVaild := wbu.io.gprWbus.valid
+  debugger.io.gprWReady := wbu.io.gprWbus.ready
   debugger.io.gprWBits := wbu.io.gprWbus.bits
 
 }

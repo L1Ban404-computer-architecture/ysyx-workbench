@@ -1,3 +1,6 @@
+#ifndef PIP_STAGE_H
+#define PIP_STAGE_H
+
 #include <common.h>
 #include <cstdint>
 #include <fstream>
@@ -18,17 +21,18 @@ public:
   uint64_t cyclesbegin;
   uint32_t pc;
   uint32_t inst;
-  uint16_t ifcost;
-  uint16_t lscost;
-  uint8_t idcost;
-  uint8_t excost;
-  uint8_t wbcost;
+  uint32_t ifcost;
+  uint32_t lscost;
+  uint32_t idcost;
+  uint32_t excost;
+  uint32_t wbcost;
   InstType inst_type;
   bool endflag;
 
 private:
   std::ofstream log_file_;
-  bool log_open_;
 };
 
 extern PipStage *pip;
+
+#endif // PIP_STAGE_H

@@ -38,7 +38,15 @@ static void cpu_exec_cycle() {
 }
 
 extern "C" void cpu_exec_once(Decode *s) {
+  // Clear all pip members (preserve log_file_)
+  pip->ifcost = 0;
+  pip->lscost = 0;
+  pip->idcost = 0;
+  pip->excost = 0;
+  pip->wbcost = 0;
+  pip->inst_type = PipStage::InstType::Other;
   pip->endflag = false;
+
   debug_info = (DebugInfo){.cpu = &cpu, .s = s};
 
   // Execute cycles until an instruction is retired
@@ -46,8 +54,11 @@ extern "C" void cpu_exec_once(Decode *s) {
          is_running()) {
     cpu_exec_cycle();
   }
+#ifdef CONFIG_PIPSTAGE_OUTPUT
+  pip->updateLog();
+#endif
   // Update the CPU state
-  cpu_exec_cycle();
+  // cpu_exec_cycle();
 
   s->pc = pip->pc;
   s->snpc = s->pc + 4;
@@ -78,9 +89,6 @@ extern "C" void cpu_exec_once(Decode *s) {
           debug_info.mret_flag = true;);
 #endif
   INSTPAT_END();
-#ifdef CONFIG_PIPSTAGE_OUTPUT
-  pip->updateLog();
-#endif
   instcnt++;
   return;
 }
@@ -100,8 +108,8 @@ extern "C" void init_cpu(const char *build_path) {
   nvboard_bind_all_pins(top);
   nvboard_init();
 #endif
-#ifdef CONFIG_PIPSTAGE_OUTPUT
   pip = new PipStage();
+#ifdef CONFIG_PIPSTAGE_OUTPUT
   char pip_file[256];
   snprintf(pip_file, sizeof(pip_file), "%s/NPC-pip-stage.log", build_path);
   pip->openLog(pip_file);
