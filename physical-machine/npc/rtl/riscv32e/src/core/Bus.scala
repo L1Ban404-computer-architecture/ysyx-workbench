@@ -58,11 +58,13 @@ class EXBus extends Bundle {
 class LSBus extends Bundle {
   val conSignals = Output(new ConSignals)
   val pc = Output(UInt(32.W))
+  val pcPlus4 = Output(UInt(32.W))
   val pcOffset = Output(UInt(32.W))
   val csrWdata = Output(UInt(32.W))
   val csrAddr = Output(UInt(12.W))
   val rd = Output(UInt(5.W))
   val aluResult = Output(UInt(32.W))
+  val gprWdata = Output(UInt(32.W))
   val memRdata = Output(UInt(32.W))
   val memWdata = Output(UInt(32.W))
   val memWstrb = Output(UInt(4.W))

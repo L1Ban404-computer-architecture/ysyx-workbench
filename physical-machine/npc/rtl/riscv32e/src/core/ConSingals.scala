@@ -6,64 +6,64 @@ import chisel3.util.experimental.decode._
 
 object ConFlags {
   // ImmCon
-  val IMM_I       = "b10000"
-  val IMM_S       = "b01000"
-  val IMM_B       = "b00100"
-  val IMM_U       = "b00010"
-  val IMM_J       = "b00001"
-  val IMM_R       = "b?????"
+  val IMM_I = "b10000"
+  val IMM_S = "b01000"
+  val IMM_B = "b00100"
+  val IMM_U = "b00010"
+  val IMM_J = "b00001"
+  val IMM_R = "b?????"
   // Data1Con
-  val DATA1_RS1   = "b0"
-  val DATA1_ZERO  = "b1"
-  val DATA1_DC    = "b?"
+  val DATA1_RS1 = "b0"
+  val DATA1_PC = "b1"
+  val DATA1_DC = "b?"
   // Data2Con
-  val DATA2_RS2   = "b0"
-  val DATA2_IMM   = "b1"
-  val DATA2_DC    = "b?"
+  val DATA2_RS2 = "b0"
+  val DATA2_IMM = "b1"
+  val DATA2_DC = "b?"
   // AluCon
-  val ALU_ADD     = "b0000"
-  val ALU_SUB     = "b0100"
-  val ALU_SLT     = "b0110"
-  val ALU_SLTU    = "b0111"
-  val ALU_EQ      = "b0101"
-  val ALU_AND     = "b1000"
-  val ALU_OR      = "b1100"
-  val ALU_XOR     = "b1110"
-  val ALU_SLL     = "b1101"
-  val ALU_SRL     = "b1011"
-  val ALU_SRA     = "b1111"
-  val ALU_DC      = "b????"
+  val ALU_ADD = "b0000"
+  val ALU_SUB = "b0100"
+  val ALU_SLT = "b0110"
+  val ALU_SLTU = "b0111"
+  val ALU_EQ = "b0101"
+  val ALU_AND = "b1000"
+  val ALU_OR = "b1100"
+  val ALU_XOR = "b1110"
+  val ALU_SLL = "b1101"
+  val ALU_SRL = "b1011"
+  val ALU_SRA = "b1111"
+  val ALU_LUI = "b0001"
+  val ALU_DC = "b????"
   // pcCon
-  val PC_PLUS4    = "b00"
+  val PC_PLUS4 = "b00"
   val PC_OFFSET_B = "b01"
-  val PC_ALU      = "b10"
+  val PC_ALU = "b10"
   val PC_OFFSET_J = "b11"
-  val PC_DC       = "b??"
+  val PC_DC = "b??"
   // ByteCon
-  val BY_B        = "b00"
-  val BY_H        = "b01"
-  val BY_W        = "b10"
-  val BY_DC       = "b??"
+  val BY_B = "b00"
+  val BY_H = "b01"
+  val BY_W = "b10"
+  val BY_DC = "b??"
   // SignCon
-  val SG_U        = "b0"
-  val SG_S        = "b1"
-  val SG_DC       = "b?"
+  val SG_U = "b0"
+  val SG_S = "b1"
+  val SG_DC = "b?"
   // RegCon
-  val RC_ALU      = "b000"
-  val RC_MEM      = "b001"
-  val RC_PC4      = "b010"
-  val RC_AUIPC    = "b011"
-  val RC_CSR      = "b111"
-  val RC_DC       = "b???"
+  val RC_ALU = "b00"
+  val RC_MEM = "b01"
+  val RC_PC4 = "b10"
+  val RC_CSR = "b11"
+  val RC_DC = "b??"
   // CsrDataSel
-  val CSR_IMM     = "b0"
-  val CSR_SRC1    = "b1"
-  val CSR_DATADC  = "b?"
+  val CSR_IMM = "b0"
+  val CSR_SRC1 = "b1"
+  val CSR_DATADC = "b?"
   // CsrFunctSel
-  val CSR_ANDNOT  = "b001"
-  val CSR_OR      = "b010"
-  val CSR_DATA    = "b100"
-  val CSR_FUNDC   = "b???"
+  val CSR_ANDNOT = "b001"
+  val CSR_OR = "b010"
+  val CSR_DATA = "b100"
+  val CSR_FUNDC = "b???"
 }
 
 case class InstructionPattern(
@@ -73,7 +73,7 @@ case class InstructionPattern(
 }
 
 object DecoderEntryField extends DecodeField[InstructionPattern, ConSignals] {
-  def name       = "DecoderEntry"
+  def name = "DecoderEntry"
   def chiselType = new ConSignals()
   // Default to invalid instruction, should only be used in testing
   override def default: BitPat = ConPatterns(invalidInst = "b1").combined
@@ -83,23 +83,23 @@ object DecoderEntryField extends DecodeField[InstructionPattern, ConSignals] {
 }
 
 class ConSignals extends Bundle {
-  val immCon      = UInt(5.W)
-  val data1Con    = Bool()
-  val data2Con    = Bool()
-  val aluCon      = UInt(4.W)
-  val pcCon       = UInt(2.W)
-  val branchNot   = Bool()
-  val memWen      = Bool()
-  val memRen      = Bool()
-  val byteCon     = UInt(2.W)
-  val signCon     = Bool()
-  val regWen      = Bool()
-  val regCon      = UInt(3.W)
-  val csrDataSel  = Bool()
+  val immCon = UInt(5.W)
+  val data1Con = Bool()
+  val data2Con = Bool()
+  val aluCon = UInt(4.W)
+  val pcCon = UInt(2.W)
+  val branchNot = Bool()
+  val memWen = Bool()
+  val memRen = Bool()
+  val byteCon = UInt(2.W)
+  val signCon = Bool()
+  val regWen = Bool()
+  val regCon = UInt(2.W)
+  val csrDataSel = Bool()
   val csrFunctSel = UInt(3.W)
-  val csrWen      = Bool()
-  val ecall       = Bool()
-  val mret        = Bool()
+  val csrWen = Bool()
+  val ecall = Bool()
+  val mret = Bool()
   val invalidInst = Bool()
 }
 
@@ -113,12 +113,12 @@ case class ConPatterns(
   branchNot:   String = "b?",
   memWen:      String = "b0",
   memRen:      String = "b0",
-  byteCon:     String = BY_DC,      // Only for load/store instructions
-  signCon:     String = SG_DC,      // Only for load instructions
+  byteCon:     String = BY_DC, // Only for load/store instructions
+  signCon:     String = SG_DC, // Only for load instructions
   regWen:      String = "b1",
   regCon:      String = RC_ALU,
   csrDataSel:  String = CSR_DATADC, // Only for CSR instructions
-  csrFunctSel: String = CSR_FUNDC,  // Only for CSR instructions
+  csrFunctSel: String = CSR_FUNDC, // Only for CSR instructions
   csrWen:      String = "b0",
   ecall:       String = "b0",
   mret:        String = "b0",
@@ -232,8 +232,9 @@ object DecoderTable {
       "b???????_?????_?????_???_?????_0110111",
       ConPatterns(
         immCon = IMM_U,
-        data1Con = DATA1_ZERO,
-        data2Con = DATA2_IMM
+        data1Con = DATA1_DC,
+        data2Con = DATA2_IMM,
+        aluCon = ALU_LUI
       )
     ),
     DecoderEntry(
@@ -241,10 +242,9 @@ object DecoderTable {
       "b???????_?????_?????_???_?????_0010111",
       ConPatterns(
         immCon = IMM_U,
-        data1Con = DATA1_DC,
-        data2Con = DATA2_DC,
-        aluCon = ALU_DC,
-        regCon = RC_AUIPC
+        data1Con = DATA1_PC,
+        data2Con = DATA2_IMM,
+        aluCon = ALU_ADD
       )
     ),
     // 逻辑指令

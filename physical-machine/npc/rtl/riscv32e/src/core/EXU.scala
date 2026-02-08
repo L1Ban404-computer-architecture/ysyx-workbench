@@ -26,7 +26,7 @@ class EXU extends Module {
   out.csrAddr := in.csrAddr
 
   // ALU operation
-  val operand_a = Mux(in.conSignals.data1Con, 0.U, in.rs1data)
+  val operand_a = Mux(in.conSignals.data1Con, in.pc, in.rs1data)
   val operand_b = Mux(in.conSignals.data2Con, in.imm, in.rs2data)
   out.aluResult := MuxLookup(in.conSignals.aluCon, 0.U)(
     Seq(
@@ -40,6 +40,7 @@ class EXU extends Module {
       ALU_SRA.U(4.W) -> (operand_a.asSInt >> operand_b(4, 0)).asUInt,
       ALU_SLT.U(4.W) -> Mux(operand_a.asSInt < operand_b.asSInt, 1.U, 0.U),
       ALU_SLTU.U(4.W) -> Mux(operand_a < operand_b, 1.U, 0.U),
+      ALU_LUI.U(4.W) -> operand_b,
       ALU_EQ.U(4.W) -> Mux(operand_a === operand_b, 1.U, 0.U)
     )
   )

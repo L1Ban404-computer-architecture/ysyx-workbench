@@ -14,11 +14,20 @@ class LSU extends Module {
   )
   io.lsBus.bits.aluResult := io.exBus.bits.aluResult
   io.lsBus.bits.pc := io.exBus.bits.pc
+  io.lsBus.bits.pcPlus4 := io.exBus.bits.pc + 4.U(32.W)
   io.lsBus.bits.pcOffset := io.exBus.bits.pcOffset
   io.lsBus.bits.rd := io.exBus.bits.rd
   io.lsBus.bits.csrWdata := io.exBus.bits.csrWdata
   io.lsBus.bits.csrAddr := io.exBus.bits.csrAddr
   io.lsBus.bits.conSignals := io.exBus.bits.conSignals
+  io.lsBus.bits.gprWdata := MuxLookup(io.exBus.bits.conSignals.regCon, 0.U)(
+    Seq(
+      ConFlags.RC_ALU.U(2.W) -> io.exBus.bits.aluResult, // from ALU result
+      ConFlags.RC_MEM.U(2.W) -> 0.U(32.W), // from memory read data --- to be filled later ---
+      ConFlags.RC_PC4.U(2.W) -> (io.exBus.bits.pc + 4.U(32.W)), // from pc + 4
+      ConFlags.RC_CSR.U(2.W) -> io.exBus.bits.csrWdata // from CSR data
+    )
+  )
   val memWstrb = Wire(UInt(4.W))
   val memWdata = Wire(UInt(32.W))
   io.lsBus.bits.memWdata := memWdata

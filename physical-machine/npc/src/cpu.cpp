@@ -56,6 +56,7 @@ extern "C" void cpu_exec_once(Decode *s) {
          is_running()) {
     cpu_exec_cycle();
   }
+  IFDEF(CONFIG_YSYXSOC, if (pip->pc > 0xa0000000))
   pip->updatecnt();
 #ifdef CONFIG_PIPSTAGE_OUTPUT
   pip->updateLog();
@@ -97,6 +98,7 @@ extern "C" void cpu_exec_once(Decode *s) {
 }
 
 // engine-API
+void nvboard_bind_all_pins(Vtop *top);
 extern "C" void init_cpu(const char *build_path) {
 #ifdef CONFIG_WAVE_OUTPUT
   tfp = new VerilatedFstC;
@@ -107,7 +109,6 @@ extern "C" void init_cpu(const char *build_path) {
   tfp->open(wave_file);
 #endif
 #ifdef CONFIG_DEVICE
-  void nvboard_bind_all_pins(Vtop * top);
   nvboard_bind_all_pins(top);
   nvboard_init();
 #endif

@@ -19,12 +19,11 @@ class WBU extends Module {
   val in = io.lsBus.bits
 
   // DNPC Bus
-  val pcPlus4 = in.pc + 4.U(32.W)
   val pcAlu = in.aluResult & ~1.U(32.W)
-  val pcBranch = Mux(in.aluResult(0) ^ in.conSignals.branchNot, in.pcOffset, pcPlus4)
-  val nextPc = MuxLookup(in.conSignals.pcCon, pcPlus4)(
+  val pcBranch = Mux(in.aluResult(0) ^ in.conSignals.branchNot, in.pcOffset, in.pcPlus4)
+  val nextPc = MuxLookup(in.conSignals.pcCon, in.pcPlus4)(
     Seq(
-      ConFlags.PC_PLUS4.U(2.W) -> pcPlus4, // sequential
+      ConFlags.PC_PLUS4.U(2.W) -> in.pcPlus4, // sequential
       ConFlags.PC_OFFSET_B.U(2.W) -> pcBranch, // branch
       ConFlags.PC_OFFSET_J.U(2.W) -> in.pcOffset, // jal
       ConFlags.PC_ALU.U(2.W) -> pcAlu // jalr
@@ -35,15 +34,7 @@ class WBU extends Module {
 
   // GPR Write Bus
   io.gprWbus.bits.rd := in.rd
-  io.gprWbus.bits.data := MuxLookup(in.conSignals.regCon, 0.U)(
-    Seq(
-      ConFlags.RC_ALU.U(3.W) -> in.aluResult, // from ALU result
-      ConFlags.RC_MEM.U(3.W) -> in.memRdata, // from memory read data
-      ConFlags.RC_PC4.U(3.W) -> pcPlus4, // from pc + 4
-      ConFlags.RC_AUIPC.U(3.W) -> in.pcOffset, // from AUIPC result
-      ConFlags.RC_CSR.U(3.W) -> in.csrWdata // from CSR data
-    )
-  )
+  io.gprWbus.bits.data := Mux(in.conSignals.memRen, in.memRdata, in.gprWdata)
   io.gprWbus.valid := in.conSignals.regWen && io.lsBus.valid
 
   // CSR Write Bus
