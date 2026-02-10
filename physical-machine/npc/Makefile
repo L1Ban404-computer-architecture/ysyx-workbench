@@ -68,6 +68,7 @@ include $(NVBOARD_HOME)/scripts/nvboard.mk
 CFLAGS += -I$(NVBOARD_HOME)/usr/include
 AUTO_BINF_CPP = $(NPC_HOME)/build/auto_binf.cpp 
 NXDC_CONSTRAINT = $(SOC_HOME)/ysyxSoC.nxdc
+$(shell mkdir -p $(NPC_HOME)/build)
 $(shell python $(NVBOARD_HOME)/scripts/auto_pin_bind.py $(NXDC_CONSTRAINT) $(AUTO_BINF_CPP))
 SRCS += $(AUTO_BINF_CPP)
 LIBS += -lSDL2 -lSDL2_image
