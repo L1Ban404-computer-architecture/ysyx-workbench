@@ -36,7 +36,7 @@ class GPRsFile extends Module {
 
   io.gprsWriteBus.ready := true.B
 
-  val regs = RegInit(VecInit(Seq.fill(32)(0.U(32.W))))
+  val regs = RegInit(VecInit(Seq.fill(16)(0.U(32.W))))
 
   io.gprsReadBus.gpr1 := regs(io.gprsReadBus.rs1)
   io.gprsReadBus.gpr2 := regs(io.gprsReadBus.rs2)

@@ -23,13 +23,16 @@ VSRCS += $(shell find $(abspath $(RTL_DIR)/resources/) -type f \( -name "*.v" -o
 VSRCS += $(shell find $(abspath $(SOC_HOME)/perip/) -type f \( -name "*.v" -o -name "*.sv" \))
 VSRCS += $(SOC_HOME)/build/ysyxSoCFull.v
 
-$(VERILATOR_DIR)/libVtop.a: $(VLIST) $(VSRCS)
+$(VERILATOR_DIR)/libVtop.a: soc_build $(VLIST) $(VSRCS)
 	@verilator $(VERILATOR_CXXFLAGS)\
 	    $(addprefix $(BUILD_DIR)/generate/,$(shell cat $(VLIST)))\
 	    $(VSRCS)
+
+soc_build:
+	@$(MAKE) -C $(SOC_HOME)
 
 rtl: $(VLIST)
 
 verilate: $(VERILATOR_DIR)/libVtop.a
 
-.PHONY: rtl verilate
+.PHONY: rtl soc_build verilate

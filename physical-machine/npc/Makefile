@@ -102,12 +102,17 @@ STA_OUTPUT_DIR = $(NPC_HOME)/build/result
 STA_CLK_FREQ_MHZ ?= 5000
 STA_CLK_PORT_NAME ?= clock
 
-.PHONY: sta
 sta:
-	make -C $(YOSYS_STA_HOME) sta \
+	@$(MAKE) -C $(YOSYS_STA_HOME) sta \
 		DESIGN=$(STA_DESIGN) \
 		SDC_FILE=$(STA_SDC_FILE) \
 		CLK_FREQ_MHZ=$(STA_CLK_FREQ_MHZ) \
 		CLK_PORT_NAME=$(STA_CLK_PORT_NAME) \
 		O=$(STA_OUTPUT_DIR) \
 		RTL_FILES="$(STA_RTL_FILES)"
+
+perf: sta
+	@$(MAKE) -C $(YSYX_HOME)/am-kernels/benchmarks/microbench \
+		ARCH=riscv32e-ysyxsoc mainargs=test run
+
+.PHONY: sta perf
