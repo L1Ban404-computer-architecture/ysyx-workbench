@@ -9,6 +9,29 @@ class AXI4Bus extends Bundle {
   val b = Flipped(Decoupled(new AXI4B))
   val ar = Decoupled(new AXI4AR)
   val r = Flipped(Decoupled(new AXI4R))
+
+  // 主设备端初始化（用于未Flipped的AXI4Bus，即Master端口）
+  def masterInit(): Unit = {
+    aw.valid := false.B
+    aw.bits <> DontCare
+    w.valid := false.B
+    w.bits <> DontCare
+    ar.valid := false.B
+    ar.bits <> DontCare
+    b.ready := false.B
+    r.ready := false.B
+  }
+
+  // 从设备端初始化（用于Flipped(AXI4Bus)，即Slave端口）
+  def slaveInit(): Unit = {
+    aw.ready := false.B
+    w.ready := false.B
+    b.valid := false.B
+    b.bits <> DontCare
+    ar.ready := false.B
+    r.valid := false.B
+    r.bits <> DontCare
+  }
 }
 
 class AXI4AW extends Bundle {

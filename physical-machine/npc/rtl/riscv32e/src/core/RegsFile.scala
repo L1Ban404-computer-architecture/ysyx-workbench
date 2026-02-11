@@ -38,11 +38,11 @@ class GPRsFile extends Module {
 
   val regs = RegInit(VecInit(Seq.fill(16)(0.U(32.W))))
 
-  io.gprsReadBus.gpr1 := regs(io.gprsReadBus.rs1)
-  io.gprsReadBus.gpr2 := regs(io.gprsReadBus.rs2)
+  io.gprsReadBus.gpr1 := regs(io.gprsReadBus.rs1(3, 0))
+  io.gprsReadBus.gpr2 := regs(io.gprsReadBus.rs2(3, 0))
 
   when(io.gprsWriteBus.valid) {
-    regs(io.gprsWriteBus.bits.rd) := io.gprsWriteBus.bits.data
+    regs(io.gprsWriteBus.bits.rd(3, 0)) := io.gprsWriteBus.bits.data
     regs(0) := 0.U
   }
 }

@@ -6,11 +6,14 @@ import rtl.riscv32e.core.Core
 import rtl.riscv32e.core.CoreConfig
 
 class npc extends Module {
+  implicit val config: ICacheConfig = ICacheConfig()
 
   val clint = Module(new CLINT)
   val uart = Module(new UART)
   val mem = Module(new SimMem)
   val core = Module(new Core()(CoreConfig(pcInit = 0x80000000L)))
+  val icache = Module(new ICache)
+  icache.io.cpuReq <> core.io.instMemBus
 
   val busArbiter = Module(
     new BusArbiter(
@@ -23,7 +26,7 @@ class npc extends Module {
       )
     )
   )
-  busArbiter.io.masters(0) <> core.io.instMemBus
+  busArbiter.io.masters(0) <> icache.io.memBus
   busArbiter.io.masters(1) <> core.io.dataMemBus
   busArbiter.io.slaves(0) <> mem.io.bus
   busArbiter.io.slaves(1) <> clint.io.bus

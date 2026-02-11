@@ -16,7 +16,7 @@ class IFU extends Module {
   val state = RegInit(sIdle)
   switch(state) {
     is(sIdle) {
-      when(io.instMemBus.ar.fire) { state := sWaitResp }
+      when(io.instMemBus.ar.fire) { state := Mux(io.instMemBus.r.fire, sIdle, sWaitResp) }
     }
     is(sWaitResp) {
       when(io.instMemBus.r.fire) { state := sIdle }
