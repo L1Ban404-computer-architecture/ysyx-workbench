@@ -13,6 +13,8 @@
 !*.mill
 !.mill-version
 !README.md
+!mill
+.metals/
 build/
 out/
 include/config/

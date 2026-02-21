@@ -4,8 +4,8 @@ import chisel3._
 import chisel3.util._
 import rtl.riscv32e.core.CSRs
 /*============= Regs update =============*/
-class PcUpdateBox(pcInit: Long) extends BlackBox(Map("PC_INIT" -> pcInit)) with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class PcUpdateBox(pcInit: Long) extends ExtModule(Map("PC_INIT" -> pcInit)) {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val pc = Input(UInt(32.W))
@@ -14,30 +14,30 @@ class PcUpdateBox(pcInit: Long) extends BlackBox(Map("PC_INIT" -> pcInit)) with 
   addResource("PcUpdateBox.v")
 }
 
-class GprUpdateBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class GprUpdateBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val regs = Input(UInt((32 * 32).W))
   })
   addResource("GprUpdateBox.v")
 }
 
-class CsrUpdateBox extends BlackBox(Map("NUM_REGS" -> CSRs.NR_CSR.id)) with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class CsrUpdateBox extends ExtModule(Map("NUM_REGS" -> CSRs.NR_CSR.id)) {
+  val io = FlatIO(new Bundle {
     val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
   })
   addResource("CsrUpdateBox.v")
 }
 
 /*============= interrupt flags =============*/
-class FinishBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class FinishBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val finish = Input(Bool())
   })
   addResource("FinishBox.v")
 }
 
-class InvalidInstBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class InvalidInstBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val invFlag = Input(Bool())
     val reset = Input(Bool())
@@ -45,24 +45,24 @@ class InvalidInstBox extends BlackBox with HasBlackBoxResource {
   addResource("InvalidInstBox.v")
 }
 
-class ResetBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class ResetBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
   })
   addResource("ResetBox.v")
 }
 
-class ExcpBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class ExcpBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val excpBux = Flipped(Decoupled(new ExcpBus))
   })
   addResource("ExcpBox.v")
 }
 
 /*============= Load/Store flags =============*/
-class LSUpdateBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class LSUpdateBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val readEn = Input(Bool())
     val writeEn = Input(Bool())
     val addr = Input(UInt(32.W))

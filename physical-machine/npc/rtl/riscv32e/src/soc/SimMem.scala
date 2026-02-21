@@ -3,8 +3,8 @@ package rtl.riscv32e.soc
 import chisel3._
 import chisel3.util._
 
-class SimMemBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class SimMemBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val ren = Input(Bool())
     val wen = Input(Bool())

@@ -86,8 +86,8 @@ class Debugger extends Module {
   gprWSync.io.data := io.gprWBits.data
 }
 
-class InstBeginSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class InstBeginSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val pcVaild = Input(Bool())
@@ -97,8 +97,8 @@ class InstBeginSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("InstBeginSyncBox.v")
 }
 
-class IFSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class IFSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val ifVaild = Input(Bool())
@@ -109,8 +109,8 @@ class IFSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("IFSyncBox.v")
 }
 
-class IDSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class IDSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val idVaild = Input(Bool())
@@ -120,8 +120,8 @@ class IDSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("IDSyncBox.v")
 }
 
-class EXSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class EXSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val exVaild = Input(Bool())
@@ -134,8 +134,8 @@ class EXSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("EXSyncBox.v")
 }
 
-class LSSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class LSSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val lsVaild = Input(Bool())
@@ -148,8 +148,8 @@ class LSSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("LSSyncBox.v")
 }
 
-class PCWriteSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class PCWriteSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val pcvaild = Input(Bool())
@@ -159,8 +159,8 @@ class PCWriteSyncBox extends BlackBox with HasBlackBoxResource {
   addResource("PCWriteSyncBox.v")
 }
 
-class GPRWriteSyncBox extends BlackBox with HasBlackBoxResource {
-  val io = IO(new Bundle {
+class GPRWriteSyncBox extends ExtModule {
+  val io = FlatIO(new Bundle {
     val clock = Input(Clock())
     val reset = Input(Bool())
     val gprWVaild = Input(Bool())
