@@ -1,4 +1,5 @@
 menuconfig DEVICE
+  depends on CORE_NEMU || (CORE_NPC && YSYXSOC)
   bool "Devices"
   default y
   help

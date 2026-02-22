@@ -12,6 +12,7 @@
  *
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
+#include "common/debug.h"
 #include <assert.h>
 #include <debugger.h>
 #include <device/map.h>
@@ -26,6 +27,7 @@ static IOMap maps[NR_MAP] = {};
 static int nr_map = 0;
 
 IOMap *fetch_mmio_map(paddr_t addr) {
+  Assert(addr != 0, "Address cannot be zero");
   IOMap *map = NULL;
   for (int i = 0; i < NR_MAP; i++) {
     if (map_inside(maps + i, addr)) {

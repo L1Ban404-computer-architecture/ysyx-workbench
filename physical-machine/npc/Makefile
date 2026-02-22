@@ -68,7 +68,7 @@ include $(NVBOARD_HOME)/scripts/nvboard.mk
 CFLAGS += -I$(NVBOARD_HOME)/usr/include
 AUTO_BINF_CPP = $(NPC_HOME)/build/auto_binf.cpp 
 NXDC_CONSTRAINT = $(SOC_HOME)/ysyxSoC.nxdc
-# verilate: nvboard-archive
+$(shell mkdir -p $(NPC_HOME)/build)
 $(shell python $(NVBOARD_HOME)/scripts/auto_pin_bind.py $(NXDC_CONSTRAINT) $(AUTO_BINF_CPP))
 SRCS += $(AUTO_BINF_CPP)
 LIBS += -lSDL2 -lSDL2_image
@@ -86,23 +86,5 @@ $(NPC_HOME)/src/dpic.cpp: $(NPC_HOME)/build/verilator/libVtop.a
 # Include rules for menuconfig
 include $(PM_HOME)/scripts/config.mk
 include $(PM_HOME)/scripts/native.mk
-include $(PM_HOME)/scripts/chiselSoc.mk
+include $(PM_HOME)/scripts/chisel.mk
 
-# Static Timing Analysis
-STA_DESIGN = Core
-STA_SDC_FILE = $(YOSYS_STA_HOME)/scripts/default.sdc
-STA_RTL_DIR = $(NPC_HOME)/build/generate
-STA_RTL_FILES = $(shell find $(STA_RTL_DIR) -name "*.v" -o -name "*.sv")
-STA_OUTPUT_DIR = $(NPC_HOME)/build/result
-STA_CLK_FREQ_MHZ ?= 100
-STA_CLK_PORT_NAME ?= clock
-
-.PHONY: sta
-sta:
-	make -C $(YOSYS_STA_HOME) sta \
-		DESIGN=$(STA_DESIGN) \
-		SDC_FILE=$(STA_SDC_FILE) \
-		CLK_FREQ_MHZ=$(STA_CLK_FREQ_MHZ) \
-		CLK_PORT_NAME=$(STA_CLK_PORT_NAME) \
-		O=$(STA_OUTPUT_DIR) \
-		RTL_FILES="$(STA_RTL_FILES)"

@@ -121,4 +121,10 @@ config WAVE_OUTPUT
   depends on CORE_NPC
   bool "Enable wave output"
   default y
+
+config PIPSTAGE_OUTPUT
+  depends on CORE_NPC
+  bool "Enable pip stage output"
+  default y
+
 endmenu

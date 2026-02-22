@@ -44,7 +44,7 @@ static char *diff_so_file = NULL;
 static char *img_file = NULL;
 static char *elf_file = NULL;
 static char *trace_file = NULL;
-static char *wave_file = NULL;
+static char *build_path = NULL;
 static int difftest_port = 1234;
 
 static int parse_args(int argc, char *argv[]) {
@@ -77,7 +77,7 @@ static int parse_args(int argc, char *argv[]) {
       trace_file = optarg;
       break;
     case 'w':
-      wave_file = optarg;
+      build_path = optarg;
       break;
     case 1:
       img_file = optarg;
@@ -111,8 +111,8 @@ void engine_init(int argc, char *argv[]) {
   init_disasm();
 #endif
   /* Initialize the processor. */
-  void init_cpu(const char *wave_file); // $(platform)/init_exit.c
-  init_cpu(wave_file);
+  void init_cpu(const char *build_path); // $(platform)/init_exit.c
+  init_cpu(build_path);
   void init_device(); // device/device.c
   IFDEF(CONFIG_DEVICE, init_device());
   uint8_t *init_mem(char *img_file); // memory/paddr.c

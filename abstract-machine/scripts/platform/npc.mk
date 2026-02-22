@@ -27,7 +27,7 @@ LDFLAGS   += --gc-sections -e _start
 NPCFLAGS += -e $(IMAGE).elf
 NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/NPC-log.txt
 NPCFLAGS += -t $(shell dirname $(IMAGE).elf)/NPC-trace.txt
-NPCFLAGS += -w $(shell dirname $(IMAGE).elf)/NPC-wave.fst
+NPCFLAGS += -w $(shell dirname $(IMAGE).elf)
 
 MAINARGS_MAX_LEN = 64
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
@@ -42,6 +42,9 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" CXXFLAGS=-DUSE_BIN IMG=$(IMAGE).bin -j
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
+
+gdb: insert-arg
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
 
 .PHONY: insert-arg
