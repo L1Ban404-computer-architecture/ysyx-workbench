@@ -38,30 +38,31 @@ class Core(
   wbu.io.gprWbus <> gprRegFile.io.gprsWriteBus
   wbu.io.csrWbus <> csrRegFile.io.csrsWrite
 
-  val debugger = Module(new Debugger)
-  debugger.io.pcVaild := pcRegFile.io.pcRBus.valid
-  debugger.io.pcReady := pcRegFile.io.pcRBus.ready
-  debugger.io.pcBits := pcRegFile.io.pcRBus.bits
-
-  debugger.io.ifVaild := ifu.io.ifBus.valid
-  debugger.io.ifReady := ifu.io.ifBus.ready
-  debugger.io.ifBits := ifu.io.ifBus.bits
-  debugger.io.idVaild := idu.io.idBus.valid
-  debugger.io.idReady := idu.io.idBus.ready
-  debugger.io.idBits := idu.io.idBus.bits
-  debugger.io.exVaild := exu.io.exBus.valid
-  debugger.io.exReady := exu.io.exBus.ready
-  debugger.io.exBits := exu.io.exBus.bits
-  debugger.io.lsVaild := lsu.io.lsBus.valid
-  debugger.io.lsReady := lsu.io.lsBus.ready
-  debugger.io.lsBits := lsu.io.lsBus.bits
-  debugger.io.pcWVaild := wbu.io.pcWBus.valid
-  debugger.io.pcWReady := wbu.io.pcWBus.ready
-  debugger.io.pcWBits := wbu.io.pcWBus.bits
-  debugger.io.gprWVaild := wbu.io.gprWbus.valid
-  debugger.io.gprWReady := wbu.io.gprWbus.ready
-  debugger.io.gprWBits := wbu.io.gprWbus.bits
-
+  val enableDebugger = scala.sys.env.getOrElse("CONFIG_PERF", "0") == "0"
+  if (enableDebugger) {
+    val debugger = Module(new Debugger)
+    debugger.io.pcVaild := pcRegFile.io.pcRBus.valid
+    debugger.io.pcReady := pcRegFile.io.pcRBus.ready
+    debugger.io.pcBits := pcRegFile.io.pcRBus.bits
+    debugger.io.ifVaild := ifu.io.ifBus.valid
+    debugger.io.ifReady := ifu.io.ifBus.ready
+    debugger.io.ifBits := ifu.io.ifBus.bits
+    debugger.io.idVaild := idu.io.idBus.valid
+    debugger.io.idReady := idu.io.idBus.ready
+    debugger.io.idBits := idu.io.idBus.bits
+    debugger.io.exVaild := exu.io.exBus.valid
+    debugger.io.exReady := exu.io.exBus.ready
+    debugger.io.exBits := exu.io.exBus.bits
+    debugger.io.lsVaild := lsu.io.lsBus.valid
+    debugger.io.lsReady := lsu.io.lsBus.ready
+    debugger.io.lsBits := lsu.io.lsBus.bits
+    debugger.io.pcWVaild := wbu.io.pcWBus.valid
+    debugger.io.pcWReady := wbu.io.pcWBus.ready
+    debugger.io.pcWBits := wbu.io.pcWBus.bits
+    debugger.io.gprWVaild := wbu.io.gprWbus.valid
+    debugger.io.gprWReady := wbu.io.gprWbus.ready
+    debugger.io.gprWBits := wbu.io.gprWbus.bits
+  }
 }
 
 object StageConnect {

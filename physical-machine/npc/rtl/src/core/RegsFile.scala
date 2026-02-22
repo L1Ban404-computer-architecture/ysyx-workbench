@@ -116,6 +116,9 @@ class CSRsFile extends Module {
 
   // CSR update
   // 由于csr更新机制比较特殊，单独做一个模块处理
-  val cpuCsrUpdate = Module(new CsrUpdateBox)
-  cpuCsrUpdate.io.regs := Cat(regs.reverse)
+  val enablePerfMonitor = scala.sys.env.getOrElse("CONFIG_PERF", "0") == "0"
+  if (enablePerfMonitor) {
+    val cpuCsrUpdate = Module(new CsrUpdateBox)
+    cpuCsrUpdate.io.regs := Cat(regs.reverse)
+  }
 }

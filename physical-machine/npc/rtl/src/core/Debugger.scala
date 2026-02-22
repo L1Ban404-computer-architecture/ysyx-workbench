@@ -96,7 +96,7 @@ class InstBeginSyncBox extends ExtModule with HasExtModuleResource {
     val pcReady = Input(Bool())
     val pc = Input(UInt(32.W))
   })
-  addResource("/InstBeginSyncBox.v")
+  addResource("InstBeginSyncBox.v")
 }
 
 class IFSyncBox extends ExtModule with HasExtModuleResource {
@@ -108,7 +108,7 @@ class IFSyncBox extends ExtModule with HasExtModuleResource {
     val inst = Input(UInt(32.W))
     val resp = Input(UInt(2.W))
   })
-  addResource("/IFSyncBox.v")
+  addResource("IFSyncBox.v")
 }
 
 class IDSyncBox extends ExtModule with HasExtModuleResource {
@@ -119,7 +119,7 @@ class IDSyncBox extends ExtModule with HasExtModuleResource {
     val idReady = Input(Bool())
     val invalidInst = Input(Bool())
   })
-  addResource("/IDSyncBox.v")
+  addResource("IDSyncBox.v")
 }
 
 class EXSyncBox extends ExtModule with HasExtModuleResource {
@@ -133,7 +133,7 @@ class EXSyncBox extends ExtModule with HasExtModuleResource {
     val memWen = Input(Bool())
     val memAddr = Input(UInt(32.W))
   })
-  addResource("/EXSyncBox.v")
+  addResource("EXSyncBox.v")
 }
 
 class LSSyncBox extends ExtModule with HasExtModuleResource {
@@ -147,7 +147,7 @@ class LSSyncBox extends ExtModule with HasExtModuleResource {
     val memWstrb = Input(UInt(4.W))
     val resp = Input(UInt(2.W))
   })
-  addResource("/LSSyncBox.v")
+  addResource("LSSyncBox.v")
 }
 
 class PCWriteSyncBox extends ExtModule with HasExtModuleResource {
@@ -158,7 +158,7 @@ class PCWriteSyncBox extends ExtModule with HasExtModuleResource {
     val pcWReady = Input(Bool())
     val pc = Input(UInt(32.W))
   })
-  addResource("/PCWriteSyncBox.v")
+  addResource("PCWriteSyncBox.v")
 }
 
 class GPRWriteSyncBox extends ExtModule with HasExtModuleResource {
@@ -170,5 +170,12 @@ class GPRWriteSyncBox extends ExtModule with HasExtModuleResource {
     val rd = Input(UInt(5.W))
     val data = Input(UInt(32.W))
   })
-  addResource("/GPRWriteSyncBox.v")
+  addResource("GPRWriteSyncBox.v")
+}
+
+class CsrUpdateBox extends ExtModule(Map("NUM_REGS" -> CSRs.NR_CSR.id)) with HasExtModuleResource {
+  val io = FlatIO(new Bundle {
+    val regs = Input(UInt((CSRs.NR_CSR.id * 32).W))
+  })
+  addResource("CsrUpdateBox.v")
 }
