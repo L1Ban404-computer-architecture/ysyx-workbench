@@ -1,0 +1,46 @@
+package core
+
+import chisel3._
+import chisel3.util._
+import core.ConFlags
+
+class WBU extends Module {
+  val io = IO(
+    new Bundle {
+      val lsBus = Flipped(Decoupled(new LSBus))
+      val pcWBus = Decoupled(new PCBus)
+      val gprWbus = Decoupled(new GprWriteBus)
+      val csrWbus = Decoupled(new CsrWriteBus)
+      val mtvecCSR = Input(UInt(32.W))
+      val mepcCSR = Input(UInt(32.W))
+    }
+  )
+  io.lsBus.ready := true.B
+  val in = io.lsBus.bits
+
+  // DNPC Bus
+  val pcAlu = in.aluResult & ~1.U(32.W)
+  val pcBranch = Mux(in.aluResult(0) ^ in.conSignals.branchNot, in.pcOffset, in.pcPlus4)
+  val nextPc = MuxLookup(in.conSignals.pcCon, in.pcPlus4)(
+    Seq(
+      ConFlags.PC_PLUS4.U(2.W) -> in.pcPlus4, // sequential
+      ConFlags.PC_OFFSET_B.U(2.W) -> pcBranch, // branch
+      ConFlags.PC_OFFSET_J.U(2.W) -> in.pcOffset, // jal
+      ConFlags.PC_ALU.U(2.W) -> pcAlu // jalr
+    )
+  )
+  io.pcWBus.bits.pc := Mux(in.conSignals.ecall, io.mtvecCSR, Mux(in.conSignals.mret, io.mepcCSR, nextPc))
+  io.pcWBus.valid := io.lsBus.valid
+
+  // GPR Write Bus
+  io.gprWbus.bits.rd := in.rd
+  io.gprWbus.bits.data := Mux(in.conSignals.memRen, in.memRdata, in.gprWdata)
+  io.gprWbus.valid := in.conSignals.regWen && io.lsBus.valid
+
+  // CSR Write Bus
+  io.csrWbus.bits.conSignals := in.conSignals
+  io.csrWbus.bits.pc := in.pc
+  io.csrWbus.bits.addr := in.csrAddr
+  io.csrWbus.bits.data := in.csrWdata
+  io.csrWbus.valid := in.conSignals.csrWen && io.lsBus.valid
+}

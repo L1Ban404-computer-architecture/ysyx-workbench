@@ -4,12 +4,12 @@ BUILD_DIR = $(NPC_HOME)/build
 $(shell mkdir -p $(BUILD_DIR))
 
 # Generate VSRC from Chisel sources
-RTL_DIR = $(NPC_HOME)/rtl/$(ISA)
+RTL_DIR = $(NPC_HOME)/rtl
 SCALASRCS = $(shell find $(abspath $(RTL_DIR)/src/) -name "*.scala")
 VLIST = $(BUILD_DIR)/generate/filelist.f
 $(VLIST):$(SCALASRCS)
 	$(call git_commit, "generate verilog")
-	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out ./mill -i $(ISA).runMain Core
+	@MILL_OUTPUT_DIR=$(BUILD_DIR)/out mill -i $(ISA).runMain Core
 
 # Generate ARCHIVES from Verilog sources
 VERILATOR_DIR = $(BUILD_DIR)/verilator
