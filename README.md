@@ -19,8 +19,8 @@
 | [sim-runner](https://github.com/L1Ban404-computer-architecture/sim-runner) | 动态模型加载、退休事件比较、失败重放，以及 `api/` 中的版本化 ABI 与平台配置 |
 
 模型以退休/陷阱事件为比较边界，不以 RTL 与解释器的周期对齐为边界。`mini-soc` 与
-`nemu-rv32` 固定 `sim-runner`（其中 `api/` 是共享契约）的提交；`mini-soc` 不固定或
-包含任何处理器核心，用户通过其 filelist 接入所选 RTL。
+`sim-runner` 在外部加载 `mini-soc` 与 `nemu-rv32` 的动态库；两个模型都不追踪
+runner，也不包含任何处理器核心。用户通过 `mini-soc` 的 filelist 接入所选 RTL。
 
 `riscv-core`、`mini-soc`、`nemu-rv32`、`sim-runner`、`am-kernels`、
 `abstract-machine`、`nvboard` 和 `ysyxSoC` 均为本工作区的子模块。
