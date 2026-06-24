@@ -1,6 +1,3 @@
-[submodule "ysyxSoC"]
-	path = ysyxSoC
-	url = git@gitee.com:L1Ban404/ysyx-soc.git
 [submodule "am-kernels"]
 	path = am-kernels
 	url = https://github.com/L1Ban404-computer-architecture/am-kernels.git
@@ -28,4 +25,8 @@
 [submodule "nvboard"]
 	path = nvboard
 	url = https://github.com/L1Ban404-computer-architecture/nvboard.git
+	branch = main
+[submodule "ysyxSoC"]
+	path = ysyxSoC
+	url = https://github.com/L1Ban404-computer-architecture/ysyxSoC.git
 	branch = main
