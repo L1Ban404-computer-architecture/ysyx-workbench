@@ -12,3 +12,19 @@
 	path = abstract-machine
 	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
 	branch = main
+[submodule "riscv-core"]
+	path = riscv-core
+	url = https://github.com/L1Ban404-computer-architecture/riscv-core.git
+	branch = main
+[submodule "mini-soc"]
+	path = mini-soc
+	url = https://github.com/L1Ban404-computer-architecture/mini-soc.git
+	branch = main
+[submodule "nemu-rv32"]
+	path = nemu-rv32
+	url = https://github.com/L1Ban404-computer-architecture/nemu-rv32.git
+	branch = main
+[submodule "sim-runner"]
+	path = sim-runner
+	url = https://github.com/L1Ban404-computer-architecture/sim-runner.git
+	branch = main

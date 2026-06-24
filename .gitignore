@@ -8,3 +8,7 @@
 !/am-kernels
 !/nvboard
 !/abstract-machine
+!/riscv-core
+!/mini-soc
+!/nemu-rv32
+!/sim-runner
