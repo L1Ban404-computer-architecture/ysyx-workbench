@@ -14,13 +14,13 @@
 	path = mini-soc
 	url = https://github.com/L1Ban404-computer-architecture/mini-soc.git
 	branch = main
-[submodule "nemu-rv32"]
-	path = nemu-rv32
-	url = https://github.com/L1Ban404-computer-architecture/nemu-rv32.git
+[submodule "nemu-riscv"]
+	path = nemu-riscv
+	url = https://github.com/L1Ban404-computer-architecture/nemu-riscv.git
 	branch = main
-[submodule "sim-runner"]
-	path = sim-runner
-	url = https://github.com/L1Ban404-computer-architecture/sim-runner.git
+[submodule "riscv-runner"]
+	path = riscv-runner
+	url = https://github.com/L1Ban404-computer-architecture/riscv-runner.git
 	branch = main
 [submodule "nvboard"]
 	path = nvboard
