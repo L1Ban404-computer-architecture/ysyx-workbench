@@ -15,12 +15,12 @@
 | --- | --- |
 | [riscv-core](https://github.com/L1Ban404-computer-architecture/riscv-core) | 独立、可综合的 RV32 RTL 核心 |
 | [mini-soc](https://github.com/L1Ban404-computer-architecture/mini-soc) | RTL wrapper、确定性 RAM/设备与 `librv_soc.so` |
-| [nemu-riscv](https://github.com/L1Ban404-computer-architecture/nemu-riscv) | 基于 NJU NEMU 的独立 RV32 参考模型 |
+| [riscv-nemu](https://github.com/L1Ban404-computer-architecture/riscv-nemu) | 基于 NJU NEMU 的独立 RV32 参考模型 |
 | [riscv-runner](https://github.com/L1Ban404-computer-architecture/riscv-runner) | 动态模型加载、退休事件比较、失败重放，以及 `api/` 中的版本化 ABI 与平台配置 |
 
 模型以退休/陷阱事件为比较边界，不以 RTL 与解释器的周期对齐为边界。`mini-soc` 与
-`riscv-runner` 在外部加载 `mini-soc` 与 `nemu-riscv` 的动态库；两个模型都不追踪
+`riscv-runner` 在外部加载 `mini-soc` 与 `riscv-nemu` 的动态库；两个模型都不追踪
 runner，也不包含任何处理器核心。用户通过 `mini-soc` 的 filelist 接入所选 RTL。
 
-`riscv-core`、`mini-soc`、`nemu-riscv`、`riscv-runner`、`am-kernels`、
+`riscv-core`、`mini-soc`、`riscv-nemu`、`riscv-runner`、`am-kernels`、
 `abstract-machine`、`nvboard` 和 `ysyxSoC` 均为本工作区的子模块。

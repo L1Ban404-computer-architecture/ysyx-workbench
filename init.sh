@@ -8,11 +8,11 @@ case "$target" in
   all)
     git submodule update --init --recursive
     ;;
-  riscv-core|mini-soc|nemu-riscv|riscv-runner|am-kernels|abstract-machine|nvboard|ysyxSoC)
+  riscv-core|mini-soc|riscv-nemu|riscv-runner|am-kernels|abstract-machine|nvboard|ysyxSoC)
     git submodule update --init --recursive "$target"
     ;;
   *)
-    echo "usage: $0 [all|riscv-core|mini-soc|nemu-riscv|riscv-runner|am-kernels|abstract-machine|nvboard|ysyxSoC]" >&2
+    echo "usage: $0 [all|riscv-core|mini-soc|riscv-nemu|riscv-runner|am-kernels|abstract-machine|nvboard|ysyxSoC]" >&2
     exit 2
     ;;
 esac

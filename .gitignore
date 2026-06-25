@@ -11,5 +11,5 @@
 !/abstract-machine
 !/riscv-core
 !/mini-soc
-!/nemu-riscv
+!/riscv-nemu
 !/riscv-runner

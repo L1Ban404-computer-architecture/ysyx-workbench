@@ -14,9 +14,9 @@
 	path = mini-soc
 	url = https://github.com/L1Ban404-computer-architecture/mini-soc.git
 	branch = main
-[submodule "nemu-riscv"]
-	path = nemu-riscv
-	url = https://github.com/L1Ban404-computer-architecture/nemu-riscv.git
+[submodule "riscv-nemu"]
+	path = riscv-nemu
+	url = https://github.com/L1Ban404-computer-architecture/riscv-nemu.git
 	branch = main
 [submodule "riscv-runner"]
 	path = riscv-runner
