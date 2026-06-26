@@ -2,9 +2,9 @@
 	path = am-kernels
 	url = https://github.com/L1Ban404-computer-architecture/am-kernels.git
 	branch = main
-[submodule "abstract-machine"]
-	path = abstract-machine
-	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
+[submodule "abstract-machine-back"]
+	path = abstract-machine-back
+	url = https://github.com/L1Ban404-computer-architecture/abstract-machine-back.git
 	branch = main
 [submodule "riscv-core"]
 	path = riscv-core
@@ -30,3 +30,7 @@
 	path = ysyxSoC
 	url = https://github.com/L1Ban404-computer-architecture/ysyxSoC.git
 	branch = main
+[submodule "abstract-machine"]
+	path = abstract-machine
+	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
+	branch = master

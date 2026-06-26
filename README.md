@@ -23,4 +23,4 @@
 runner，也不包含任何处理器核心。用户通过 `mini-soc` 的 filelist 接入所选 RTL。
 
 `riscv-core`、`mini-soc`、`riscv-nemu`、`riscv-runner`、`am-kernels`、
-`abstract-machine`、`nvboard` 和 `ysyxSoC` 均为本工作区的子模块。
+`abstract-machine`、`abstract-machine-back`、`nvboard` 和 `ysyxSoC` 均为本工作区的子模块。
