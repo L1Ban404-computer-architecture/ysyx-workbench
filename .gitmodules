@@ -34,3 +34,7 @@
 	path = abstract-machine
 	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
 	branch = master
+[submodule "diff-spike"]
+	path = diff-spike
+	url = https://github.com/L1Ban404-computer-architecture/diff-spike.git
+	branch = master
