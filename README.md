@@ -1,26 +1,65 @@
-# RV32 验证工作区
+# ysyx-workbench：RISC-V 软硬件协同验证工作区
 
-该仓库现在只承担工作区编排和课程兼容子模块；旧的
-`physical-machine` 已移除，不再承载 RTL/NEMU 差分验证实现。
+这是一个以 **RV32I 处理器 RTL、SoC 包装、软件镜像和差分验证** 为主线的工作区。它将教学型 AbstractMachine（AM）软件栈与独立的 RISC-V RTL 核心、NEMU/Spike 参考模型和动态加载运行器放在同一版本集合中；代码是各组件行为的唯一准则，本文档描述的是当前仓库实际的组织方式。
 
-初始化已有子模块：
+## 快速开始
+
+克隆时请包含子模块，或在已有工作区执行：
 
 ```bash
 ./init.sh
+make -C riscv-runner contract
+make -C am-kernels/kernels/hello ARCH=riscv32-runner
+make -C riscv-runner run IMAGE=../am-kernels/kernels/hello/build/hello-riscv32-runner.bin DUT=npc REF=nemu
 ```
 
-## 架构级差分验证
+最后一条会构建运行器、所选 DUT 和参考模型，并在退休边界比较它们。实际镜像名以 AM 平台脚本生成结果为准；先执行 `make -C riscv-runner help` 可查看可用模型和运行参数。
 
-| 仓库 | 职责 |
-| --- | --- |
-| [riscv-core](https://github.com/L1Ban404-computer-architecture/riscv-core) | 独立、可综合的 RV32 RTL 核心 |
-| [mini-soc](https://github.com/L1Ban404-computer-architecture/mini-soc) | RTL wrapper、确定性 RAM/设备与 `librv_soc.so` |
-| [riscv-nemu](https://github.com/L1Ban404-computer-architecture/riscv-nemu) | 基于 NJU NEMU 的独立 RV32 参考模型 |
-| [riscv-runner](https://github.com/L1Ban404-computer-architecture/riscv-runner) | 动态模型加载、退休事件比较、失败重放，以及 `api/` 中的版本化 ABI 与平台配置 |
+## 全局架构
 
-模型以退休/陷阱事件为比较边界，不以 RTL 与解释器的周期对齐为边界。`mini-soc` 与
-`riscv-runner` 在外部加载 `mini-soc` 与 `riscv-nemu` 的动态库；两个模型都不追踪
-runner，也不包含任何处理器核心。用户通过 `mini-soc` 的 filelist 接入所选 RTL。
+```text
+ am-kernels（测试、内核、基准）
+              │  通过 AbstractMachine 编译为裸机 ELF/bin
+              ▼
+ abstract-machine ───────────► 镜像（PMEM 起始地址由平台契约决定）
+                                      │
+                                      ▼
+                           riscv-runner（加载器、比较器、调试入口）
+                           │ 平台 ABI / 哈希          │ 动态库 ABI
+               ┌───────────┴───────────┐              │
+               ▼                       ▼              ▼
+        riscv-nemu（参考解释器）  diff-spike（可选参考） mini-soc（DUT SoC）
+                                                           │ Verilator
+                                                           ▼
+                                                    riscv-core（RV32I RTL）
+```
 
-`riscv-core`、`mini-soc`、`riscv-nemu`、`riscv-runner`、`am-kernels`、
-`abstract-machine`、`abstract-machine-back`、`nvboard` 和 `ysyxSoC` 均为本工作区的子模块。
+差分比较不是按周期对齐：DUT 和参考模型各自执行，runner 在**退休/陷阱事件**处比较 PC、指令、寄存器写回及相关副作用。这样允许 RTL 流水线和解释器有不同的时序。
+
+## 项目地图
+
+| 目录 | 角色 | 主要产物/入口 |
+| --- | --- | --- |
+| `riscv-core` | 可综合的 RV32I 五级流水线 RTL | `make test`、`make verilator` |
+| `mini-soc` | 核心的 Verilator SoC 与 runner DUT ABI | `build/npc.so` |
+| `riscv-nemu` | 面向 runner ABI 的 NEMU 参考模型 | `build/nemu.so` |
+| `diff-spike` | Spike 的 runner ABI 封装（可选参考） | `build/spike.so` |
+| `riscv-runner` | 平台契约、模型加载、运行与 DiffTest | `make contract/build/run` |
+| `abstract-machine` | 当前使用的精简 AM 运行时和构建规则 | 被用户程序 include |
+| `am-kernels` | AM 测试、演示、内核和基准程序 | 各子目录 `Makefile` |
+| `abstract-machine-back` | 保留的多 ISA/平台 AM 基线 | 历史兼容与对照 |
+| `nvboard` | 基于 SDL2 的 Verilator 板级交互库 | `scripts/nvboard.mk` |
+| `ysyxSoC` | Chisel/Rocket-Chip 生态的较完整 SoC | `make verilog` |
+
+`docs/架构与工作流.md` 说明跨项目的数据流、契约生成及常见构建顺序。每个一级项目根目录均有中文 README；原有无扩展名的 `README` 已统一替换为 `README.md`。
+
+## 依赖
+
+基础环境为 Linux/macOS shell、Git、GNU Make、Python 3、GCC/G++（C++17）。验证链还需要：
+
+- Verilator（`riscv-core`/`mini-soc`）；波形 FST 额外需要 `lz4`、`zlib`；
+- RISC-V GNU 工具链（编译裸机 AM 程序，常用前缀为 `riscv64-linux-gnu-`）；
+- `dlopen` 所在系统动态链接库（runner）；
+- 可选：`menuconfig` 的 ncurses 开发包、Spike 构建依赖（Autotools、Boost 等）、NVBoard 的 SDL2/SDL2_image/SDL2_ttf、ysyxSoC 的 JDK、Mill、网络可获取的 Chisel/FIRTool 依赖。
+
+不同机器上的工具链前缀和安装包名可能不同；以各子项目 README 中的命令和错误提示为准。
