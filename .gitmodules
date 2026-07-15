@@ -22,14 +22,6 @@
 	path = riscv-runner
 	url = https://github.com/L1Ban404-computer-architecture/riscv-runner.git
 	branch = main
-[submodule "nvboard"]
-	path = nvboard
-	url = https://github.com/L1Ban404-computer-architecture/nvboard.git
-	branch = main
-[submodule "ysyxSoC"]
-	path = ysyxSoC
-	url = https://github.com/L1Ban404-computer-architecture/ysyxSoC.git
-	branch = main
 [submodule "abstract-machine"]
 	path = abstract-machine
 	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
@@ -38,3 +30,7 @@
 	path = diff-spike
 	url = https://github.com/L1Ban404-computer-architecture/diff-spike.git
 	branch = master
+[submodule "ysyx-soc"]
+	path = ysyx-soc
+	url = https://github.com/L1Ban404-computer-architecture/ysyx-soc.git
+	branch = main
