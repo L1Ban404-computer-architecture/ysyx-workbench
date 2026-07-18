@@ -2,14 +2,13 @@
 *
 !*/
 !Makefile
-!工作区说明.md
 !.gitignore
 !init.sh
 !/am-kernels
-!/nvboard
-!/ysyxSoC
+!/docs/*.md
 !/abstract-machine
 !/riscv-core
 !/mini-soc
+!/ysyx-soc
 !/riscv-nemu
 !/riscv-runner
