@@ -80,7 +80,28 @@ defconfig 会重置平台设置；保留自定义地址和设备时使用 `menuc
 所有消费者必须使用同一契约重建，镜像也须重新生成。独立 RTL 构建默认
 `make -C riscv-core check RVE=1`，RV32I 使用 `RVE=0`；SoC 自动从契约取值。
 
-`python3 riscv-runner/tests/isa_matrix.py` 执行 E→I→E 全链路回归，保留其他平台
-设置并最终留下 RV32E 配置。它覆盖两个 DUT、NEMU、ABI 边界、AM 异常与上下文、
-CPU 工作负载和增量构建；日志位于 `riscv-runner/build/isa-matrix/`。
-测试直接调用 runner 二进制，不触发 `make run` 的自动 Git 提交；不涉及 diff-spike。
+## 构建与端到端验证
+
+以下命令从工作台根目录运行，使用当前契约构建模型与 hello 镜像。独立 core
+检查的 RVE 取自同一契约；切换 ISA 后应重新执行这些构建与运行步骤。
+
+```bash
+export RISCV_CORE_HOME="$PWD/riscv-core"
+export AM_HOME="$PWD/abstract-machine"
+make -C riscv-runner contract
+rve=$(sed -n 's/^CONFIG_RVE=//p' riscv-runner/api/generated/rv_contract.mk)
+make -C riscv-core check RVE="$([ "$rve" = y ] && echo 1 || echo 0)"
+make -C mini-soc lint build
+make -C riscv-nemu SHARE=1 build
+make -C riscv-runner build
+make -C am-kernels/kernels/hello ARCH=runner image
+SDL_VIDEODRIVER=dummy riscv-runner/build/sim-runner \
+  --dut "$PWD/mini-soc/build/npc.so" \
+  --ref "$PWD/riscv-nemu/build/nemu.so" \
+  --image "$PWD/am-kernels/kernels/hello/build/hello-runner.bin" \
+  --log-dir "$PWD/riscv-runner/build/hello-validation"
+```
+
+runner 退出码为 0 且报告 PASS 表示本次 hello 差分通过；这不等同于完整 ISA
+或异常路径覆盖。运行日志保存在指定的 `build/` 目录。这里直接调用 runner
+可执行文件，不触发 `make run` 的自动 Git 提交。
