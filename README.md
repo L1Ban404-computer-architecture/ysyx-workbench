@@ -42,7 +42,7 @@ make -C riscv-runner run IMAGE=../am-kernels/kernels/hello/build/hello-runner.bi
 
 | 目录 | 角色 | 主要产物/入口 |
 | --- | --- | --- |
-| `riscv-core` | 可综合的 RV32E/RV32I 五级流水线 RTL | `make check`、`make verilator` |
+| `riscv-core` | 可综合的 RV32E/RV32I 五级流水线 RTL | `make check`、`make perf` |
 | `mini-soc` | 核心的 Verilator SoC 与 runner DUT ABI | `build/npc.so` |
 | `riscv-nemu` | 面向 runner ABI 的 NEMU 参考模型 | `build/nemu.so` |
 | `diff-spike` | Spike 的 runner ABI 封装（可选参考） | `build/spike.so` |
@@ -59,7 +59,7 @@ make -C riscv-runner run IMAGE=../am-kernels/kernels/hello/build/hello-runner.bi
 
 基础环境为 Linux/macOS shell、Git、GNU Make、Python 3、GCC/G++（C++17）。验证链还需要：
 
-- Verilator（`riscv-core`/`mini-soc`）；波形 FST 额外需要 `lz4`、`zlib`；
+- Verilator（`mini-soc`/`ysyx-soc`）；波形 FST 额外需要 `lz4`、`zlib`；
 - RISC-V GNU 工具链（编译裸机 AM 程序，常用前缀为 `riscv64-linux-gnu-`）；
 - `dlopen` 所在系统动态链接库（runner）；
 - 可选：`menuconfig` 的 ncurses 开发包、Spike 构建依赖（Autotools、Boost 等）、NVBoard 的 SDL2/SDL2_image/SDL2_ttf、ysyxSoC 的 JDK、Mill、网络可获取的 Chisel/FIRTool 依赖。
