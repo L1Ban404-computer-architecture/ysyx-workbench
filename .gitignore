@@ -5,7 +5,7 @@
 !.gitignore
 !init.sh
 !/am-kernels
-!/docs/*.md
+!/一生一芯学习记录/*
 !/abstract-machine
 !/riscv-core
 !/mini-soc
