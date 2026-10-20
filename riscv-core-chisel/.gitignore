@@ -1,0 +1,14 @@
+!*.scala
+!*.mill
+!.mill-version
+!*.md
+!*.py
+!*.sv
+!*.cpp
+!*.h
+!*.sh
+/build/
+/out/
+/.bsp/
+/.metals/
+__pycache__/
