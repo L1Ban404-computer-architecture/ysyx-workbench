@@ -47,7 +47,7 @@ GEN_INPUTS := Makefile $(wildcard build.mill .mill-version) $(shell find src scr
 export YSYX_HOME := $(WORKSPACE)
 export AM_HOME
 
-.PHONY: generate contract model lint lint-npc lint-soc check test-units test-core test-components smoke cpu-tests \
+.PHONY: generate contract model lint lint-npc lint-soc check test-units test-core test-abi test-components smoke cpu-tests \
 	rt-thread rt-thread-check formal-icache doctor help clean
 
 generate: $(FILELIST)
@@ -88,6 +88,12 @@ test-units:
 
 test-core:
 	$(PYTHON) tests/core.py --rve $(RVE) --mill $(MILL) --build $(BUILD_DIR)/core-tests/rve$(RVE)
+
+test-abi: generate
+	$(PYTHON) tests/abi.py --rve $(RVE) --generated $(RTL_DIR) --build $(BUILD_DIR)/abi/rve$(RVE)
+
+test-cache:
+	$(PYTHON) tests/cache.py $(BUILD_DIR)/cache-tests --mill $(MILL) --verilator $(VERILATOR)
 
 test-components: generate
 	$(PYTHON) tests/components.py $(RTL_DIR)/RiscvSystem.sv \
@@ -136,7 +142,9 @@ help:
 	@echo 'check             Check synthesis semantics; TOP=ysyx_25080230 or riscv_core_sim'
 	@echo 'test-units        Compare the decoder and CSR behavior with the original RTL'
 	@echo 'test-core         Exercise forwarding, fences and precise traps with bus delays'
+	@echo 'test-abi          Lint the direct CoreBus top and compare published ABI layouts'
 	@echo 'test-components   Randomly verify the AXI adapter and branch predictor'
+	@echo 'test-cache        Verify cache data, errors and replacement across four geometries'
 	@echo 'lint[-npc|-soc]   Lint the existing wrapper using the generated CPU'
 	@echo 'model             Build an isolated runner DUT; DUT=npc (default) or soc'
 	@echo 'smoke             Run cpu-tests dummy against NEMU and check the test summary'

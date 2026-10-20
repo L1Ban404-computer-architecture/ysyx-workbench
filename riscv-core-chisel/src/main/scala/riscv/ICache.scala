@@ -203,12 +203,13 @@ class ICache(
   } else if (wayCount > 1 && replacement == "tree-plru") {
     val levels = log2Ceil(wayCount)
     val trees = RegInit(VecInit(Seq.fill(setCount)(0.U((wayCount - 1).W))))
-    var node: UInt = 0.U
+    val nodeWidth = math.max(1, log2Ceil(wayCount - 1))
+    var node: UInt = 0.U(nodeWidth.W)
     var selected: UInt = 0.U(wayWidth.W)
-    for (_ <- 0 until levels) {
-      val direction = trees(refillSet)(node)
+    for (level <- 0 until levels) {
+      val direction = if (level == 0) trees(refillSet)(0) else trees(refillSet)(node)
       selected = (selected << 1) | direction
-      node = node * 2.U + 1.U + direction
+      node = (node * 2.U + 1.U + direction)(nodeWidth - 1, 0)
     }
     fullVictim := selected
 

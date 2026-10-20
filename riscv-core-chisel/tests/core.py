@@ -18,7 +18,6 @@ def main():
     subprocess.run(shlex.split(args.mill) + ["--no-server", "core.runMain", "riscv.CoreGenerate",
                    str(build), args.rve], cwd=root, check=True)
     subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "2", "--top-module", "RiscvCore",
-                    "-Wno-fatal", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC", "-Wno-TIMESCALEMOD",
                     "--Mdir", str(build / "obj"), "-CFLAGS", "-DTEST_RVE=" + args.rve,
                     str(build / "RiscvCore.sv"), str(root / "tests" / "core.cpp")], cwd=root, check=True)
     subprocess.run([str(build / "obj" / "VRiscvCore")], cwd=root, check=True)

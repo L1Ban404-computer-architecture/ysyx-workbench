@@ -14,8 +14,8 @@ make -C riscv-core-chisel check
 make -C riscv-core-chisel test-units
 make -C riscv-core-chisel test-core
 make -C riscv-core-chisel test-components
-make -C riscv-core-chisel test-core
-make -C riscv-core-chisel test-components
+make -C riscv-core-chisel test-cache
+make -C riscv-core-chisel test-abi
 make -C riscv-core-chisel lint-npc
 make -C riscv-core-chisel lint-soc
 ```
@@ -31,6 +31,10 @@ SystemVerilog，并把 package、interface 放在模块之前。`check` 使用�
 同时检查异常后的年轻 store 不产生副作用；产物位于 `build/core-tests/rve*/`。
 `test-components` 随机检查数据 AXI 适配器的独立 AW/W 握手、同拍响应、错误
 返回和背压，以及分支预测器的查找、更新、替换和失效。
+`test-abi` 使用双 CoreBus 消费者分别检查调试和 `SYNTHESIS` 模式的直接核心
+接口，并与原核心比较公开端口、CoreBus 参数、枚举编码和退休/性能结构的
+位宽与打包布局；日志位于 `build/abi/rve*/`。这些局部测试保留 Verilator 的
+默认告警失败行为，避免新增告警被忽略。
 
 `lint-npc` 和 `lint-soc` 复用 mini-soc、完整 SoC 的真实构建配置。完整 SoC
 首次使用前需要准备原有 SoC 的外设 RTL：
@@ -145,4 +149,8 @@ CSRRS/CSRRC 的写意图也沿用实际检出版本：按 rs1/zimm 编号判断�
 `test-core RVE=0/1` 在三组取指/数据延迟及背压下逐条核对退休 PC、指令、
 GPR 和全部 CSR，并覆盖相关前递、精确异常、年轻 store 抑制与 FENCE.I 自修改
 代码。`test-components` 随机检查 AXI 独立通道握手、错误回应和 BTB 行为。
+`test-cache` 用独立 ROM 和替换模型检查四组缓存参数、背压、取消/失效、错误
+回填及性能计数；其中包含单字行直接映射和四路 Tree-PLRU。
 单独的 `AxiBurstSplitter` 延续原有递增单拍适配语义，不在当前 SoC 路径中使用。
+
+实际验证命令、结果、日志及覆盖范围见 [VALIDATION.md](VALIDATION.md)。

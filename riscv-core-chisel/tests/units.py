@@ -24,8 +24,7 @@ def main():
     sources += [original / "state" / "csr_unit.sv", build / "UnitHarness.sv",
                 root / "tests" / "unit_compare.sv"]
     subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "2",
-                    "--top-module", "unit_compare", "-Wno-fatal", "-Wno-WIDTHEXPAND",
-                    "-Wno-WIDTHTRUNC", "-Wno-TIMESCALEMOD", "-DRISCV_CORE_RVE=" + args.rve,
+                    "--top-module", "unit_compare", "-DRISCV_CORE_RVE=" + args.rve,
                     "--Mdir", str(build / "obj"), *map(str, sources),
                     str(root / "tests" / "unit_compare.cpp")], cwd=root, check=True)
     subprocess.run([str(build / "obj" / "Vunit_compare")], cwd=root, check=True)

@@ -7,6 +7,9 @@ package riscv_bus_pkg;
   } core_bus_size_e;
   localparam int unsigned ICACHE_AXI_ID = 0, MEM_AXI_ID = 1;
   localparam logic [1:0] AXI4_RESP_OKAY = 0, AXI4_BURST_INCR = 1, AXI4_BURST_WRAP = 2;
+`ifndef SYNTHESIS
+  typedef struct packed {logic req_valid, req_ready, rsp_valid, rsp_ready;} bus_debug_payload_t;
+`endif
 endpackage
 
 package riscv_core_pkg;
@@ -56,15 +59,18 @@ package riscv_debug_pkg;
 endpackage
 `endif
 
-interface core_bus_if;
+interface core_bus_if #(
+  parameter int unsigned AddrWidth = 32,
+  parameter int unsigned DataWidth = 32
+);
   import riscv_bus_pkg::*;
   typedef struct packed {
-    logic [31:0] addr;
+    logic [AddrWidth-1:0] addr;
     logic write;
     core_bus_size_e size;
-    logic [31:0] wdata;
+    logic [DataWidth-1:0] wdata;
   } req_payload_t;
-  typedef struct packed {logic [31:0] rdata; logic error;} rsp_payload_t;
+  typedef struct packed {logic [DataWidth-1:0] rdata; logic error;} rsp_payload_t;
   logic req_valid, req_ready, rsp_valid, rsp_ready;
   req_payload_t req_payload;
   rsp_payload_t rsp_payload;
@@ -74,6 +80,9 @@ interface core_bus_if;
                  input req_ready, rsp_valid, rsp_payload, req_fire, rsp_fire);
   modport slave(input req_valid, req_payload, rsp_ready,
                 output req_ready, rsp_valid, rsp_payload, input req_fire, rsp_fire);
+  modport req_master(output req_payload, req_valid, input req_ready, req_fire);
+  modport req_slave(input req_payload, req_valid, req_fire, output req_ready);
+  modport rsp_source(input rsp_ready, rsp_fire, output rsp_payload, rsp_valid);
   modport monitor(input req_valid, req_ready, req_payload, rsp_valid, rsp_ready,
                   rsp_payload, req_fire, rsp_fire);
 endinterface
