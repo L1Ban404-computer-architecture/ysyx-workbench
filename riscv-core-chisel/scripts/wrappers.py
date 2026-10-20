@@ -28,8 +28,15 @@ def declaration(direction, width, name, public=False):
     return f'{direction} {width} {name}{annotation}'
 
 
-def instance(module, connections):
-    return module + ' u_chisel (\n' + ',\n'.join(f'  .{a}({b})' for a, b in connections) + '\n);\n'
+def observed_instance(module, connections):
+    ordinary = [(name, target) for name, target in connections
+                if not name.startswith(('io_retire_', 'io_performance_', 'io_icache_'))]
+    observed = [(name, target) for name, target in connections if (name, target) not in ordinary]
+    text = module + ' u_chisel (\n' + ',\n'.join(f' .{name}({target})' for name, target in ordinary)
+    text += '\n`ifndef SYNTHESIS\n'
+    text += ''.join(f' , .{name}({target})\n' for name, target in observed)
+    text += '`else\n' + ''.join(f' , .{name}()\n' for name, _ in observed)
+    return text + '`endif\n);\n'
 
 
 def debug_name(name, soc):
@@ -70,11 +77,13 @@ def sim(port_list):
   parameter int unsigned ImemMaxOutstanding = 1,
   parameter int unsigned DmemResponseLatency = 1,
   parameter int unsigned DmemMaxOutstanding = 1
-)(input logic clk_i, input logic rst_ni, input logic [31:0] boot_pc_i,
+)(input logic clk_i, input logic rst_ni, input logic [31:0] boot_pc_i
+`ifndef SYNTHESIS
+,
 '''
-    header += ',\n'.join(debug) + '\n);\n'
+    header += ',\n'.join(debug) + '\n`endif\n);\n'
     wires, connections = [], []
-    for direction, width, name in port_list:
+    for _, width, name in port_list:
         target = debug_name(name, False)
         if name in ('clock', 'reset', 'io_bootPc'):
             target = {'clock': 'clk_i', 'reset': '~rst_ni', 'io_bootPc': 'boot_pc_i'}[name]
@@ -82,7 +91,7 @@ def sim(port_list):
             target = name
             wires.append(declaration('logic', width, name) + ';')
         connections.append((name, target))
-    text = header + '\n'.join(wires) + '\n' + instance('RiscvCore', connections)
+    text = header + '\n'.join(wires) + '\n' + observed_instance('RiscvCore', connections)
     for bus, cap in [('imem', 'Imem'), ('dmem', 'Dmem')]:
         mapping = {'clk_i': 'clk_i', 'rst_ni': 'rst_ni', 'flush_i': 'io_flush' if bus == 'imem' else "1'b0"}
         mapping.update((name.removeprefix(f'io_{bus}_'), name) for _, _, name in port_list if name.startswith(f'io_{bus}_'))
@@ -103,7 +112,7 @@ def soc(port_list):
     top_ports += [declaration(d, w, axi_name(n)) for d, w, n in axi]
     top_ports += [declaration('output' if d == 'input' else 'input', w, axi_name(n, True)) for d, w, n in axi]
     text = 'module ysyx_25080230(\n' + ',\n'.join(top_ports) + '\n);\n'
-    text += ';\n'.join(debug_declarations(port_list, True)) + ';\n'
+    text += '`ifndef SYNTHESIS\n' + ';\n'.join(debug_declarations(port_list, True)) + ';\n`endif\n'
     connections = []
     for _, _, name in port_list:
         target = name if name in ('clock', 'reset') else debug_name(name, True)
@@ -112,7 +121,7 @@ def soc(port_list):
         if target is None:
             raise ValueError(name)
         connections.append((name, target))
-    text += instance('RiscvSystem', connections)
+    text += observed_instance('RiscvSystem', connections)
     for d, _, n in axi:
         if d == 'input':
             text += f"assign {axi_name(n, True)} = '0;\n"
