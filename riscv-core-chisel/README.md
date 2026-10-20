@@ -13,6 +13,7 @@ make -C riscv-core-chisel generate
 make -C riscv-core-chisel check
 make -C riscv-core-chisel test-units
 make -C riscv-core-chisel test-core
+make -C riscv-core-chisel test-components
 make -C riscv-core-chisel lint-npc
 make -C riscv-core-chisel lint-soc
 ```
@@ -26,6 +27,8 @@ SystemVerilog，并把 package、interface 放在模块之前。`check` 使用�
 产物位于 `build/units/rve*/`。
 `test-core` 在不同总线延迟下检查前递、CSR、分支、FENCE.I 和精确异常，
 同时检查异常后的年轻 store 不产生副作用；产物位于 `build/core-tests/rve*/`。
+`test-components` 随机检查数据 AXI 适配器的独立 AW/W 握手、同拍响应、错误
+返回和背压，以及分支预测器的查找、更新、替换和失效。
 
 `lint-npc` 和 `lint-soc` 复用 mini-soc、完整 SoC 的真实构建配置。完整 SoC
 首次使用前需要准备原有 SoC 的外设 RTL：
@@ -91,3 +94,47 @@ RT-Thread 不会自动退出。`rt-thread-check` 适配当前 BSP 的 `help\n` �
 `WAVE=1` 传给模型构建以启用波形，运行阶段通过 `RUNNER_DUT` 直接加载该
 模型；测试日志目录中保留模型产生的波形。`make clean` 只清理本目录的
 `build/` 和 Mill `out/`。
+
+## 实现边界与结构
+
+实现保留 IF/ID/EX/MEM/WB 五级顺序流水：IF/ID 使用两项无直通 `Queue`，
+其余边界使用允许同拍出入的一项 `Queue`；ID 按 EX、MEM、WB 的顺序前递，
+最新生产者未就绪时阻塞。CSR 和精确异常统一在 WB 提交，FENCE.I 等待旧事务
+排空，再失效取指状态并重取。`Core.scala` 按提交端到取指端组织连接，使反压
+和精确改道的优先级可以直接追踪。
+
+硬件源码位于 `src/main/scala/riscv/`：
+
+| 文件 | 责任 |
+| --- | --- |
+| `Types.scala` | CoreBus、流水事务与退休/性能观察类型 |
+| `Decode.scala`、`CsrFile.scala` | RV32I/E + Zicsr + Zifencei、M-mode CSR 与异常状态 |
+| `Core.scala` | 五级流水、GPR、前递、访存整理和退休观察 |
+| `BranchPredictor.scala` | 全 PC 标签 BTB，BTFN，JAL 预测，空项优先和轮转分配 |
+| `ICache.scala` | 组相联指令缓存、关键字先返回的 WRAP 回填、flush/失效、三种替换策略 |
+| `Bus.scala`、`System.scala` | 地址路由、只读 CLINT、AXI 适配/仲裁及可选突发拆分 |
+| `Generate.scala` | 固定 Scala/Chisel 工具版本的 RTL 生成入口 |
+
+事务使用 `Bundle`、`Decoupled` 和 `ChiselEnum`，缓冲复用 Chisel `Queue`，
+存储阵列使用 `Mem`，选择逻辑复用 `MuxLookup`、`Mux1H` 与 `PriorityEncoder`。
+Scala 参数在展开时决定 RV32E/I、BTB 几何、缓存几何和替换策略；不另写 FIFO
+或运行期配置硬件。工具版本固定为 Mill 0.12.4、Scala 2.13.18、Chisel 7.13.0；
+匹配的 firtool 为 1.149.0，可通过 `CHISEL_FIRTOOL_PATH` 指定其 `bin/` 目录。
+
+支持 RV32I 或 RV32E 的全部整数指令、六种 CSR 操作、ECALL、EBREAK、MRET、
+FENCE 和 FENCE.I，以及取指/数据访问故障、地址未对齐、非法指令等同步异常。
+CSR 集合与原核心一致：`mstatus/mtvec/mepc/mcause/mtval/mvendorid/marchid`。
+原核心未实现 M/C 扩展或外部中断，本实现沿用该边界。SoC 启动地址仍为
+`0x30000000`，CLINT 地址窗口与 AXI ID 保持一致。
+
+父仓库当前记录的原核心版本为 `2481b648`，工作区实际检出为 `7640e617`，
+两者均为上述五级架构。迁移保留共同的架构和对外协议，并沿用实际检出版本
+的同步复位、ID 前递与 WB CSR 提交结构；没有切换、提交或修改原子模块。
+原实现和新实现可独立选择，退休按架构结果对齐，周期数不要求完全相同。
+
+生成器提供三个兼容顶层：`riscv_core_impl`（双 CoreBus 与原打包调试接口）、
+`riscv_core_sim`（DPI 仿真与平铺宿主输出）、`ysyx_25080230`（固定 SoC 引脚
+与宿主观察信号）。`rtl/CoreABI.sv` 仅声明这些公开端口所需的协议类型；内部
+流水控制类型保留在 Scala。`scripts/wrappers.py` 只生成连线；`rtl/SimMemory.sv`
+只实现仿真 DPI 内存接口。CPU、缓存和片上总线逻辑均由 Chisel 生成，生成产品
+无需原核心 RTL 才能构建。原 SystemVerilog 仅用于等价测试和复用验证环境。
