@@ -38,7 +38,6 @@ def debug_name(name, soc):
         return 'core_retire_valid' if soc and suffix == 'valid' else 'debug_retire_' + suffix
     if name.startswith('io_performance_'):
         suffix = name.removeprefix('io_performance_')
-        suffix = re.sub(r'^(imem|dmem)_', r'\1_', suffix)
         suffix = re.sub(r'_(\d+)$', r'[\1]', suffix)
         return ('debug_perf_' if soc else 'performance_') + suffix
     if name.startswith('io_icache_'):

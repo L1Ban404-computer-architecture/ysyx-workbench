@@ -41,7 +41,7 @@ MODEL_HOME_npc := $(MINI_SOC_HOME)
 MODEL_HOME_soc := $(YSYX_SOC_HOME)
 MODEL_SO := $(MODEL_DIR)/$(DUT).so
 LOG_DIR ?= $(abspath $(BUILD_DIR)/log/rve$(RVE)/$(DUT))
-GEN_INPUTS := Makefile $(wildcard build.mill .mill-version) $(shell find src scripts -type f \
+GEN_INPUTS := Makefile $(wildcard build.mill .mill-version) $(shell find src scripts rtl -type f \
 	\( -name '*.scala' -o -name '*.sv' -o -name '*.py' \) 2>/dev/null)
 
 export YSYX_HOME := $(WORKSPACE)

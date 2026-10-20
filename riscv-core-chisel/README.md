@@ -14,6 +14,8 @@ make -C riscv-core-chisel check
 make -C riscv-core-chisel test-units
 make -C riscv-core-chisel test-core
 make -C riscv-core-chisel test-components
+make -C riscv-core-chisel test-core
+make -C riscv-core-chisel test-components
 make -C riscv-core-chisel lint-npc
 make -C riscv-core-chisel lint-soc
 ```
@@ -130,6 +132,7 @@ CSR 集合与原核心一致：`mstatus/mtvec/mepc/mcause/mtval/mvendorid/marchi
 父仓库当前记录的原核心版本为 `2481b648`，工作区实际检出为 `7640e617`，
 两者均为上述五级架构。迁移保留共同的架构和对外协议，并沿用实际检出版本
 的同步复位、ID 前递与 WB CSR 提交结构；没有切换、提交或修改原子模块。
+CSRRS/CSRRC 的写意图也沿用实际检出版本：按 rs1/zimm 编号判断，而不是按源值判断；因此用非 x0 寄存器对只读 CSR 发起操作仍按非法指令处理。
 原实现和新实现可独立选择，退休按架构结果对齐，周期数不要求完全相同。
 
 生成器提供三个兼容顶层：`riscv_core_impl`（双 CoreBus 与原打包调试接口）、
@@ -138,3 +141,8 @@ CSR 集合与原核心一致：`mstatus/mtvec/mepc/mcause/mtval/mvendorid/marchi
 流水控制类型保留在 Scala。`scripts/wrappers.py` 只生成连线；`rtl/SimMemory.sv`
 只实现仿真 DPI 内存接口。CPU、缓存和片上总线逻辑均由 Chisel 生成，生成产品
 无需原核心 RTL 才能构建。原 SystemVerilog 仅用于等价测试和复用验证环境。
+
+`test-core RVE=0/1` 在三组取指/数据延迟及背压下逐条核对退休 PC、指令、
+GPR 和全部 CSR，并覆盖相关前递、精确异常、年轻 store 抑制与 FENCE.I 自修改
+代码。`test-components` 随机检查 AXI 独立通道握手、错误回应和 BTB 行为。
+单独的 `AxiBurstSplitter` 延续原有递增单拍适配语义，不在当前 SoC 路径中使用。
