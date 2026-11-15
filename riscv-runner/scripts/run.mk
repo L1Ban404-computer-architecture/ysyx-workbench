@@ -5,7 +5,7 @@ override YSYX_SOC_HOME := $(YSYX_HOME)/npc/sim/soc
 
 DUT ?= $(if $(filter npc,$(PLATFORM)),npc,soc)
 REF ?=
-LOG_DIR ?= logs
+LOG_DIR ?= build/$(PLATFORM)/log
 WAVE ?=
 SURFER ?= surfer
 SDB ?=
