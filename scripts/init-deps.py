@@ -12,6 +12,17 @@ if selection not in {"all", "hardware", *manifest["dependencies"]}:
   raise SystemExit("usage: ./init.sh [all|hardware|am-kernels|nvboard]")
 if selection in {"all", "hardware"}:
   subprocess.run(["git", "submodule", "update", "--init", "--", "rt-thread-am", "ysyxSoC"], cwd=root, check=True)
+  for name in ("rt-thread-am", "ysyxSoC"):
+    patch = root / "patch" / name / "0001-runner-assessment.patch"
+    directory = root / name
+    applied = subprocess.run(["git", "apply", "--reverse", "--check", str(patch)],
+                             cwd=directory, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL).returncode == 0
+    if not applied:
+      dirty = subprocess.check_output(["git", "status", "--porcelain", "--ignore-submodules=all"], cwd=directory)
+      if dirty:
+        raise SystemExit(f"{name}: local changes retained; cannot apply assessment patch")
+      subprocess.run(["git", "apply", str(patch)], cwd=directory, check=True)
   subprocess.run(["make", "-C", "ysyxSoC", "dev-init"], cwd=root, check=True)
 for name, spec in manifest["dependencies"].items():
   if selection not in {"all", name}:

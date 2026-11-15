@@ -17,7 +17,7 @@ export AM_HOME="$PWD/abstract-machine"
 ./init.sh
 ```
 
-初始化脚本只下载固定版本依赖并初始化 SoC，不修改 shell 配置、不提交代码。
+初始化脚本下载固定版本依赖、应用考核补丁并初始化 SoC，不修改 shell 配置、不提交代码。
 `am-kernels`、`nvboard` 不进入提交树；考核 CI 会在这些位置重新拉取官方源码。
 自有 AM 工作负载位于 `tests/am/`。SoC 的上游依赖仍由其官方 `dev-init` 管理。
 

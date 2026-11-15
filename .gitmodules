@@ -3,4 +3,4 @@
 	url = https://github.com/NJU-ProjectN/rt-thread-am.git
 [submodule "ysyxSoC"]
 	path = ysyxSoC
-	url = https://github.com/L1Ban404-computer-architecture/ysyxSoC.git
+	url = https://github.com/OSCPU/ysyxSoC.git
