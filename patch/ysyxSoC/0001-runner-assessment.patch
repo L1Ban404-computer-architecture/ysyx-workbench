@@ -63,10 +63,25 @@ index 0000000000000000000000000000000000000000..17a42f22b364b4125e7ec7b67af2b7f0
 +
 +Do not commit IDE metadata such as `.bloop/`, `.metals/`, or `.vscode/`, downloaded firtool contents, or generated `build/` artifacts. Changes under `rocket-chip/` should be made deliberately and accompanied by the corresponding patch or dependency rationale.
 diff --git a/Makefile b/Makefile
-index 70af8d704163dcc102396a82dd782bca0fffa923..b0b5064c5a95debd6363d8b142b61c439b1403e4 100644
+index 70af8d704163dcc102396a82dd782bca0fffa923..6676648e189cb5848fe690b84d7a276084f774c3 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -19,10 +19,10 @@ $(V_FILE_FINAL): $(SCALA_FILES)
+@@ -1,12 +1,13 @@
+ V_FILE_GEN   = build/ysyxSoCTop.sv
+ V_FILE_FINAL = build/ysyxSoCFull.v
+ SCALA_FILES = $(shell find src/ -name "*.scala")
++ROCKET_PATCHES = $(sort $(wildcard patch/rocket-chip*.patch))
+ 
+ # Firtool version
+ FIRTOOL_VERSION = 1.105.0
+ FIRTOOL_PATCH_DIR = $(shell pwd)/patch/firtool
+ 
+-$(V_FILE_FINAL): $(SCALA_FILES)
++$(V_FILE_FINAL): $(SCALA_FILES) $(ROCKET_PATCHES) Makefile
+ # Replace firtool with a newer version
+ # TODO: This can be removed after chisel publishes a new version
+ 	@./patch/update-firtool.sh $(FIRTOOL_VERSION) $(FIRTOOL_PATCH_DIR)
+@@ -19,10 +20,13 @@ $(V_FILE_FINAL): $(SCALA_FILES)
  verilog: $(V_FILE_FINAL)
  
  clean:
@@ -76,10 +91,34 @@ index 70af8d704163dcc102396a82dd782bca0fffa923..b0b5064c5a95debd6363d8b142b61c43
  dev-init:
 -	git submodule update --init --recursive --depth 1
 -	cd rocket-chip && git apply ../patch/rocket-chip.patch
-+	git submodule update --init --recursive
-+	cd rocket-chip && (git apply --reverse --check ../patch/rocket-chip.patch 2>/dev/null || git apply ../patch/rocket-chip.patch)
++	git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
++	@for patch in $(ROCKET_PATCHES); do \
++	  git -C rocket-chip apply --reverse --check "../$$patch" 2>/dev/null || \
++	    git -C rocket-chip apply "../$$patch" || exit $$?; \
++	done
  
  .PHONY: verilog clean dev-init
+diff --git a/patch/rocket-chip-sram.patch b/patch/rocket-chip-sram.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..267d5a8e26938d890abef1e42b92982fb459c0d8
+--- /dev/null
++++ b/patch/rocket-chip-sram.patch
+@@ -0,0 +1,15 @@
++diff --git a/src/main/scala/amba/axi4/SRAM.scala b/src/main/scala/amba/axi4/SRAM.scala
++index f4838b73a..d5afbe6e2 100644
++--- a/src/main/scala/amba/axi4/SRAM.scala
+++++ b/src/main/scala/amba/axi4/SRAM.scala
++@@ -75,8 +75,8 @@ class AXI4RAM(
++     val w_full = RegInit(false.B)
++     val w_id   = Reg(UInt())
++     val w_echo = Reg(BundleMap(in.params.echoFields))
++-    val r_sel1 = RegNext(r_sel0)
++-    val w_sel1 = RegNext(w_sel0)
+++    val r_sel1 = Reg(Bool())
+++    val w_sel1 = Reg(Bool())
++ 
++     when (in. b.fire) { w_full := false.B }
++     when (in.aw.fire) { w_full := true.B }
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
 index c0d207643097c17c19adeaa41fd523e83c4197c1..76b07dd90052e050245436919fa6f2afaa4eeab0 100644
 --- a/perip/amba/apb_delayer.v

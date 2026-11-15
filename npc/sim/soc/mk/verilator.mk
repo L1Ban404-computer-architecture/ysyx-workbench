@@ -96,6 +96,6 @@ $(VERILATED_MODEL_LIB) $(VERILATED_RUNTIME_LIB) &: \
 	@echo + VERILATE $(RTL_TOP) AS Vtop
 	@mkdir -p $(VERILATOR_DIR)
 	$(VERILATOR) $(VERILATOR_FLAGS) $(RTL_ABS_SRCS)
-	$(MAKE) -C $(VERILATOR_DIR) -f Vtop.mk \
+	$(MAKE) -C $(VERILATOR_DIR) -f Vtop.mk -f $(YSYX_HOME)/scripts/verilated-libs.mk \
 		$(notdir $(VERILATED_MODEL_LIB)) $(notdir $(VERILATED_RUNTIME_LIB))
 	@touch $(VERILATED_LIBS)

@@ -4,7 +4,7 @@ riscv-runner 是 RV32/RV32E 验证工作流的控制中心。它加载符合稳�
 DUT 和可选 reference，为两者装载同一镜像，并以退休事件而非周期作为比较边界。
 
 ~~~text
-Kconfig ──► 完整 .config ──► api/generated（C / Make / SV 契约）
+configs/<平台>_defconfig ──► build/config/<平台>.config ──► api/generated/<平台>
                     │
 镜像 ──► sim-runner ─┼── DUT（nemu / npc / soc / 自定义动态库）
                     └── REF（可选：nemu / 自定义动态库）
@@ -15,19 +15,17 @@ Kconfig ──► 完整 .config ──► api/generated（C / Make / SV 契约�
 ## 快速开始
 
 ~~~bash
-make menuconfig
-make config CONFIG=configs/riscv32e_defconfig
-make contract
-make build
-make run IMAGE=/path/to/program.bin DUT=npc REF=nemu
-make run IMAGE=/path/to/program.bin DUT=npc WAVE=1
-make wave DUT=npc
+make contract PLATFORM=npc
+make build PLATFORM=npc
+make run PLATFORM=npc IMAGE=/path/to/program.bin DUT=npc REF=nemu
+make run PLATFORM=ysyxsoc IMAGE=/path/to/program.bin DUT=soc WAVE=1
+make wave PLATFORM=ysyxsoc DUT=soc
 make help
 ~~~
 
-`make help` 是 Make 入口和运行变量的完整清单；`build/sim-runner --help` 列出
+`make help` 是 Make 入口和运行变量的完整清单；`build/<平台>/sim-runner --help` 列出
 runner 自身的命令行参数。内置 DUT `nemu`、`npc`、`soc` 分别映射到工作台中的
-NEMU、mini-soc 和 ysyx-soc 动态库，内置 reference 只有 `nemu`。也可通过
+`nemu/`、`npc/sim/standalone/` 和 `npc/sim/soc/` 构建的动态库，内置 reference 只有 `nemu`。也可通过
 `RUNNER_DUT`、`RUNNER_REF` 直接传入共享库路径，此时不会触发内置模型自动构建。
 `make run` 只构建所需的内置模型，DUT 与 reference 相同时只构建一次；
 运行参数由 runner 校验，`WAVE` 由对应模型的构建规则处理。
@@ -40,18 +38,18 @@ NEMU、mini-soc 和 ysyx-soc 动态库，内置 reference 只有 `nemu`。也可
 自动执行仿真。`SURFER` 可用于覆盖查看器命令。
 
 项目要求 Linux/POSIX、C++17、GNU Make 4.3+、Python 3、Flex、Bison；
-`menuconfig` 还需要 ncurses 开发库。
+Kconfig 工具的交互界面还需要 ncurses 开发库。
 
 ## 平台契约
 
 - `api/include/riscv_sim_api.h`：模型共享的 C ABI；
 - `Kconfig`、`kconfig/`：RV32/RV32E 核心、存储器和设备配置；
-- `configs/`：只记录架构选择的最小 RV32/RV32E 预设；
+- `configs/npc_defconfig`、`configs/ysyxsoc_defconfig`：考核平台的 RV32E 预设；
 - `scripts/contract.py`：展开、校验并发布完整平台契约；
-- `api/generated/`：C、Make、SystemVerilog 三种只读生成视图；
+- `api/generated/<平台>/`：C、Make、SystemVerilog 三种只读生成视图；
 - `src/`、`include/`：runner、DiffTest、SDB、日志和 Trace。
 
-`.config` 始终是 Kconfig 展开后的完整配置。配置命令先在临时目录完成展开和地址图
+每个平台的 `build/config/<平台>.config` 是 Kconfig 展开后的完整配置。契约命令先在临时目录完成展开和地址图
 校验，再按内容发布三种契约视图；内容不变时保留时间戳。平台 ID 是完整配置的
 FNV-1a 哈希，runner 在创建模型前检查 ABI 版本和平台 ID。
 
@@ -118,25 +116,25 @@ insttrace 保留异常入口、异常返回等下一 PC，但现有 ABI 没有�
 通过 AM 应用采集：
 
 ~~~bash
-make -C ../am-kernels/tests/cpu-tests ARCH=runner ALL=dummy DUT=npc REF=nemu INSTTRACE=1 run
+make -C ../am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy DUT=npc REF=nemu INSTTRACE=1 run
 ~~~
 
 Python 可用 `struct.unpack('<4sHHHBBIQ', data[:24])` 读取文件头，校验后用
 `struct.iter_unpack('<QIIIIBB', data[24:])` 读取记录。旧 pctrace、btrace 的开关和
 格式已删除，历史日志须重新采集。
 
-`riscv-core/sim/icache` 和 `riscv-core/sim/branch` 共用 `sim/common` 的退休轨迹读取器。
+`npc/cachesim/icache` 和 `npc/cachesim/branch` 共用 `cachesim/common` 的退休轨迹读取器。
 I-cache 按 PC 回放；分支仿真额外校验控制流语义。两个 C++ 程序均读取一个 JSON
 配置并写出一个 JSON 结果，配置包含 `trace` 和 `parameters`，结果包含原始 `config`
 及 `metrics`；零分母比率为 JSON `null`。
 
 ~~~bash
 # 按各自默认 JSON 配置执行一次
-make -C ../riscv-core run MODEL=branch
-make -C ../riscv-core run MODEL=icache
+make -C ../npc/cachesim run MODEL=branch
+make -C ../npc/cachesim run MODEL=icache
 # 一键生成参数、扫描并绘图
-make -C ../riscv-core scan MODEL=branch
-make -C ../riscv-core scan MODEL=icache
+make -C ../npc/cachesim scan MODEL=branch
+make -C ../npc/cachesim scan MODEL=icache
 ~~~
 
 扫描范围通过 `SCAN_ARGS` 传递。I-cache 默认枚举 64～256 字节的数据容量、最多 8 路，
@@ -153,11 +151,8 @@ RTL 默认 I-cache 数据容量为
 已有轨迹复用；两种仿真默认共享 `build/sim/shared/runner-insttrace.bin`。
 每次 I-cache 单点执行都会自行综合并将面积、频率和时序指标写入结果 JSON。
 各模型的 `generate.py` 负责参数空间，共享的 `run.py` 和 `plot.py` 读取 JSON 配置与结果。
-离线回放不要求当前平台契约与采集时相同。项目根 Makefile 提供
-`build`、`check`、`perf`、`formal-icache`、`run`、`scan`、`clean`，并转发业务命令到
-对应的 `sim/`、`rtl/`、`formal/icache/` Makefile；子目录不提供独立的 `build`、`clean`。
-`MODEL` 默认为 `branch`。所有产物集中在 `riscv-core/build/`，其中离线仿真位于
-`build/sim/`，RTL 综合位于 `build/rtl/perf/`，形式化位于 `build/formal/icache/`。
+离线回放不要求当前平台契约与采集时相同。离线分析入口为 `npc/cachesim/Makefile`，
+RTL 检查和形式化入口为 `make -C npc check`、`make -C npc formal-icache`。
 
 `--mtrace`（`MTRACE=1`）继续将每次退休 load/store 的地址写入
 `LOG_DIR/runner-mtrace.bin`，格式为无文件头的小端 `uint32` 流。它不区分读写，
@@ -187,9 +182,8 @@ reference 的完整退休轨迹，包括各自独立的 `instid`、指令、GPR/
 
 因此 `make run` 只有在 runner 真正返回 PASS 时才记录 PASS。
 
-## ISA 选择与验证
+## 平台与验证
 
-新配置与默认预设均选择 RV32E；显式 `configs/riscv32_defconfig` 保留 RV32I。
-已有 `.config` 不被默认值覆盖。切换 ISA 后须重新构建 runner、模型和 AM 镜像。
-构建与差分验证命令见工作台根目录 README 的“构建与端到端验证”；
-直接调用 `build/sim-runner` 可运行差分而不触发 Make 入口的自动 Git 提交。
+考核的 `npc`、`ysyxsoc` 固定使用 RV32E，分别对应 AM 的 `riscv32e-npc`、
+`riscv32e-ysyxsoc`。更新 `configs/<平台>_defconfig` 后执行 `make contract PLATFORM=<平台>`，
+再重建相应 runner、模型和 AM 镜像。系统验证命令见工作区根 README。

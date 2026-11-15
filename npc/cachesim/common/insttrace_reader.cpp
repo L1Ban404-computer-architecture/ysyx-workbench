@@ -46,7 +46,7 @@ void EnsureTrace(const std::filesystem::path &path) {
   fs::create_directories(capture);
   fs::remove(generated);
   sim::RunCommand({"make", "-C", (workspace / "am-kernels/benchmarks/microbench").string(),
-                   "ARCH=runner", "DUT=nemu", "REF=", "mainargs=train", "INSTTRACE=1",
+                   "ARCH=riscv32e-ysyxsoc", "DUT=nemu", "REF=", "mainargs=train", "INSTTRACE=1",
                    "AM_HOME=" + (workspace / "abstract-machine").string(),
                    "YSYX_HOME=" + workspace.string(), "LOG_DIR=" + capture.string(), "run"},
                   capture / "make.log");

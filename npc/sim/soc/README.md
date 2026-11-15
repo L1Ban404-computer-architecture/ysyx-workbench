@@ -2,33 +2,34 @@
 
 This project Verilates the complete `ysyxSoCFull` design and packages it as a
 runner ABI v14 DUT.  The RTL top keeps its original name, Verilator generates a
-`Vtop` C++ model, and the final shared object is `build/soc.so`.
+`Vtop` C++ model, and the final shared object is `npc/build/ysyxsoc/soc/soc.so`.
 
 ## Build
 
+Run these commands from the workspace root.
+
 The build requires GNU Make, a GNU C++20 compiler, Verilator, SDL2 with its
-image and TTF development libraries, the initialized `nvboard` submodule, and
-the adjacent `riscv-core`, `riscv-runner`, and `ysyxSoC` trees.
+image and TTF development libraries, the official no-gui `nvboard` download, and
+the workspace `npc/rtl`, `riscv-runner`, and `ysyxSoC` trees.
 
 ```sh
-make -C ../riscv-runner contract
-make build
-make lint
+make -C npc PLATFORM=ysyxsoc build
+make -C npc PLATFORM=ysyxsoc lint
 ```
 
 Every build includes the NVBoard frontend and uses `ysyxSoCFull` so its
 `externalPins` are available to the generated pin binder.  Only one model can
 be created successfully per process.  Reset affects RTL only, so restart the
-runner for a complete board reset.  Closing the NVBoard window is reported to
-the runner after the current retirement event.  Set `NVBOARD_HOME` at runtime
+runner for a complete board reset.  The default SDL dummy driver supports headless CI; UART input/output passes
+through actual RTL pins.  Set `NVBOARD_HOME` at runtime
 when the board resources are not at the path used during the build.
 `make build WAVE=1` additionally enables per-instance FST waveforms.
 
 The principal outputs are:
 
-- `build/verilated/Vtop.h`
-- `build/verilated/libVtop.a`
-- `build/soc.so`
+- `npc/build/ysyxsoc/soc/verilated/Vtop.h`
+- `npc/build/ysyxsoc/soc/verilated/libVtop.a`
+- `npc/build/ysyxsoc/soc/soc.so`
 
 ## Architecture
 
@@ -44,7 +45,7 @@ runner C ABI -> Model -> VerilatorBackend -> RtlProbe
   state.
 - `src/verilator` owns `Vtop`, DPI binding, clock/reset, waves, and generated
   hierarchy access.
-- `src/board` owns the NVBoard lifecycle, pin binding, event filtering, and
+- `src/board` owns the NVBoard lifecycle, pin binding and
   process-wide single-instance guard.
 
 The root Makefile only composes build fragments.  `mk/config.mk` defines common
@@ -54,13 +55,11 @@ object.
 
 ## Runner usage
 
-Pass the library to the neighboring runner by path:
+Run a SoC AM image through the workspace runner:
 
 ```sh
-make -C ../riscv-runner run \
-  IMAGE=/absolute/path/to/program.bin \
-  RUNNER_DUT=/absolute/path/to/ysyx-soc/build/soc.so \
-  REF=nemu
+make -C riscv-runner run PLATFORM=ysyxsoc \
+  IMAGE=/absolute/path/to/program.bin DUT=soc REF=nemu
 ```
 
 The library exports exactly the nine mandatory functions in `riscv_sim_api.h`.  It is a
@@ -108,9 +107,10 @@ address map, permissions, and device register offsets.  Flash DPI data is bound
 to the model currently being evaluated, so different instances do not share
 images.
 
-The current `sdram.v` behavior model does not implement backing storage and
-leaves its data bus high-impedance.  Programs run through this library must not
-depend on SDRAM contents until that RTL model is implemented.
+The patched RTL SDRAM model provides backing storage for AM and RT-Thread.
+The default `FAST_FLASH=1` uses the official XIP behavior model through AXI/APB;
+`FAST_FLASH=0` restores serial SPI Flash transfer. SPI master registers stay active
+in both modes.
 
 `rv_sim_execute_instruction` clocks the SoC until one retirement event, emits
 the complete architectural trace, and marks MMIO for skip-difftest.  Access
@@ -118,12 +118,9 @@ faults and EBREAK remain architectural traces; runner interprets EBREAK using
 its retirement-maintained `a0`.  An NVBoard close request is reported as
 `ECANCELED` on the call after the current retirement trace is committed.
 
-## RV32E / RV32I
+## Platform contract
 
-默认平台为 RV32E，兼容 RV32I。构建同时消费 runner 的 `rv_contract.h` 和
-`rv_contract.mk`，由 `CONFIG_RVE` 给 RTL 传入 `RISCV_CORE_RVE`，并校验
-`CONFIG_GPR_COUNT` 为 16 或 32。ISA 切换纳入构建指纹；外部 AXI 引脚与 C ABI
-保持不变。使用 runner 的 defconfig/menuconfig 切换后，重新构建 SoC 与 AM 镜像。
-
-使用 `make lint build` 检查并构建当前 ISA 的模型。差分运行通过 runner 加载
-`soc.so` 和 `nemu.so`，并使用符合上述存储器支持边界的 AM 镜像。
+The assessment uses RV32E. The shared build entry synchronizes runner's
+`api/generated/ysyxsoc/rv_contract.{h,mk}` and passes `CONFIG_RVE` to RTL as
+`RISCV_CORE_RVE`. ISA, contract, compiler and waveform changes invalidate the
+build fingerprint. Model ABI remains v14.

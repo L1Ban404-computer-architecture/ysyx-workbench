@@ -66,6 +66,7 @@ VERILATOR_INCLUDE := $(VERILATOR_ROOT)/include
 VERILATED_MODEL_LIB := $(VERILATOR_DIR)/libVtop.a
 VERILATED_RUNTIME_LIB := $(VERILATOR_DIR)/libverilated.a
 VERILATED_LIBS := $(VERILATED_MODEL_LIB) $(VERILATED_RUNTIME_LIB)
+VERILATED_LIB_RULES := $(YSYX_HOME)/scripts/verilated-libs.mk
 
 # 所有项目 C++ 目标共用 GNU C++20 和零告警基线；生产源码另需依赖跟踪、
 # PIC 和默认隐藏可见性。调用者仍可追加优化、诊断或链接参数，且这些
@@ -150,11 +151,11 @@ $(BUILD_CONFIG_STAMP):
 # GNU Make grouped target 表示两个静态库由同一次 Verilator 流程共同生成。
 # 最后的 touch 确认外层目标已完成，避免 Verilator 判定内容未变时重复执行规则。
 $(VERILATED_MODEL_LIB) $(VERILATED_RUNTIME_LIB) &: \
-		$(CORE_FILELIST) $(CORE_RTL_DEPS) $(BUILD_CONFIG_STAMP) Makefile
+		$(CORE_FILELIST) $(CORE_RTL_DEPS) $(BUILD_CONFIG_STAMP) Makefile $(VERILATED_LIB_RULES)
 	@echo + VERILATE $(TOP_MODULE)
 	@mkdir -p $(VERILATOR_DIR)
 	$(VERILATOR) $(VERILATOR_FLAGS)
-	@$(MAKE) -C $(VERILATOR_DIR) -f Vtop.mk \
+	@$(MAKE) -C $(VERILATOR_DIR) -f Vtop.mk -f $(VERILATED_LIB_RULES) \
 		$(notdir $(VERILATED_MODEL_LIB)) $(notdir $(VERILATED_RUNTIME_LIB))
 	@touch $(VERILATED_LIBS)
 

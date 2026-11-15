@@ -105,7 +105,7 @@ EXTRA_DEPS :=
 
 # 所有 Make 模块既参与普通依赖，也参与配置哈希。修改任一规则都会触发
 # 可靠重建，而不会继续复用按旧规则生成的对象。
-MAKE_FRAGMENTS := Makefile $(sort $(wildcard mk/*.mk))
+MAKE_FRAGMENTS := Makefile $(sort $(wildcard mk/*.mk)) $(YSYX_HOME)/scripts/verilated-libs.mk
 
 # mk/verilator.mk 与 mk/nvboard.mk 的规则在配置指纹计算前被解析。
 # .SECONDEXPANSION 允许这些规则使用转义后的 $$(BUILD_CONFIG_STAMP)，在全部

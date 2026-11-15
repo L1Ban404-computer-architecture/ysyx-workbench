@@ -1,11 +1,11 @@
-# riscv-nemu
+# NEMU runner 模型
 
-`riscv-nemu` 是面向相邻 `riscv-runner` 的 RV32 解释执行模型。它实现
-`riscv_sim_api.h` 的动态库 ABI，并直接消费 runner 发布的 ysyxSoC 平台契约；
+`nemu` 是面向相邻 `riscv-runner` 的 RV32 解释执行模型。它实现
+`riscv_sim_api.h` 的动态库 ABI，并直接消费 runner 发布的 `npc` / `ysyxsoc` 平台契约；
 本仓库不维护第二份地址表，也不会生成或修改 runner 配置。
 
 ```text
-riscv-runner ── dlopen ──► build/nemu.so
+riscv-runner ── dlopen ──► build/<平台>/nemu.so
                                │
                  runner API / retire trace
                                │
@@ -14,14 +14,17 @@ riscv-runner ── dlopen ──► build/nemu.so
 
 ## 构建
 
-先在 runner 中发布契约，然后构建本模型。清理本项目产物使用 `make clean`。
-默认契约启用 VGA 和 PS/2，因此宿主还需要 SDL2 开发包及 `sdl2-config`；同时关闭
-`CONFIG_HAS_DEVICE_VGA` 和 `CONFIG_HAS_DEVICE_PS2` 后不会引入 SDL 编译或链接依赖。
+`make` 自动同步所选平台的 runner 契约，并构建共享库。默认平台为 `ysyxsoc`。
+官方 Kconfig / fixdep 工具位于 `tools/`，根 `.config` 控制宿主优化和调试选项；
+ISA 和地址图由 runner 契约维护。
 
-```bash
-make -C ../riscv-runner prepare-contract
-make build
+```sh
+make
+make PLATFORM=npc
+make menuconfig
 ```
+
+`make clean` 清理当前平台产物。契约启用 VGA 或 PS/2 时需要 SDL2 开发包。
 
 ## 支持边界
 
@@ -29,7 +32,7 @@ make build
 - `ecall`、`ebreak` 及其他同步异常均按机器态 trap 进入 `mtvec`，并在退休 trace
   中上报 redirect 和提交后 CSR；model 不解释 PASS/FAIL。
 - 明确拒绝 RV64/RV64E，因为当前 runner 退休 trace 的架构字段为 32 位。
-- 实现 SRAM、MROM、Flash、PSRAM、SDRAM 多窗口及各自 RWX 权限。
+- 按平台实现平坦 RAM 或 SRAM、MROM、Flash、PSRAM、SDRAM 多窗口及其 RWX 权限。
 - UART16550 提供裸机程序所需的寄存器和日志输出；SPI、GPIO 提供确定性最小模型；
   VGA 在 DUT 功能模式下通过 SDL2 显示 640×480 帧缓冲，PS/2 将宿主键盘转换为
   Set-2 扫描码供裸机软件读取。
@@ -40,7 +43,7 @@ make build
 地址空间、设备细节和 ABI 生命周期见 [平台模型](docs/平台模型.md)。
 项目与原始 NEMU 的关系见 [上游基线](docs/上游基线.md)。
 
-默认契约为 RV32E；使用 runner 的 RV32I 预设可切回 32 个寄存器。
+考核平台固定为 RV32E。
 模型验证使用 runner 加载 AM 镜像进行端到端差分，流程见工作台根目录 README。
-FENCE.I 在无指令缓存的解释器中作为无副作用指令处理，忽略保留字段。
+FENCE.I 忽略保留字段，并上报到下一条指令的退休 redirect，与 RTL 的取指刷新语义一致。
 mstatus 的可写位与 RTL 保持一致：MIE/MPIE 可写，MPP 固定 M-mode，其余位读零。

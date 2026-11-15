@@ -28,7 +28,11 @@ module icache_miss
     RefillSendAddress,
     RefillReceiveData
   } refill_state_e;
-  typedef miss.rsp_payload_t rsp_t;
+  // Keep the interface payload layout explicit for the CI Verilator version.
+  typedef struct packed {
+    logic [DataWidth-1:0] rdata;
+    logic error;
+  } rsp_t;
 
   refill_state_e refill_state_q;
   logic refill_active;
