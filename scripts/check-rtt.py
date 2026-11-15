@@ -46,7 +46,10 @@ def interrupt_runner():
     parents.update(pid for pid, (parent, _) in rows.items() if parent in parents)
   for pid in parents - {proc.pid}:
     if "sim-runner" in rows.get(pid, (0, b""))[1].split(b"\0")[0].decode(errors="replace"):
-      os.kill(pid, signal.SIGINT)
+      try:
+        os.kill(pid, signal.SIGINT)
+      except ProcessLookupError:
+        pass
 
 try:
   deadline = time.monotonic() + args.timeout

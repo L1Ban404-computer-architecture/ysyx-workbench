@@ -21,5 +21,6 @@ run: $(TARGET)
 run-gate: $(GATE_TARGET)
 run run-gate:
 	@test -f "$(IMG)" || { echo 'IMG must be an existing binary image'; exit 2; }
-	$(VVP) $< "+image=$(IMG)" "+max_cycles=$(MAX_CYCLES)" $(if $(WAVE),"+wave=$(abspath $(WAVE))")
+	$(if $(WAVE),@mkdir -p "$(dir $(abspath $(WAVE)))")
+	$(VVP) $< $(if $(filter %.fst,$(WAVE)),-fst) "+image=$(IMG)" "+max_cycles=$(MAX_CYCLES)" $(if $(WAVE),"+wave=$(abspath $(WAVE))")
 .PHONY: run run-gate
