@@ -10,7 +10,7 @@ $(MCONF):
 	@$(MAKE) -s -j1 -C $(NEMU_HOME)/tools/kconfig NAME=mconf
 $(FIXDEP):
 	@$(MAKE) -s -C $(NEMU_HOME)/tools/fixdep
-$(NEMU_HOME)/include/config/auto.conf: $(NEMU_HOME)/Kconfig $(CONF)
+$(NEMU_HOME)/include/config/auto.conf: $(NEMU_HOME)/Kconfig $(NEMU_HOME)/.config $(CONF)
 	@cd $(NEMU_HOME) && $(CONF) -s --olddefconfig Kconfig
 	@cd $(NEMU_HOME) && $(CONF) -s --syncconfig Kconfig
 menuconfig: $(CONF) $(MCONF) $(FIXDEP)

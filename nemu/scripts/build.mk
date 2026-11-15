@@ -29,7 +29,7 @@ OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
 $(OBJ_DIR)/%.o: %.cpp $(COMPILE_FLAGS_STAMP)
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(PROJECT_CXXFLAGS) $(CXXFLAGS) $(HOST_CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(PROJECT_CXXFLAGS) $(CXXFLAGS) -c -o $@ $<
 
 # 自动生成的头文件依赖
 -include $(OBJS:.o=.d)

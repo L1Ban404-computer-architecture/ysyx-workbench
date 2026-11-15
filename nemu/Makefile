@@ -21,6 +21,7 @@ endif
 endif
 
 include scripts/config.mk
+PROJECT_CXXFLAGS += $(HOST_CXXFLAGS)
 include src/filelist.mk
 SRCS := $(SRCS-y)
 
