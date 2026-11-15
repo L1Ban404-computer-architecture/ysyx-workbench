@@ -9,10 +9,7 @@ namespace nemu::util { class Logger; }
 
 namespace nemu::device {
 
-/// 16550 UART 的最小寄存器模型。
-///
-/// 支持 DLAB 复用、基本控制寄存器和发送保持寄存器。发送字符写入实例 Logger；
-/// 接收队列和中断未建模，因此 RBR 返回 0、IIR 表示无中断、LSR 表示发送器空闲。
+/// Minimal 16550 with DLAB, synchronous TX and nonblocking stdin RX.
 class Uart16550 {
  public:
   /// 验证寄存器布局并注册 MMIO；功能模式额外绑定实例日志。

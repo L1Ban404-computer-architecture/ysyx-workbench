@@ -51,8 +51,6 @@ std::uint8_t Uart16550::readRegister(std::uint32_t offset) noexcept {
   }
 
   // 16550 的寄存器 0/1 在 DLAB=1 时切换为波特率除数锁存器。
-  if (offset == CONFIG_DEVICE_UART16550_RBR_OFFSET)
-    return dlab ? dll_ : 0;
   if (offset == CONFIG_DEVICE_UART16550_IER_OFFSET)
     return dlab ? dlm_ : ier_;
   if (offset == CONFIG_DEVICE_UART16550_IIR_OFFSET)
@@ -62,9 +60,6 @@ std::uint8_t Uart16550::readRegister(std::uint32_t offset) noexcept {
     return lcr_;
   if (offset == CONFIG_DEVICE_UART16550_MCR_OFFSET)
     return mcr_;
-  if (offset == CONFIG_DEVICE_UART16550_LSR_OFFSET)
-    // THRE|TEMT 恒为 1：字符在一次 MMIO 写中同步完成输出。
-    return 0x60;
   if (offset == CONFIG_DEVICE_UART16550_MSR_OFFSET)
     return msr_;
   if (offset == CONFIG_DEVICE_UART16550_SCR_OFFSET)

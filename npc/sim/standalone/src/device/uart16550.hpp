@@ -10,10 +10,7 @@ class Logger;
 
 namespace mini_soc::device {
 
-/// 确定性的最小 16550 UART 模型。
-///
-/// 模型实现软件初始化和字符输出所需的寄存器/DLAB 复用，不模拟接收队列、中断或
-/// 真实波特率。THR 写入同步转发给 Logger，LSR 始终报告发送路径空闲。
+/// Minimal 16550 with DLAB, synchronous TX and nonblocking stdin RX.
 class Uart16550 {
 public:
   /// 保存日志接收器并按契约映射 UART；二者生命周期须覆盖 UART 使用期。
@@ -29,7 +26,7 @@ private:
   static bus::AccessStatus write(Uart16550 &, std::uint32_t,
                                  bus::TransferSize, std::uint32_t,
                                  std::uint8_t) noexcept;
-  std::uint8_t readRegister(std::uint32_t) const noexcept;
+  std::uint8_t readRegister(std::uint32_t) noexcept;
   void writeRegister(std::uint32_t, std::uint8_t) noexcept;
 
   utils::Logger *logger_ = nullptr;
