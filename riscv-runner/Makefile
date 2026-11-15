@@ -22,7 +22,12 @@ RUNNER_LDLIBS := -ldl
 include scripts/run.mk
 include scripts/help.mk
 
-build: $(TARGET)
+# Separate Make invocations share this binary when CI runs applications in parallel.
+build:
+	@mkdir -p $(YSYX_HOME)/build/locks
+	@flock $(YSYX_HOME)/build/locks/runner-$(PLATFORM).lock $(MAKE) --no-print-directory _build
+
+_build: $(TARGET)
 
 run: build $(RUNNER_MODEL_TARGETS)
 	@set +e; \
@@ -57,4 +62,4 @@ clean:
 
 -include $(DEPS)
 
-.PHONY: build run wave help prepare-contract contract clean-contract clean
+.PHONY: build _build run wave help prepare-contract contract clean-contract clean
