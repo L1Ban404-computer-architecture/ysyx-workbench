@@ -59,7 +59,7 @@ typedef struct {
   uint32_t mem_addr;           // 内存地址
   uint32_t mem_data;           // 低 mem_size 字节有效
   uint8_t mem_size;            // 访问字节数
-  uint8_t redirect_valid;      // 重定向有效
+  uint8_t redirect_valid;      // 控制转移或 FENCE.I 串行化；后者目标为 pc+4
   uint32_t redirect_target_pc; // 重定向目标 PC
   rv_sim_csr_state_t csr;      // 指令执行后的 CSR
   uint8_t skip_difftest;       // 跳过本次差分执行
