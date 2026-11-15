@@ -14,6 +14,9 @@ bwmuxmap
 opt -purge
 memory_collect
 
+# Avoid generated Verilog functions whose expanded names break the CI STA parser.
+pmuxtree
+
 # 内部信号使用短名称，顶层端口保持原名。enumerate 将名称固定下来，
 # 便于对导出前后的设计做等价检查。
 rename -hide
