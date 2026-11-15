@@ -26,12 +26,13 @@ class Uart16550 {
                                    Word *) noexcept;
   static memory::AccessStatus write(Uart16550 &, std::uint32_t, unsigned,
                                     Word) noexcept;
-  std::uint8_t readRegister(std::uint32_t offset) const noexcept;
+  std::uint8_t readRegister(std::uint32_t offset) noexcept;
   void writeRegister(std::uint32_t offset, std::uint8_t data) noexcept;
 
   // logger_ 由 Model 拥有，其生命周期覆盖 DeviceManager 和 Uart16550。
   util::Logger *logger_ = nullptr;
   // DLL/DLM 与 RBR/THR/IER 依据 LCR.DLAB 复用相同地址。
+  int received_ = -1;
   std::uint8_t dll_ = 0, dlm_ = 0, ier_ = 0, fcr_ = 0;
   std::uint8_t lcr_ = 0, mcr_ = 0, msr_ = 0, scr_ = 0;
 };

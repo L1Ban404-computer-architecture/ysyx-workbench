@@ -1,5 +1,8 @@
 #include "device/uart16550.hpp"
 
+#include <poll.h>
+#include <unistd.h>
+
 #include <cerrno>
 
 #include "core/platform_config.hpp"
@@ -49,12 +52,29 @@ int Uart16550::initialize(memory::AddressSpace &space,
 }
 
 void Uart16550::reset() noexcept {
+  received_ = -1;
   dll_ = dlm_ = ier_ = fcr_ = lcr_ = mcr_ = msr_ = scr_ = 0;
 }
 
-std::uint8_t Uart16550::readRegister(std::uint32_t offset) const noexcept {
+std::uint8_t Uart16550::readRegister(std::uint32_t offset) noexcept {
 #if CONFIG_HAS_DEVICE_UART16550
   const bool dlab = (lcr_ & 0x80u) != 0;
+  if (offset == CONFIG_DEVICE_UART16550_LSR_OFFSET) {
+    if (received_ < 0) {
+      pollfd input{STDIN_FILENO, POLLIN, 0};
+      unsigned char ch;
+      if (::poll(&input, 1, 0) > 0 && (input.revents & POLLIN) &&
+          ::read(STDIN_FILENO, &ch, 1) == 1) received_ = ch;
+    }
+    return 0x60 | (received_ >= 0 ? 1 : 0);
+  }
+  if (offset == CONFIG_DEVICE_UART16550_RBR_OFFSET) {
+    if (dlab) return dll_;
+    const auto value = static_cast<std::uint8_t>(received_ < 0 ? 0 : received_);
+    received_ = -1;
+    return value;
+  }
+
   // DLAB=1 时前两个寄存器切换为波特率除数低/高字节。
   if (offset == CONFIG_DEVICE_UART16550_RBR_OFFSET) return dlab ? dll_ : 0;
   if (offset == CONFIG_DEVICE_UART16550_IER_OFFSET) return dlab ? dlm_ : ier_;

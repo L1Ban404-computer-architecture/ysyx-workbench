@@ -1,5 +1,8 @@
 #include "device/uart16550.hpp"
 
+#include <poll.h>
+#include <unistd.h>
+
 #include <rv_contract.h>
 
 #include "utils/logger.hpp"
@@ -24,12 +27,29 @@ int Uart16550::initialize(memory::AddressSpace &space,
 
 void Uart16550::reset() noexcept {
   // logger_ 属于模型级资源，复位仅清除 UART 寄存器，不能关闭或替换日志。
+  received_ = -1;
   dll_ = dlm_ = ier_ = fcr_ = lcr_ = mcr_ = msr_ = scr_ = 0;
 }
 
-std::uint8_t Uart16550::readRegister(std::uint32_t offset) const noexcept {
+std::uint8_t Uart16550::readRegister(std::uint32_t offset) noexcept {
 #if CONFIG_HAS_DEVICE_UART16550
   const bool dlab = (lcr_ & 0x80u) != 0;
+  if (offset == CONFIG_DEVICE_UART16550_LSR_OFFSET) {
+    if (received_ < 0) {
+      pollfd input{STDIN_FILENO, POLLIN, 0};
+      unsigned char ch;
+      if (::poll(&input, 1, 0) > 0 && (input.revents & POLLIN) &&
+          ::read(STDIN_FILENO, &ch, 1) == 1) received_ = ch;
+    }
+    return 0x60 | (received_ >= 0 ? 1 : 0);
+  }
+  if (offset == CONFIG_DEVICE_UART16550_RBR_OFFSET) {
+    if (dlab) return dll_;
+    const auto value = static_cast<std::uint8_t>(received_ < 0 ? 0 : received_);
+    received_ = -1;
+    return value;
+  }
+
   // 16550 的寄存器 0/1 在 DLAB=1 时切换为波特率除数锁存器。
   if (offset == CONFIG_DEVICE_UART16550_RBR_OFFSET)
     return dlab ? dll_ : 0;

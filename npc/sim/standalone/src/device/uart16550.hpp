@@ -34,6 +34,7 @@ private:
 
   utils::Logger *logger_ = nullptr;
   // DLL/DLM 与 RBR/THR/IER 复用地址，由 LCR.DLAB 选择；其余字段为寄存器影子。
+  int received_ = -1;
   std::uint8_t dll_ = 0, dlm_ = 0, ier_ = 0, fcr_ = 0;
   std::uint8_t lcr_ = 0, mcr_ = 0, msr_ = 0, scr_ = 0;
 };
