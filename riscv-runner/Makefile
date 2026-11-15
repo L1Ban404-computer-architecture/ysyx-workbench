@@ -49,16 +49,12 @@ $(OBJ_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	@$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(RUNNER_CPPFLAGS) $(RUNNER_CXXFLAGS) -c -o $@ $<
 
-prepare-contract config menuconfig contract clean-contract:
+prepare-contract contract clean-contract:
 	@$(MAKE) -f scripts/contract.mk $@
-
-# Generated headers must be coherent before any runner or model compilation.
-# Order-only dependencies avoid rebuilding unchanged objects after a no-op sync.
-$(OBJS): | prepare-contract
 
 clean:
 	-rm -rf $(BUILD_DIR)
 
 -include $(DEPS)
 
-.PHONY: build run wave help prepare-contract config contract menuconfig clean-contract clean
+.PHONY: build run wave help prepare-contract contract clean-contract clean

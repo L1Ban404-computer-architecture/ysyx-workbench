@@ -25,7 +25,6 @@ RUNNER_REQUIRED_FILES := \
 RUNNER_MISSING_FILES := \
 	$(filter-out $(wildcard $(RUNNER_REQUIRED_FILES)),$(RUNNER_REQUIRED_FILES))
 
--include $(RUNNER_CONTRACT_MAKEFILE)
 
 # VGA 或 PS/2 契约启用时，SDL2 是宿主设备前端的必需依赖。clean 不编译
 # 任何目标，不应因当前机器没有开发包而无法清理旧产物。
@@ -44,18 +43,8 @@ override LDLIBS += $(SDL2_LDLIBS)
 endif
 endif
 
-# 处理器源码必须由 shell 环境提供绝对路径；同时导出给 Verilator，使 filelist
-# 可以使用同一个变量，不依赖 mini-soc 与 riscv-core 的相对目录关系。
+# RTL paths are derived from this workspace, including in a clean CI checkout.
 RISCV_CORE_HOME := $(YSYX_HOME)/npc
-ifndef RISCV_CORE_HOME
-$(error RISCV_CORE_HOME is not set; source ~/.zsh/env.zsh before building)
-endif
-ifeq ($(filter /%,$(RISCV_CORE_HOME)),)
-$(error RISCV_CORE_HOME must be an absolute path: $(RISCV_CORE_HOME))
-endif
-ifeq ($(wildcard $(RISCV_CORE_HOME)/rtl),)
-$(error RISCV_CORE_HOME does not contain an rtl directory: $(RISCV_CORE_HOME))
-endif
 export RISCV_CORE_HOME
 
 # 核心 filelist 通过 -y 目录交给 Verilator 按模块名解析；这里递归枚举仅用于

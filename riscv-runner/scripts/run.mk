@@ -63,7 +63,7 @@ endif
 endif
 endif
 
-build-model-nemu build-model-npc build-model-soc: build-model-%: | prepare-contract
+build-model-nemu build-model-npc build-model-soc: build-model-%:
 	@mkdir -p $(YSYX_HOME)/build/locks
 	@flock $(YSYX_HOME)/build/locks/model-$*-$(PLATFORM).lock $(MAKE) -C $(call runner_shell_quote,$(RUNNER_MODEL_HOME_$*)) build
 

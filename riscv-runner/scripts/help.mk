@@ -2,11 +2,9 @@
 
 help:
 	@printf '%s\n' 'Usage:'
-	@printf '%s\n' '  make build'
-	@printf '%s\n' '  make menuconfig'
-	@printf '%s\n' '  make config CONFIG=configs/<name>_defconfig'
-	@printf '%s\n' '  make contract'
-	@printf '%s\n' '  make run IMAGE=<program.bin> DUT=<nemu|npc|soc> [REF=nemu] [options]'
+	@printf '%s\n' '  make build PLATFORM=<npc|ysyxsoc>'
+	@printf '%s\n' '  make contract PLATFORM=<npc|ysyxsoc>'
+	@printf '%s\n' '  make run PLATFORM=<npc|ysyxsoc> IMAGE=<program.bin> DUT=<nemu|npc|soc> [REF=nemu] [options]'
 	@printf '%s\n' '  make wave DUT=<npc|soc> [wave options]'
 	@printf '%s\n' ''
 	@printf '%s\n' 'Run options:'
@@ -29,7 +27,7 @@ help:
 	@printf '%s\n' ''
 	@printf '%s\n' 'Examples:'
 	@printf '%s\n' '  make config CONFIG=configs/riscv32e_defconfig'
-	@printf '%s\n' '  make build'
+	@printf '%s\n' '  make build PLATFORM=<npc|ysyxsoc>'
 	@printf '%s\n' '  make run IMAGE=/path/to/program.bin DUT=npc REF=nemu'
 	@printf '%s\n' '  make run IMAGE=/path/to/program.bin DUT=npc WAVE=1'
 	@printf '%s\n' '  make wave DUT=npc'

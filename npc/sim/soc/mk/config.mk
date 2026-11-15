@@ -60,7 +60,6 @@ RUNNER_CONTRACT_MAKEFILE := $(RUNNER_API_GENERATED)/rv_contract.mk
 RUNNER_REQUIRED_FILES := $(RUNNER_SIM_API) $(RUNNER_CONTRACT) $(RUNNER_CONTRACT_MAKEFILE)
 RUNNER_MISSING_FILES := \
 	$(filter-out $(wildcard $(RUNNER_REQUIRED_FILES)),$(RUNNER_REQUIRED_FILES))
--include $(RUNNER_CONTRACT_MAKEFILE)
 
 # Verilator 与 C++ 公共编译选项
 # -----------------------------------------------------------------------------
