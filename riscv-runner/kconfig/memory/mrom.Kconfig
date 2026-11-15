@@ -1,0 +1,24 @@
+menu "MROM Properties"
+  visible if HAS_MEMORY_MROM
+
+config MEMORY_MROM_BASE
+  hex "Base address"
+  default 0x20000000
+
+config MEMORY_MROM_SIZE
+  hex "Address-space size"
+  default 0x00001000
+
+config MEMORY_MROM_READABLE
+  bool "Readable"
+  default y
+
+config MEMORY_MROM_WRITABLE
+  bool "Writable"
+  default n
+
+config MEMORY_MROM_EXECUTABLE
+  bool "Executable"
+  default y
+
+endmenu

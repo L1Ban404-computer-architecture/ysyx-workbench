@@ -1,0 +1,24 @@
+menu "SDRAM Properties"
+  visible if HAS_MEMORY_SDRAM
+
+config MEMORY_SDRAM_BASE
+  hex "Base address"
+  default 0xa0000000
+
+config MEMORY_SDRAM_SIZE
+  hex "Address-space size"
+  default 0x08000000
+
+config MEMORY_SDRAM_READABLE
+  bool "Readable"
+  default y
+
+config MEMORY_SDRAM_WRITABLE
+  bool "Writable"
+  default y
+
+config MEMORY_SDRAM_EXECUTABLE
+  bool "Executable"
+  default y
+
+endmenu

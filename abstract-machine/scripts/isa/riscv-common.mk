@@ -1,0 +1,11 @@
+# RISC-V ISA 公共规则。具体 ISA 文件只设置 march/mabi/ld emulation，
+# 这里统一转换为编译、汇编和链接参数。
+CROSS_COMPILE ?= riscv64-linux-gnu-
+
+COMMON_CFLAGS := -fno-pic -march=$(RISCV_MARCH) -mabi=$(RISCV_MABI) -mcmodel=medany -mstrict-align
+CFLAGS        += $(COMMON_CFLAGS) -static
+ASFLAGS       += $(COMMON_CFLAGS) -O0
+LDFLAGS       += $(RISCV_LD_EMULATION)
+
+# am/include/am.h 通过 ARCH_H 宏包含对应架构头文件。
+ARCH_H := arch/riscv.h

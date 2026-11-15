@@ -1,0 +1,2 @@
+# RV32 platform preset. All platform details come from Kconfig defaults.
+# CONFIG_RVE is not set

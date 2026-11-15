@@ -1,0 +1,8 @@
+/build/
+/.config
+/.config.old
+/api/generated/
+/logs/
+/.cache/
+/tools/kconfig/build/
+__pycache__/
