@@ -26,7 +26,7 @@ selector = selectors.DefaultSelector()
 selector.register(proc.stdout, selectors.EVENT_READ)
 steps = [(b"help\n", b"am_hello"), (b"am_hello\n", b"Hello, AbstractMachine!"),
          (b"am_microbench\n", b"MicroBench PASS"),
-         (b"echo RTT_COMMAND_CHECK\n", b"\nRTT_COMMAND_CHECK")]
+         (b'echo "RTTCHECK"\n', b"\nRTTCHECK")]
 pending = b""
 buffer = b""
 completed = False
@@ -59,7 +59,8 @@ try:
         output.write(chunk)
         output.flush()
         buffer += chunk
-        if b"msh />" in buffer and pending in buffer:
+        matched = buffer.find(pending)
+        if matched >= 0 and b"msh />" in buffer[matched + len(pending):]:
           if not steps:
             completed = True
             break
