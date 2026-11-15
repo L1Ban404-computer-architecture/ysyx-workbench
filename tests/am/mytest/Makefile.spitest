@@ -1,0 +1,3 @@
+NAME = spitest
+SRCS = tests/spitest.c
+include /home/ban/ysyx-workbench/abstract-machine/Makefile
