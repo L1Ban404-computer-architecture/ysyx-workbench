@@ -92,9 +92,11 @@ $(RAW_IMAGE): $(IMAGE).elf
 
 # mainargs 是命令行变量，不是普通文件；用内容稳定的记录文件把它纳入
 # 依赖图。参数未变化时不刷新 mtime，下游镜像也就不会重新注入。
+am_shell_quote = '$(subst ','"'"',$(1))'
+
 $(MAINARGS_FILE): FORCE
 	@mkdir -p $(dir $@)
-	@$(file >$@.tmp,$(mainargs))
+	@printf '%s\n' $(call am_shell_quote,$(mainargs)) > $@.tmp
 	@tmp="$@.tmp"; \
 	if [ ! -f "$@" ] || ! cmp -s "$$tmp" "$@"; then \
 	  mv "$$tmp" "$@"; \
