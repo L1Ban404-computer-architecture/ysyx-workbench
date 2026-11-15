@@ -33,10 +33,10 @@ run: $(TARGET)
 
 # 一次完成参数生成、仿真和绘图。
 scan: $(TARGET)
-	$(PYTHON) -m sim.$(MODEL).generate --trace "$(TRACE)" \
+	$(PYTHON) -m cachesim.$(MODEL).generate --trace "$(TRACE)" \
 	  --simulator "$(TARGET)" --out "$(SCAN_DIR)" $(SCAN_ARGS)
-	$(PYTHON) -m sim.common.run "$(SCAN_DIR)/scan.json" --jobs $(JOBS)
-	$(PYTHON) -m sim.common.plot "$(SCAN_DIR)/scan.json"
+	$(PYTHON) -m cachesim.common.run "$(SCAN_DIR)/scan.json" --jobs $(JOBS)
+	$(PYTHON) -m cachesim.common.plot "$(SCAN_DIR)/scan.json"
 
 $(TARGET): $(OBJECTS)
 	@mkdir -p $(dir $@)

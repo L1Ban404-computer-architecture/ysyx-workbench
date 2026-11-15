@@ -5,7 +5,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from sim.common.scan import fingerprint, read_json, write_json
+from cachesim.common.scan import fingerprint, read_json, write_json
 
 
 def execution_plan(scan):

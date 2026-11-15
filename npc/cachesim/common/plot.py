@@ -5,8 +5,8 @@ import csv
 import json
 from pathlib import Path
 
-from sim.common.run import execution_plan
-from sim.common.scan import fingerprint, read_json
+from cachesim.common.run import execution_plan
+from cachesim.common.scan import fingerprint, read_json
 
 COMMON = Path(__file__).parent
 

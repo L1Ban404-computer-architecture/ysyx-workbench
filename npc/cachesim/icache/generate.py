@@ -3,7 +3,7 @@
 import math
 from pathlib import Path
 
-from sim.common.scan import argument_parser, powers_of_two, write_scan
+from cachesim.common.scan import argument_parser, powers_of_two, write_scan
 
 
 def configurations(args):
