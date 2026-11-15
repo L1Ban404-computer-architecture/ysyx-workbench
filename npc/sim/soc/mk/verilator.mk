@@ -52,7 +52,12 @@ VERILATOR_WARNING_FLAGS := \
 	-Wno-TIMESCALEMOD \
 	-Wno-UNOPTFLAT \
 	-Wno-UNUSEDSIGNAL
-VERILATOR_COMMON_FLAGS := -DRISCV_CORE_RVE=$(if $(filter y,$(CONFIG_RVE)),1,0) \
+FAST_FLASH ?= 1
+ifeq ($(filter $(FAST_FLASH),0 1),)
+$(error FAST_FLASH must be 0 or 1)
+endif
+
+VERILATOR_COMMON_FLAGS := $(if $(filter 1,$(FAST_FLASH)),-DFAST_FLASH) -DRISCV_CORE_RVE=$(if $(filter y,$(CONFIG_RVE)),1,0) \
 	--sv \
 	--no-timing \
 	--autoflush \

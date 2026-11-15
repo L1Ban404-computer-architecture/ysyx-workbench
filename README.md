@@ -42,6 +42,8 @@ make -C am-kernels/kernels/hello ARCH=riscv32e-ysyxsoc DUT=nemu run mainargs=hel
 默认关闭差分和波形。`SDB=1`、`INSTTRACE=1`、`MTRACE=1`、`WAVE=1`
 可用于本地调试，参数说明见 `make -C riscv-runner help`。
 SoC 默认使用 SDL dummy 驱动运行官方 no-gui NVBoard，串口输入输出经过真实 UART 引脚。
+默认启用官方 `FAST_FLASH` XIP 行为模型；`FAST_FLASH=0` 可恢复逐位 SPI Flash 传输。
+两种模式都保留 AXI/APB 通路与 SPI master 寄存器，镜像格式相同。
 NEMU 和独立核的 UART 从标准输入非阻塞接收字符。
 
 ## CI 入口
