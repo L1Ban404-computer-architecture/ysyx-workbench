@@ -503,10 +503,10 @@ index ee38829aec2040b04aed8b5b419b44c811be71de..617778c7a61b54b4a0cafeb7b091cbb2
 +  return (rt_uint8_t *)c;
  }
 diff --git a/bsp/abstract-machine/src/init.c b/bsp/abstract-machine/src/init.c
-index 93e2711546914eeffb82cdcdc78054a5e29f4205..5b465eed7f807c49992dd741d325e67e0b7cc08a 100644
+index 93e2711546914eeffb82cdcdc78054a5e29f4205..7738aea2252516be99d6f2f64186688753bd3023 100644
 --- a/bsp/abstract-machine/src/init.c
 +++ b/bsp/abstract-machine/src/init.c
-@@ -1,14 +1,15 @@
+@@ -1,14 +1,16 @@
  #include <am.h>
 -#include <rtthread.h>
 -#include <klib.h>
@@ -514,6 +514,7 @@ index 93e2711546914eeffb82cdcdc78054a5e29f4205..5b465eed7f807c49992dd741d325e67e
 +#include <klib.h>
 +#include <rtthread.h>
 +#include <finsh.h>
++#include <shell.h>
  
 -#define AM_APPS_HEAP_SIZE  0x2000000
 +#define AM_APPS_HEAP_SIZE 0x2000000
@@ -526,7 +527,7 @@ index 93e2711546914eeffb82cdcdc78054a5e29f4205..5b465eed7f807c49992dd741d325e67e
  
  void rt_hw_board_init() {
    int rt_hw_uart_init(void);
-@@ -17,19 +18,23 @@ void rt_hw_board_init() {
+@@ -17,19 +19,23 @@ void rt_hw_board_init() {
  #ifdef RT_USING_HEAP
    /* initialize memory system */
    rt_system_heap_init(RT_HW_HEAP_BEGIN, RT_HW_HEAP_END);
@@ -553,7 +554,7 @@ index 93e2711546914eeffb82cdcdc78054a5e29f4205..5b465eed7f807c49992dd741d325e67e
  
    uint32_t data_size = am_apps_data.end - am_apps_data.start;
    if (data_size != 0) {
-@@ -48,7 +53,8 @@ void rt_hw_board_init() {
+@@ -48,7 +54,8 @@ void rt_hw_board_init() {
  #endif
  
  #ifdef RT_USING_HEAP
@@ -563,7 +564,7 @@ index 93e2711546914eeffb82cdcdc78054a5e29f4205..5b465eed7f807c49992dd741d325e67e
  #endif
  }
  
-@@ -61,6 +67,8 @@ int main() {
+@@ -61,6 +68,8 @@ int main() {
  #endif
    extern void __am_cte_init();
    __am_cte_init();
