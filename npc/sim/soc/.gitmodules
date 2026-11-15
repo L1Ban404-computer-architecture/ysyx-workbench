@@ -1,8 +1,0 @@
-[submodule "ysyxSoC"]
-	path = ysyxSoC
-	url = https://github.com/L1Ban404-computer-architecture/ysyxSoC.git
-	branch = ysyx-dev
-[submodule "nvboard"]
-	path = nvboard
-	url = https://github.com/L1Ban404-computer-architecture/nvboard.git
-	branch = ysyx-dev
