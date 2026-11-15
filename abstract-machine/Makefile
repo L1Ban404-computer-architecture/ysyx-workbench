@@ -130,7 +130,8 @@ $(foreach lib,$(IMAGE_LIBS),$(eval $(call LIB_ARCHIVE_RULE,$(lib))))
 
 # image-dep 负责生成 ELF；平台脚本可以继续给 image 目标追加打包步骤，
 # 例如 runner 平台在 ELF 后额外生成 .bin。
-$(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS)
+AM_BUILD_RULES := $(AM_HOME)/Makefile $(filter $(AM_HOME)/scripts/%,$(MAKEFILE_LIST))
+$(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
 
 $(IMAGE).elf: $(IMAGE_LINKAGE) $(LINKER_SCRIPTS) $(PLATFORM_DEPS)
 	@echo \# Creating image [$(ARCH)]

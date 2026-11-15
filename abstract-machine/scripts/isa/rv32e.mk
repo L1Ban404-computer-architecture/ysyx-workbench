@@ -1,6 +1,6 @@
 ISA := rv32e
 
-RISCV_MARCH := rv32e_zicsr
+RISCV_MARCH := rv32e_zicsr_zifencei
 RISCV_MABI  := ilp32e
 RISCV_LD_EMULATION := -melf32lriscv
 
