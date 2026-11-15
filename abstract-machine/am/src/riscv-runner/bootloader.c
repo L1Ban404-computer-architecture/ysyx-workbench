@@ -1,3 +1,5 @@
+#include <stdint.h>
+
 extern char _bootloader_stage2_load_start, _bootloader_stage2_start;
 extern char _bootloader_stage2_end;
 extern char _text_load_start, _text_start, _text_end;
@@ -9,9 +11,15 @@ void __am_bootloader_stage2(void);
 
 static inline __attribute__((always_inline))
 void copy_bytes(char *dst, const char *src, const char *end) {
-  while (dst < end) {
-    *dst++ = *src++;
+  // Flash reads transfer a word. Copy aligned words so each is fetched once.
+  if ((((uintptr_t)dst | (uintptr_t)src) & 3) == 0) {
+    while ((uintptr_t)end - (uintptr_t)dst >= sizeof(uint32_t)) {
+      *(uint32_t *)dst = *(const uint32_t *)src;
+      dst += sizeof(uint32_t);
+      src += sizeof(uint32_t);
+    }
   }
+  while (dst < end) *dst++ = *src++;
 }
 
 __attribute__((section(".bootloader.stage1")))
