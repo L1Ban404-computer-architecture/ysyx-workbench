@@ -16,42 +16,6 @@ std::atomic<bool> nvboard_claimed{false};
 
 }  // namespace
 
-int SDLCALL NvboardFrontend::filterEvent(void *data, SDL_Event *event) {
-  auto *self = static_cast<NvboardFrontend *>(data);
-  if (event != nullptr &&
-      (event->type == SDL_QUIT ||
-       (event->type == SDL_WINDOWEVENT &&
-        event->window.event == SDL_WINDOWEVENT_CLOSE))) {
-    self->quit_requested_.store(true, std::memory_order_relaxed);
-    return 0;
-  }
-  if (self->previous_filter_ != nullptr)
-    return self->previous_filter_(self->previous_filter_data_, event);
-  return 1;
-}
-
-void NvboardFrontend::installFilter() noexcept {
-  SDL_EventFilter filter = nullptr;
-  void *data = nullptr;
-  if (SDL_GetEventFilter(&filter, &data) == SDL_TRUE) {
-    previous_filter_ = filter;
-    previous_filter_data_ = data;
-  }
-  SDL_SetEventFilter(&NvboardFrontend::filterEvent, this);
-  filter_installed_ = true;
-}
-
-void NvboardFrontend::restoreFilter() noexcept {
-  if (!filter_installed_)
-    return;
-  SDL_EventFilter filter = nullptr;
-  void *data = nullptr;
-  if (SDL_GetEventFilter(&filter, &data) == SDL_TRUE &&
-      filter == &NvboardFrontend::filterEvent && data == this)
-    SDL_SetEventFilter(previous_filter_, previous_filter_data_);
-  filter_installed_ = false;
-}
-
 NvboardFrontend::~NvboardFrontend() {
   stop();
   if (reserved_ && !committed_)
@@ -77,6 +41,9 @@ int NvboardFrontend::start(Vtop &top) noexcept {
       setenv("NVBOARD_HOME", YSYX_SOC_NVBOARD_HOME, 0) != 0)
     return errno;
 
+  // The assessment uses the official no-gui frontend; SDL still needs a driver.
+  if (std::getenv("SDL_VIDEODRIVER") == nullptr)
+    setenv("SDL_VIDEODRIVER", "dummy", 0);
   nvboard_bind_all_pins(&top);
   top.externalPins_ps2_clk = 0;
   top.externalPins_ps2_data = 1;

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <SDL.h>
-
 #include <atomic>
 
 class Vtop;
@@ -28,17 +26,10 @@ class NvboardFrontend {
   void stop() noexcept;
 
  private:
-  static int SDLCALL filterEvent(void *, SDL_Event *);
-  void installFilter() noexcept;
-  void restoreFilter() noexcept;
-
   bool reserved_ = false;
   bool committed_ = false;
   bool started_ = false;
   std::atomic<bool> quit_requested_{false};
-  SDL_EventFilter previous_filter_ = nullptr;
-  void *previous_filter_data_ = nullptr;
-  bool filter_installed_ = false;
 };
 
 }  // namespace ysyx_soc
