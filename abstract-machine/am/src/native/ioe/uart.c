@@ -21,7 +21,7 @@ void __am_uart_init() {
   int flag = ret | O_NONBLOCK;
   ret = fcntl(STDIN_FILENO, F_SETFL, flag);
   assert(ret != -1);
-  
+
   if (isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &orig_termios) == 0) {
     struct termios new_termios = orig_termios;
     new_termios.c_lflag &= ~(ICANON | ECHO);

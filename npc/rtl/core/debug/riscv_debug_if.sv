@@ -16,4 +16,3 @@ interface core_debug_if;
   modport consumer(input fetch, decode, execute, memory, writeback, csr);
 endinterface
 `endif
-
