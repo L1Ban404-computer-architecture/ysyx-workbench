@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include <rv_contract.h>
+#include <platform.h>
 
 // 生成的 runner 契约是模型地址图与 ISA 配置的唯一来源。这里尽早拒绝
 // 不受支持的构建组合，避免在各子模块中重复散落配置判断。

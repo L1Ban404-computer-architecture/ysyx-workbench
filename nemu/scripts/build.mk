@@ -26,7 +26,7 @@ include $(NEMU_HOME)/scripts/flag-stamp.mk
 OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
 
 # C++ source compilation.
-$(OBJ_DIR)/%.o: %.cpp $(COMPILE_FLAGS_STAMP)
+$(OBJ_DIR)/%.o: %.cpp $(COMPILE_FLAGS_STAMP) $(PLATFORM_DEPS)
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
 	@$(CXX) $(PROJECT_CXXFLAGS) $(CXXFLAGS) -c -o $@ $<

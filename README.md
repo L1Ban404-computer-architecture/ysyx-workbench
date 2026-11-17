@@ -57,7 +57,7 @@ make -C npc sim-iverilog IMG=/absolute/path/program.bin
 make -C npc sim-iverilog-netlist IMG=/absolute/path/program.bin NETLIST=/absolute/path/netlist.v CELLS=/absolute/path/cells.v
 ```
 
-`verilog` 导出单模块 `npc/build/ysyx_25080230.v`，复位入口固定为 `0x30000000`。
+`verilog` 自动执行复位/使能导出映射的等价检查，再导出单模块 `npc/build/ysyx_25080230.v`，复位入口固定为 `0x30000000`。
 四值和网表仿真共用纯 HDL AXI 测试平台，由 Boot ROM 跳转至 `0x80000000`，
 用 `$fread` 直接载入 bin。未初始化 RAM 保留 X。
 独立核 AM 在 RAM 末尾 `0x87fffffc` 写入退出码，再执行 `ebreak`；测试平台据此判断结果，
@@ -83,6 +83,7 @@ make -C npc PLATFORM=ysyxsoc lint
 核对输出与 shell 提示符后仅向本次 runner 发送 SIGINT，保留外层 Make 完成追踪。
 RT-Thread 不会自行结束；主动中断后的 `INTERRUPTED`/130 需结合此前完整输出判定。
 测试日志存放在 `build/validation/`，各模型及 AM 的产物位于对应 `build/`。
+实际命令、结果与验证范围见 [VALIDATION.md](VALIDATION.md)。
 
 ## 补丁与提交
 

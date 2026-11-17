@@ -34,6 +34,6 @@ SRCS-y += src/core/model.cpp
 SRCS-y += src/api/runner_api.cpp
 
 INC_PATH += $(RUNNER_API_DIR)
-INC_PATH += $(RUNNER_CONTRACT_DIR)
+INC_PATH += $(PLATFORM_OUT)
 
 SHARE = 1

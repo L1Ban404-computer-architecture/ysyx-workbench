@@ -65,11 +65,14 @@ RV_SIM_EXPORT int rv_sim_read_memory(rv_sim_model_t *model, uint64_t addr,
 RV_SIM_EXPORT void rv_sim_destroy(rv_sim_model_t *model) { delete model; }
 
 // handshake 不需要实例，runner 必须在解析并调用 create 前先核对 ABI/platform。
-RV_SIM_EXPORT int rv_sim_query_platform(rv_sim_platform_info_t *out) {
+RV_SIM_EXPORT int rv_sim_query_model(rv_sim_model_info_t *out) {
   if (out == nullptr) return EINVAL;
   *out = {};
   out->abi_version = RV_SIM_ABI_VERSION;
   out->platform_id = CONFIG_PLATFORM_ID;
+  out->xlen = CONFIG_XLEN;
+  out->gpr_count = CONFIG_GPR_COUNT;
+  out->supported_roles = RV_SIM_SUPPORT_DUT | RV_SIM_SUPPORT_REF;
   return 0;
 }
 

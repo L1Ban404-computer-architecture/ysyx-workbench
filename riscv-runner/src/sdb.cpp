@@ -13,7 +13,6 @@
 #include "interrupt.h"
 #include "loaded_model.h"
 #include "runner.h"
-#include "rv_contract.h"
 
 namespace {
 
@@ -172,7 +171,7 @@ void SdbContext::PrintRegisters() {
   }
   std::printf("pc  0x%08" PRIx32 "\n", static_cast<uint32_t>(pc));
 
-  for (uint32_t i = 0; i < CONFIG_GPR_COUNT; ++i) {
+  for (uint32_t i = 0; i < dut_.info().gpr_count; ++i) {
     uint64_t value = 0;
     if (dut_.ReadRegister(RV_SIM_REG_GPR, i, &value) != 0) {
       std::printf("x%-2u <unavailable>%c", i,
@@ -182,7 +181,7 @@ void SdbContext::PrintRegisters() {
     std::printf("x%-2u 0x%08" PRIx32 "%c", i, static_cast<uint32_t>(value),
                 (i + 1) % 4 == 0 ? '\n' : ' ');
   }
-  if (CONFIG_GPR_COUNT % 4 != 0) std::printf("\n");
+  if (dut_.info().gpr_count % 4 != 0) std::printf("\n");
 }
 
 void SdbContext::PrintState() {

@@ -7,7 +7,6 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "rv_contract.h"
 
 namespace {
 
@@ -63,7 +62,7 @@ bool ParseRegisterTarget(const char *text, TraceRegisterTarget *out) {
     return false;
   }
   const unsigned long index = std::strtoul(digits.c_str(), nullptr, 10);
-  if (index >= CONFIG_GPR_COUNT) {
+  if (index >= 32u) {
     return false;
   }
   out->kind = TraceRegisterTarget::Kind::kGpr;

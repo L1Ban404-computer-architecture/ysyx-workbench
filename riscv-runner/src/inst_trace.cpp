@@ -6,7 +6,6 @@
 #include "debug_access.h"
 #include "logger.h"
 #include "riscv_insttrace.h"
-#include "rv_contract.h"
 
 namespace {
 
@@ -21,12 +20,12 @@ struct InstTraceRecord {
 };
 
 bool DecodeControlFlow(const rv_sim_retire_trace_t &trace, DebugAccess &dut,
-                       InstTraceRecord *record) {
+                       InstTraceRecord *record, uint32_t gpr_count) {
   const std::uint32_t instr = trace.instr;
   const std::uint32_t opcode = instr & 0x7fu;
   const std::uint32_t rd = (instr >> 7) & 31u;
   if (opcode == 0x6fu) {
-    if (rd >= CONFIG_GPR_COUNT) return true;
+    if (rd >= gpr_count) return true;
     std::uint32_t offset = ((instr >> 31) << 20) |
                            (((instr >> 12) & 0xffu) << 12) |
                            (((instr >> 20) & 1u) << 11) |
@@ -39,8 +38,8 @@ bool DecodeControlFlow(const rv_sim_retire_trace_t &trace, DebugAccess &dut,
   }
   if (opcode == 0x67u) {
     const std::uint32_t rs1 = (instr >> 15) & 31u;
-    if (((instr >> 12) & 7u) != 0 || rd >= CONFIG_GPR_COUNT ||
-        rs1 >= CONFIG_GPR_COUNT) return true;
+    if (((instr >> 12) & 7u) != 0 || rd >= gpr_count ||
+        rs1 >= gpr_count) return true;
     // 退休下一 PC 不受 rd==rs1 时源寄存器已被覆盖的影响。
     record->kind = RV_INSTTRACE_KIND_JALR;
     record->target = record->next_pc;
@@ -52,8 +51,8 @@ bool DecodeControlFlow(const rv_sim_retire_trace_t &trace, DebugAccess &dut,
   const std::uint32_t rs1 = (instr >> 15) & 31u;
   const std::uint32_t rs2 = (instr >> 20) & 31u;
   // 保留编码及 RV32E 越界寄存器的记录仍写出，但不分类为控制流。
-  if (funct3 == 2 || funct3 == 3 || rs1 >= CONFIG_GPR_COUNT ||
-      rs2 >= CONFIG_GPR_COUNT) return true;
+  if (funct3 == 2 || funct3 == 3 || rs1 >= gpr_count ||
+      rs2 >= gpr_count) return true;
 
   std::uint32_t offset = ((instr >> 31) << 12) | (((instr >> 7) & 1u) << 11) |
                          (((instr >> 25) & 0x3fu) << 5) |
@@ -97,9 +96,10 @@ void PutLittleEndian(unsigned char *out, std::uint64_t value, unsigned size) {
 
 InstTraceWriter::~InstTraceWriter() { Close(); }
 
-bool InstTraceWriter::Open(const std::string &path) {
+bool InstTraceWriter::Open(const std::string &path, const rv_sim_model_info_t &info) {
   if (!Close()) return false;
   path_ = path;
+  gpr_count_ = info.gpr_count;
   file_ = std::fopen(path.c_str(), "wb");
   if (file_ == nullptr) {
     RunnerLog(true, "cannot open insttrace %s\n", path_.c_str());
@@ -110,10 +110,10 @@ bool InstTraceWriter::Open(const std::string &path) {
   PutLittleEndian(header + 4, RV_INSTTRACE_VERSION, 2);
   PutLittleEndian(header + 6, RV_INSTTRACE_HEADER_SIZE, 2);
   PutLittleEndian(header + 8, RV_INSTTRACE_RECORD_SIZE, 2);
-  header[10] = CONFIG_XLEN;  // xlen
+  header[10] = info.xlen;  // xlen
   header[11] = 4;            // instruction_bytes: fixed for RV32I/RV32E.
-  PutLittleEndian(header + 12, CONFIG_GPR_COUNT, 4);
-  PutLittleEndian(header + 16, CONFIG_PLATFORM_ID, 8);
+  PutLittleEndian(header + 12, info.gpr_count, 4);
+  PutLittleEndian(header + 16, info.platform_id, 8);
   if (std::fwrite(header, 1, sizeof(header), file_) != sizeof(header)) {
     RunnerLog(true, "cannot write insttrace header %s\n", path_.c_str());
     return false;
@@ -129,7 +129,7 @@ bool InstTraceWriter::Write(const rv_sim_retire_trace_t &trace, DebugAccess &dut
   record.instr = trace.instr;
   record.next_pc = trace.redirect_valid != 0
                        ? trace.redirect_target_pc : trace.pc + 4u;
-  if (!DecodeControlFlow(trace, dut, &record)) return false;
+  if (!DecodeControlFlow(trace, dut, &record, gpr_count_)) return false;
 
   // 显式序列化，避免宿主字节序、bool 表示和结构体填充影响文件格式。
   unsigned char bytes[RV_INSTTRACE_RECORD_SIZE] = {};

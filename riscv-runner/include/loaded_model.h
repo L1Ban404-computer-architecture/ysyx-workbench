@@ -37,10 +37,11 @@ class LoadedModel : public DebugAccess {
   int ReadMemory(uint64_t addr, void *buf, size_t size) override;
 
   /** @brief 查询模型编译时的平台契约信息。 */
-  int QueryPlatform(rv_sim_platform_info_t *out);
+  int QueryModel(rv_sim_model_info_t *out);
 
   /** @brief 返回动态库路径，用于诊断输出。 */
   const std::string &path() const;
+  const rv_sim_model_info_t &info() const { return info_; }
 
  private:
   using CreateFn = int (*)(const rv_sim_runtime_config_t *config,
@@ -58,7 +59,7 @@ class LoadedModel : public DebugAccess {
   using ReadMemoryFn = int (*)(rv_sim_model_t *model, uint64_t addr, void *buf,
                                size_t size);
   using DestroyFn = void (*)(rv_sim_model_t *model);
-  using QueryPlatformFn = int (*)(rv_sim_platform_info_t *out);
+  using QueryModelFn = int (*)(rv_sim_model_info_t *out);
 
   struct ModelApi {
     CreateFn create = nullptr;
@@ -69,7 +70,7 @@ class LoadedModel : public DebugAccess {
     ReadRegisterFn read_register = nullptr;
     ReadMemoryFn read_memory = nullptr;
     DestroyFn destroy = nullptr;
-    QueryPlatformFn query_platform = nullptr;
+    QueryModelFn query_model = nullptr;
   };
 
   void *ResolveRaw(const char *symbol);
@@ -81,7 +82,8 @@ class LoadedModel : public DebugAccess {
   void *handle_ = nullptr;
   rv_sim_model_t *model_ = nullptr;
   ModelApi api_;
+  rv_sim_model_info_t info_ = {};
 };
 
-/** @brief 校验 runner、DUT 与可选 reference 的 ABI 和平台契约一致性。 */
+/** @brief 校验模型 ABI、角色、ISA 和 DUT/REF 平台一致性。 */
 bool CheckHandshake(LoadedModel &dut, LoadedModel *ref);

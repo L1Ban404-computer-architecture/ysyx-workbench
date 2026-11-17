@@ -1,7 +1,0 @@
-mainmenu "NEMU host model"
-config HOST_DEBUG
-  bool "Host debug information"
-  default y
-config HOST_OPTIMIZE
-  bool "Optimize host model"
-  default y

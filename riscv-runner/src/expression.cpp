@@ -11,7 +11,6 @@
 #include <utility>
 
 #include "debug_access.h"
-#include "rv_contract.h"
 
 namespace {
 
@@ -398,7 +397,7 @@ class ExpressionParser {
         return nullptr;
       }
       const unsigned long index = std::strtoul(digits.c_str(), nullptr, 10);
-      if (index >= CONFIG_GPR_COUNT) {
+      if (index >= 32u) {
         Fail("register '" + token.text + "' is unavailable for this platform",
              token.offset);
         return nullptr;

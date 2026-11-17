@@ -1,0 +1,37 @@
+.DEFAULT_GOAL := prepare
+PLATFORM ?= core
+ifeq ($(filter $(PLATFORM),core soc),)
+$(error PLATFORM must be core or soc)
+endif
+ROOT := $(CURDIR)
+CONF := $(ROOT)/tools/kconfig/build/conf
+MCONF := $(ROOT)/tools/kconfig/build/mconf
+CONFIG_FILE := $(ROOT)/configs/$(PLATFORM)/.config
+ARGS = --platform-home "$(ROOT)" --config-file "$(CONFIG_FILE)" \
+       --default-defconfig "$(ROOT)/configs/$(PLATFORM)_defconfig" --conf "$(CONF)"
+
+$(CONF):
+	$(MAKE) -s -C tools/kconfig NAME=conf
+$(MCONF):
+	$(MAKE) -s -C tools/kconfig NAME=mconf
+fixdep:
+	$(MAKE) -s -C tools/fixdep
+prepare: $(CONF)
+	@mkdir -p configs/$(PLATFORM)
+	@flock configs/$(PLATFORM) python3 scripts/config.py sync $(ARGS)
+generate: $(CONF)
+	@test -n "$(OUT_DIR)" || { echo 'generate requires OUT_DIR=<consumer build directory>'; exit 2; }
+	@mkdir -p configs/$(PLATFORM)
+	@flock configs/$(PLATFORM) python3 scripts/config.py sync $(ARGS) --generated-dir "$(abspath $(OUT_DIR))"
+menuconfig: $(CONF) $(MCONF)
+	@mkdir -p configs/$(PLATFORM)
+	@flock configs/$(PLATFORM) python3 scripts/config.py menuconfig $(ARGS) --mconf "$(MCONF)"
+core_defconfig soc_defconfig: %_defconfig: $(CONF)
+	@$(MAKE) reset-config PLATFORM=$*
+reset-config: $(CONF)
+	@mkdir -p configs/$(PLATFORM)
+	@flock configs/$(PLATFORM) python3 scripts/config.py config $(ARGS) --defconfig "$(ROOT)/configs/$(PLATFORM)_defconfig"
+clean:
+	$(MAKE) -C tools/kconfig clean
+	$(MAKE) -C tools/fixdep clean
+.PHONY: prepare generate menuconfig fixdep core_defconfig soc_defconfig reset-config clean

@@ -1,0 +1,15 @@
+/* GNU ld 版本脚本：白名单之外的符号全部设为 local，保持动态库 ABI 面最小且稳定。 */
+{
+  global:
+    rv_sim_create;
+    rv_sim_load_image;
+    rv_sim_reset;
+    rv_sim_execute_instruction;
+    rv_sim_execute_behavior;
+    rv_sim_read_register;
+    rv_sim_read_memory;
+    rv_sim_destroy;
+    rv_sim_query_model;
+  local:
+    *;
+};

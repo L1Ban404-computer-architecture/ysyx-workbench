@@ -4,7 +4,6 @@
 #include <cstring>
 
 #include "logger.h"
-#include "rv_contract.h"
 
 namespace {
 
@@ -60,7 +59,7 @@ void LogRetireTrace(const char *role, const ModelRetireReport &report) {
 
   if (trace.gpr_we == 0) {
     RunnerLog(true, "    gpr write:   none\n");
-  } else if (trace.gpr_we == 1 && trace.gpr_waddr < CONFIG_GPR_COUNT) {
+  } else if (trace.gpr_we == 1 && trace.gpr_waddr < 32u) {
     RunnerLog(true, "    gpr write:   x%u <- 0x%08" PRIx32 "\n",
               static_cast<unsigned>(trace.gpr_waddr), trace.gpr_wdata);
   } else if (trace.gpr_we == 1) {

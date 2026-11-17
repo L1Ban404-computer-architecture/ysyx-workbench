@@ -1,0 +1,9 @@
+read_verilog tests/export/reset_enable.v
+copy export_reset_enable gold
+rename export_reset_enable gate
+techmap -map rtl/export_verilog_map.v gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 2
+equiv_induct -seq 2
+equiv_status -assert

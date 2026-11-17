@@ -21,25 +21,26 @@ AbstractMachine（AM）把裸机程序看到的硬件抽象为一组极小接口
 
 ## 环境
 
-需要 GNU Make、Python 3、GCC/G++；RISC-V 目标默认使用带 RV32 multilib
-和裸机 C 头文件的 `riscv64-unknown-elf-` GNU 工具链，也可通过
+需要 GNU Make、Python 3、GCC/G++；RISC-V 目标默认使用 CI 的
+`riscv64-linux-gnu-` GNU 工具链，AM 自带 freestanding ILP32 兼容头，也可通过
 `CROSS_COMPILE=...` 覆盖。设置 `AM_HOME` 指向本目录，例如：
 
 ```bash
 export AM_HOME=$PWD/abstract-machine
-make -C am-kernels/kernels/hello ARCH=runner
+make -C am-kernels/kernels/hello ARCH=riscv32e-npc
 ```
 
-runner 平台只读取消费相邻 `riscv-runner/api/generated` 中已经发布的
-`rv_contract.mk` 和 `rv_contract.h`，不会替 runner 生成或刷新配置。当前支持
-`riscv32` 和 `riscv32e`；runner ABI 当前仅支持 RV32，旧契约中的
+共享构建入口请求 runner 同步契约，AM 只读取消费
+`riscv-runner/api/generated/<平台>/rv_contract.{mk,h}`。考核使用 RV32E；
+runner ABI 当前仅支持 RV32，旧契约中的
 `CONFIG_RV64` 字段会被明确拒绝。Make 层检查 `.mk` 中 AM 使用的字段，C 层
 直接包含 `.h`；两个生成文件之间的一致性由 runner 自身的生成流程保证，AM
 不会重复进行成对校验。
 
-runner 通过两级 bootloader 将应用代码和数据加载到 SDRAM，堆使用
+`riscv32e-npc` 从 `0x80000000` 的平坦 RAM 直接启动，保留末字为四值/网表仿真退出码；
+`riscv32e-ysyxsoc` 通过两级 bootloader 将应用代码和数据加载到 SDRAM，堆使用
 SDRAM 剩余空间。二级 bootloader 完成搬运并返回后不再使用，因此运行时栈可复用
-整块 SRAM。IOE 提供 UART16550、PS/2 Set-2 键盘和 640×480
+整块 SRAM。两平台均提供 UART16550 与 CLINT；SoC 契约还提供 PS/2 Set-2 键盘和 640×480
 `0x00RRGGBB` 线性 framebuffer。VGA CONTROL 字提供宽高，向 SYNC 字写入
 非零值后才把后台 framebuffer 提交给扫描输出。硬件在生成前台快照后逐步开放
 已经复制的后台地址，因此应用可以在当前帧显示期间继续准备下一帧；ACTIVE 期间
@@ -47,13 +48,14 @@ SDRAM 剩余空间。二级 bootloader 完成搬运并返回后不再使用，�
 由 runner 契约给出；RTC、audio、disk 和 network 等 ysyx-soc 未提供的设备会报告为
 不可用，读取返回确定性安全值且写入忽略。
 
-执行时可以直接选择共享库基名，例如 `make ARCH=runner DUT=npc REF=nemu run`。
+执行时可以直接选择共享库基名，例如 `make ARCH=riscv32e-npc DUT=npc REF=nemu run`，
+完整 SoC 使用 `make ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run`。
 `nemu`、`npc`、`soc` 分别对应相邻工程产生的 `nemu.so`、`npc.so`、
 `soc.so`；AM 只转发这两个选择，共享库路径和构建由 riscv-runner 统一处理。
 `npc` 和 `soc` 目前仅支持 DUT role，因此差分测试通常使用 `REF=nemu`。
 
-需要波形时先执行 `make ARCH=runner DUT=npc run WAVE=1`，它固定生成
-`build/log/dut-npc-wave.fst`；随后用 `make ARCH=runner DUT=npc wave` 在前台打开。
+需要波形时先执行 `make ARCH=riscv32e-npc DUT=npc run WAVE=1`，它固定生成
+`build/log/dut-npc-wave.fst`；随后用 `make ARCH=riscv32e-npc DUT=npc wave` 在前台打开。
 `soc` 始终使用 NVBoard 板级层次脚本，也可通过 `WAVE_FILE` 和 `WAVE_SCRIPT`
 打开其他已有 FST。`wave` 不构建镜像或启动仿真，文件不存在时直接报错。
 
@@ -67,7 +69,8 @@ EBREAK；runner 据此报告失败。应用随后调用 `cte_init(handler)` 会�
 
 | 构建入口 | ISA/执行环境 | 当前能力 |
 | --- | --- | --- |
-| `ARCH=runner` | RV32I、RV32E | Flash 两级加载至 SRAM/SDRAM、UART16550、CLINT timer、PS/2、VGA framebuffer、基本异常和上下文；RTC/VME/MPE 不支持 |
+| `ARCH=riscv32e-npc` | RV32E | 平坦 RAM、UART16550、CLINT、异常和上下文 |
+| `ARCH=riscv32e-ysyxsoc` | RV32E | Flash 两级加载至 SRAM/SDRAM、UART16550、CLINT、PS/2、VGA、异常和上下文 |
 | `ARCH=native` | Linux 宿主 | timer、input、GPU、UART、audio、可选 disk，以及现有 CTE/VME/MPE 模拟 |
 
 runner 是单核平台，`cpu_count()` 固定为 1；`atomic_xchg()` 通过关中断临界区
@@ -78,14 +81,10 @@ klib 的 `malloc()` 是只增长的简易分配器，`free()` 不回收空间，
 与裸机程序一致的分配场景。runner 的 `mainargs` 预留 64 字节，参数使用 UTF-8
 编码并且必须少于 64 字节，以保留结尾的 NUL。
 
-当前精简版的主要目标是与 `riscv-runner` 协作；需要 NEMU、QEMU、NPC、Logisim、x86/MIPS/LoongArch 等更广泛历史平台时，请参阅相邻的 `abstract-machine-back`。
+本分支通过 `riscv-runner` 统一运行两套考核平台；默认关闭差分，用 `REF=nemu` 开启。
 
 ## ISA 选择与验证
 
-runner 新配置默认 RV32E，`ARCH=runner` 自动选择 `rv32e_zicsr/ilp32e`；
-RV32I 配置选择 `rv32i_zicsr/ilp32`。切换契约后重新构建镜像即可，AM 与 klib
-的契约构建戳会使旧 ISA 对象失效。
-
-使用 `am-kernels/kernels/hello` 或保留的 `am-kernels/tests` 工作负载构建镜像，
-再通过 runner 执行差分。完整命令见工作台根目录 README 的“构建与端到端验证”。
-宿主平台可用 `ARCH=native` 构建和运行 hello；需要 GCC 和 SDL2 开发工具。
+两套架构均选择 `rv32e_zicsr_zifencei/ilp32e`。更新 runner 平台预设后，
+AM 与 klib 的契约构建戳会使旧对象失效。完整验证入口见工作区根 README。
+宿主平台可用 `ARCH=native` 构建和运行 hello，需要 GCC 和 SDL2 开发工具。

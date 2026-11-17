@@ -52,7 +52,7 @@ int Executor::Step() {
   }
 
   std::string validation_error;
-  if (!ValidateRetireTrace(dut_trace, &validation_error)) {
+  if (!ValidateRetireTrace(dut_trace, &validation_error, dut_.info().gpr_count)) {
     ReportResult(TestStatus::kFail, "invalid DUT retire trace", &dut_trace,
                  validation_error.c_str());
     return ExitCodeForStatus(result_status_);
@@ -151,7 +151,7 @@ int Executor::SyncReference(const rv_sim_retire_trace_t &dut_trace) {
         "rv_sim_execute_instruction failed before producing a trace");
   }
   std::string validation_error;
-  if (!ValidateRetireTrace(ref_trace, &validation_error)) {
+  if (!ValidateRetireTrace(ref_trace, &validation_error, ref_->info().gpr_count)) {
     return ReportReferenceFailure("invalid reference retire trace", dut_trace,
                                   &ref_trace, validation_error.c_str());
   }

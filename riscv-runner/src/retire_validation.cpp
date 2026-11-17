@@ -3,7 +3,6 @@
 #include <cstring>
 #include <string>
 
-#include "rv_contract.h"
 
 namespace {
 
@@ -16,7 +15,7 @@ bool BooleanField(const char *name, uint8_t value, std::string *error) {
 }  // namespace
 
 bool ValidateRetireTrace(const rv_sim_retire_trace_t &trace,
-                         std::string *error) {
+                         std::string *error, uint32_t gpr_count) {
   if (error == nullptr) return false;
   error->clear();
   if (!BooleanField("gpr_we", trace.gpr_we, error) ||
@@ -32,7 +31,7 @@ bool ValidateRetireTrace(const rv_sim_retire_trace_t &trace,
     *error = "memory operation is outside the ABI enum";
     return false;
   }
-  if (trace.gpr_we != 0 && trace.gpr_waddr >= CONFIG_GPR_COUNT) {
+  if (trace.gpr_we != 0 && trace.gpr_waddr >= gpr_count) {
     *error = "GPR write address is outside the configured register file";
     return false;
   }

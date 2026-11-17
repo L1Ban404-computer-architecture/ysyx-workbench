@@ -25,8 +25,8 @@ AM 向 RAM 末字写入退出码；未初始化内存保持 X，错误状态不�
 | --- | --- | --- |
 | 独立核 cpu-tests | `make -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc DUT=npc REF=nemu run` | 35/35，`build/validation/cpu-tests-npc.log` |
 | SoC cpu-tests，冷构建并行运行 | `make -j4 -C am-kernels/tests/cpu-tests ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run` | 35/35，`cpu-tests-soc-cold-final.log` |
-| RISC-V tests | `make -j4 -C riscv-tests-am ISA=i ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run` | 38/38，`riscv-tests-soc-complete.log` |
-| Architecture tests | `make -j4 -C riscv-arch-test-am ISA=E,Zifencei ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run` | 38/38，含大镜像 JAL 与 FENCE.I，`arch-tests-soc-complete.log` |
+| RISC-V tests | `make -j4 -C riscv-tests-am TEST_ISA=i ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run` | 38/38，`riscv-tests-soc-complete.log` |
+| Architecture tests | `make -j4 -C riscv-arch-test-am TEST_ISA="E Zifencei" ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run` | 38/38，含大镜像 JAL 与 FENCE.I，`arch-tests-soc-complete.log` |
 | MicroBench | `ARCH=riscv32e-npc DUT=npc REF=nemu` 与 `ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu` | 两平台 PASS，`microbench-npc.log`、`microbench-soc.log` |
 | RT-Thread | `python3 scripts/check-rtt.py --platform ysyxsoc --dut soc --ref nemu` | `help`、`am_hello`、`am_microbench`、`echo` 全部完成并回到提示符 |
 | RT-Thread 独立核 / NEMU | `--platform npc --dut npc --ref nemu`；`--platform ysyxsoc --dut nemu` | 同一命令序列通过，`rtt-npc-harness-final.log`、`rtt-nemu-harness-final.log` |
@@ -49,8 +49,9 @@ SoC 默认复用官方 `FAST_FLASH` XIP 行为模型，保留真实 AXI/APB 与 
 | 两平台包装 `make -C npc PLATFORM=<平台> lint` | 通过；CI 固定工具包也通过，`pinned-lint-{npc,soc}.log` |
 | `make -C npc formal-icache` | 复位后 20 拍 BMC 与 cover 均 PASS，`formal-icache-final.log`；这是有界检查 |
 | `make -C npc verilog` | 导出单模块 `npc/build/ysyx_25080230.v`，纯 Verilog 回读检查通过 |
-| Icarus RTL MicroBench | PASS，`iverilog-microbench-final.log` |
-| Nangate45 映射后 MicroBench | PASS，`netlist-microbench.log` |
+| Icarus RTL MicroBench | CI 固定工具包下 PASS，`pinned-iverilog-final.log` |
+| Nangate45 映射后 MicroBench | CI 固定工具包下 PASS，`pinned-gate-final.log` |
+| 映射后失败退出 | 退出码 7 被拒绝，`pinned-gate-negative.log` |
 | Icarus 失败路径 | 非零退出码、空镜像、超时循环和测试注入的 AXI 控制 X 均被拒绝 |
 | FST 波形 | dummy 正常结束且生成有效 FST，`iverilog-wave.log` |
 | runner SDB | 单步、寄存器、存储器读取、观察点增删、继续执行通过，`sdb.log` |
@@ -61,10 +62,19 @@ SoC 默认复用官方 `FAST_FLASH` XIP 行为模型，保留真实 AXI/APB 与 
 
 ## 固定 CI 工具与干净重建
 
-下载并实际使用公开 CI 固定的 OSS CAD Suite **2025-11-24**：
+下载并实际使用[公开 CI](https://github.com/sashimi-yzh/ysyx-submit-test/blob/master/.github/workflows/autotest.yml)
+固定的 OSS CAD Suite **2025-11-24**：
 Yosys 0.59+117、Verilator 5.043、Icarus 13.0 devel。
 工具存放在忽略的 `build/ci-tools/`，未改动项目依赖版本。
 旧版 Verilator 使用共享 Make 规则从其对象列表生成 PIC 模型库与 runtime 库。
+
+CI 的 Yosys `clockgate` 对复位优先的 SDFFE 未将同步复位合入门控使能，
+会使部分控制寄存器在功能使能为零时错过复位；参考
+[该版本转换实现](https://github.com/YosysHQ/yosys/blob/33a49452d/passes/techmap/clockgate.cc)。
+导出适配器将这一类寄存器转换为显式数据复位和 `reset | enable`，源 RTL 不变。
+`make -C npc check-export` 针对时钟、使能、复位的全部极性组合及混合位复位值，
+比较原生 SDFFE 与实际导出映射，64/64 个等价点通过；该检查随 `verilog` 自动执行。
+证明日志为 `build/validation/export-equivalence.log`，没有修改官方综合脚本或标准单元模型。
 
 在 `build/ci/ysyx-workbench/` 从暂存源码导出独立检出目录，
 以固定上游基线克隆两个子模块、解析 mailbox 并应用补丁、初始化 Rocket-Chip、
@@ -72,12 +82,18 @@ Yosys 0.59+117、Verilator 5.043、Icarus 13.0 devel。
 fixture 的 Git tracer 按公开 CI 方式关闭；主工作区始终保留自动追踪。
 
 固定工具包下，两个平台的 dummy + NEMU 差分及 Icarus RTL dummy 均 PASS，
-见 `build/validation/pinned-ci.log`。
+见 `build/validation/pinned-ci.log`。重新生成 SoC 后，RT-Thread 的四条交互命令也全部完成，
+见 `build/validation/pinned-rtt.log`；对应完整输出位于
+`build/ci/ysyx-workbench/build/validation/rtt-ysyxsoc-soc-commands.log`。
 
-Nangate45、500 MHz、`clock` 的综合及 STA 已通过：映射后面积 **26799.500**，
-最差 setup slack **+0.700 ns**，网表中 DLH/DLL 单元数为零。
+Nangate45、500 MHz、`clock` 的综合及 STA 已通过：映射后面积 **26723.424**，
+最差 setup slack **+0.312 ns**，网表中 DLH/DLL 单元数为零。
 这是该工艺库和约束下的综合静态时序结果。
-日志及报告位于 `build/validation/pinned-gate.log`、`build/validation/pinned-sta/`。
+日志及报告位于 `build/validation/pinned-sta-final.log`、`build/validation/pinned-sta/`。
+最终导出的 RTL 和这份映射后网表运行同一 MicroBench 镜像，十个项目均通过，
+都输出 `MicroBench PASS`，并由 HDL 测试平台确认退出码为零。
+最终检出目录重新执行初始化、等价检查和 Verilog 导出也通过，
+生成文件与主工作区一致，见 `build/validation/clean-final-package.log`。
 
 原工作区已有的 Rocket-Chip SRAM 选择寄存器修复已保存为
 `ysyxSoC/patch/rocket-chip-sram.patch`，由 `dev-init` 幂等应用，

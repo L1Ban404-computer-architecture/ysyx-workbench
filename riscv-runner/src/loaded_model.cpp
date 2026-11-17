@@ -6,18 +6,17 @@
 #include <cinttypes>
 
 #include "logger.h"
-#include "rv_contract.h"
 
 namespace {
 
 // 打印参与握手的平台契约，便于定位 ABI 或平台哈希不一致的模型。
-void DumpPlatform(const char *label, const rv_sim_platform_info_t &p) {
+void DumpPlatform(const char *label, const rv_sim_model_info_t &p) {
   RunnerLog(true, "  %s: abi=%u platform_id=0x%016" PRIx64 "\n", label,
             p.abi_version, p.platform_id);
 }
 
 struct HandshakeResult {
-  rv_sim_platform_info_t info = {};
+  rv_sim_model_info_t info = {};
   bool queried = false;
   bool compatible = false;
 };
@@ -25,8 +24,8 @@ struct HandshakeResult {
 // 单独校验一个模型与 runner 编译时契约是否一致。
 HandshakeResult CheckOneModel(const char *label, LoadedModel &model) {
   HandshakeResult result;
-  if (model.QueryPlatform(&result.info) != 0) {
-    RunnerLog(true, "%s: rv_sim_query_platform failed\n", model.path().c_str());
+  if (model.QueryModel(&result.info) != 0) {
+    RunnerLog(true, "%s: rv_sim_query_model failed\n", model.path().c_str());
     return result;
   }
   result.queried = true;
@@ -38,12 +37,14 @@ HandshakeResult CheckOneModel(const char *label, LoadedModel &model) {
               RV_SIM_ABI_VERSION);
     ok = false;
   }
-  if (result.info.platform_id != CONFIG_PLATFORM_ID) {
-    RunnerLog(true,
-              "handshake: %s platform_id=0x%016" PRIx64
-              ", runner expects 0x%016" PRIx64 "\n",
-              model.path().c_str(), result.info.platform_id,
-              static_cast<uint64_t>(CONFIG_PLATFORM_ID));
+  if (result.info.xlen != 32 ||
+      (result.info.gpr_count != 16 && result.info.gpr_count != 32)) {
+    RunnerLog(true, "handshake: unsupported XLEN/GPR count\n");
+    ok = false;
+  }
+  const uint32_t role = std::string(label) == "dut" ? RV_SIM_SUPPORT_DUT : RV_SIM_SUPPORT_REF;
+  if ((result.info.supported_roles & role) == 0) {
+    RunnerLog(true, "handshake: %s does not support role %s\n", model.path().c_str(), label);
     ok = false;
   }
 
@@ -63,7 +64,9 @@ bool CheckHandshake(LoadedModel &dut, LoadedModel *ref) {
     ok = ref_result.compatible && ok;
     // DUT 与 reference 必须服务于同一平台，否则退休轨迹没有比较意义。
     if (dut_result.queried && ref_result.queried &&
-        dut_result.info.platform_id != ref_result.info.platform_id) {
+        (dut_result.info.platform_id != ref_result.info.platform_id ||
+         dut_result.info.xlen != ref_result.info.xlen ||
+         dut_result.info.gpr_count != ref_result.info.gpr_count)) {
       RunnerLog(true, "handshake: DUT and reference platform_id differ\n");
       DumpPlatform("dut", dut_result.info);
       DumpPlatform("ref", ref_result.info);
@@ -88,21 +91,22 @@ bool LoadedModel::Open(const char *path) {
 
   // 握手符号必须最先解析。已知不兼容的旧 ABI 往往缺少新入口，
   // 应该给出 ABI/platform 诊断，而不是被后续的缺失符号掩盖。
-  api_.query_platform =
-      reinterpret_cast<QueryPlatformFn>(ResolveRaw("rv_sim_query_platform"));
-  if (api_.query_platform == nullptr) {
+  api_.query_model =
+      reinterpret_cast<QueryModelFn>(ResolveRaw("rv_sim_query_model"));
+  if (api_.query_model == nullptr) {
     Close();
     return false;
   }
-  rv_sim_platform_info_t platform = {};
-  if (api_.query_platform(&platform) != 0 ||
-      platform.abi_version != RV_SIM_ABI_VERSION ||
-      platform.platform_id != CONFIG_PLATFORM_ID) {
-    // 保留句柄和 query_platform，由 CheckHandshake 统一比较并输出。
+  rv_sim_model_info_t platform = {};
+  if (api_.query_model(&platform) != 0 ||
+      platform.abi_version != RV_SIM_ABI_VERSION) {
+    // 保留句柄和 query_model，由 CheckHandshake 统一比较并输出。
     return true;
   }
 
-  // 契约兼容后再解析完整 v14 API。全部成功后模型才可实例化。
+  info_ = platform;
+
+  // ABI 兼容后再解析其余入口。
   api_.create = reinterpret_cast<CreateFn>(ResolveRaw("rv_sim_create"));
   api_.load_image =
       reinterpret_cast<LoadImageFn>(ResolveRaw("rv_sim_load_image"));
@@ -119,7 +123,7 @@ bool LoadedModel::Open(const char *path) {
   if (api_.create == nullptr || api_.load_image == nullptr ||
       api_.reset == nullptr ||
       api_.execute_instruction == nullptr || api_.execute_behavior == nullptr ||
-      api_.destroy == nullptr || api_.query_platform == nullptr) {
+      api_.destroy == nullptr || api_.query_model == nullptr) {
     Close();
     return false;
   }
@@ -173,8 +177,9 @@ int LoadedModel::ReadMemory(uint64_t addr, void *buf, size_t size) {
   return api_.read_memory(model_, addr, buf, size);
 }
 
-int LoadedModel::QueryPlatform(rv_sim_platform_info_t *out) {
-  return api_.query_platform(out);
+int LoadedModel::QueryModel(rv_sim_model_info_t *out) {
+  *out = info_;
+  return 0;
 }
 
 const std::string &LoadedModel::path() const { return path_; }
@@ -210,4 +215,5 @@ void LoadedModel::Close() {
     handle_ = nullptr;
   }
   api_ = {};
+  info_ = {};
 }

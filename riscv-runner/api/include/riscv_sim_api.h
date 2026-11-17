@@ -9,9 +9,12 @@ extern "C" {
 #endif
 
 // C ABI 版本，公开签名或结构布局变更时递增
-#define RV_SIM_ABI_VERSION 14u
+#define RV_SIM_ABI_VERSION 15u
 
 typedef struct rv_sim_model rv_sim_model_t;
+
+#define RV_SIM_SUPPORT_DUT 1u
+#define RV_SIM_SUPPORT_REF 2u
 
 // 模型运行期身份
 typedef enum {
@@ -28,7 +31,7 @@ typedef struct {
 // 可调试读取的寄存器类别
 typedef enum {
   RV_SIM_REG_PC, // 当前 PC，忽略 index
-  RV_SIM_REG_GPR // 通用寄存器，index < CONFIG_GPR_COUNT
+  RV_SIM_REG_GPR // 通用寄存器，index < model_info.gpr_count
 } rv_sim_reg_kind_t;
 
 // 退休指令的内存访问类型
@@ -65,17 +68,20 @@ typedef struct {
   uint8_t skip_difftest;       // 跳过本次差分执行
 } rv_sim_retire_trace_t;
 
-// 模型的构建期平台契约
+// 模型自描述信息；runner 不携带目标平台配置。
 typedef struct {
   uint32_t abi_version; // 必须为 RV_SIM_ABI_VERSION
-  uint64_t platform_id; // 必须与 runner 一致
-} rv_sim_platform_info_t;
+  uint64_t platform_id; // DUT / REF 的内存与 MMIO 布局必须一致
+  uint32_t xlen;
+  uint32_t gpr_count;
+  uint32_t supported_roles; // RV_SIM_SUPPORT_* 位集合
+} rv_sim_model_info_t;
 
 // 创建模型，同一实例不可并发操作
 int rv_sim_create(const rv_sim_runtime_config_t *config, rv_sim_model_t **out);
 
-// 加载原始镜像，偏移 0 映射 CONFIG_IMAGE_LOAD_BASE
-// 镜像须位于单个存储窗口且不超过 CONFIG_IMAGE_MAX_SIZE，该调用不会复位模型
+// 加载原始镜像，偏移 0 映射 模型声明的镜像加载地址
+// 镜像须位于单个存储窗口且不超过 模型声明的镜像窗口，该调用不会复位模型
 int rv_sim_load_image(rv_sim_model_t *model, const void *image, size_t size);
 
 // 复位模型
@@ -103,7 +109,7 @@ int rv_sim_read_memory(rv_sim_model_t *model, uint64_t addr, void *buf,
 void rv_sim_destroy(rv_sim_model_t *model);
 
 // 查询平台契约，无需创建实例
-int rv_sim_query_platform(rv_sim_platform_info_t *out);
+int rv_sim_query_model(rv_sim_model_info_t *out);
 
 #ifdef __cplusplus
 }

@@ -124,12 +124,6 @@ int RunMonitor(int argc, char **argv) {
 
   InstTraceWriter insttrace;
   InstTraceWriter *insttrace_ptr = nullptr;
-  if (options.enable_insttrace) {
-    const std::string path =
-        (std::filesystem::path(options.log_dir) / "runner-insttrace.bin").string();
-    if (!insttrace.Open(path)) return 1;
-    insttrace_ptr = &insttrace;
-  }
 
   LoadedModel dut;
   if (!dut.Open(options.dut_path.c_str())) return 1;
@@ -154,6 +148,19 @@ int RunMonitor(int argc, char **argv) {
   }
 
   if (!CheckHandshake(dut, ref_ptr)) return 2;
+  for (const auto &target : options.trace_regs) {
+    if (target.kind == TraceRegisterTarget::Kind::kGpr && target.index >= dut.info().gpr_count) {
+      RunnerLog(true, "trace register is unavailable in this model\n");
+      return 2;
+    }
+  }
+  if (options.enable_insttrace) {
+    const std::string path =
+        (std::filesystem::path(options.log_dir) / "runner-insttrace.bin").string();
+    if (!insttrace.Open(path, dut.info())) return 1;
+    insttrace_ptr = &insttrace;
+  }
+
 
   if (!dut.Instantiate(dut_config, image)) return 1;
   if (ref_ptr != nullptr && !ref.Instantiate(ref_config, image)) return 1;

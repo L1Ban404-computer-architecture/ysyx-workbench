@@ -1,2 +1,0 @@
-# RV32E platform preset. All platform details come from Kconfig defaults.
-CONFIG_RVE=y
