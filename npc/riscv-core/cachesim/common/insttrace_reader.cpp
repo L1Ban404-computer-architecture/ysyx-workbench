@@ -25,7 +25,7 @@ std::uint32_t ReadU32(const unsigned char *bytes) {
 void EnsureTrace(const std::filesystem::path &path) {
   if (!std::filesystem::is_regular_file(path))
     throw std::runtime_error("trace not found: " + path.string() +
-                             "; capture one with abstract-machine/run.mk INSTTRACE=1");
+                             "; capture one with make -C <application> run INSTTRACE=1");
 }
 
 Reader::~Reader() {

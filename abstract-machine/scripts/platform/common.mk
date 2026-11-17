@@ -41,6 +41,4 @@ $(RUN_IMAGE): $(RAW_IMAGE) $(MAINARGS_FILE) $(AM_HOME)/tools/insert-arg.py
 insert-arg: $(RUN_IMAGE)
 .PHONY: insert-arg
 
-ifneq ($(filter run,$(GOALS)),)
 include $(AM_HOME)/scripts/platform/runner.mk
-endif
