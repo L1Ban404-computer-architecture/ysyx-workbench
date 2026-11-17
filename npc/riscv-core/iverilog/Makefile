@@ -2,6 +2,7 @@
 .DELETE_ON_ERROR:
 
 NPC_HOME := $(abspath ../..)
+include $(NPC_HOME)/../Makefile
 RVE ?= 1
 ifeq ($(filter $(RVE),0 1),)
 $(error RVE must be 0 or 1)
@@ -32,7 +33,8 @@ $(error CELLS must point to the standard-cell Verilog models)
 endif
 endif
 
-build: tb.sv axi_memory.sv $(RTL)
+build: tb.sv axi_memory.sv
+	$(MAKE) -C ../rtl verilog TOP=ysyx_25080230 VERILOG_OUT="$(abspath $(dir $(RTL)))"
 	@mkdir -p "$(BUILD_DIR)"
 	$(IVERILOG) $(IVERILOG_FLAGS) -o "$(RTL_SIM)" tb.sv axi_memory.sv "$(RTL)"
 
@@ -44,8 +46,12 @@ run: build
 run-netlist: build-netlist
 run run-netlist:
 	$(if $(WAVE),@mkdir -p "$(dir $(abspath $(WAVE)))")
-	$(VVP) "$(if $(filter run-netlist,$@),$(NETLIST_SIM),$(RTL_SIM))" $(if $(WAVE),-$(DUMP_FORMAT)) \
+	@$(VVP) "$(if $(filter run-netlist,$@),$(NETLIST_SIM),$(RTL_SIM))" $(if $(WAVE),-$(DUMP_FORMAT)) \
 	  "+image=$(abspath $(IMG))" "+max_cycles=$(MAX_CYCLES)" \
-	  $(if $(WAVE),"+wave=$(abspath $(WAVE))")
+	  $(if $(WAVE),"+wave=$(abspath $(WAVE))"); \
+	status=$$?; \
+	flock "$(YSYX_HOME)/.git" $(MAKE) -s -C "$(YSYX_HOME)" .git_commit \
+	  MSG="sim RTL, Icarus: $@, Exit: $$status"; \
+	exit $$status
 
 .PHONY: build build-netlist run run-netlist

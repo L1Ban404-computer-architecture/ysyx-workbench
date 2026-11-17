@@ -48,7 +48,7 @@ sim::json::object Synthesize(const CacheConfig &config, const std::filesystem::p
   const std::string pdk = std::getenv("PDK") ? std::getenv("PDK") : "nangate45";
   const auto directory = work / "icache_top-1000MHz";
   std::filesystem::create_directories(directory);
-  const auto area_report = directory / "synth_stat.txt";
+  const auto area_report = directory / "yosys-fixed.log";
   const auto timing_report = directory / "icache_top.rpt";
   // 不复用旧报告；即使命令成功但未生成新报告，也不能读到上次结果。
   std::filesystem::remove(area_report);

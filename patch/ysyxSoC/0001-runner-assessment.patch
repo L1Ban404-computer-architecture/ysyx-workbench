@@ -18,14 +18,22 @@ index 3c0160d0487543ea70afd8f6ba701ef304400f82..d27d0a2b081a27e9d368e9616566455d
 +.metals/
 +.vscode/
 diff --git a/Makefile b/Makefile
-index 70af8d704163dcc102396a82dd782bca0fffa923..6676648e189cb5848fe690b84d7a276084f774c3 100644
+index 70af8d704163dcc102396a82dd782bca0fffa923..606d04a94169790ebb43bf1b067300ce59bcf61a 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -1,12 +1,13 @@
+@@ -1,12 +1,22 @@
  V_FILE_GEN   = build/ysyxSoCTop.sv
  V_FILE_FINAL = build/ysyxSoCFull.v
  SCALA_FILES = $(shell find src/ -name "*.scala")
 +ROCKET_PATCHES = $(sort $(wildcard patch/rocket-chip*.patch))
++
++# CI applies the SoC patch after upstream dev-init; generation must apply these too.
++define apply_rocket_patches
++	@for patch in $(ROCKET_PATCHES); do \
++	  git -C rocket-chip apply --reverse --check "../$$patch" 2>/dev/null || \
++	    git -C rocket-chip apply "../$$patch" || exit $$?; \
++	done
++endef
  
  # Firtool version
  FIRTOOL_VERSION = 1.105.0
@@ -33,10 +41,11 @@ index 70af8d704163dcc102396a82dd782bca0fffa923..6676648e189cb5848fe690b84d7a2760
  
 -$(V_FILE_FINAL): $(SCALA_FILES)
 +$(V_FILE_FINAL): $(SCALA_FILES) $(ROCKET_PATCHES) Makefile
++	$(apply_rocket_patches)
  # Replace firtool with a newer version
  # TODO: This can be removed after chisel publishes a new version
  	@./patch/update-firtool.sh $(FIRTOOL_VERSION) $(FIRTOOL_PATCH_DIR)
-@@ -19,10 +20,13 @@ $(V_FILE_FINAL): $(SCALA_FILES)
+@@ -19,10 +29,10 @@ $(V_FILE_FINAL): $(SCALA_FILES)
  verilog: $(V_FILE_FINAL)
  
  clean:
@@ -47,10 +56,7 @@ index 70af8d704163dcc102396a82dd782bca0fffa923..6676648e189cb5848fe690b84d7a2760
 -	git submodule update --init --recursive --depth 1
 -	cd rocket-chip && git apply ../patch/rocket-chip.patch
 +	git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
-+	@for patch in $(ROCKET_PATCHES); do \
-+	  git -C rocket-chip apply --reverse --check "../$$patch" 2>/dev/null || \
-+	    git -C rocket-chip apply "../$$patch" || exit $$?; \
-+	done
++	$(apply_rocket_patches)
  
  .PHONY: verilog clean dev-init
 diff --git a/patch/rocket-chip-sram.patch b/patch/rocket-chip-sram.patch
