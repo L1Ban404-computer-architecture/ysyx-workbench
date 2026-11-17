@@ -46,28 +46,9 @@ include $(AM_HOME)/scripts/isa/$(ISA).mk
 include $(AM_HOME)/scripts/platform/$(PLATFORM).mk
 endif
 
-# include 架构脚本后冻结调用方给出的源码。后续按目标派生源码集合，
-# 避免 archive 和 image 互相污染。
-BASE_SRCS := $(SRCS)
-
-# ramdisk 是最终镜像的一部分，不属于库 archive。
-ifneq ($(strip $(diskfilelist)),)
-RAMDISK_SRC := build/$(NAME).ramdisk.c
-IMAGE_EXTRA_SRCS += $(RAMDISK_SRC)
-
-$(RAMDISK_SRC): $(diskfilelist)
-	@mkdir -p $(dir $@)
-	@python3 $(AM_HOME)/tools/gen-ramdisk.py $@ $<
-endif
-
-ARCHIVE_SRCS := $(BASE_SRCS)
-IMAGE_SRCS := $(BASE_SRCS) $(IMAGE_EXTRA_SRCS)
-
-# 将源码路径映射到 build/$(BUILD_KEY) 下的对象路径，并保留源目录结构。
-source_to_object = $(addprefix $(DST_DIR)/,$(addsuffix .o,$(basename $(1))))
-ARCHIVE_OBJS := $(call source_to_object,$(ARCHIVE_SRCS))
-IMAGE_OBJS := $(call source_to_object,$(IMAGE_SRCS))
-DEPFILES := $(sort $(ARCHIVE_OBJS:.o=.d) $(IMAGE_OBJS:.o=.d))
+# archive 和 image 共用调用方与平台脚本提供的对象文件。
+OBJS := $(addprefix $(DST_DIR)/,$(addsuffix .o,$(basename $(SRCS))))
+DEPFILES := $(sort $(OBJS:.o=.d))
 
 # image 默认链接 am 和 klib；构建 am/klib 自身的 archive 时过滤掉自己，
 # 避免递归依赖自身。额外库可由调用方通过 LIBS 追加。
@@ -75,7 +56,7 @@ DEFAULT_LIBS := am klib
 IMAGE_LIBS := $(filter-out $(NAME),$(sort $(LIBS) $(DEFAULT_LIBS)))
 LIB_ARCHIVES := $(foreach lib,$(IMAGE_LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUILD_KEY).a)
 EXTRA_LINKAGE := $(LINKAGE)
-IMAGE_LINKAGE := $(IMAGE_OBJS) $(LIB_ARCHIVES) $(EXTRA_LINKAGE)
+IMAGE_LINKAGE := $(OBJS) $(LIB_ARCHIVES) $(EXTRA_LINKAGE)
 
 # CROSS_COMPILE 由 ISA 脚本设置，默认为 riscv64-linux-gnu-。
 AS := $(CROSS_COMPILE)gcc
@@ -108,7 +89,7 @@ ASFLAGS += -MMD -MP $(INCFLAGS)
 LINKER_SCRIPTS := $(strip $(LDSCRIPTS) $(EXTRA_LDSCRIPTS) $(LDSCRIPTS_AFTER))
 LDFLAGS += -z noexecstack $(addprefix -T, $(LINKER_SCRIPTS))
 
-# 通用编译规则。对象文件路径由 source_to_object 统一映射，因此用户程序、
+# 通用编译规则。对象文件路径由 OBJS 统一映射，因此用户程序、
 # am、klib 都可以复用同一套模式规则。
 $(DST_DIR)/%.o: %.c
 	@mkdir -p $(dir $@) && echo + CC $<
@@ -127,7 +108,7 @@ $(DST_DIR)/%.o: %.S
 	@$(AS) $(ASFLAGS) -c -o $@ $(realpath $<)
 
 # archive 只打包本项目对象，不触发 am/klib 等依赖库构建。
-$(ARCHIVE): $(ARCHIVE_OBJS)
+$(ARCHIVE): $(OBJS)
 	@echo + AR "->" $(shell realpath $@ --relative-to .)
 	@$(AR) rcs $@ $^
 
@@ -143,7 +124,7 @@ $(foreach lib,$(IMAGE_LIBS),$(eval $(call LIB_ARCHIVE_RULE,$(lib))))
 # image-dep 负责生成 ELF；平台脚本可以继续给 image 目标追加打包步骤，
 # 例如裸机平台在 ELF 后额外生成 .bin。
 AM_BUILD_RULES := $(AM_HOME)/Makefile $(filter $(AM_HOME)/scripts/%,$(MAKEFILE_LIST))
-$(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
+$(OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
 
 $(IMAGE).elf: $(IMAGE_LINKAGE) $(LINKER_SCRIPTS) $(PLATFORM_DEPS)
 	@echo \# Creating image [$(BUILD_KEY)]
