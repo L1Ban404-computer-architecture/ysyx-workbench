@@ -15,6 +15,7 @@ ifneq ($(REF),nemu)
 $(error REF must be nemu or empty)
 endif
 endif
+
 MODEL_HOME_nemu := $(YSYX_HOME)/nemu
 MODEL_HOME_npc := $(YSYX_HOME)/npc/corelib
 MODEL_HOME_ysyxsoc := $(YSYX_HOME)/npc/soclib

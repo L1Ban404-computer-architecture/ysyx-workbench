@@ -91,7 +91,7 @@ READELF := $(CROSS_COMPILE)readelf
 INC_PATH += $(WORK_DIR)/include $(addsuffix /include,$(addprefix $(AM_HOME)/,$(IMAGE_LIBS)))
 INCFLAGS += $(addprefix -I, $(INC_PATH))
 
-# 生成预处理宏名时将 rv32i 这类名字正规化为 RV32I。
+# 将 ISA/platform 名称正规化为预处理宏标识符。
 make_identifier = $(shell echo $(1) | tr a-z- A-Z_)
 ARCH_H ?= arch/$(BUILD_KEY).h
 CFLAGS += -O2 -MMD -MP -Wall $(INCFLAGS) \
