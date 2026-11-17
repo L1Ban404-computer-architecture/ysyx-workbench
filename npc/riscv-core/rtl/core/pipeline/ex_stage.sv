@@ -91,7 +91,8 @@ module ex_stage
         write: id_ex.payload.ctrl.mem_cmd == MEM_STORE,
         size: id_ex.payload.ctrl.mem_size,
         sign_ext: id_ex.payload.ctrl.mem_sign_ext,
-        wdata: id_ex.payload.exec_data.rs2_value
+        wdata: (id_ex.payload.ctrl.mem_cmd == MEM_STORE) ?
+            id_ex.payload.exec_data.rs2_value : '0
       }
     };
     if (exception.valid) result.payload.commit_ctx.gpr = '0;
