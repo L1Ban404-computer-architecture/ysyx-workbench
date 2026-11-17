@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // hit 分类晚一拍出现在 lookup。服务延迟止于 CoreBus 响应首次有效，
 // lookup 弹出释放旧事务；尚未响应的 flush 取消不形成延迟样本。
 `ifndef SYNTHESIS

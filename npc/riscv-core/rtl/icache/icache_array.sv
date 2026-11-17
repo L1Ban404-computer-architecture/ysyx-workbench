@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 组合查询 tag/data，lookup 保存查询快照。回填字写入后即可查询，无错误末拍置整行 valid。
 module icache_array
   import icache_pkg::*;

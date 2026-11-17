@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 组合计算分支方向、实际目标和预测目标匹配；握手、异常和事件由 EX 处理。
 module branch_unit
   import riscv_core_pkg::*;

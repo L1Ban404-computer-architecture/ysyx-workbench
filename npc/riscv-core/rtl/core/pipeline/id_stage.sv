@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 译码、读取 GPR 并生成 ID/EX 事务。IF 异常优先；输出先经前递再锁存。
 module id_stage
   import riscv_core_pkg::*;

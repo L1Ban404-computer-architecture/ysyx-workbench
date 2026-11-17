@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 核心内部接口。
 //
 // 定义 GPR、CSR、改道、分支预测以及各级流水边界的信号和 modport。

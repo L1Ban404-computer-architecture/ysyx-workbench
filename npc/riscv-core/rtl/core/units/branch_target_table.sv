@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 条件分支与 JAL 共用表项；保存 valid、截断 PC 标签、目标低位和 JAL 标志。
 // 组合查询、同步写入，无写入旁路；RR 只在插入新项时推进。
 module branch_target_table

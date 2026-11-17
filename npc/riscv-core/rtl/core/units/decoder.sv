@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // RV32I/E/Zicsr/Zifencei 译码：分别生成源寄存器、执行控制和提交控制。
 module decoder
   import riscv_core_pkg::*;

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 整数运算、比较与旁路统一输出结果；地址加法直接供访存和 JALR 使用。
 module alu
   import riscv_core_pkg::*;

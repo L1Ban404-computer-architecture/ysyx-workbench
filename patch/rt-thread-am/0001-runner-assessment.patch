@@ -172,26 +172,6 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..8ee82d520ecdb93ebe6091a95f451f01
  endif
  
  .PHONY: init menuconfig update
-diff --git a/bsp/abstract-machine/README.md b/bsp/abstract-machine/README.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..ce4d3a1401a5f7a0b5719a8917ac03fdf29c44c2
---- /dev/null
-+++ b/bsp/abstract-machine/README.md
-@@ -0,0 +1,14 @@
-+# RT-Thread AM integration
-+
-+This BSP uses the same ISA/PLATFORM build interface as other AM applications.
-+The configuration for the RT-Thread kernel is .config.runner; target addresses and
-+AM device presence are owned by the workspace platform component.
-+Generated kernel configuration/app integration files are separated by ISA/PLATFORM.
-+
-+Build with `make ISA=riscv32e PLATFORM=soc image`. Run through the external entry:
-+`make -f "$AM_HOME/run.mk" APP="$PWD" ISA=riscv32e PLATFORM=soc DUT=ysyxsoc REF=nemu run`.
-+The two CI ARCH aliases are translated at the BSP entry before choosing build directories.
-+
-+This architecture round migrated argument/path forwarding but did not run RT-Thread
-+or integrate all workloads. core has no timer device, so timer-dependent RTOS behavior
-+is outside this round's verified scenarios. No script injects prewritten UART commands.
 diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
 index 5cdc65670e4e057cd4b4024cc42753057740221f..69752582824ada3fb9fbd1ea11d968f637ac1afa 100644
 --- a/bsp/abstract-machine/extra.ld

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 最小 CoreBus CLINT。
 //
 // 提供每周期自增的 64 位 mtime，并通过两个相邻 32 位地址读取低、高半字。

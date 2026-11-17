@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 单笔 miss 按 WRAP 从目标字开始回填，首拍缓存后即可回应。
 // 回应与回填独立完成，两者都结束后才接受下一笔请求。
 module icache_miss

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 单笔在途取指：保存请求 PC，将回应送入 IF/ID。存储侧回应至少晚一拍。
 module if_stage
   import riscv_bus_pkg::*;

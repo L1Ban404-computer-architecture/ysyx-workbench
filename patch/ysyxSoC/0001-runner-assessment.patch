@@ -17,51 +17,6 @@ index 3c0160d0487543ea70afd8f6ba701ef304400f82..d27d0a2b081a27e9d368e9616566455d
 +.bloop/
 +.metals/
 +.vscode/
-diff --git a/.scalafmt.conf b/.scalafmt.conf
-new file mode 100644
-index 0000000000000000000000000000000000000000..aefaff1a9dae5bfc9440d77dd3e7a8d9df7082d2
---- /dev/null
-+++ b/.scalafmt.conf
-@@ -0,0 +1,2 @@
-+version = "3.11.4"
-+runner.dialect = scala213
-\ No newline at end of file
-diff --git a/AGENTS.md b/AGENTS.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..17a42f22b364b4125e7ec7b67af2b7f0168b45e5
---- /dev/null
-+++ b/AGENTS.md
-@@ -0,0 +1,30 @@
-+# Repository Guidelines
-+
-+## Project Structure & Module Organization
-+
-+- `src/` contains the Chisel/Scala implementation: top-level SoC and CPU integration are in `SoC.scala`, `Top.scala`, and `CPU.scala`; buses and devices are grouped in `amba/`, `chiplink/`, and `device/`.
-+- `perip/` contains Verilog peripheral RTL (APB/AXI wrappers and vendor models), while `spec/` holds interface documentation.
-+- `rocket-chip/` is the checked-in dependency tree used by Mill. `patch/` contains dependency and FIRRTL-tool workarounds.
-+- `ready-to-run/D-stage/` contains a generated/reference Verilog image and scripts for preparing a runnable binary. Generated build output belongs in `build/` and should not be committed.
-+
-+## Build, Test, and Development Commands
-+
-+Run `make dev-init` after cloning to initialize submodules and apply the Rocket-Chip patch. Run `make verilog` to download/configure the pinned firtool workaround and elaborate the Chisel design into `build/ysyxSoCFull.v`. Use `make clean` to remove generated build output. The underlying elaboration command is `mill -i ysyxsoc.runMain ysyx.Elaborate --target-dir build` when direct iteration is useful.
-+
-+Before building, ensure Mill, a compatible JDK, `curl`, `sha256sum`, and standard Unix tools are available. The firtool script verifies downloads; review version/checksum changes carefully.
-+
-+## Coding Style & Naming Conventions
-+
-+Use two-space indentation for Scala/Chisel and preserve the surrounding style in Verilog. Use `UpperCamelCase` for Scala classes/modules and `lowerCamelCase` for members; use descriptive `snake_case` or established signal names in Verilog. Keep hardware changes localized to the relevant `src` module and peripheral wrappers. No formatter or linter is configured, so compile/elaboration is the primary correctness check.
-+
-+## Testing Guidelines
-+
-+No automated unit-test framework or coverage target is currently present. Treat a successful `make verilog` run as the minimum smoke test, and inspect generated RTL or run the applicable downstream simulator when changing interfaces, buses, or timing-sensitive logic. For binary smoke tests, `ready-to-run/D-stage/gen.sh <binary>` produces `new.bin` from the supplied reference image.
-+
-+## Commit & Pull Request Guidelines
-+
-+Use short, imperative commit subjects with an optional area prefix, for example `SoC: add AXI4Buffer` or `fix: update firtool version`; keep unrelated changes separate. Pull requests should explain the hardware/interface impact, identify generated or dependency changes, link the relevant issue when applicable, and report the validation command(s) run. Include waveforms, logs, or screenshots when behavior or simulation output is central to the change.
-+
-+## Configuration & Generated Files
-+
-+Do not commit IDE metadata such as `.bloop/`, `.metals/`, or `.vscode/`, downloaded firtool contents, or generated `build/` artifacts. Changes under `rocket-chip/` should be made deliberately and accompanied by the corresponding patch or dependency rationale.
 diff --git a/Makefile b/Makefile
 index 70af8d704163dcc102396a82dd782bca0fffa923..6676648e189cb5848fe690b84d7a276084f774c3 100644
 --- a/Makefile

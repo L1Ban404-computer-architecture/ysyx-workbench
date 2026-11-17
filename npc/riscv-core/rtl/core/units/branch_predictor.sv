@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 条件分支与 JAL 共用 RR BTB；条件分支方向使用 Bimodal BHT。
 // 只按 PC 组合查询，同步训练；EX 负责筛选合法训练事件和预测纠错。
 module branch_predictor

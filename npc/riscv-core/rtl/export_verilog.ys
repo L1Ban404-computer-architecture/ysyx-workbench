@@ -1,6 +1,3 @@
-# Copyright (c) 2026
-# SPDX-License-Identifier: Apache-2.0
-
 # read_slang 已完成预处理和 SystemVerilog 展开。只保留 SoC 顶层，
 # 将过程转换为可导出的寄存器/组合逻辑，展开残留模块并降低位掩码 mux。
 hierarchy -check -top ysyx_25080230

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // Load 数据整理单元，选择目标 byte lane 并完成符号扩展或零扩展。
 module load_data_unit
   import riscv_core_pkg::*;

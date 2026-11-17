@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 单笔在途 CoreBus 到 AXI4 适配器。
 //
 // CoreBus 请求保持到 AR 或 AW/W 全部握手，期间直接驱动 AXI payload。

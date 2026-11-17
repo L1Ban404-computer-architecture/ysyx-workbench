@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 请求经失效控制进入阵列，命中直接回应，miss 启动独立回填。
 module icache
   import riscv_bus_pkg::*;

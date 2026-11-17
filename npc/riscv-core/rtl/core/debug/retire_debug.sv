@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 独立影子流水线只消费调试事件，不向功能流水施加反压。
 `ifndef SYNTHESIS
 module retire_debug

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 消费已前递的 rs1/rs2/imm，生成执行结果、访存请求和提交上下文。
 // 此处选择数据并连接运算、控制流和执行完成事务，不读取架构状态。
 module ex_stage

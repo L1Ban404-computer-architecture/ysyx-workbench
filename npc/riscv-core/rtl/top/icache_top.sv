@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // I-cache 引脚展开顶层，可直接嵌入不使用 SystemVerilog interface 端口的设计。
 //
 // 内部实例化 CoreBus 与 AXI4 interface，接到 `icache`；对外将 CPU 侧 CoreBus

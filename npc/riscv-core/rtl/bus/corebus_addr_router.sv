@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // CoreBus 地址路由器。
 //
 // 按掩码匹配地址，将单个 CoreBus 主设备路由到目标设备或默认从设备。

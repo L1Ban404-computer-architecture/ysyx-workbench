@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 观察分类退休数、局部背压和 CoreBus 延迟，不参与功能控制。
 // 局部阻塞可能重叠，不能相加解释为总 CPI 损失。
 `ifndef SYNTHESIS

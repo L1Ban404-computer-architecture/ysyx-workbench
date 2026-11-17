@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // I-cache 与数据侧 CoreBus AXI4 固定优先级仲裁器。
 //
 // 数据侧拥有 AR 固定优先级和全部写通道。读响应按固定 AXI ID 直接分路，不设置

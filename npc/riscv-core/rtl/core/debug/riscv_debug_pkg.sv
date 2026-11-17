@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 `ifndef SYNTHESIS
 package riscv_debug_pkg;
   import riscv_bus_pkg::*;

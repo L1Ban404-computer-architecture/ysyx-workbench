@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // CoreBus 和 AXI4 使用的协议常量与编码。
 package riscv_bus_pkg;
 

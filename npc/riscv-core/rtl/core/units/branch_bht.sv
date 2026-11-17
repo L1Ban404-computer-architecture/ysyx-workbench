@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // PC 索引的两位饱和计数器；只接受条件分支训练，不依赖 BTB 是否命中。
 module branch_bht
   import riscv_core_pkg::*;

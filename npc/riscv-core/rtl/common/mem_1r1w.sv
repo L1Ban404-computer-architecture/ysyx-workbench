@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 行为级 1R1W 存储原语，用寄存器阵列模拟，便于在无宏 SRAM 的工艺上综合。
 //
 // 读、写地址独立。全宽写入，没有写掩码。`CombRead=0`（默认）为同步读：`ren_i`

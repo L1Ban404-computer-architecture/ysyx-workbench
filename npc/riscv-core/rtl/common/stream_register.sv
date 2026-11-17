@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 单入口时序弹性寄存器，在 ready/valid 通路上保存一笔事务。
 // 默认 flush 清空事务并停止接收；AcceptInputOnFlush 显式选择清旧接新语义。
 module stream_register #(

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 优先选择最低编号无效路，满组时使用固定路、轮转或 Tree-PLRU。
 // 分配更新替换状态；命中仅更新 PLRU。同组同时命中和分配时，分配优先。
 

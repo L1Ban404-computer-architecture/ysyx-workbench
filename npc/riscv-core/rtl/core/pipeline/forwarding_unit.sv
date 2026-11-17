@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 在 ID/EX 前选择操作数：EX > MEM > WB > GPR 实时读值。
 // 流水边界标识生产者，阶段输出提供本拍结果；最新结果未就绪时反压 ID。
 module forwarding_unit

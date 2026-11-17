@@ -3,7 +3,7 @@
 
 #include "amtypes.h"
 #include ARCH_H // this macro is defined in $CFLAGS
-                // examples: "arch/native.h", "arch/riscv.h", ...
+                // selected by the ISA build rules: "arch/riscv.h"
 
 // Memory protection flags
 #define MMAP_NONE  0x00000000 // no access

@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 单入口 fall-through 弹性寄存器。
 // 空载时组合旁路输入，发生反压时保存一笔事务。
 // 默认 flush 清空并停止接收；AcceptInputOnFlush 允许当拍接收新事务，下一拍输出。

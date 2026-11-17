@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // M-mode CSR：组合读、WB 提交写入及 trap/MRET 状态转换。
 // IALIGN=32，mepc 低两位恒零。
 module csr_unit

@@ -19,4 +19,5 @@ endif
 endif
 ISA := $(CI_ISA_$(ARCH))
 PLATFORM := $(CI_PLATFORM_$(ARCH))
+IMAGE_TAG := $(ARCH)
 endif

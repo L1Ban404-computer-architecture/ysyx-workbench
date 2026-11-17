@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 对齐访存数据，发出 CoreBus 请求，归并响应及异常后交给 MEM/WB。
 // EX/MEM 保留元数据直到响应握手；最多一笔在途，WB 改道取消尚未发出的年轻访存。
 module mem_stage

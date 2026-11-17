@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 按指令格式生成立即数，供 ALU 和 ID 的 PC 相对计算共用。
 module imm_gen
   import riscv_core_pkg::*;

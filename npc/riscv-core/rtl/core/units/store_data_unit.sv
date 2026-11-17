@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // Store 数据整理单元，将目标 byte/half 复制到各 lane。
 // EX 保证访问对齐，下游按 size 和地址生成写掩码，未选中的 lane 不产生写入。
 module store_data_unit

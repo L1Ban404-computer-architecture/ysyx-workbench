@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 仅供 export_verilog.ys 的 techmap 使用，不属于 CPU 源文件列表。
 // 将 !vector 显式写为与等宽零常量比较；保持四态逻辑和字级结构。
 (* techmap_celltype = "$logic_not" *)

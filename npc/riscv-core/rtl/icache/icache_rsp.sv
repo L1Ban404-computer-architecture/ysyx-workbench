@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // lookup 保存响应归属；取消后先排空 miss 首字，再允许接收新 lookup。
 module icache_rsp (
   input logic clk_i,

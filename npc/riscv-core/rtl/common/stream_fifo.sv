@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 参数化 ready/valid FIFO。
 //
 // 提供有序事务缓冲，可选空队列组合旁路和满队列同拍读写。

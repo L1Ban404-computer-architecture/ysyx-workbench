@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 退休观察用的顺序在途队列。
 //
 // 入口/出口 fire 对应被观察阶段的输入/输出握手；不向流水施加反压。

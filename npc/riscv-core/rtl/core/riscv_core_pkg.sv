@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // RV32I/E/Zicsr/Zifencei 指令字段、执行操作、异常原因及核心公共类型。
 // 功能流水事务由本 package 定义。
 `ifndef RISCV_CORE_RVE

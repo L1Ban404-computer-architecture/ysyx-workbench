@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // ysyx SoC 集成顶层。
 //
 // 连接 RV32 核心、指令 I-cache、数据 CoreBus AXI4 适配器、AXI4 仲裁器和片内

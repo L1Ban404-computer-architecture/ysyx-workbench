@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 服务延迟从请求接受到响应首次有效；响应背压单独计数。
 // flush 只取消旧请求，同拍接受的新请求仍保留。数据侧 flush 接 0。
 `ifndef SYNTHESIS

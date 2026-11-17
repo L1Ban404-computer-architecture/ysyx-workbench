@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 五级顺序 RV32 核心。
 //
 // 连接流水级、级间寄存器、前递、GPR/CSR、流水控制与仿真期观察通路。

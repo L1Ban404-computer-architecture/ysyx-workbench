@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // I-cache 公共定义。
 //
 // 默认位宽与几何只在本 package 中给出。`icache` 及其子模块、内部 interface

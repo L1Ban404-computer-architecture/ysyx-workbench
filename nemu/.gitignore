@@ -7,8 +7,4 @@ compile_commands.json
 *.so
 __pycache__/
 *.pyc
-
 /tools/*/build/
-/include/config/
-/include/generated/
-/.config.old

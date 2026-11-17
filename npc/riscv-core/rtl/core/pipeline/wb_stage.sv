@@ -1,6 +1,3 @@
-// Copyright (c) 2026
-// SPDX-License-Identifier: Apache-2.0
-
 // 唯一架构提交点，无下游背压。提交优先级：trap > MRET > FENCE.I > 普通写回。
 module wb_stage
   import riscv_core_pkg::*;

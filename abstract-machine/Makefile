@@ -2,7 +2,7 @@
 #
 # 本文件通常由用户程序、am、klib 的 Makefile include。include 方负责
 # 提供 NAME、SRCS、ISA、PLATFORM；CI ARCH 别名仅在入口适配，
-# 并统一提供 archive/image/clean 等构建目标。
+# 并统一提供 archive/image/run/clean 等构建目标。
 AM_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 AM_HOME ?= $(abspath $(dir $(AM_MAKEFILE)))
 include $(AM_HOME)/scripts/ci-arch.mk
@@ -15,14 +15,14 @@ ifeq ($(filter $(PLATFORM),core soc),)
 $(error PLATFORM must be core or soc)
 endif
 BUILD_KEY := $(ISA)-$(PLATFORM)
-
+IMAGE_TAG ?= $(BUILD_KEY)
 
 .DEFAULT_GOAL := image
 
 # 不改写 MAKECMDGOALS，只派生一个本地 GOALS 变量。这样 make 的原始目标
 # 语义保持不变，同时无显式目标时仍默认构建 image。
 GOALS := $(if $(MAKECMDGOALS),$(MAKECMDGOALS),$(.DEFAULT_GOAL))
-HOUSEKEEPING_GOALS := clean clean-all html print-image
+HOUSEKEEPING_GOALS := clean clean-all print-image
 BUILD_GOALS := $(filter-out $(HOUSEKEEPING_GOALS),$(GOALS))
 
 ifneq ($(BUILD_GOALS),)
@@ -37,16 +37,18 @@ endif
 #   build/$(NAME)-$(BUILD_KEY).elf    image 链接出的 ELF
 WORK_DIR := $(CURDIR)
 DST_DIR := $(WORK_DIR)/build/$(BUILD_KEY)
-IMAGE_REL := build/$(NAME)-$(BUILD_KEY)
+IMAGE_REL := build/$(NAME)-$(IMAGE_TAG)
 IMAGE := $(abspath $(IMAGE_REL))
 ARCHIVE := $(WORK_DIR)/build/$(NAME)-$(BUILD_KEY).a
 
-# clean/html 等 housekeeping 目标不需要架构配置，也不应因为 ARCH 缺失而失败。
+# 清理和镜像路径查询不需要生成平台配置。
 ifneq ($(BUILD_GOALS),)
 AM_ISA_riscv32e := rv32e
 AM_ISA_riscv32 := rv32i
+AM_PLATFORM_core := npc
+AM_PLATFORM_soc := ysyxsoc
 include $(AM_HOME)/scripts/isa/$(AM_ISA_$(ISA)).mk
-include $(AM_HOME)/scripts/platform.mk
+include $(AM_HOME)/scripts/platform/$(AM_PLATFORM_$(PLATFORM)).mk
 endif
 
 # include 架构脚本后冻结调用方给出的源码。后续按目标派生源码集合，
@@ -80,7 +82,7 @@ LIB_ARCHIVES := $(foreach lib,$(IMAGE_LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUI
 EXTRA_LINKAGE := $(LINKAGE)
 IMAGE_LINKAGE := $(IMAGE_OBJS) $(LIB_ARCHIVES) $(EXTRA_LINKAGE)
 
-# CROSS_COMPILE 由架构脚本设置；native 为空，RISC-V 为 riscv64-linux-gnu-。
+# CROSS_COMPILE 由 ISA 脚本设置，默认为 riscv64-linux-gnu-。
 AS := $(CROSS_COMPILE)gcc
 CC := $(CROSS_COMPILE)gcc
 CXX := $(CROSS_COMPILE)g++
@@ -157,16 +159,12 @@ image: image-dep
 image-dep: $(IMAGE).elf
 archive: $(ARCHIVE)
 
-# Build-only query used by the external orchestration entry.
+# Print the final image path without building it.
 print-image:
 	@printf '%s\n' "$(IMAGE).bin"
 
-# 辅助目标。
-html:
-	@cat $(AM_MAKEFILE) | sed 's/^\([^#]\)/    \1/g' | markdown_py > Makefile.html
-
 clean:
-	rm -rf Makefile.html $(WORK_DIR)/build/
+	rm -rf $(WORK_DIR)/build/
 
 CLEAN_ALL := $(dir $(shell find . -mindepth 2 -name Makefile -not -path './.git/*'))
 clean-all: $(CLEAN_ALL) clean
@@ -175,7 +173,7 @@ $(CLEAN_ALL):
 
 FORCE:
 
-.PHONY: image image-dep archive print-image html clean clean-all FORCE $(CLEAN_ALL)
+.PHONY: image image-dep archive print-image clean clean-all FORCE $(CLEAN_ALL)
 
 # 依赖文件由 -MMD 生成；首次构建前不存在，因此使用 -include。
 -include $(DEPFILES)
