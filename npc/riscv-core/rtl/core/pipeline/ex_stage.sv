@@ -91,6 +91,7 @@ module ex_stage
         write: id_ex.payload.ctrl.mem_cmd == MEM_STORE,
         size: id_ex.payload.ctrl.mem_size,
         sign_ext: id_ex.payload.ctrl.mem_sign_ext,
+        // 非 store 不携带写数据，避免无用的未初始化 rs2 跨越 EX/MEM 边界。
         wdata: (id_ex.payload.ctrl.mem_cmd == MEM_STORE) ?
             id_ex.payload.exec_data.rs2_value : '0
       }
