@@ -10,9 +10,9 @@
 namespace {
 
 // 打印参与握手的平台契约，便于定位 ABI 或平台哈希不一致的模型。
-void DumpPlatform(const char *label, const rv_sim_model_info_t &p) {
-  RunnerLog(true, "  %s: abi=%u platform_id=0x%016" PRIx64 "\n", label,
-            p.abi_version, p.platform_id);
+void DumpModelInfo(const char *label, const rv_sim_model_info_t &p) {
+  RunnerLog(true, "  %s: abi=%u xlen=%u gprs=%u platform_id=0x%016" PRIx64 " roles=0x%x\n",
+            label, p.abi_version, p.xlen, p.gpr_count, p.platform_id, p.supported_roles);
 }
 
 struct HandshakeResult {
@@ -48,7 +48,7 @@ HandshakeResult CheckOneModel(const char *label, LoadedModel &model) {
     ok = false;
   }
 
-  if (!ok) DumpPlatform(label, result.info);
+  if (!ok) DumpModelInfo(label, result.info);
   result.compatible = ok;
   return result;
 }
@@ -67,9 +67,9 @@ bool CheckHandshake(LoadedModel &dut, LoadedModel *ref) {
         (dut_result.info.platform_id != ref_result.info.platform_id ||
          dut_result.info.xlen != ref_result.info.xlen ||
          dut_result.info.gpr_count != ref_result.info.gpr_count)) {
-      RunnerLog(true, "handshake: DUT and reference platform_id differ\n");
-      DumpPlatform("dut", dut_result.info);
-      DumpPlatform("ref", ref_result.info);
+      RunnerLog(true, "handshake: DUT and reference ISA/platform differ\n");
+      DumpModelInfo("dut", dut_result.info);
+      DumpModelInfo("ref", ref_result.info);
       ok = false;
     }
   }
