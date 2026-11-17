@@ -108,25 +108,25 @@ void Model::dumpPerformanceCounters() const noexcept {
   if (!initialized_ || !execution_started_) return;
   rtl::PerformanceCounters counters;
   if (!harness_.samplePerformanceCounters(&counters)) {
-    std::fprintf(stderr, "mini-soc: failed to sample performance counters\n");
+    std::fprintf(stderr, "npc: failed to sample performance counters\n");
     return;
   }
 
   std::fputc('\n', stdout);
   const bool terminal_ok = rtl::printTerminalIpc(stdout, counters);
   if (std::fflush(stdout) != 0 || !terminal_ok) {
-    std::fprintf(stderr, "mini-soc: failed to write IPC to stdout\n");
+    std::fprintf(stderr, "npc: failed to write IPC to stdout\n");
   }
 
   std::FILE *file = std::fopen(performance_path_.c_str(), "w");
   if (file == nullptr) {
-    std::fprintf(stderr, "mini-soc: cannot open performance log %s: %s\n",
+    std::fprintf(stderr, "npc: cannot open performance log %s: %s\n",
                  performance_path_.c_str(), std::strerror(errno));
     return;
   }
   const bool file_ok = rtl::printPerformanceLog(file, counters);
   if (std::fclose(file) != 0 || !file_ok) {
-    std::fprintf(stderr, "mini-soc: failed to write performance log %s\n",
+    std::fprintf(stderr, "npc: failed to write performance log %s\n",
                  performance_path_.c_str());
   }
 }

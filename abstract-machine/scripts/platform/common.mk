@@ -1,4 +1,4 @@
-# Runtime sources and image packaging shared by core and SoC.
+# Runtime sources and image packaging shared by NPC and ysyxSoC.
 PLATFORM_OUT := $(AM_HOME)/build/$(PLATFORM)/platform
 include $(AM_HOME)/../platform/consumer.mk
 

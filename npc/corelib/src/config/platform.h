@@ -1,9 +1,9 @@
-// Fixed core hardware layout. Changes here must match the RTL/environment.
+// Fixed NPC hardware layout. Changes here must match the RTL/environment.
 #ifndef PLATFORM_CONFIG_H
 #define PLATFORM_CONFIG_H
 
-#define CONFIG_PLATFORM_CORE 1
-#define CONFIG_PLATFORM_SOC 0
+#define CONFIG_PLATFORM_NPC 1
+#define CONFIG_PLATFORM_YSYXSOC 0
 #define CONFIG_RESET_VECTOR 0x80000000
 #define CONFIG_IMAGE_LOAD_BASE 0x80000000
 #define CONFIG_IMAGE_MAX_SIZE 0x08000000
@@ -28,6 +28,6 @@
 #define CONFIG_DEVICE_UART16550_LSR_OFFSET 0x5
 #define CONFIG_DEVICE_UART16550_MSR_OFFSET 0x6
 #define CONFIG_DEVICE_UART16550_SCR_OFFSET 0x7
-#define CONFIG_PLATFORM_ID 0x8a6289b8fcb3a4c3
+#define CONFIG_PLATFORM_ID 0x4b1923e0d29c7314
 
 #endif /* PLATFORM_CONFIG_H */

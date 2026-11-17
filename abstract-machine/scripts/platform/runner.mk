@@ -2,30 +2,19 @@
 YSYX_HOME := $(abspath $(AM_HOME)/..)
 export AM_HOME YSYX_HOME
 
-DUT ?= $(if $(filter core,$(PLATFORM)),npc,ysyxsoc)
+DUT ?= $(PLATFORM)
 REF ?=
 ifneq ($(words $(DUT)),1)
 $(error DUT must select one model)
 endif
-ifeq ($(filter $(DUT),nemu npc ysyxsoc),)
-$(error DUT must be nemu, npc or ysyxsoc)
+ifeq ($(filter $(DUT),nemu $(PLATFORM)),)
+$(error DUT must be nemu or $(PLATFORM) for PLATFORM=$(PLATFORM))
 endif
 ifneq ($(strip $(REF)),)
 ifneq ($(REF),nemu)
 $(error REF must be nemu or empty)
 endif
 endif
-ifneq ($(filter npc,$(DUT) $(REF)),)
-ifneq ($(PLATFORM),core)
-$(error npc implements PLATFORM=core)
-endif
-endif
-ifneq ($(filter ysyxsoc,$(DUT) $(REF)),)
-ifneq ($(PLATFORM),soc)
-$(error ysyxsoc implements PLATFORM=soc)
-endif
-endif
-
 MODEL_HOME_nemu := $(YSYX_HOME)/nemu
 MODEL_HOME_npc := $(YSYX_HOME)/npc/corelib
 MODEL_HOME_ysyxsoc := $(YSYX_HOME)/npc/soclib

@@ -1,8 +1,8 @@
 # A consumer sets PLATFORM_OUT before including this file.
 PLATFORM_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-PLATFORM ?= core
-ifeq ($(filter $(PLATFORM),core soc),)
-$(error PLATFORM must be core or soc)
+PLATFORM ?= npc
+ifeq ($(filter $(PLATFORM),npc ysyxsoc),)
+$(error PLATFORM must be npc or ysyxsoc)
 endif
 ifeq ($(strip $(PLATFORM_OUT)),)
 $(error PLATFORM_OUT must point into the consumer build directory)

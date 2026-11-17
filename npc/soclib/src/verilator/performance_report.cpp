@@ -45,13 +45,13 @@ void printCacheRow(std::FILE *stream, const char *name,
 
 bool printTerminalIpc(std::FILE *stream,
                       const PerformanceCounters &c) noexcept {
-  std::fprintf(stream, "ysyx-soc IPC: %s\n", formatRatio(c.instret_count, c.cycle_count).data());
+  std::fprintf(stream, "ysyxsoc IPC: %s\n", formatRatio(c.instret_count, c.cycle_count).data());
   return std::ferror(stream) == 0;
 }
 
 bool printPerformanceLog(std::FILE *stream,
                          const PerformanceCounters &c) noexcept {
-  std::fprintf(stream, "ysyx-soc | IPC %s | instret %" PRIu64 " | cycle %" PRIu64
+  std::fprintf(stream, "ysyxsoc | IPC %s | instret %" PRIu64 " | cycle %" PRIu64
                        " | redirect %" PRIu64 "\n",
       formatRatio(c.instret_count, c.cycle_count).data(),
       c.instret_count, c.cycle_count, c.redirect_count);

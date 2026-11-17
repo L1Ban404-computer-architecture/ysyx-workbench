@@ -11,4 +11,4 @@ if [[ $# != 2 || $1 != --olddefconfig || $2 != Kconfig ]]; then
 fi
 
 platform_home=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../../platform" && pwd)
-exec make --no-print-directory -s -C "$platform_home" prepare PLATFORM="${PLATFORM:-core}"
+exec make --no-print-directory -s -C "$platform_home" prepare PLATFORM="${PLATFORM:-npc}"

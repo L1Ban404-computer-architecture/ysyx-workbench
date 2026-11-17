@@ -1,4 +1,4 @@
-CONFIG_PLATFORM_SOC=y
+CONFIG_PLATFORM_YSYXSOC=y
 #
 # Automatically generated file; DO NOT EDIT.
 # ysyxSoC Platform Contract

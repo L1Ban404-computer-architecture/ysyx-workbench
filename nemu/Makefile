@@ -2,7 +2,7 @@
 NEMU_HOME := $(CURDIR)
 YSYX_HOME := $(abspath ..)
 ISA ?= riscv32e
-PLATFORM ?= core
+PLATFORM ?= npc
 ifeq ($(filter $(ISA),riscv32e riscv32),)
 $(error ISA must be riscv32e or riscv32)
 endif

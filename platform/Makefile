@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := prepare
-PLATFORM ?= core
-ifeq ($(filter $(PLATFORM),core soc),)
-$(error PLATFORM must be core or soc)
+PLATFORM ?= npc
+ifeq ($(filter $(PLATFORM),npc ysyxsoc),)
+$(error PLATFORM must be npc or ysyxsoc)
 endif
 ROOT := $(CURDIR)
 CONF := $(ROOT)/tools/kconfig/build/conf
@@ -26,7 +26,7 @@ generate: $(CONF)
 menuconfig: $(CONF) $(MCONF)
 	@mkdir -p configs/$(PLATFORM)
 	@flock configs/$(PLATFORM) python3 scripts/config.py menuconfig $(ARGS) --mconf "$(MCONF)"
-core_defconfig soc_defconfig: %_defconfig: $(CONF)
+npc_defconfig ysyxsoc_defconfig: %_defconfig: $(CONF)
 	@$(MAKE) reset-config PLATFORM=$*
 reset-config: $(CONF)
 	@mkdir -p configs/$(PLATFORM)
@@ -34,4 +34,4 @@ reset-config: $(CONF)
 clean:
 	$(MAKE) -C tools/kconfig clean
 	$(MAKE) -C tools/fixdep clean
-.PHONY: prepare generate menuconfig fixdep core_defconfig soc_defconfig reset-config clean
+.PHONY: prepare generate menuconfig fixdep npc_defconfig ysyxsoc_defconfig reset-config clean

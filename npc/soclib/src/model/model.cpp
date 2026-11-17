@@ -166,25 +166,25 @@ void Model::dumpPerformanceCounters() const noexcept {
   if (!initialized_ || !execution_started_) return;
   PerformanceCounters counters;
   if (!rtl_.samplePerformanceCounters(&counters)) {
-    std::fprintf(stderr, "ysyx-soc: failed to sample performance counters\n");
+    std::fprintf(stderr, "ysyxsoc: failed to sample performance counters\n");
     return;
   }
 
   std::fputc('\n', stdout);
   const bool terminal_ok = rtl_report::printTerminalIpc(stdout, counters);
   if (std::fflush(stdout) != 0 || !terminal_ok) {
-    std::fprintf(stderr, "ysyx-soc: failed to write IPC to stdout\n");
+    std::fprintf(stderr, "ysyxsoc: failed to write IPC to stdout\n");
   }
 
   std::FILE *file = std::fopen(performance_path_.c_str(), "w");
   if (file == nullptr) {
-    std::fprintf(stderr, "ysyx-soc: cannot open performance log %s: %s\n",
+    std::fprintf(stderr, "ysyxsoc: cannot open performance log %s: %s\n",
                  performance_path_.c_str(), std::strerror(errno));
     return;
   }
   const bool file_ok = rtl_report::printPerformanceLog(file, counters);
   if (std::fclose(file) != 0 || !file_ok) {
-    std::fprintf(stderr, "ysyx-soc: failed to write performance log %s\n",
+    std::fprintf(stderr, "ysyxsoc: failed to write performance log %s\n",
                  performance_path_.c_str());
   }
 }

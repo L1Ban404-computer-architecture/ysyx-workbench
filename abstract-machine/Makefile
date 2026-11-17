@@ -1,21 +1,20 @@
 # AbstractMachine 通用构建规则。
 #
 # 本文件通常由用户程序、am、klib 的 Makefile include。include 方负责
-# 提供 NAME、SRCS、ISA、PLATFORM；CI ARCH 别名仅在入口适配，
+# 提供 NAME、SRCS、ISA、PLATFORM；ARCH 是 ISA-PLATFORM 的组合写法，
 # 并统一提供 archive/image/run/clean 等构建目标。
 AM_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 AM_HOME ?= $(abspath $(dir $(AM_MAKEFILE)))
-include $(AM_HOME)/scripts/ci-arch.mk
+include $(AM_HOME)/scripts/arch.mk
 ISA ?= riscv32e
-PLATFORM ?= core
+PLATFORM ?= npc
 ifeq ($(filter $(ISA),riscv32e riscv32),)
 $(error ISA must be riscv32e or riscv32)
 endif
-ifeq ($(filter $(PLATFORM),core soc),)
-$(error PLATFORM must be core or soc)
+ifeq ($(filter $(PLATFORM),npc ysyxsoc),)
+$(error PLATFORM must be npc or ysyxsoc)
 endif
 BUILD_KEY := $(ISA)-$(PLATFORM)
-IMAGE_TAG ?= $(BUILD_KEY)
 
 .DEFAULT_GOAL := image
 
@@ -34,21 +33,17 @@ endif
 # 输出路径约定：
 #   build/$(BUILD_KEY)/...            保存中间对象和依赖文件
 #   build/$(NAME)-$(BUILD_KEY).a      archive 目标
-#   build/$(NAME)-$(IMAGE_TAG).elf    image 链接出的 ELF；CI 标签保留讲义命名
+#   build/$(NAME)-$(BUILD_KEY).elf    image 链接出的 ELF
 WORK_DIR := $(CURDIR)
 DST_DIR := $(WORK_DIR)/build/$(BUILD_KEY)
-IMAGE_REL := build/$(NAME)-$(IMAGE_TAG)
+IMAGE_REL := build/$(NAME)-$(BUILD_KEY)
 IMAGE := $(abspath $(IMAGE_REL))
 ARCHIVE := $(WORK_DIR)/build/$(NAME)-$(BUILD_KEY).a
 
 # 清理和镜像路径查询不需要生成平台配置。
 ifneq ($(BUILD_GOALS),)
-AM_ISA_riscv32e := rv32e
-AM_ISA_riscv32 := rv32i
-AM_PLATFORM_core := npc
-AM_PLATFORM_soc := ysyxsoc
-include $(AM_HOME)/scripts/isa/$(AM_ISA_$(ISA)).mk
-include $(AM_HOME)/scripts/platform/$(AM_PLATFORM_$(PLATFORM)).mk
+include $(AM_HOME)/scripts/isa/$(ISA).mk
+include $(AM_HOME)/scripts/platform/$(PLATFORM).mk
 endif
 
 # include 架构脚本后冻结调用方给出的源码。后续按目标派生源码集合，

@@ -5,14 +5,14 @@ mainmenu "Execution platform"
 
 choice
   prompt "Execution environment"
-  default PLATFORM_CORE
-config PLATFORM_CORE
-  bool "core"
-config PLATFORM_SOC
-  bool "soc"
+  default PLATFORM_NPC
+config PLATFORM_NPC
+  bool "npc"
+config PLATFORM_YSYXSOC
+  bool "ysyxsoc"
 endchoice
 
-source "kconfig/core/Kconfig"
+source "kconfig/boot.Kconfig"
 
 menu "Memory Configuration"
 

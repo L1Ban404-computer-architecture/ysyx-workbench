@@ -9,3 +9,10 @@ LDFLAGS       += $(RISCV_LD_EMULATION)
 
 # am/include/am.h 通过 ARCH_H 宏包含对应架构头文件。
 ARCH_H := arch/riscv.h
+
+# Both supported base ISAs use software arithmetic helpers.
+AM_SRCS += platform/libgcc/div.S \
+           platform/libgcc/muldi3.S \
+           platform/libgcc/multi3.c \
+           platform/libgcc/ashldi3.c \
+           platform/libgcc/unsupported-fp.c

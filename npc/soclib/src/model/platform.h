@@ -1,9 +1,9 @@
-// Fixed soc hardware layout. Changes here must match the RTL/environment.
+// Fixed ysyxSoC hardware layout. Changes here must match the RTL/environment.
 #ifndef PLATFORM_CONFIG_H
 #define PLATFORM_CONFIG_H
 
-#define CONFIG_PLATFORM_CORE 0
-#define CONFIG_PLATFORM_SOC 1
+#define CONFIG_PLATFORM_NPC 0
+#define CONFIG_PLATFORM_YSYXSOC 1
 #define CONFIG_RESET_VECTOR 0x30000000
 #define CONFIG_IMAGE_LOAD_BASE 0x30000000
 #define CONFIG_IMAGE_MAX_SIZE 0x01000000
@@ -94,6 +94,6 @@
 #define CONFIG_DEVICE_VGA_FRAMEBUFFER_OFFSET 0x0
 #define CONFIG_DEVICE_VGA_CONTROL_OFFSET 0x001ffff8
 #define CONFIG_DEVICE_VGA_SYNC_OFFSET 0x001ffffc
-#define CONFIG_PLATFORM_ID 0x1a08c197d554aafe
+#define CONFIG_PLATFORM_ID 0x607958e110681aa5
 
 #endif /* PLATFORM_CONFIG_H */

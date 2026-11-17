@@ -37,13 +37,13 @@ void printMemoryRow(std::FILE *stream, const char *name,
 
 bool printTerminalIpc(std::FILE *stream,
                       const PerformanceCounters &c) noexcept {
-  std::fprintf(stream, "mini-soc IPC: %s\n", formatRatio(c.instret_count, c.cycle_count).data());
+  std::fprintf(stream, "npc IPC: %s\n", formatRatio(c.instret_count, c.cycle_count).data());
   return std::ferror(stream) == 0;
 }
 
 bool printPerformanceLog(std::FILE *stream,
                          const PerformanceCounters &c) noexcept {
-  std::fprintf(stream, "mini-soc | IPC %s | instret %" PRIu64 " | cycle %" PRIu64
+  std::fprintf(stream, "npc | IPC %s | instret %" PRIu64 " | cycle %" PRIu64
                        " | redirect %" PRIu64 "\n",
       formatRatio(c.instret_count, c.cycle_count).data(),
       c.instret_count, c.cycle_count, c.redirect_count);
