@@ -4,34 +4,49 @@
 # 提供 NAME、SRCS、ARCH 等项目变量；本文件根据 ARCH 装入对应架构脚本，
 # 并统一提供 archive/image/run/clean 等目标。
 AM_MAKEFILE := $(lastword $(MAKEFILE_LIST))
+AM_HOME ?= $(abspath $(dir $(AM_MAKEFILE)))
+include $(AM_HOME)/scripts/ci-arch.mk
+ISA ?= riscv32e
+PLATFORM ?= core
+ifeq ($(filter $(ISA),riscv32e riscv32),)
+$(error ISA must be riscv32e or riscv32)
+endif
+ifeq ($(filter $(PLATFORM),core soc),)
+$(error PLATFORM must be core or soc)
+endif
+BUILD_KEY := $(ISA)-$(PLATFORM)
+
 
 .DEFAULT_GOAL := image
 
 # 不改写 MAKECMDGOALS，只派生一个本地 GOALS 变量。这样 make 的原始目标
 # 语义保持不变，同时无显式目标时仍默认构建 image。
 GOALS := $(if $(MAKECMDGOALS),$(MAKECMDGOALS),$(.DEFAULT_GOAL))
-HOUSEKEEPING_GOALS := clean clean-all html
+HOUSEKEEPING_GOALS := clean clean-all html print-image
 BUILD_GOALS := $(filter-out $(HOUSEKEEPING_GOALS),$(GOALS))
 
 ifneq ($(BUILD_GOALS),)
 ifeq ($(AM_RECURSIVE),)
-$(info # Building $(NAME)-$(GOALS) [$(ARCH)])
+$(info # Building $(NAME)-$(GOALS) [$(BUILD_KEY)])
 endif
 endif
 
 # 输出路径约定：
-#   build/$(ARCH)/...            保存中间对象和依赖文件
-#   build/$(NAME)-$(ARCH).a      archive 目标
-#   build/$(NAME)-$(ARCH).elf    image 链接出的 ELF
+#   build/$(BUILD_KEY)/...            保存中间对象和依赖文件
+#   build/$(NAME)-$(BUILD_KEY).a      archive 目标
+#   build/$(NAME)-$(BUILD_KEY).elf    image 链接出的 ELF
 WORK_DIR := $(CURDIR)
-DST_DIR := $(WORK_DIR)/build/$(ARCH)
-IMAGE_REL := build/$(NAME)-$(ARCH)
+DST_DIR := $(WORK_DIR)/build/$(BUILD_KEY)
+IMAGE_REL := build/$(NAME)-$(BUILD_KEY)
 IMAGE := $(abspath $(IMAGE_REL))
-ARCHIVE := $(WORK_DIR)/build/$(NAME)-$(ARCH).a
+ARCHIVE := $(WORK_DIR)/build/$(NAME)-$(BUILD_KEY).a
 
 # clean/html 等 housekeeping 目标不需要架构配置，也不应因为 ARCH 缺失而失败。
 ifneq ($(BUILD_GOALS),)
-include $(AM_HOME)/scripts/$(ARCH).mk
+AM_ISA_riscv32e := rv32e
+AM_ISA_riscv32 := rv32i
+include $(AM_HOME)/scripts/isa/$(AM_ISA_$(ISA)).mk
+include $(AM_HOME)/scripts/platform.mk
 endif
 
 # include 架构脚本后冻结调用方给出的源码。后续按目标派生源码集合，
@@ -51,7 +66,7 @@ endif
 ARCHIVE_SRCS := $(BASE_SRCS)
 IMAGE_SRCS := $(BASE_SRCS) $(IMAGE_EXTRA_SRCS)
 
-# 将源码路径映射到 build/$(ARCH) 下的对象路径，并保留源目录结构。
+# 将源码路径映射到 build/$(BUILD_KEY) 下的对象路径，并保留源目录结构。
 source_to_object = $(addprefix $(DST_DIR)/,$(addsuffix .o,$(basename $(1))))
 ARCHIVE_OBJS := $(call source_to_object,$(ARCHIVE_SRCS))
 IMAGE_OBJS := $(call source_to_object,$(IMAGE_SRCS))
@@ -61,7 +76,7 @@ DEPFILES := $(sort $(ARCHIVE_OBJS:.o=.d) $(IMAGE_OBJS:.o=.d))
 # 避免递归依赖自身。额外库可由调用方通过 LIBS 追加。
 DEFAULT_LIBS := am klib
 IMAGE_LIBS := $(filter-out $(NAME),$(sort $(LIBS) $(DEFAULT_LIBS)))
-LIB_ARCHIVES := $(foreach lib,$(IMAGE_LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(ARCH).a)
+LIB_ARCHIVES := $(foreach lib,$(IMAGE_LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUILD_KEY).a)
 EXTRA_LINKAGE := $(LINKAGE)
 IMAGE_LINKAGE := $(IMAGE_OBJS) $(LIB_ARCHIVES) $(EXTRA_LINKAGE)
 
@@ -81,10 +96,10 @@ INCFLAGS += $(addprefix -I, $(INC_PATH))
 
 # 生成预处理宏名时将 rv32i 这类名字正规化为 RV32I。
 make_identifier = $(shell echo $(1) | tr a-z- A-Z_)
-ARCH_H ?= arch/$(ARCH).h
+ARCH_H ?= arch/$(BUILD_KEY).h
 CFLAGS += -O2 -MMD -MP -Wall $(INCFLAGS) \
           -D__ISA__=\"$(ISA)\" -D__ISA_$(call make_identifier,$(ISA))__ \
-          -D__ARCH__=$(ARCH) -D__ARCH_$(call make_identifier,$(ARCH))__ \
+          -D__ARCH__=$(BUILD_KEY) -D__ARCH_$(call make_identifier,$(BUILD_KEY))__ \
           -D__PLATFORM__=$(PLATFORM) -D__PLATFORM_$(call make_identifier,$(PLATFORM))__ \
           -DARCH_H=\"$(ARCH_H)\" \
           -fno-asynchronous-unwind-tables -fno-builtin -fno-stack-protector \
@@ -122,8 +137,8 @@ $(ARCHIVE): $(ARCHIVE_OBJS)
 # image 需要的库通过递归 make 构建为 archive。规则始终存在；
 # 是否触发由 image 的依赖图决定，而不是由 MAKECMDGOALS 条件分支决定。
 define LIB_ARCHIVE_RULE
-$(AM_HOME)/$(1)/build/$(1)-$(ARCH).a: FORCE
-	@$$(MAKE) -s -C $(AM_HOME)/$(1) archive ARCH=$(ARCH) AM_HOME=$(AM_HOME) AM_RECURSIVE=1
+$(AM_HOME)/$(1)/build/$(1)-$(BUILD_KEY).a: FORCE
+	@$$(MAKE) -s -C $(AM_HOME)/$(1) archive ISA=$(ISA) PLATFORM=$(PLATFORM) AM_HOME=$(AM_HOME) AM_RECURSIVE=1
 endef
 
 $(foreach lib,$(IMAGE_LIBS),$(eval $(call LIB_ARCHIVE_RULE,$(lib))))
@@ -134,9 +149,9 @@ AM_BUILD_RULES := $(AM_HOME)/Makefile $(filter $(AM_HOME)/scripts/%,$(MAKEFILE_L
 $(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
 
 $(IMAGE).elf: $(IMAGE_LINKAGE) $(LINKER_SCRIPTS) $(PLATFORM_DEPS)
-	@echo \# Creating image [$(ARCH)]
+	@echo \# Creating image [$(BUILD_KEY)]
 	@echo + LD "->" $(IMAGE_REL).elf
-ifneq ($(filter $(ARCH),native),)
+ifneq ($(filter $(BUILD_KEY),native),)
 	@$(CXX) -o $@ -Wl,--whole-archive $(IMAGE_LINKAGE) -Wl,-no-whole-archive $(LDFLAGS_CXX)
 else
 	@$(LD) $(LDFLAGS) -o $@ --start-group $(IMAGE_LINKAGE) --end-group
@@ -145,6 +160,10 @@ endif
 image: image-dep
 image-dep: $(IMAGE).elf
 archive: $(ARCHIVE)
+
+# Build-only query used by the external orchestration entry.
+print-image:
+	@printf '%s\n' "$(IMAGE).bin"
 
 # 辅助目标。
 html:
@@ -160,7 +179,7 @@ $(CLEAN_ALL):
 
 FORCE:
 
-.PHONY: image image-dep archive run html clean clean-all FORCE $(CLEAN_ALL)
+.PHONY: image image-dep archive print-image html clean clean-all FORCE $(CLEAN_ALL)
 
 # 依赖文件由 -MMD 生成；首次构建前不存在，因此使用 -include。
 -include $(DEPFILES)

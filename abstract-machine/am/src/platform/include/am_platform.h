@@ -1,13 +1,13 @@
-#ifndef RISCV_RUNNER_H__
-#define RISCV_RUNNER_H__
+#ifndef AM_PLATFORM_H__
+#define AM_PLATFORM_H__
 
 // runner 平台内部公共定义。地址与设备能力只来自上游生成的只读契约，
 // 不在 AM 内维护第二份地址表。
 #include <stdint.h>
-#include <rv_contract.h>
+#include <platform.h>
 
 // UART16550 使用字节宽度寄存器；offset 由契约给出，避免假定固定布局。
-#define RUNNER_UART_REG(offset) \
+#define PLATFORM_UART_REG(offset) \
   ((uintptr_t)CONFIG_DEVICE_UART16550_BASE + (uintptr_t)(offset))
 
 // volatile 保证每次访问都真正到达设备，不能被编译器合并或删除。

@@ -1,6 +1,6 @@
 #include <am.h>
 #include <klib-macros.h>
-#include <runner.h>
+#include <am_platform.h>
 
 extern char _heap_start, _heap_end;
 int main(const char *args);
@@ -60,10 +60,6 @@ void putch(char ch) {
 }
 
 void halt(int code) {
-#ifdef AM_STANDALONE
-  extern volatile uint32_t __am_exit;
-  __am_exit = (uint32_t)code;
-#endif
   asm volatile("mv a0, %0; ebreak" : :"r"(code));
   while (1);
 }

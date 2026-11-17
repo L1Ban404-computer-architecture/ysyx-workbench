@@ -1,6 +1,6 @@
 #include <am.h>
 #include <ioe.h>
-#include <runner.h>
+#include <am_platform.h>
 
 static bool extended;
 static bool released;

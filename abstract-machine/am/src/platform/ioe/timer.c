@@ -1,5 +1,5 @@
 #include <am.h>
-#include <runner.h>
+#include <am_platform.h>
 
 #if CONFIG_HAS_DEVICE_CLINT
 static uintptr_t mtime_address(void) {

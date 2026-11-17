@@ -1,5 +1,5 @@
 #include <am.h>
-#include <runner.h>
+#include <am_platform.h>
 
 enum {
   UART_LSR_DATA_READY = 1 << 0,
@@ -17,11 +17,11 @@ void __am_uart_init(void) {
   if (initialized) return;
 
   // divisor=1、8N1，并启用及清空 FIFO；契约没有输入时钟，不推测波特率。
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_DLAB);
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_DLL_OFFSET), 1);
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_DLM_OFFSET), 0);
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_8N1);
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_FCR_OFFSET), UART_FCR_ENABLE_AND_CLEAR);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_DLAB);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_DLL_OFFSET), 1);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_DLM_OFFSET), 0);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_8N1);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_FCR_OFFSET), UART_FCR_ENABLE_AND_CLEAR);
   initialized = true;
 #endif
 }
@@ -30,9 +30,9 @@ void __am_uart_putch(char ch) {
 #if CONFIG_HAS_DEVICE_UART16550
   __am_uart_init();
   // THRE 置位后才能写 THR，避免覆盖尚未发出的字符。
-  uintptr_t lsr = RUNNER_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
+  uintptr_t lsr = PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
   while ((mmio_read8(lsr) & UART_LSR_THR_EMPTY) == 0) {}
-  mmio_write8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_THR_OFFSET), (uint8_t)ch);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_THR_OFFSET), (uint8_t)ch);
 #else
   (void)ch;
 #endif
@@ -54,9 +54,9 @@ void __am_uart_rx(AM_UART_RX_T *rx) {
   rx->data = -1;
 #if CONFIG_HAS_DEVICE_UART16550
   __am_uart_init();
-  uintptr_t lsr = RUNNER_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
+  uintptr_t lsr = PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
   if ((mmio_read8(lsr) & UART_LSR_DATA_READY) != 0) {
-    rx->data = (char)mmio_read8(RUNNER_UART_REG(CONFIG_DEVICE_UART16550_RBR_OFFSET));
+    rx->data = (char)mmio_read8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_RBR_OFFSET));
   }
 #endif
 }

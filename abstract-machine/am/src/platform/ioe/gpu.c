@@ -1,6 +1,6 @@
 #include <am.h>
 #include <ioe.h>
-#include <runner.h>
+#include <am_platform.h>
 
 #if CONFIG_HAS_DEVICE_VGA
 static uintptr_t vga_address(uintptr_t offset) {

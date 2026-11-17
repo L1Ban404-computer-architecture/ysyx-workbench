@@ -12,8 +12,7 @@ SECTIONS {
     _bss_end = .;
   } > ram
   _heap_start = ALIGN(_bss_end, 0x1000);
-  __am_exit = ORIGIN(ram) + LENGTH(ram) - 4;
-  _stack_pointer = (__am_exit & ~15);
+  _stack_pointer = ORIGIN(ram) + LENGTH(ram);
   _stack_bottom = _stack_pointer - 0x8000;
   _heap_end = _stack_bottom;
   end = _heap_start;
