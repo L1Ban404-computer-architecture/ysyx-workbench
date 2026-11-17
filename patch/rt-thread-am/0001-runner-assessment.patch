@@ -82,7 +82,7 @@ index 27ab723ff876a722376b9587d63b62a097414904..ff2b3dc383e4b65fcc562037012e8479
 +__pycache__/
 +*.py[cod]
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
-index 8d70f310b4666ddcbb801219d5beedcb749d10e3..8ee82d520ecdb93ebe6091a95f451f0173d0e793 100644
+index 8d70f310b4666ddcbb801219d5beedcb749d10e3..9febf0cf7e7033000da585fd3a03c3b6c37f1af4 100644
 --- a/bsp/abstract-machine/Makefile
 +++ b/bsp/abstract-machine/Makefile
 @@ -1,40 +1,69 @@
@@ -92,9 +92,9 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..8ee82d520ecdb93ebe6091a95f451f01
 -FILE_TMP = .tmp.$(FILE_MK)
 -RTCONFIG_H = rtconfig.h
 +.DELETE_ON_ERROR:
-+include $(AM_HOME)/scripts/ci-arch.mk
++include $(AM_HOME)/scripts/arch.mk
 +ISA ?= riscv32e
-+PLATFORM ?= soc
++PLATFORM ?= ysyxsoc
 +BUILD_KEY := $(ISA)-$(PLATFORM)
 +CROSS_COMPILE ?= riscv64-linux-gnu-
 +CONFIG_FILE = .config.runner
@@ -113,11 +113,11 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..8ee82d520ecdb93ebe6091a95f451f01
  CFLAGS += -Wno-nonnull-compare
 -LDFLAGS += -T extra.ld
 +CFLAGS += -I$(CONFIG_DIR)
-+ifneq ($(filter $(PLATFORM),core soc),)
++ifneq ($(filter $(PLATFORM),npc ysyxsoc),)
 +EXTRA_LDSCRIPTS += $(CONFIG_DIR)/extra.ld
 +$(CONFIG_DIR)/extra.ld: extra.ld
 +	@mkdir -p $(@D)
-+ifeq ($(PLATFORM),core)
++ifeq ($(PLATFORM),npc)
 +	@sed -e 's/sdram/ram/g' -e 's/ AT> flash//g' $< > $@
 +else
 +	@cp $< $@

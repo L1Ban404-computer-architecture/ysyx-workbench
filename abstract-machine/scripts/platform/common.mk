@@ -36,7 +36,7 @@ $(MAINARGS_FILE): FORCE
 $(RUN_IMAGE): $(RAW_IMAGE) $(MAINARGS_FILE) $(AM_HOME)/tools/insert-arg.py
 	@cp $(RAW_IMAGE) $@
 	@python3 $(AM_HOME)/tools/insert-arg.py $@ $(MAINARGS_MAX_LEN) \
-	  $(MAINARGS_PLACEHOLDER) --mainargs-file $(MAINARGS_FILE)
+	  $(MAINARGS_PLACEHOLDER) $(call am_shell_quote,$(mainargs))
 
 insert-arg: $(RUN_IMAGE)
 .PHONY: insert-arg
