@@ -27,38 +27,9 @@ std::uint32_t ReadU32(const unsigned char *bytes) {
 }  // namespace
 
 void EnsureTrace(const std::filesystem::path &path) {
-  namespace fs = std::filesystem;
-  const auto target = fs::absolute(path);
-  if (fs::exists(target)) return;
-  fs::create_directories(target.parent_path());
-
-  struct Lock {
-    int fd;
-    ~Lock() { if (fd >= 0) close(fd); }
-  } lock{open((target.string() + ".lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0666)};
-  if (lock.fd < 0 || flock(lock.fd, LOCK_EX) != 0)
-    throw std::runtime_error("cannot lock trace: " + target.string());
-  if (fs::exists(target)) return;
-
-  const auto workspace = sim::CoreDirectory().parent_path();
-  const auto capture = fs::path(target.string() + ".capture");
-  const auto generated = capture / "runner-insttrace.bin";
-  fs::create_directories(capture);
-  fs::remove(generated);
-  sim::RunCommand({"make", "-C", (workspace / "am-kernels/benchmarks/microbench").string(),
-                   "ARCH=riscv32e-ysyxsoc", "DUT=nemu", "REF=", "mainargs=train", "INSTTRACE=1",
-                   "AM_HOME=" + (workspace / "abstract-machine").string(),
-                   "YSYX_HOME=" + workspace.string(), "LOG_DIR=" + capture.string(), "run"},
-                  capture / "make.log");
-  if (!fs::is_regular_file(generated))
-    throw std::runtime_error("microbench did not produce a trace; see " + (capture / "make.log").string());
-  Reader verifier;
-  verifier.Open(generated.c_str());
-  const auto size = fs::file_size(generated);
-  if (size <= RV_INSTTRACE_HEADER_SIZE ||
-      (size - RV_INSTTRACE_HEADER_SIZE) % RV_INSTTRACE_RECORD_SIZE != 0)
-    throw std::runtime_error("incomplete microbench train trace: " + generated.string());
-  fs::rename(generated, target);
+  if (!std::filesystem::is_regular_file(path))
+    throw std::runtime_error("trace not found: " + path.string() +
+                             "; capture one with abstract-machine/run.mk INSTTRACE=1");
 }
 
 Reader::~Reader() {

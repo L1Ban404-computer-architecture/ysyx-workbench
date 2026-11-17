@@ -9,16 +9,18 @@ import subprocess
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--platform", choices=["npc", "ysyxsoc"], default="ysyxsoc")
-parser.add_argument("--dut", choices=["nemu", "npc", "soc"], default="soc")
+parser.add_argument("--platform", choices=["core", "soc"], default="soc")
+parser.add_argument("--dut", choices=["nemu", "npc", "ysyxsoc"], default="ysyxsoc")
 parser.add_argument("--ref", default="")
 parser.add_argument("--timeout", type=int, default=600)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 log = root / "build/validation" / f"rtt-{args.platform}-{args.dut}-commands.log"
 log.parent.mkdir(parents=True, exist_ok=True)
-command = ["make", "-C", str(root / "rt-thread-am/bsp/abstract-machine"),
-           f"ARCH=riscv32e-{args.platform}", f"DUT={args.dut}", f"REF={args.ref}", "run"]
+command = ["make", "-f", str(root / "abstract-machine/run.mk"),
+           "APP=" + str(root / "rt-thread-am/bsp/abstract-machine"),
+           "ISA=riscv32e", f"PLATFORM={args.platform}",
+           f"DUT={args.dut}", f"REF={args.ref}", "run"]
 env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_RENDER_DRIVER="software")
 proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT, env=env)

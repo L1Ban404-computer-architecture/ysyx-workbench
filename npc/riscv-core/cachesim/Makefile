@@ -2,7 +2,7 @@
 .DELETE_ON_ERROR:
 
 CORE_DIR := $(abspath ..)
-YSYX_HOME ?= $(abspath ../..)
+YSYX_HOME ?= $(abspath ../../..)
 MODEL ?= branch
 ifeq ($(filter $(MODEL),branch icache),)
 $(error MODEL must be branch or icache)
