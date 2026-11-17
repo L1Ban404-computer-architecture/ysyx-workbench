@@ -9,10 +9,5 @@ compile_commands.json
 *.vcd
 /am-kernels/
 /nvboard/
-/riscv-tests-am/
-/riscv-arch-test-am/
 /yosys-sta/
 /.cache/
-/.agents/
-/.vscode/
-/一生一芯学习记录/*/

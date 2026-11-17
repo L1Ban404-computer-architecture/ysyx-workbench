@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 SHELL := /bin/bash
-.DEFAULT_GOAL := check
+.DEFAULT_GOAL := lint
 CORE_DIR := $(abspath ..)
+YSYX_HOME ?= $(abspath ../../..)
 
-# Standalone builds default to RV32E; SoC builds derive this from the contract.
+# Hardware builds default to RV32E; RVE=0 selects RV32I.
 RVE ?= 1
 ifeq ($(filter $(RVE),0 1),)
 $(error RVE must be 0 or 1)
@@ -16,7 +17,7 @@ ISA_FLAGS := -DRISCV_CORE_RVE=$(RVE)
 # 工具与综合参数；变量均可由命令行覆盖，便于接入不同环境。
 YOSYS ?= yosys
 VERILATOR ?= verilator
-YOSYS_STA_HOME ?= $(HOME)/.local/yosys-sta
+YOSYS_STA_HOME ?= $(YSYX_HOME)/yosys-sta
 # 综合顶层。可改为 icache_top 或 riscv_core_sim。
 TOP ?= ysyx_25080230
 # SoC 顶层时钟叫 clock，其余模块遵循 clk_i。命令行传入的值优先。
@@ -25,7 +26,7 @@ CLK_PORT_NAME ?= clock
 else
 CLK_PORT_NAME ?= clk_i
 endif
-CLK_FREQ_MHZ ?= 1000
+CLK_FREQ_MHZ ?= 500
 export CLK_PORT_NAME CLK_FREQ_MHZ
 PDK ?= nangate45
 # 综合产物统一放在项目根 build/；离线扫描为每个点传入独立路径。
@@ -43,7 +44,7 @@ SLANG_PARAMS ?=
 PERF_DIR := $(abspath $(PERF_OUT))/$(TOP)-$(CLK_FREQ_MHZ)MHz
 PERF_NETLIST := $(PERF_DIR)/$(TOP).netlist.v
 
-.PHONY: check perf verilog lint synth
+.PHONY: perf verilog lint synth
 
 # 本目录下全部 SystemVerilog；生成文件位于项目根 build/，不参与源文件搜索。
 HDL_SRCS := $(shell find . -type f \( -name '*.sv' -o -name '*.svh' \) -print | LC_ALL=C sort)
@@ -51,11 +52,8 @@ ifeq ($(strip $(HDL_SRCS)),)
 $(error 未找到 SystemVerilog 源文件)
 endif
 
-# 通过 slang 前端展开顶层，覆盖综合语义检查。
+# slang 前端参数用于综合和性能分析。
 SLANG_FLAGS := $(ISA_FLAGS) -D SYNTHESIS --single-unit --top $(TOP)
-
-check:
-	$(YOSYS) -p 'plugin -i slang; read_slang $(SLANG_FLAGS) $(HDL_SRCS)'
 
 # 每次重新生成，避免 RVE 改变后误用旧文件。先写临时文件，经纯 Verilog
 # 前端回读检查后再替换正式产物；转换失败时保留上一次成功的文件。

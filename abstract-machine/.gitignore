@@ -10,13 +10,10 @@
 !*.mk
 !Makefile
 !README
-!README.md
-!AGENTS.md
 !LICENSE
 .*
 _*
 *~
 build/
 !.gitignore
-!.clangd
 .vscode

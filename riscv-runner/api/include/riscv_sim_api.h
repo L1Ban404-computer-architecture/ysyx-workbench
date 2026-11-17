@@ -108,7 +108,7 @@ int rv_sim_read_memory(rv_sim_model_t *model, uint64_t addr, void *buf,
 // 销毁模型并释放资源
 void rv_sim_destroy(rv_sim_model_t *model);
 
-// 查询平台契约，无需创建实例
+// 查询模型 ISA、平台标识和角色能力，无需创建实例
 int rv_sim_query_model(rv_sim_model_info_t *out);
 
 #ifdef __cplusplus

@@ -54,7 +54,7 @@ VERILATOR_DIR := $(BUILD_DIR)/verilated
 TARGET := $(BUILD_DIR)/ysyxsoc.so
 
 # -----------------------------------------------------------------------------
-# runner ABI 与平台契约
+# runner ABI 与固定硬件布局
 # -----------------------------------------------------------------------------
 # Public runner API and this model's fixed hardware layout.
 RUNNER_API_INCLUDE := $(RUNNER_HOME)/api/include
@@ -80,7 +80,7 @@ override CPPFLAGS += \
 CXXFLAGS ?= -O2 -g
 override CXXFLAGS += $(COMMON_CXXFLAGS) -MMD -MP -fPIC -fvisibility=hidden
 
-# 动态库默认隐藏内部符号，并由版本脚本精确开放九个 runner ABI 入口。
+# 动态库默认隐藏内部符号，由版本脚本开放 runner ABI 入口。
 # --no-undefined 使缺失的 DPI、NVBoard 或 SDL 符号在链接时立即暴露。
 EXPORT_MAP := src/api/runner_api.map
 override LDFLAGS += -shared -Wl,--no-undefined \

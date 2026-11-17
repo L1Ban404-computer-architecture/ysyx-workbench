@@ -23,9 +23,6 @@ RUNNER_API_INCLUDE := $(RUNNER_HOME)/api/include
 RUNNER_SIM_API := $(RUNNER_API_INCLUDE)/riscv_sim_api.h
 RUNNER_REQUIRED_FILES := $(RUNNER_SIM_API) $(wildcard src/config/*.h)
 
-
-# VGA 或 PS/2 契约启用时，SDL2 是宿主设备前端的必需依赖。clean 不编译
-# 任何目标，不应因当前机器没有开发包而无法清理旧产物。
 # RTL paths are derived from this workspace, including in a clean CI checkout.
 RISCV_CORE_HOME := $(abspath ../riscv-core)
 export RISCV_CORE_HOME
@@ -74,7 +71,7 @@ $(error unsupported WAVE='$(WAVE)', expected empty or 1)
 endif
 endif
 
-# lint 与模型生成共用核心顶层、filelist 和必要的告警策略。
+# 模型生成使用核心顶层、filelist 和必要的告警策略。
 VERILATOR_COMMON_FLAGS := -DRISCV_CORE_RVE=$(RVE) \
 	--sv \
 	-Wno-UNOPTFLAT \
@@ -115,12 +112,9 @@ BUILD_CONFIG_HASH := $(shell \
 	} | sha256sum | cut -d' ' -f1)
 BUILD_CONFIG_STAMP := $(BUILD_DIR)/.build-config-$(BUILD_CONFIG_HASH)
 
-.PHONY: build clean lint
+.PHONY: build clean
 
 build: $(TARGET)
-
-lint: $(CORE_FILELIST) $(CORE_RTL_DEPS)
-	$(VERILATOR) --lint-only $(VERILATOR_COMMON_FLAGS)
 
 # 新配置对应一个此前不存在的标记。只在配置指纹变化时清理旧中间产物，因而
 # 同一配置重复 make 不会触发 Verilator 或 C++ 重编译。

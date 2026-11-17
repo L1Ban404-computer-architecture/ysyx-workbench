@@ -82,7 +82,7 @@ index 27ab723ff876a722376b9587d63b62a097414904..ff2b3dc383e4b65fcc562037012e8479
 +__pycache__/
 +*.py[cod]
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
-index 8d70f310b4666ddcbb801219d5beedcb749d10e3..2db1d08a4b5b2368436136f5559cfb55a12554b1 100644
+index 8d70f310b4666ddcbb801219d5beedcb749d10e3..8ee82d520ecdb93ebe6091a95f451f0173d0e793 100644
 --- a/bsp/abstract-machine/Makefile
 +++ b/bsp/abstract-machine/Makefile
 @@ -1,40 +1,69 @@
@@ -124,7 +124,7 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..2db1d08a4b5b2368436136f5559cfb55
 +endif
 +
 +endif
-+ifneq ($(MAKECMDGOALS),clean)
++ifeq ($(filter clean print-image,$(MAKECMDGOALS)),)
  -include $(FILE_MK)
  -include $(AM_APPS_MK)
 +endif
@@ -162,7 +162,8 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..2db1d08a4b5b2368436136f5559cfb55
 +	rm -f $(RTCONFIG_H) $(FILE_MK)
 +	$(MAKE) init ISA=$(ISA) PLATFORM=$(PLATFORM)
  
- ifneq ($(MAKECMDGOALS),clean)
+-ifneq ($(MAKECMDGOALS),clean)
++ifeq ($(filter clean print-image,$(MAKECMDGOALS)),)
  update: $(AM_APPS_MK)
  $(AM_APPS_MK): integrate-am-apps.py
  	mkdir -p $(@D)
@@ -173,42 +174,24 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..2db1d08a4b5b2368436136f5559cfb55
  .PHONY: init menuconfig update
 diff --git a/bsp/abstract-machine/README.md b/bsp/abstract-machine/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..9febc09559817352d4afb1546d6e2a94ffd571ed
+index 0000000000000000000000000000000000000000..ce4d3a1401a5f7a0b5719a8917ac03fdf29c44c2
 --- /dev/null
 +++ b/bsp/abstract-machine/README.md
-@@ -0,0 +1,32 @@
-+# RT-Thread AbstractMachine BSP
+@@ -0,0 +1,14 @@
++# RT-Thread AM integration
 +
-+This BSP supports two execution modes:
++This BSP uses the same ISA/PLATFORM build interface as other AM applications.
++The configuration for the RT-Thread kernel is .config.runner; target addresses and
++AM device presence are owned by the workspace platform component.
++Generated kernel configuration/app integration files are separated by ISA/PLATFORM.
 +
-+- `ARCH=native` provides a 100 Hz timer tick, preemptive scheduling, and
-+  interrupt-return context switching through AbstractMachine's native CTE.
-+- The current `ARCH=runner` target supports explicit-yield scheduling and runs
-+  cooperatively by default. NEMU's optional machine-timer interrupt injection
-+  can be enabled with `NEMU_TIMER_IRQ=1`; mini-soc and Spike do not currently
-+  provide periodic timer interrupts.
++Build with `make ISA=riscv32e PLATFORM=soc image`. Run through the external entry:
++`make -f "$AM_HOME/run.mk" APP="$PWD" ISA=riscv32e PLATFORM=soc DUT=ysyxsoc REF=nemu run`.
++The two CI ARCH aliases are translated at the BSP entry before choosing build directories.
 +
-+The RV32 exception entry is owned by this BSP. It keeps the AbstractMachine
-+`Context` field offsets, pads the trap frame to a 16-byte boundary, and starts
-+threads in Machine mode with interrupts enabled after `mret`.
-+
-+Full RV32 preemption on other runner models requires periodic machine-timer
-+interrupt injection and acknowledgement; it should not be emulated by polling
-+the AM uptime device.
-+
-+Build and run the current RV32 contract with:
-+
-+```sh
-+make ARCH=runner DUT=spike run
-+```
-+
-+The runner configuration is generated separately under `build/runner` and
-+uses the bare-metal `riscv64-unknown-elf` toolchain. Its shell has scripted
-+input only because the current runner AM platform does not provide UART RX.
-+
-+FCEUX and snake are excluded from the embedded AM application bundle by
-+default. Set `RT_AM_INCLUDE_FCEUX=1` or `RT_AM_INCLUDE_SNAKE=1` when their ROM
-+or target-libc dependencies are available.
++This architecture round migrated argument/path forwarding but did not run RT-Thread
++or integrate all workloads. core has no timer device, so timer-dependent RTOS behavior
++is outside this round's verified scenarios. No script injects prewritten UART commands.
 diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
 index 5cdc65670e4e057cd4b4024cc42753057740221f..69752582824ada3fb9fbd1ea11d968f637ac1afa 100644
 --- a/bsp/abstract-machine/extra.ld

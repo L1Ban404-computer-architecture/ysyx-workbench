@@ -151,11 +151,7 @@ $(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
 $(IMAGE).elf: $(IMAGE_LINKAGE) $(LINKER_SCRIPTS) $(PLATFORM_DEPS)
 	@echo \# Creating image [$(BUILD_KEY)]
 	@echo + LD "->" $(IMAGE_REL).elf
-ifneq ($(filter $(BUILD_KEY),native),)
-	@$(CXX) -o $@ -Wl,--whole-archive $(IMAGE_LINKAGE) -Wl,-no-whole-archive $(LDFLAGS_CXX)
-else
 	@$(LD) $(LDFLAGS) -o $@ --start-group $(IMAGE_LINKAGE) --end-group
-endif
 
 image: image-dep
 image-dep: $(IMAGE).elf

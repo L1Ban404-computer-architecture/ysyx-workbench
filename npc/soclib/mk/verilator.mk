@@ -80,11 +80,7 @@ override CPPFLAGS += -DYSYX_SOC_WAVE
 override LDLIBS += -llz4 -lz
 endif
 
-.PHONY: lint ysyxsoc
-
-# lint 使用与正式构建相同的顶层、filelist 和告警策略，但不生成 C++。
-lint: $(RTL_DEPS)
-	$(VERILATOR) --lint-only $(VERILATOR_COMMON_FLAGS) $(RTL_ABS_SRCS)
+.PHONY: ysyxsoc
 
 ysyxsoc:
 	$(MAKE) -C $(YSYXSOC_HOME) verilog

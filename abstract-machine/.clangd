@@ -1,6 +1,0 @@
-If:
-  PathMatch: am/src/riscv-runner/libgcc/longlong.h
-Diagnostics:
-  # longlong.h 是 GCC 私有实现头，只能在 libgcc2.h 定义内部 mode 类型后使用。
-  # clangd 将头文件单独解析时缺少 UQItype；真实编译包含顺序是完整的。
-  Suppress: unknown_typename

@@ -11,11 +11,11 @@ ARGS = --platform-home "$(ROOT)" --config-file "$(CONFIG_FILE)" \
        --default-defconfig "$(ROOT)/configs/$(PLATFORM)_defconfig" --conf "$(CONF)"
 
 $(CONF):
-	$(MAKE) -s -C tools/kconfig NAME=conf
+	@flock "$(ROOT)/tools" $(MAKE) -s -j1 -C tools/kconfig NAME=conf
 $(MCONF):
-	$(MAKE) -s -C tools/kconfig NAME=mconf
+	@flock "$(ROOT)/tools" $(MAKE) -s -j1 -C tools/kconfig NAME=mconf
 fixdep:
-	$(MAKE) -s -C tools/fixdep
+	@flock "$(ROOT)/tools" $(MAKE) -s -C tools/fixdep
 prepare: $(CONF)
 	@mkdir -p configs/$(PLATFORM)
 	@flock configs/$(PLATFORM) python3 scripts/config.py sync $(ARGS)

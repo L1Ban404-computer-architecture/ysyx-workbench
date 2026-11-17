@@ -11,8 +11,8 @@
 #   3. nvboard.mk   追加板级源码、绑定代码和 SDL 依赖；
 #   4. library.mk   在所有选项确定后计算指纹，编译 C++ 并链接 soc.so。
 #
-# 用户入口保持为 make build、make lint 和 make clean。最终共享库固定生成到
-# build/soc.so，并始终包含 NVBoard 板级前端。
+# 用户入口为 make build 和 make clean。最终共享库生成到
+# build/<ISA>/ysyxsoc.so，并始终包含 NVBoard 板级前端。
 # =============================================================================
 include mk/config.mk
 include mk/verilator.mk

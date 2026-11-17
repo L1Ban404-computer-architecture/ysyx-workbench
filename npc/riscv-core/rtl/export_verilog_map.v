@@ -33,8 +33,8 @@ module export_sdffe #(
   input [WIDTH-1:0] D,
   output [WIDTH-1:0] Q
 );
-  wire resetting = SRST == SRST_POLARITY;
-  wire updating = resetting | (EN == EN_POLARITY);
+  wire resetting = SRST == SRST_POLARITY[0];
+  wire updating = resetting | (EN == EN_POLARITY[0]);
   wire [WIDTH-1:0] next_data = (D & {WIDTH{!resetting}}) |
       (SRST_VALUE & {WIDTH{resetting}});
   \$dffe #(.WIDTH(WIDTH), .CLK_POLARITY(CLK_POLARITY), .EN_POLARITY(1))
