@@ -6,7 +6,8 @@ module tb;
   wire d_req_valid, d_req_ready, d_rsp_ready, d_write;
   wire [31:0] i_addr, d_addr, d_wdata;
   wire [1:0] d_size;
-  reg i_rsp_valid=0, d_rsp_valid=0;
+  reg i_pending=0, d_rsp_valid=0;
+  wire i_rsp_valid=i_pending && !i_flush;
   reg [31:0] i_rdata=0, d_rdata=0;
   reg i_error=0, d_error=0;
   wire retire_valid, gpr_we;
@@ -75,19 +76,19 @@ module tb;
       end
     end
   endtask
-  assign i_req_ready=!reset && (!i_rsp_valid || i_flush);
+  assign i_req_ready=!reset && (!i_pending || i_flush);
   assign d_req_ready=!reset && !d_rsp_valid;
   always @(posedge clock) begin
-    if (reset) begin i_rsp_valid<=0;d_rsp_valid<=0;a0<='x;end
+    if (reset) begin i_pending<=0;d_rsp_valid<=0;a0<='x;end
     else begin
       cycles<=cycles+1;
       if (cycles>=max_cycles) $fatal(1,"TIMEOUT");
       if ((^{i_req_valid,d_req_valid,i_rsp_ready,d_rsp_ready,retire_valid})===1'bx)
         $fatal(1,"unknown control signal");
-      if (i_flush || (i_rsp_valid && i_rsp_ready)) i_rsp_valid<=0;
+      if (i_flush || (i_rsp_valid && i_rsp_ready)) i_pending<=0;
       if (i_req_valid && i_req_ready) begin
         if ((^i_addr)===1'bx || i_addr[1:0]!=0) $fatal(1,"invalid instruction address");
-        i_rdata<=read_word(i_addr);i_rsp_valid<=1;
+        i_rdata<=read_word(i_addr);i_pending<=1;
       end
       if (d_rsp_valid && d_rsp_ready) d_rsp_valid<=0;
       if (d_req_valid && d_req_ready) begin

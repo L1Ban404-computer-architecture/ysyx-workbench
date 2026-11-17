@@ -1,33 +1,24 @@
-# 考核分支协作指南
+# 架构收敛分支协作指南
 
-本分支为 `ysyx_25080230 / 李博涵` 的流片考核分支。主仓库管理自有源码，
-仅 `rt-thread-am/`、`ysyxSoC/` 为顶层子模块；SoC 的嵌套依赖沿用官方结构。
+本分支使用 `ISA=riscv32e|riscv32`、`PLATFORM=core|soc`，默认 riscv32e/core。
+本轮优先收敛职责，CI 适配与复杂全量测试留到后续。
 
-- 修改前检查根仓库及相关子模块状态，保留用户已有改动。
-- 未获用户明确授意，不得手动提交或推送。Makefile 自动触发的 tracer 提交应保留，不得绕过。
-- `npc/rtl/` 为核心，`npc/sim/` 为独立核、SoC、Icarus 包装；`nemu/` 为软件模型。
-  `riscv-runner/` 维护模型 ABI、执行与调试逻辑，并发布平台契约。
-- 模型 C ABI 定义于 `riscv-runner/api/include/riscv_sim_api.h`。差分按退休指令对齐。
-- `npc`、`ysyxsoc` 的契约由 runner 生成至 `api/generated/<平台>/`，消费者通过
-  `scripts/platform.mk` 请求生产者同步，再读取产物；禁止手工改写生成文件。
-- CI 使用固定 AM 架构 `riscv32e-npc` 和 `riscv32e-ysyxsoc`。各平台的构建目录必须隔离。
-- `am-kernels/`、`nvboard/` 是官方下载依赖，不能纳入主仓库提交，也不能依赖对它们的本地修改。
-- 修改两个子模块后运行 `python3 scripts/export-patches.py`，补丁总量须小于 1 MiB。
+- 修改前检查根仓库和相关子模块状态，保留已有改动。
+- 未获明确授意不得手动提交或推送；Make 自动触发的 tracer 提交必须保留。
+- platform 是平台配置唯一来源，仅描述内存/MMIO、权限、复位和镜像布局。
+  core/soc 各有一份配置，消费者通过 platform/consumer.mk 在自己的 build 生成 C/Make 文件。
+- AM 只构建镜像；abstract-machine/run.mk 是运行总入口，负责组件构建与运行追踪。
+- riscv-runner 只生成独立引擎和公共 API，不引用其他目录或编译期平台配置。
+  模型 ABI v15，运行时查询 ISA、平台 ID 和支持角色；差分按退休边界比较。
+- npc/riscv-core 管 RTL 和独立工具，corelib/soclib 管两套 DUT 库；NPC 不依赖 platform。
+  corelib 只有 RAM/UART；soclib 固定实际 SoC 布局，只有 runner API 是软件接口依赖。
+- nemu 使用 platform 的当前配置，不另行维护 Kconfig。
+- rt-thread-am、ysyxSoC 为顶层子模块；修改后运行 python3 scripts/export-patches.py，补丁总量小于 1 MiB。
+- am-kernels、nvboard 保持官方下载依赖，不提交、不依赖本地源码修改。
 
-默认先用 cpu-tests 的 dummy 冒烟，再运行 RT-Thread：
+本轮验证采用小程序构建、dummy 短程冒烟、必要的 RTL check/lint 和单个 Iverilog 测试。
+不跑 RT-Thread 全流程、指令全集、STA/网表回归或大规模形式验证。
+后续确需修改 I-cache 逻辑时，再追加 formal-icache 并核对离线分析规则。
 
-```sh
-export AM_HOME="$PWD/abstract-machine"
-make -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy DUT=npc REF=nemu run
-make -C am-kernels/tests/cpu-tests ARCH=riscv32e-ysyxsoc ALL=dummy DUT=soc REF=nemu run
-python3 scripts/check-rtt.py --platform ysyxsoc --dut soc --ref nemu
-```
-
-核对 CPU 测试汇总的 PASS，不能只依据外层 Make 退出码。RT-Thread 检查完整命令输出和
-提示符后，只中断本次 runner，保留外层 Make 完成追踪；130 本身不表示功能失败或通过。
-RTL、总线、ABI、契约改动还须 `make -C npc check`，并对两套包装分别运行 lint。
-I-cache 逻辑变更追加 `make -C npc formal-icache`，并核对 `npc/cachesim/` 中的规则。
-四值与网表仿真必须使用同一份导出核及同一纯 HDL 测试平台。
-
-产物、日志、波形放在对应 `build/` 下。交付说明记录实际命令、结果及未验证路径。
-进入 AM 和 SoC 时同时遵守其更具体的 AGENTS.md；工作区的系统验证与追踪规则优先。
+产物及日志放在所属 build/。交付说明记录实际结果，不能沿用上一轮 CI 通过结论。
+进入 AM、SoC 仍遵循更具体的 AGENTS.md，用户指定的本轮验证范围优先。

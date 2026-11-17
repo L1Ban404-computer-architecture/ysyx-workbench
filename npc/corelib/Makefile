@@ -16,8 +16,7 @@ BUILD_DIR := $(CURDIR)/build/$(ISA)
 OBJ_DIR := $(BUILD_DIR)/obj
 VERILATOR_DIR := $(BUILD_DIR)/verilated
 TARGET := $(BUILD_DIR)/npc.so
-# runner 同时提供稳定 C ABI 和当前平台契约。本项目只检查这些输入是否存在，
-# 不声明生成规则，也不会修改相邻的 riscv-runner 仓库。
+# The model consumes only the public runner API and its own fixed layout.
 RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 RUNNER_API_INCLUDE := $(RUNNER_HOME)/api/include
 

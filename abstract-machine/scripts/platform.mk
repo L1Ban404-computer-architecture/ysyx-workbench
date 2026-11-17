@@ -10,7 +10,10 @@ ifeq ($(CONFIG_PLATFORM_CORE),y)
 AM_SRCS += platform/start-core.S
 LDSCRIPTS += $(AM_HOME)/scripts/platform/core-memory.ld
 LDSCRIPTS_AFTER += $(AM_HOME)/scripts/platform/core.ld
-LDFLAGS += --defsym=__am_ram_base=$(CONFIG_MEMORY_RAM_BASE) --defsym=__am_ram_size=$(CONFIG_MEMORY_RAM_SIZE)
+LDFLAGS += --defsym=__am_ram_base=$(CONFIG_MEMORY_RAM_BASE) --defsym=__am_ram_size=$(CONFIG_MEMORY_RAM_SIZE) \
+           --defsym=__am_image_load_base=$(CONFIG_IMAGE_LOAD_BASE) \
+           --defsym=__am_reset_vector=$(CONFIG_RESET_VECTOR) \
+           --defsym=__am_image_max_size=$(CONFIG_IMAGE_MAX_SIZE)
 else
 AM_SRCS += platform/start.S platform/bootloader.c
 LDSCRIPTS += $(AM_HOME)/scripts/platform/soc-memory.ld

@@ -3,7 +3,7 @@
 #include <cerrno>
 #include <new>
 
-// 默认隐藏所有 C++ 符号，仅 ABI v14 入口显式导出。
+// 默认隐藏所有 C++ 符号，仅 ABI v15 入口显式导出。
 #define RV_SIM_EXPORT __attribute__((visibility("default")))
 
 extern "C" {

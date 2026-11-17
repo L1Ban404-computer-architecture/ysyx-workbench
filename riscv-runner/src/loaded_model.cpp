@@ -21,7 +21,7 @@ struct HandshakeResult {
   bool compatible = false;
 };
 
-// 单独校验一个模型与 runner 编译时契约是否一致。
+// 校验单个模型的 ABI、ISA 和请求角色。
 HandshakeResult CheckOneModel(const char *label, LoadedModel &model) {
   HandshakeResult result;
   if (model.QueryModel(&result.info) != 0) {
@@ -100,8 +100,9 @@ bool LoadedModel::Open(const char *path) {
   rv_sim_model_info_t platform = {};
   if (api_.query_model(&platform) != 0 ||
       platform.abi_version != RV_SIM_ABI_VERSION) {
-    // 保留句柄和 query_model，由 CheckHandshake 统一比较并输出。
-    return true;
+    RunnerLog(true, "incompatible model ABI in %s: expected %u\n", path, RV_SIM_ABI_VERSION);
+    Close();
+    return false;
   }
 
   info_ = platform;

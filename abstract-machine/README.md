@@ -1,90 +1,26 @@
-# AbstractMachine（当前精简版）
+# AbstractMachine
 
-AbstractMachine（AM）把裸机程序看到的硬件抽象为一组极小接口：内存与执行、设备 I/O、中断上下文，以及可选的虚拟内存和多处理器能力。本工作区使用它把 `am-kernels` 中的 C/C++ 程序编译为 RISC-V 裸机镜像。
+AM builds user programs into ELF/raw bin images. It uses `ISA=riscv32e|riscv32`
+and `PLATFORM=core|soc`; defaults are riscv32e/core. Applications provide NAME and
+SRCS and include `$(AM_HOME)/Makefile`. Targets: image, archive, print-image and clean.
+`print-image` returns only the absolute final bin path, for orchestration.
 
-```text
-应用/测试的 Makefile
-  ├─ SRCS、NAME、ARCH
-  ▼
-本目录 Makefile ──► am（运行时）+ klib（freestanding C 库） ──► ELF/bin
-  └─ scripts/<ARCH>.mk：工具链、链接脚本、平台打包规则
-```
+Build with `make -C /application ISA=riscv32e PLATFORM=core image`.
+Objects/libraries/images are separated by `<ISA>-<PLATFORM>`. The default cross prefix
+is riscv64-linux-gnu-, overridable with CROSS_COMPILE. AM supplies freestanding ILP32
+compatibility headers and integer helpers; no host glibc changes are needed.
 
-## 目录与构建接口
+Both environments share `am/src/platform/`. Generated platform.h/platform.mk live
+under `build/<PLATFORM>/platform/`, produced by the workspace platform component.
+AM does not depend on runner headers or maintain its own Kconfig.
+core has RAM/UART and starts directly; soc retains Flash/SRAM/SDRAM boot and devices.
+Device presence is controlled by platform macros. halt uses a0/ebreak, without a
+simulator-specific status mailbox.
 
-- `am/`：体系结构无关 API、各平台启动代码与设备实现；
-- `klib/`：裸机 `libc` 风格的字符串、格式化和内存例程；
-- `scripts/isa/`、`scripts/platform/`：ISA、平台、链接和 runner 镜像规则；
-- `tools/`：ramdisk 生成、runner 参数注入和契约检查工具。
+The only ARCH compatibility is isolated in scripts/ci-arch.mk, translating the two
+assessment aliases into ISA/PLATFORM. Native sources remain as source material.
 
-调用方 `include $(AM_HOME)/Makefile` 后提供 `NAME`、`SRCS`、`ARCH`。常用目标是 `image`（默认）、`archive`、`clean`、`clean-all`。构建输出在调用方的 `build/`：库为 `build/<name>-<arch>.a`，最终程序为 `.elf`，runner 平台会在 ELF 之外生成可装载二进制。
-
-## 环境
-
-需要 GNU Make、Python 3、GCC/G++；RISC-V 目标默认使用 CI 的
-`riscv64-linux-gnu-` GNU 工具链，AM 自带 freestanding ILP32 兼容头，也可通过
-`CROSS_COMPILE=...` 覆盖。设置 `AM_HOME` 指向本目录，例如：
-
-```bash
-export AM_HOME=$PWD/abstract-machine
-make -C am-kernels/kernels/hello ARCH=riscv32e-npc
-```
-
-共享构建入口请求 runner 同步契约，AM 只读取消费
-`riscv-runner/api/generated/<平台>/rv_contract.{mk,h}`。考核使用 RV32E；
-runner ABI 当前仅支持 RV32，旧契约中的
-`CONFIG_RV64` 字段会被明确拒绝。Make 层检查 `.mk` 中 AM 使用的字段，C 层
-直接包含 `.h`；两个生成文件之间的一致性由 runner 自身的生成流程保证，AM
-不会重复进行成对校验。
-
-`riscv32e-npc` 从 `0x80000000` 的平坦 RAM 直接启动，保留末字为四值/网表仿真退出码；
-`riscv32e-ysyxsoc` 通过两级 bootloader 将应用代码和数据加载到 SDRAM，堆使用
-SDRAM 剩余空间。二级 bootloader 完成搬运并返回后不再使用，因此运行时栈可复用
-整块 SRAM。两平台均提供 UART16550 与 CLINT；SoC 契约还提供 PS/2 Set-2 键盘和 640×480
-`0x00RRGGBB` 线性 framebuffer。VGA CONTROL 字提供宽高，向 SYNC 字写入
-非零值后才把后台 framebuffer 提交给扫描输出。硬件在生成前台快照后逐步开放
-已经复制的后台地址，因此应用可以在当前帧显示期间继续准备下一帧；ACTIVE 期间
-最多排队一个后续提交。CLINT `mtime` 提供以微秒为单位的 uptime，其 timebase
-由 runner 契约给出；RTC、audio、disk 和 network 等 ysyx-soc 未提供的设备会报告为
-不可用，读取返回确定性安全值且写入忽略。
-
-执行时可以直接选择共享库基名，例如 `make ARCH=riscv32e-npc DUT=npc REF=nemu run`，
-完整 SoC 使用 `make ARCH=riscv32e-ysyxsoc DUT=soc REF=nemu run`。
-`nemu`、`npc`、`soc` 分别对应相邻工程产生的 `nemu.so`、`npc.so`、
-`soc.so`；AM 只转发这两个选择，共享库路径和构建由 riscv-runner 统一处理。
-`npc` 和 `soc` 目前仅支持 DUT role，因此差分测试通常使用 `REF=nemu`。
-
-需要波形时先执行 `make ARCH=riscv32e-npc DUT=npc run WAVE=1`，它固定生成
-`build/log/dut-npc-wave.fst`；随后用 `make ARCH=riscv32e-npc DUT=npc wave` 在前台打开。
-`soc` 始终使用 NVBoard 板级层次脚本，也可通过 `WAVE_FILE` 和 `WAVE_SCRIPT`
-打开其他已有 FST。`wave` 不构建镜像或启动仿真，文件不存在时直接报错。
-
-runner 平台在进入 `main` 前安装 `cte_init(NULL)`。应用未注册事件处理器时，ECALL
-按自陷语义推进并返回；其他异常根据 `mcause` 打印
-`mcause/mepc/mtval/mstatus` 快照，再用一条简短的 panic message 说明原因并执行
-EBREAK；runner 据此报告失败。应用随后调用 `cte_init(handler)` 会正常替换
-兜底处理器，并抑制 AM 的兜底报告。
-
-## 正式支持边界
-
-| 构建入口 | ISA/执行环境 | 当前能力 |
-| --- | --- | --- |
-| `ARCH=riscv32e-npc` | RV32E | 平坦 RAM、UART16550、CLINT、异常和上下文 |
-| `ARCH=riscv32e-ysyxsoc` | RV32E | Flash 两级加载至 SRAM/SDRAM、UART16550、CLINT、PS/2、VGA、异常和上下文 |
-| `ARCH=native` | Linux 宿主 | timer、input、GPU、UART、audio、可选 disk，以及现有 CTE/VME/MPE 模拟 |
-
-runner 是单核平台，`cpu_count()` 固定为 1；`atomic_xchg()` 通过关中断临界区
-提供单核原子交换。无法映射到标准 AM DEVREG 的 SPI、GPIO 等设备可由应用按
-runner 契约直接访问，本项目不扩展 `amdev.h`。
-
-klib 的 `malloc()` 是只增长的简易分配器，`free()` 不回收空间，适合生命周期
-与裸机程序一致的分配场景。runner 的 `mainargs` 预留 64 字节，参数使用 UTF-8
-编码并且必须少于 64 字节，以保留结尾的 NUL。
-
-本分支通过 `riscv-runner` 统一运行两套考核平台；默认关闭差分，用 `REF=nemu` 开启。
-
-## ISA 选择与验证
-
-两套架构均选择 `rv32e_zicsr_zifencei/ilp32e`。更新 runner 平台预设后，
-AM 与 klib 的契约构建戳会使旧对象失效。完整验证入口见工作区根 README。
-宿主平台可用 `ARCH=native` 构建和运行 hello，需要 GCC 和 SDL2 开发工具。
+Ordinary AM builds do not provide run/wave targets. Use the separate `run.mk`:
+`make -f "$AM_HOME/run.mk" APP=/application ISA=riscv32e PLATFORM=core DUT=npc REF=nemu run`.
+That file builds the image, selected libraries and runner, then passes absolute paths
+on the executable command line. See the workspace README for model choices and logs.

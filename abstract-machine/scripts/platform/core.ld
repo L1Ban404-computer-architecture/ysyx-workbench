@@ -1,6 +1,9 @@
 ENTRY(_start)
 SECTIONS {
-  .text ORIGIN(ram) : { KEEP(*(entry)) *(.text .text.*) } > ram
+  .text __am_image_load_base : {
+    . = __am_reset_vector - __am_image_load_base;
+    KEEP(*(entry)) *(.text .text.*)
+  } > ram
   .rodata : ALIGN(8) { *(.rodata .rodata.* .srodata .srodata.*) } > ram
   .data : ALIGN(16) {
     PROVIDE(__global_pointer$ = . + 0x800);
@@ -19,5 +22,8 @@ SECTIONS {
   _end = _heap_start;
   /DISCARD/ : { *(.eh_frame .eh_frame.* .comment) }
 }
-ASSERT(_start == ORIGIN(ram), "entry must be at RAM base")
+ASSERT(__am_reset_vector >= __am_image_load_base, "reset PC precedes image load base")
+ASSERT(_start == __am_reset_vector, "entry must match reset PC")
+ASSERT(LOADADDR(.data) + SIZEOF(.data) <= __am_image_load_base + __am_image_max_size,
+       "image exceeds the configured load window")
 ASSERT(_heap_start < _heap_end, "image leaves no heap or stack")

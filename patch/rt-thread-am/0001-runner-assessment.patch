@@ -82,26 +82,26 @@ index 27ab723ff876a722376b9587d63b62a097414904..ff2b3dc383e4b65fcc562037012e8479
 +__pycache__/
 +*.py[cod]
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
-index 8d70f310b4666ddcbb801219d5beedcb749d10e3..23845d96019af318b83b716287626301230b52b5 100644
+index 8d70f310b4666ddcbb801219d5beedcb749d10e3..2db1d08a4b5b2368436136f5559cfb55a12554b1 100644
 --- a/bsp/abstract-machine/Makefile
 +++ b/bsp/abstract-machine/Makefile
-@@ -1,34 +1,65 @@
-+.DELETE_ON_ERROR:
- ARCH ?= native
-+ifneq ($(filter $(ARCH),riscv32e-npc riscv32e-ysyxsoc),)
-+CROSS_COMPILE ?= riscv64-linux-gnu-
-+CONFIG_FILE = .config.runner
-+CONFIG_FILTER = grep -v '/components/libc/'
-+else
-+CONFIG_FILE = .config
-+CONFIG_FILTER = cat
-+endif
-+
- AM_APPS_MK = build/${ARCH}/am-apps.mk
+@@ -1,40 +1,69 @@
+-ARCH ?= native
+-AM_APPS_MK = build/${ARCH}/am-apps.mk
 -FILE_MK = files.mk
 -FILE_TMP = .tmp.$(FILE_MK)
 -RTCONFIG_H = rtconfig.h
-+CONFIG_DIR = build/${ARCH}
++.DELETE_ON_ERROR:
++include $(AM_HOME)/scripts/ci-arch.mk
++ISA ?= riscv32e
++PLATFORM ?= soc
++BUILD_KEY := $(ISA)-$(PLATFORM)
++CROSS_COMPILE ?= riscv64-linux-gnu-
++CONFIG_FILE = .config.runner
++CONFIG_FILTER = grep -v '/components/libc/'
++
++AM_APPS_MK = build/${BUILD_KEY}/am-apps.mk
++CONFIG_DIR = build/${BUILD_KEY}
 +FILE_MK = ${CONFIG_DIR}/files.mk
 +FILE_TMP = ${CONFIG_DIR}/.tmp.files.mk
 +RTCONFIG_H = ${CONFIG_DIR}/rtconfig.h
@@ -113,11 +113,11 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..23845d96019af318b83b716287626301
  CFLAGS += -Wno-nonnull-compare
 -LDFLAGS += -T extra.ld
 +CFLAGS += -I$(CONFIG_DIR)
-+ifneq ($(filter $(ARCH),riscv32e-npc riscv32e-ysyxsoc),)
++ifneq ($(filter $(PLATFORM),core soc),)
 +EXTRA_LDSCRIPTS += $(CONFIG_DIR)/extra.ld
 +$(CONFIG_DIR)/extra.ld: extra.ld
 +	@mkdir -p $(@D)
-+ifeq ($(ARCH),riscv32e-npc)
++ifeq ($(PLATFORM),core)
 +	@sed -e 's/sdram/ram/g' -e 's/ AT> flash//g' $< > $@
 +else
 +	@cp $< $@
@@ -160,10 +160,17 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..23845d96019af318b83b716287626301
 -	$(MAKE) init
 +	if [ "$(CONFIG_FILE)" != ".config" ]; then cp .config $(CONFIG_FILE); fi
 +	rm -f $(RTCONFIG_H) $(FILE_MK)
-+	$(MAKE) init ARCH=$(ARCH)
++	$(MAKE) init ISA=$(ISA) PLATFORM=$(PLATFORM)
  
  ifneq ($(MAKECMDGOALS),clean)
  update: $(AM_APPS_MK)
+ $(AM_APPS_MK): integrate-am-apps.py
+ 	mkdir -p $(@D)
+-	python3 $^ ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE)
++	python3 $^ ISA=$(ISA) PLATFORM=$(PLATFORM) CROSS_COMPILE=$(CROSS_COMPILE)
+ endif
+ 
+ .PHONY: init menuconfig update
 diff --git a/bsp/abstract-machine/README.md b/bsp/abstract-machine/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..9febc09559817352d4afb1546d6e2a94ffd571ed
@@ -279,10 +286,10 @@ index 27c72f4a51ce8333bf84e5089bd0f39404706cf3..5bf36af418331cd25f61f60812620185
  #ifdef __ISA_NATIVE__
  // rename posix API to avoid conflict with glibc in native
 diff --git a/bsp/abstract-machine/integrate-am-apps.py b/bsp/abstract-machine/integrate-am-apps.py
-index 8968df387054aaac960d0981eac8321aa8e78036..b86b0abdd3247b6ee56adb0abd12d5d428c360f7 100644
+index 8968df387054aaac960d0981eac8321aa8e78036..e385942e83fde3bbc76b0fc0fb7548318c997136 100644
 --- a/bsp/abstract-machine/integrate-am-apps.py
 +++ b/bsp/abstract-machine/integrate-am-apps.py
-@@ -10,9 +10,12 @@ app_dir_list = [
+@@ -10,25 +10,22 @@ app_dir_list = [
    AM_KERNELS_HOME / "kernels" / "hello",
    AM_KERNELS_HOME / "benchmarks" / "microbench",
    AM_KERNELS_HOME / "kernels" / "typing-game",
@@ -295,28 +302,43 @@ index 8968df387054aaac960d0981eac8321aa8e78036..b86b0abdd3247b6ee56adb0abd12d5d4
 +if os.environ.get("RT_AM_INCLUDE_FCEUX") == "1":
 +    app_dir_list.append(AM_KERNELS_HOME / "fceux-am")
  
- if len(sys.argv) != 3:
-     print("Usage: python3 integrate-am-apps.py ARCH=[AM arch] CROSS_COMPILE=[prefix]")
-@@ -27,8 +30,8 @@ if not sys.argv[2].startswith("CROSS_COMPILE="):
- CROSS_COMPILE = sys.argv[2][14:]
+-if len(sys.argv) != 3:
+-    print("Usage: python3 integrate-am-apps.py ARCH=[AM arch] CROSS_COMPILE=[prefix]")
+-    exit(-1)
+-if not sys.argv[1].startswith("ARCH="):
+-    print("Bad ARCH argument")
+-    exit(-1)
+-ARCH = sys.argv[1][5:]
+-if not sys.argv[2].startswith("CROSS_COMPILE="):
+-    print("Bad CROSS_COMPILE argument")
+-    exit(-1)
+-CROSS_COMPILE = sys.argv[2][14:]
++settings = dict(arg.split("=", 1) for arg in sys.argv[1:])
++ISA = settings["ISA"]
++PLATFORM = settings["PLATFORM"]
++BUILD_KEY = f"{ISA}-{PLATFORM}"
++CROSS_COMPILE = settings["CROSS_COMPILE"]
  
  Path("build").mkdir(exist_ok=True)
 -am_app_mk_fp = open(f"build/{ARCH}/am-apps.mk", "w")
 -am_app_c_fp  = open("build/am-apps.c" , "w")
-+am_app_mk_fp = open(f"build/{ARCH}/am-apps.mk.tmp", "w")
-+am_app_c_fp  = open(f"build/{ARCH}/am-apps.c.tmp", "w")
++am_app_mk_fp = open(f"build/{BUILD_KEY}/am-apps.mk.tmp", "w")
++am_app_c_fp  = open(f"build/{BUILD_KEY}/am-apps.c.tmp", "w")
  lib_sym = [
    "memset", "memcpy", "memmove", "memcmp",
    "strlen", "strcat", "strcpy", "strncpy", "strcmp", "strncmp",
-@@ -40,15 +43,20 @@ am_init_sym = [ "trm_init", "ioe_init", "cte_init", "vme_init", "mpe_init" ]
+@@ -38,20 +35,25 @@ lib_sym = [
+ am_init_sym = [ "trm_init", "ioe_init", "cte_init", "vme_init", "mpe_init" ]
+ 
  def read_lib_symbols(lib):
-     libfile = AM_HOME / lib / "build" / f"{lib}-{ARCH}.a"
+-    libfile = AM_HOME / lib / "build" / f"{lib}-{ARCH}.a"
++    libfile = AM_HOME / lib / "build" / f"{lib}-{BUILD_KEY}.a"
      if (not libfile.exists()):
 -        os.system("make -j ARCH=" + ARCH + " -C " + str(AM_HOME / lib))
 -    cmd = f"{CROSS_COMPILE}nm -g --defined-only --format=just-symbols {str(libfile)}"
 -    res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
 +        subprocess.run(
-+            ["make", "-j", "archive", f"ARCH={ARCH}", "-C", str(AM_HOME / lib)],
++            ["make", "-j", "archive", f"ISA={ISA}", f"PLATFORM={PLATFORM}", "-C", str(AM_HOME / lib)],
 +            check=True,
 +        )
 +    cmd = [f"{CROSS_COMPILE}nm", "-g", "--defined-only",
@@ -329,27 +351,41 @@ index 8968df387054aaac960d0981eac8321aa8e78036..b86b0abdd3247b6ee56adb0abd12d5d4
  def integrate(app_dir):
      app_name = app_dir.name.replace("-", "_")
 -    os.system(f"make -j ARCH={ARCH} -C {str(app_dir)}")
-+    subprocess.run(["make", "-j", f"ARCH={ARCH}", "-C", str(app_dir)],
+-    dst = Path("build") / ARCH / "am-apps" / app_name
++    subprocess.run(["make", "-j", f"ISA={ISA}", f"PLATFORM={PLATFORM}", "-C", str(app_dir)],
 +                   check=True)
-     dst = Path("build") / ARCH / "am-apps" / app_name
++    dst = Path("build") / BUILD_KEY / "am-apps" / app_name
      dst.mkdir(parents=True, exist_ok=True)
-     shutil.copytree(app_dir / "build" / ARCH / "", dst, dirs_exist_ok=True)
-@@ -79,7 +87,7 @@ MSH_CMD_EXPORT(am_{app_name}, AM {app_name});
+-    shutil.copytree(app_dir / "build" / ARCH / "", dst, dirs_exist_ok=True)
++    shutil.copytree(app_dir / "build" / BUILD_KEY / "", dst, dirs_exist_ok=True)
+     objs = dst.rglob("*.o")
+     redefine_sym_file = "redefine_sym.txt"
+     redefine_sym_fp = open(redefine_sym_file, "w")
+@@ -67,7 +69,7 @@ def integrate(app_dir):
+         os.system(f"{CROSS_COMPILE}objcopy --prefix-symbols=__am_{app_name}_ --set-section-flags .text*=readonly,noload --set-section-flags .*rodata*=readonly,noload {str(obj)}")
+         os.system(f"{CROSS_COMPILE}objcopy --redefine-syms=redefine_sym.txt --prefix-alloc-sections=__am_apps {str(obj)}")
+         os.system(f"{CROSS_COMPILE}objcopy --set-section-flags .text*=readonly,code,alloc --set-section-flags .*rodata*=readonly,data,alloc {str(obj)}")
+-        am_app_mk_fp.write("SRCS += " + str(obj.relative_to("build/" + ARCH)) + "\n")
++        am_app_mk_fp.write("SRCS += " + str(obj.relative_to("build/" + BUILD_KEY)) + "\n")
+     os.remove(redefine_sym_file)
+     am_app_c_fp.write(f"""extern int __am_{app_name}_main(const char *);
+ static void am_{app_name}(int argc, char *argv[]) {{
+@@ -79,7 +81,7 @@ MSH_CMD_EXPORT(am_{app_name}, AM {app_name});
  read_lib_symbols("am")
  read_lib_symbols("klib")
  
 -am_app_mk_fp.write("SRCS += build/am-apps.c\n")
-+am_app_mk_fp.write(f"SRCS += build/{ARCH}/am-apps.c\n")
++am_app_mk_fp.write(f"SRCS += build/{BUILD_KEY}/am-apps.c\n")
  am_app_c_fp.write("""#include <am.h>
  #include <klib.h>
  #include <rtthread.h>
-@@ -111,3 +119,6 @@ for app in app_dir_list:
+@@ -111,3 +113,6 @@ for app in app_dir_list:
      integrate(app)
  am_app_mk_fp.close()
  am_app_c_fp.close()
 +
-+os.replace(f"build/{ARCH}/am-apps.c.tmp", f"build/{ARCH}/am-apps.c")
-+os.replace(f"build/{ARCH}/am-apps.mk.tmp", f"build/{ARCH}/am-apps.mk")
++os.replace(f"build/{BUILD_KEY}/am-apps.c.tmp", f"build/{BUILD_KEY}/am-apps.c")
++os.replace(f"build/{BUILD_KEY}/am-apps.mk.tmp", f"build/{BUILD_KEY}/am-apps.mk")
 diff --git a/bsp/abstract-machine/src/console.c b/bsp/abstract-machine/src/console.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..354ff679d0167aaf883c3c6c9b844ccc833f905e

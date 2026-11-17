@@ -1,12 +1,8 @@
 #include "insttrace_reader.hpp"
 
 #include <cstring>
-#include <fcntl.h>
 #include <stdexcept>
-#include <sys/file.h>
-#include <unistd.h>
 
-#include "process.hpp"
 
 namespace insttrace {
 

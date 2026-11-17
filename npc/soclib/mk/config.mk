@@ -56,8 +56,7 @@ TARGET := $(BUILD_DIR)/ysyxsoc.so
 # -----------------------------------------------------------------------------
 # runner ABI 与平台契约
 # -----------------------------------------------------------------------------
-# riscv_sim_api.h 定义稳定 C ABI，rv_contract.h 描述当前平台地址和能力。
-# 缺少任一文件时在解析阶段立即失败，避免稍后出现含义不明的编译错误。
+# Public runner API and this model's fixed hardware layout.
 RUNNER_API_INCLUDE := $(RUNNER_HOME)/api/include
 
 RUNNER_SIM_API := $(RUNNER_API_INCLUDE)/riscv_sim_api.h

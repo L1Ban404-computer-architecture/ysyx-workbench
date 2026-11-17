@@ -4,7 +4,7 @@
 
 #include <platform.h>
 
-// 生成的 runner 契约是模型地址图与 ISA 配置的唯一来源。这里尽早拒绝
+// platform 生成地址图；ISA 由本组件的构建参数选择。这里尽早拒绝
 // 不受支持的构建组合，避免在各子模块中重复散落配置判断。
 #if CONFIG_XLEN != 32
 #error "riscv-nemu supports only the runner RV32/RV32E ABI"

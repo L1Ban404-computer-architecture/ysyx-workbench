@@ -1,8 +1,8 @@
 # AbstractMachine 通用构建规则。
 #
 # 本文件通常由用户程序、am、klib 的 Makefile include。include 方负责
-# 提供 NAME、SRCS、ARCH 等项目变量；本文件根据 ARCH 装入对应架构脚本，
-# 并统一提供 archive/image/run/clean 等目标。
+# 提供 NAME、SRCS、ISA、PLATFORM；CI ARCH 别名仅在入口适配，
+# 并统一提供 archive/image/clean 等构建目标。
 AM_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 AM_HOME ?= $(abspath $(dir $(AM_MAKEFILE)))
 include $(AM_HOME)/scripts/ci-arch.mk
@@ -144,7 +144,7 @@ endef
 $(foreach lib,$(IMAGE_LIBS),$(eval $(call LIB_ARCHIVE_RULE,$(lib))))
 
 # image-dep 负责生成 ELF；平台脚本可以继续给 image 目标追加打包步骤，
-# 例如 runner 平台在 ELF 后额外生成 .bin。
+# 例如裸机平台在 ELF 后额外生成 .bin。
 AM_BUILD_RULES := $(AM_HOME)/Makefile $(filter $(AM_HOME)/scripts/%,$(MAKEFILE_LIST))
 $(ARCHIVE_OBJS) $(IMAGE_OBJS): $(PLATFORM_DEPS) $(AM_BUILD_RULES)
 
