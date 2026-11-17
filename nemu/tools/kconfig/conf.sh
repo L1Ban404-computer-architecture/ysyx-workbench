@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Translate the CI's NEMU-local Kconfig path to the platform-owned profile.
+# Installed as tools/kconfig/build/conf; map the CI path to the platform profile.
 if [[ ${1:-} == -s ]]; then
   shift
 fi

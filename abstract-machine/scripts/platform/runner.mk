@@ -4,11 +4,14 @@ export AM_HOME YSYX_HOME
 
 DUT ?= $(if $(filter core,$(PLATFORM)),npc,ysyxsoc)
 REF ?=
+ifneq ($(words $(DUT)),1)
+$(error DUT must select one model)
+endif
 ifeq ($(filter $(DUT),nemu npc ysyxsoc),)
 $(error DUT must be nemu, npc or ysyxsoc)
 endif
 ifneq ($(strip $(REF)),)
-ifeq ($(filter $(REF),nemu),)
+ifneq ($(REF),nemu)
 $(error REF must be nemu or empty)
 endif
 endif

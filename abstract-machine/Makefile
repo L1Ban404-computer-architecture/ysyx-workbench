@@ -34,7 +34,7 @@ endif
 # 输出路径约定：
 #   build/$(BUILD_KEY)/...            保存中间对象和依赖文件
 #   build/$(NAME)-$(BUILD_KEY).a      archive 目标
-#   build/$(NAME)-$(BUILD_KEY).elf    image 链接出的 ELF
+#   build/$(NAME)-$(IMAGE_TAG).elf    image 链接出的 ELF；CI 标签保留讲义命名
 WORK_DIR := $(CURDIR)
 DST_DIR := $(WORK_DIR)/build/$(BUILD_KEY)
 IMAGE_REL := build/$(NAME)-$(IMAGE_TAG)
