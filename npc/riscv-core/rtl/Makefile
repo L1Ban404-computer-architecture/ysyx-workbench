@@ -73,6 +73,7 @@ lint: verilog
 
 # 原生性能评估与提交后的评估使用同一份导出 RTL 和官方完整流程。
 # 参数扫描各自在 PERF_DIR 内导出，支持 TOP / SLANG_PARAMS 并行配置。
+# 最终面积读取 yosys-fixed.log；官方共享配置的写入通过目录锁串行。
 perf:
 	$(MAKE) verilog VERILOG_OUT="$(PERF_DIR)/rtl"
 	flock "$(YOSYS_STA_HOME)" $(MAKE) -C "$(YOSYS_STA_HOME)" sta DESIGN=$(TOP) PDK=$(PDK) \
