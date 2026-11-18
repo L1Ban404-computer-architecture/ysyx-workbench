@@ -1,14 +1,13 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 14aab9a81d8a198d417bad6a2b269a20c7489bd3 Mon Sep 17 00:00:00 2001
 From: Li Bohan <ysyx_25080230@ysyx.org>
 Date: Sun, 15 Nov 2026 12:00:00 +0800
-Subject: [PATCH] rt-thread-am: integrate runner assessment platform
+Subject: [PATCH 1/1] rt-thread-am: integrate runner assessment platform
 
 Upstream base: 72ba231bb79db53f1c07920f2642ef20679faeff
 
----
 diff --git a/bsp/abstract-machine/.config.runner b/bsp/abstract-machine/.config.runner
 new file mode 100644
-index 0000000000000000000000000000000000000000..86c173bcd8326731995e1900e6df0c15e326c4b2
+index 0000000..86c173b
 --- /dev/null
 +++ b/bsp/abstract-machine/.config.runner
 @@ -0,0 +1,53 @@
@@ -66,7 +65,7 @@ index 0000000000000000000000000000000000000000..86c173bcd8326731995e1900e6df0c15
 +CONFIG_RT_SERIAL_RB_BUFSZ=64
 +CONFIG_BOARD_AM=y
 diff --git a/bsp/abstract-machine/.gitignore b/bsp/abstract-machine/.gitignore
-index 27ab723ff876a722376b9587d63b62a097414904..ff2b3dc383e4b65fcc562037012e84794e22f259 100644
+index 27ab723..ff2b3dc 100644
 --- a/bsp/abstract-machine/.gitignore
 +++ b/bsp/abstract-machine/.gitignore
 @@ -1,2 +1,11 @@
@@ -82,7 +81,7 @@ index 27ab723ff876a722376b9587d63b62a097414904..ff2b3dc383e4b65fcc562037012e8479
 +__pycache__/
 +*.py[cod]
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
-index 8d70f310b4666ddcbb801219d5beedcb749d10e3..9febf0cf7e7033000da585fd3a03c3b6c37f1af4 100644
+index 8d70f31..9febf0c 100644
 --- a/bsp/abstract-machine/Makefile
 +++ b/bsp/abstract-machine/Makefile
 @@ -1,40 +1,69 @@
@@ -173,7 +172,7 @@ index 8d70f310b4666ddcbb801219d5beedcb749d10e3..9febf0cf7e7033000da585fd3a03c3b6
  
  .PHONY: init menuconfig update
 diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
-index 5cdc65670e4e057cd4b4024cc42753057740221f..69752582824ada3fb9fbd1ea11d968f637ac1afa 100644
+index 5cdc656..6975258 100644
 --- a/bsp/abstract-machine/extra.ld
 +++ b/bsp/abstract-machine/extra.ld
 @@ -1,22 +1,24 @@
@@ -236,7 +235,7 @@ index 5cdc65670e4e057cd4b4024cc42753057740221f..69752582824ada3fb9fbd1ea11d968f6
  }
  INSERT BEFORE .bss;
 diff --git a/bsp/abstract-machine/include/extra.h b/bsp/abstract-machine/include/extra.h
-index 27c72f4a51ce8333bf84e5089bd0f39404706cf3..5bf36af418331cd25f61f6081262018567bc2d01 100644
+index 27c72f4..5bf36af 100644
 --- a/bsp/abstract-machine/include/extra.h
 +++ b/bsp/abstract-machine/include/extra.h
 @@ -1,6 +1,8 @@
@@ -249,7 +248,7 @@ index 27c72f4a51ce8333bf84e5089bd0f39404706cf3..5bf36af418331cd25f61f60812620185
  #ifdef __ISA_NATIVE__
  // rename posix API to avoid conflict with glibc in native
 diff --git a/bsp/abstract-machine/integrate-am-apps.py b/bsp/abstract-machine/integrate-am-apps.py
-index 8968df387054aaac960d0981eac8321aa8e78036..e385942e83fde3bbc76b0fc0fb7548318c997136 100644
+index 8968df3..e385942 100644
 --- a/bsp/abstract-machine/integrate-am-apps.py
 +++ b/bsp/abstract-machine/integrate-am-apps.py
 @@ -10,25 +10,22 @@ app_dir_list = [
@@ -351,7 +350,7 @@ index 8968df387054aaac960d0981eac8321aa8e78036..e385942e83fde3bbc76b0fc0fb754831
 +os.replace(f"build/{BUILD_KEY}/am-apps.mk.tmp", f"build/{BUILD_KEY}/am-apps.mk")
 diff --git a/bsp/abstract-machine/src/console.c b/bsp/abstract-machine/src/console.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..354ff679d0167aaf883c3c6c9b844ccc833f905e
+index 0000000..354ff67
 --- /dev/null
 +++ b/bsp/abstract-machine/src/console.c
 @@ -0,0 +1,11 @@
@@ -367,7 +366,7 @@ index 0000000000000000000000000000000000000000..354ff679d0167aaf883c3c6c9b844ccc
 +}
 +MSH_CMD_EXPORT(echo, print arguments);
 diff --git a/bsp/abstract-machine/src/context.c b/bsp/abstract-machine/src/context.c
-index ee38829aec2040b04aed8b5b419b44c811be71de..617778c7a61b54b4a0cafeb7b091cbb26c4978d7 100644
+index ee38829..617778c 100644
 --- a/bsp/abstract-machine/src/context.c
 +++ b/bsp/abstract-machine/src/context.c
 @@ -2,30 +2,117 @@
@@ -502,7 +501,7 @@ index ee38829aec2040b04aed8b5b419b44c811be71de..617778c7a61b54b4a0cafeb7b091cbb2
 +  return (rt_uint8_t *)c;
  }
 diff --git a/bsp/abstract-machine/src/init.c b/bsp/abstract-machine/src/init.c
-index 93e2711546914eeffb82cdcdc78054a5e29f4205..7738aea2252516be99d6f2f64186688753bd3023 100644
+index 93e2711..7738aea 100644
 --- a/bsp/abstract-machine/src/init.c
 +++ b/bsp/abstract-machine/src/init.c
 @@ -1,14 +1,16 @@
@@ -573,7 +572,7 @@ index 93e2711546914eeffb82cdcdc78054a5e29f4205..7738aea2252516be99d6f2f641866887
    entry();
    return 0;
 diff --git a/bsp/abstract-machine/src/interrupt.c b/bsp/abstract-machine/src/interrupt.c
-index 1652c5d09deffd53801659e83c0683a4bfeee1a0..0794056847a662333915d1c249e82d28afe5d530 100644
+index 1652c5d..0794056 100644
 --- a/bsp/abstract-machine/src/interrupt.c
 +++ b/bsp/abstract-machine/src/interrupt.c
 @@ -1,10 +1,12 @@
@@ -595,7 +594,7 @@ index 1652c5d09deffd53801659e83c0683a4bfeee1a0..0794056847a662333915d1c249e82d28
 +  iset(level != 0);
  }
 diff --git a/bsp/abstract-machine/src/libc.c b/bsp/abstract-machine/src/libc.c
-index b57efe16fc9a9c9ec472622e76f788bc6451f11b..cdeb05480c6dd43e00557b29ce029ce5e2dba6ce 100644
+index b57efe1..cdeb054 100644
 --- a/bsp/abstract-machine/src/libc.c
 +++ b/bsp/abstract-machine/src/libc.c
 @@ -13,10 +13,12 @@ __attribute__((weak)) char *strstr(const char *haystack, const char *needle) {
@@ -615,7 +614,7 @@ index b57efe16fc9a9c9ec472622e76f788bc6451f11b..cdeb05480c6dd43e00557b29ce029ce5
  }
 diff --git a/bsp/abstract-machine/src/rtt_bootloader.c b/bsp/abstract-machine/src/rtt_bootloader.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..59f846a68cf4f5c56a19286d723c7aaecbc68234
+index 0000000..59f846a
 --- /dev/null
 +++ b/bsp/abstract-machine/src/rtt_bootloader.c
 @@ -0,0 +1,23 @@
@@ -643,7 +642,7 @@ index 0000000000000000000000000000000000000000..59f846a68cf4f5c56a19286d723c7aae
 +    *d++ = 0;
 +}
 diff --git a/bsp/abstract-machine/src/uart.c b/bsp/abstract-machine/src/uart.c
-index e4eb866895aa7b8ac475b56532bebfe92ef6159a..2092c0701e2d15f6b3ba2e651c4ab6cf22b9cdbf 100644
+index e4eb866..2092c07 100644
 --- a/bsp/abstract-machine/src/uart.c
 +++ b/bsp/abstract-machine/src/uart.c
 @@ -7,11 +7,13 @@
@@ -726,5 +725,3 @@ index e4eb866895aa7b8ac475b56532bebfe92ef6159a..2092c0701e2d15f6b3ba2e651c4ab6cf
 -{
 -}
 +rt_weak void uart_debug_init(int uart_channel) {}
--- 
-2.43.0

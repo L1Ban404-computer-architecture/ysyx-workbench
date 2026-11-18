@@ -1,42 +1,62 @@
 #!/usr/bin/env python3
-"""把两个子模块的工作树导出为可由 git am 应用的考核补丁。"""
-import os
-import pathlib
+"""将考核子模块的线性提交序列逐笔导出为 git am 补丁。"""
+
+import argparse
 import subprocess
-import tempfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-root = pathlib.Path(__file__).resolve().parents[1]
-bases = {
-    "rt-thread-am": "72ba231bb79db53f1c07920f2642ef20679faeff",
-    "ysyxSoC": "bcdcbc3e8d97a11c07d3007e14f33c6147c02a8e",
-}
-total = 0
-for name, base in bases.items():
-    directory = root / name
-    with tempfile.TemporaryDirectory() as temporary:
-        # 临时索引同时收录已跟踪改动和新增文件，避免影响子模块的实际暂存区。
-        env = os.environ.copy()
-        env["GIT_INDEX_FILE"] = str(pathlib.Path(temporary) / "index")
 
-        def git(*args):
-            return subprocess.check_output(["git", *args], cwd=directory, env=env)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("submodule", choices=("rt-thread-am", "ysyxSoC"))
+    parser.add_argument("revision", help="导出到此提交，基线取主仓库记录的子模块指针")
+    parser.add_argument("--repo", type=Path, help="保存补丁提交的检出目录")
+    args = parser.parse_args()
 
-        git("read-tree", base)
-        git("add", "-A", "--", ".")
-        diff = git("diff", "--cached", "--binary", "--full-index", base)
-    if not diff:
-        raise SystemExit(f"{name}: no patch relative to {base}")
-    header = ("From " + "0" * 40 + " Mon Sep 17 00:00:00 2001\n"
-              "From: Li Bohan <ysyx_25080230@ysyx.org>\n"
-              "Date: Sun, 15 Nov 2026 12:00:00 +0800\n"
-              f"Subject: [PATCH] {name}: integrate runner assessment platform\n\n"
-              f"Upstream base: {base}\n\n---\n")
-    output = root / "patch" / name
+    root = Path(__file__).resolve().parents[1]
+    repo = args.repo or root / args.submodule
+    base = subprocess.check_output(
+        ["git", "-C", root, "rev-parse", f"HEAD:{args.submodule}"], text=True
+    ).strip()
+    git = ["git", "-C", repo]
+    tip = subprocess.check_output(
+        [*git, "rev-parse", "--verify", "--end-of-options", f"{args.revision}^{{commit}}"],
+        text=True,
+    ).strip()
+    revisions = f"{base}..{tip}"
+    if subprocess.run([*git, "merge-base", "--is-ancestor", base, tip]).returncode:
+        parser.error(f"{tip} must descend from {base}")
+    if base == tip or subprocess.check_output([*git, "rev-list", "--merges", revisions]):
+        parser.error("export requires a nonempty linear series")
+    commit_count = int(subprocess.check_output([*git, "rev-list", "--count", revisions]))
+
+    output = root / "patch" / args.submodule
     output.mkdir(parents=True, exist_ok=True)
-    path = output / "0001-runner-assessment.patch"
-    content = header.encode() + diff + b"-- \n2.43.0\n"
-    path.write_bytes(content)
-    total += len(content)
-    print(f"{path.relative_to(root)}: {len(content)} bytes")
-if total >= 1024 * 1024:
-    raise SystemExit("combined patches exceed the CI 1 MiB limit")
+    with TemporaryDirectory(dir=output.parent) as temporary:
+        # 先生成并校验整组邮件，再替换旧文件。CI 按文件名顺序执行 git am。
+        subprocess.run(
+            [*git, "format-patch", "--numbered", "--no-cover-letter", "--no-stat",
+             "--no-signature", "-o", temporary, revisions],
+            check=True, stdout=subprocess.DEVNULL,
+        )
+        patches = sorted(Path(temporary).glob("*.patch"))
+        if len(patches) != commit_count:
+            parser.error("each commit must produce one patch")
+        other_patches = (p for p in output.parent.glob("*/*.patch") if p.parent != output)
+        total = sum(p.stat().st_size for p in patches)
+        total += sum(p.stat().st_size for p in other_patches)
+        if total > 1024 * 1024:
+            parser.error("combined patches exceed the CI 1 MiB limit")
+
+        new_names = {p.name for p in patches}
+        for patch in patches:
+            patch.replace(output / patch.name)
+        for obsolete in output.glob("*.patch"):
+            if obsolete.name not in new_names:
+                obsolete.unlink()
+    print(f"{args.submodule}: {len(patches)} patches")
+
+
+if __name__ == "__main__":
+    main()

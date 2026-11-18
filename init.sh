@@ -28,21 +28,43 @@ init() {
   printf '%s: %s\n' "$directory" "$actual"
 }
 
+apply_assessment_series() (
+  local directory=$1 patch scratch
+  local LC_ALL=C
+  local -a patches=("$repo_root/patch/$directory/"*.patch)
+  if [[ ! -f "${patches[0]}" ]]; then
+    printf '%s: no assessment patches found\n' "$directory" >&2
+    return 1
+  fi
+
+  # 按文件名顺序在临时索引重放整组补丁，再一次性更新实际工作树。
+  scratch=$(mktemp -d)
+  trap 'rm -f -- "$scratch/index" "$scratch/series.diff"; rmdir -- "$scratch"' EXIT
+  (
+    export GIT_INDEX_FILE="$scratch/index"
+    git -C "$directory" read-tree HEAD
+    for patch in "${patches[@]}"; do
+      git -C "$directory" apply --cached --whitespace=nowarn "$patch"
+    done
+    git -C "$directory" diff --cached --binary --full-index --no-color --no-ext-diff \
+      --no-textconv --src-prefix=a/ --dst-prefix=b/ HEAD
+  ) > "$scratch/series.diff"
+
+  # 净改动可反向应用，表示工作树已包含整组补丁的最终内容。
+  if git -C "$directory" apply --reverse --check "$scratch/series.diff" >/dev/null 2>&1; then
+    return 0
+  fi
+  if [[ -n "$(git -C "$directory" status --porcelain --ignore-submodules=all)" ]]; then
+    printf '%s: local changes retained; cannot apply assessment patches\n' "$directory" >&2
+    return 1
+  fi
+  git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
+)
+
 init_hardware() {
   git submodule update --init -- rt-thread-am ysyxSoC
-  local directory patch
-  for directory in rt-thread-am ysyxSoC; do
-    patch="$repo_root/patch/$directory/0001-runner-assessment.patch"
-    # 反向校验成功表示补丁已应用，允许重复初始化。
-    if git -C "$directory" apply --reverse --check "$patch" >/dev/null 2>&1; then
-      continue
-    fi
-    if [[ -n "$(git -C "$directory" status --porcelain --ignore-submodules=all)" ]]; then
-      printf '%s: local changes retained; cannot apply assessment patch\n' "$directory" >&2
-      return 1
-    fi
-    git -C "$directory" apply "$patch"
-  done
+  apply_assessment_series rt-thread-am
+  apply_assessment_series ysyxSoC
   make -C ysyxSoC dev-init
 }
 
