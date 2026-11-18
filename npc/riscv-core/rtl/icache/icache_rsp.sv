@@ -1,5 +1,10 @@
 // lookup 保存响应归属；取消后先排空 miss 首字，再允许接收新 lookup。
-module icache_rsp (
+module icache_rsp
+  import icache_pkg::*;
+#(
+  parameter int unsigned AddrWidth = ICacheAddrWidth,
+  parameter int unsigned DataWidth = ICacheDataWidth
+) (
   input logic clk_i,
   input logic rst_ni,
   input logic miss_allowed_i,
@@ -18,7 +23,7 @@ module icache_rsp (
   // lookup 在 flush 当拍即无效，即使此时 EX 已空也不能启动旧 miss。
   // req_fire 后请求归 miss 控制器所有，许可撤销不影响 AR 或回填排空。
   assign miss.req_valid = lookup.valid && !lookup.payload.hit && miss_allowed_i && !miss_pending_q;
-  assign miss.req_payload.addr = lookup.payload.addr;
+  assign miss.req_payload.addr = lookup.payload.value[AddrWidth-1:0];
 
   // 取消后 lookup 为空。旧首字不受 CPU 背压影响地排空，期间禁止装入新 lookup，
   // 因此 lookup.valid 即可表达响应归属，无需额外的 discard 状态。
@@ -27,7 +32,7 @@ module icache_rsp (
   assign core_bus.rsp_valid = lookup.valid &&
       (lookup.payload.hit || (miss_pending_q && miss.rsp_valid));
   assign core_bus.rsp_payload = '{
-    rdata: lookup_hit ? lookup.payload.rdata : miss.rsp_payload.rdata,
+    rdata: lookup_hit ? lookup.payload.value[DataWidth-1:0] : miss.rsp_payload.rdata,
     error: lookup_hit ? 1'b0 : miss.rsp_payload.error
   };
   assign miss.rsp_ready = core_bus.rsp_ready || !lookup.valid;

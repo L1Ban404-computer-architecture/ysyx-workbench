@@ -30,7 +30,7 @@ int Model::initialize(const rv_sim_runtime_config_t &config) noexcept {
     rc = storage_.initialize(address_space_);
     if (rc != 0)
       return rc;
-    rc = devices_.initialize(address_space_, logger_);
+    rc = uart_.initialize(address_space_, logger_);
     if (rc != 0)
       return rc;
     rc = harness_.initialize(config.output_path_prefix);
@@ -54,10 +54,9 @@ int Model::loadImage(const void *image, std::size_t size) noexcept {
 
 void Model::reset() noexcept {
   // 存储不在 reset 中清零：runner 的 create -> load_image -> reset 顺序必须保留镜像。
-  devices_.reset();
+  uart_.reset();
   harness_.reset(address_space_.target());
   shadow_.reset();
-  quit_pending_ = false;
 }
 
 int Model::execute(rv_sim_retire_trace_t *trace) noexcept {
@@ -65,17 +64,14 @@ int Model::execute(rv_sim_retire_trace_t *trace) noexcept {
     return EINVAL;
   execution_started_ = true;
   std::memset(trace, 0, sizeof(*trace));
-  if (quit_pending_) return ECANCELED;
+  const auto bus_target = address_space_.target();
   for (std::uint64_t waited = 0; waited < kMaxCyclesPerInstruction; ++waited) {
-    harness_.tick(address_space_.target());
+    harness_.tick(bus_target);
     rtl::RetireSignals retired;
-    if (harness_.sampleRetire(&retired)) {
-      buildRetireTrace(retired, address_space_, trace);
-      // 当前退休行为先完整发布；窗口关闭在下一次调用以 ECANCELED 通知 runner。
-      quit_pending_ = devices_.update();
-      commitRetireTrace(*trace, shadow_);
-      return 0;
-    }
+    if (!harness_.sampleRetire(&retired)) continue;
+    buildRetireTrace(retired, address_space_, trace);
+    commitRetireTrace(*trace, shadow_);
+    return 0;
   }
   // 未观察到退休时不伪造 trace；下一次退休快照会包含这些等待周期。
   return ETIMEDOUT;

@@ -12,37 +12,34 @@ struct DifftestMismatch;
 struct TestResultReport;
 enum class TestStatus;
 
-/** @brief 驱动 DUT 执行，并在需要时同步 reference、写出 trace。 */
+// 在退休边界驱动 DUT、同步参考模型，并发布跟踪记录和最终结果。
 class Executor {
  public:
   Executor(LoadedModel &dut, LoadedModel *ref, TraceManager *trace,
            AddressTraceWriter *mtrace = nullptr,
            InstTraceWriter *insttrace = nullptr);
 
-  /** @brief 执行一条 DUT 指令，并完成 DiffTest/Trace/状态处理。 */
+  // 执行并处理一条退休指令，返回 0 表示可以继续或已成功完成。
   int Step();
 
-  /** @brief 持续执行，直到 DUT 进入非运行态或出现错误。 */
+  // 批处理和调试器共用 Step，退出时返回最终结果对应的状态码。
   int Run();
 
-  /** @brief 最近一条退休 trace；尚未退休时返回 nullptr。 */
+  // 最近一条通过校验的退休记录。尚无记录时返回 nullptr。
   const rv_sim_retire_trace_t *last_trace() const;
 
-  /** @brief runner 是否已经产生最终结果。 */
   bool finished() const;
-
-  /** @brief 返回 runner 私有生命周期的可读名称。 */
   const char *state_name() const;
 
-  /** @brief 在安全的指令边界结束 runner，并返回用户退出码。 */
+  // 在安全的指令边界结束模拟，供 SIGINT 和 SDB 退出共用。
   int RequestQuit(const char *reason = "interrupted by user");
 
  private:
   int SyncReference(const rv_sim_retire_trace_t &dut_trace);
-  void FinalizeResult(TestResultReport report);
-  void ReportResult(TestStatus status, const char *reason,
-                    const rv_sim_retire_trace_t *trace,
-                    const char *trace_diagnostic = nullptr);
+  int FinalizeResult(TestResultReport report);
+  int ReportResult(TestStatus status, const char *reason,
+                   const rv_sim_retire_trace_t *trace,
+                   const char *trace_diagnostic = nullptr);
   int ReportReferenceFailure(const char *reason,
                              const rv_sim_retire_trace_t &dut_trace,
                              const rv_sim_retire_trace_t *ref_trace,

@@ -6,6 +6,7 @@
 #include <new>
 
 #include "isa/riscv32/csr.hpp"
+#include "isa/riscv32/executor.hpp"
 
 namespace nemu {
 int Model::initialize(const rv_sim_runtime_config_t &config) noexcept {
@@ -58,7 +59,7 @@ __attribute__((flatten)) int Model::execute(rv_sim_retire_trace_t *trace) noexce
     *trace = {};
     return ECANCELED;
   }
-  const int rc = executor_.execute(cpu_, address_space_, trace);
+  const int rc = riscv32::executeInstruction(cpu_, address_space_, trace);
   if (rc != 0) return rc;
   trace->instid = ++instid_;
 

@@ -16,6 +16,7 @@
 namespace {
 
 constexpr uint32_t kEbreak = 0x00100073u;
+constexpr uint8_t kA0Register = 10;
 
 void LogModelCallFailure(const LoadedModel &model, const char *operation,
                          int rc) {
@@ -32,7 +33,7 @@ Executor::Executor(LoadedModel &dut, LoadedModel *ref, TraceManager *trace,
 
 int Executor::Step() {
   if (finished()) return ExitCodeForStatus(result_status_);
-  // 不在 SIGINT 处理器中触碰动态加载的模型；在下一条指令边界安全退出。
+  // 信号处理器只置位，模型的退出由指令边界处理。
   if (InterruptRequested()) {
     return RequestQuit();
   }
@@ -40,28 +41,23 @@ int Executor::Step() {
   rv_sim_retire_trace_t dut_trace = {};
   const int dut_rc = dut_.ExecuteInstruction(&dut_trace);
   if (dut_rc == ECANCELED) {
-    ReportResult(TestStatus::kInterrupted, "DUT requested quit",
-                 has_last_trace_ ? &last_trace_ : nullptr);
-    return ExitCodeForStatus(result_status_);
+    return RequestQuit("DUT requested quit");
   }
   if (dut_rc != 0) {
     LogModelCallFailure(dut_, "rv_sim_execute_instruction", dut_rc);
-    ReportResult(TestStatus::kFail, "DUT execution error",
-                 has_last_trace_ ? &last_trace_ : nullptr);
-    return ExitCodeForStatus(result_status_);
+    return ReportResult(TestStatus::kFail, "DUT execution error", last_trace());
   }
 
   std::string validation_error;
   if (!ValidateRetireTrace(dut_trace, &validation_error, dut_.info().gpr_count)) {
-    ReportResult(TestStatus::kFail, "invalid DUT retire trace", &dut_trace,
-                 validation_error.c_str());
-    return ExitCodeForStatus(result_status_);
+    return ReportResult(TestStatus::kFail, "invalid DUT retire trace",
+                        &dut_trace, validation_error.c_str());
   }
 
   state_ = State::kRunning;
   last_trace_ = dut_trace;
   has_last_trace_ = true;
-  if (dut_trace.gpr_we != 0 && dut_trace.gpr_waddr == 10) {
+  if (dut_trace.gpr_we != 0 && dut_trace.gpr_waddr == kA0Register) {
     a0_ = dut_trace.gpr_wdata;
   }
 
@@ -70,26 +66,24 @@ int Executor::Step() {
 
   if (mtrace_ != nullptr && dut_trace.mem_op != RV_SIM_MEM_NONE &&
       !mtrace_->Write(dut_trace.mem_addr)) {
-    ReportResult(TestStatus::kFail, "mtrace write error", &dut_trace);
-    return ExitCodeForStatus(result_status_);
+    return ReportResult(TestStatus::kFail, "mtrace write error", &dut_trace);
   }
   if (insttrace_ != nullptr && !insttrace_->Write(dut_trace, dut_)) {
-    ReportResult(TestStatus::kFail, "insttrace error", &dut_trace);
-    return ExitCodeForStatus(result_status_);
+    return ReportResult(TestStatus::kFail, "insttrace error", &dut_trace);
   }
 
   if (trace_ != nullptr) {
     trace_->OnInstruction(dut_trace);
   }
 
+  // AM 以 EBREAK 结束，a0 保存程序退出码。
   if (dut_trace.instr == kEbreak) {
     if (a0_ == 0) {
-      ReportResult(TestStatus::kPass, "program ended with a0=0", &dut_trace);
-    } else {
-      ReportResult(TestStatus::kFail, "program aborted with nonzero a0",
-                   &dut_trace);
+      return ReportResult(TestStatus::kPass, "program ended with a0=0",
+                          &dut_trace);
     }
-    return ExitCodeForStatus(result_status_);
+    return ReportResult(TestStatus::kFail, "program aborted with nonzero a0",
+                        &dut_trace);
   }
 
   // Ctrl-C 若发生在本条指令执行期间，DUT/reference 已完成同一退休边界，
@@ -124,16 +118,14 @@ const char *Executor::state_name() const {
 }
 
 int Executor::RequestQuit(const char *reason) {
-  ReportResult(TestStatus::kInterrupted, reason,
-               has_last_trace_ ? &last_trace_ : nullptr);
-  return ExitCodeForStatus(result_status_);
+  return ReportResult(TestStatus::kInterrupted, reason, last_trace());
 }
 
 int Executor::SyncReference(const rv_sim_retire_trace_t &dut_trace) {
   if (ref_ == nullptr) return 0;
 
   if (dut_trace.skip_difftest != 0) {
-    // DUT 已经给出架构行为，reference 直接应用该行为保持状态同步。
+    // MMIO 等操作的结果可能随宿主变化。将 DUT 的行为直接同步给参考模型。
     const int rc = ref_->ExecuteBehavior(&dut_trace);
     if (rc == 0) return 0;
     LogModelCallFailure(*ref_, "rv_sim_execute_behavior", rc);
@@ -163,8 +155,9 @@ int Executor::SyncReference(const rv_sim_retire_trace_t &dut_trace) {
   return 0;
 }
 
-void Executor::FinalizeResult(TestResultReport report) {
-  if (finished()) return;
+int Executor::FinalizeResult(TestResultReport report) {
+  if (finished()) return ExitCodeForStatus(result_status_);
+  // 指令轨迹必须先落盘，关闭失败也计入最终结果。
   std::string final_reason = report.reason;
   if (insttrace_ != nullptr && !insttrace_->Close()) {
     report.status = TestStatus::kFail;
@@ -174,16 +167,17 @@ void Executor::FinalizeResult(TestResultReport report) {
   LogTestResult(report);
   result_status_ = report.status;
   state_ = State::kFinished;
+  return ExitCodeForStatus(result_status_);
 }
 
-void Executor::ReportResult(TestStatus status, const char *reason,
-                            const rv_sim_retire_trace_t *trace,
-                            const char *trace_diagnostic) {
+int Executor::ReportResult(TestStatus status, const char *reason,
+                           const rv_sim_retire_trace_t *trace,
+                           const char *trace_diagnostic) {
   TestResultReport report;
   report.status = status;
   report.reason = reason;
   report.dut = {dut_.path().c_str(), trace, trace_diagnostic};
-  FinalizeResult(report);
+  return FinalizeResult(report);
 }
 
 int Executor::ReportReferenceFailure(
@@ -201,6 +195,5 @@ int Executor::ReportReferenceFailure(
   report.dut = {dut_.path().c_str(), &dut_trace, nullptr};
   report.ref = &ref_report;
   report.mismatch = mismatch;
-  FinalizeResult(report);
-  return ExitCodeForStatus(result_status_);
+  return FinalizeResult(report);
 }

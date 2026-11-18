@@ -1,7 +1,12 @@
-#include "api/model_handle.hpp"
+#include "core/model.hpp"
 
 #include <cerrno>
 #include <new>
+
+// 不透明句柄仅在 C ABI 实现中可见，每个句柄独占一个模型实例。
+struct rv_sim_model {
+  nemu::Model model;
+};
 
 // 默认隐藏所有 C++ 符号，仅 ABI v15 入口显式导出。
 #define RV_SIM_EXPORT __attribute__((visibility("default")))

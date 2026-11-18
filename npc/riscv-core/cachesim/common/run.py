@@ -21,8 +21,10 @@ def run(scan_path, workers):
     scan = read_json(scan_path)
     binary = (directory / scan["simulator"]).resolve()
     jobs = scan["jobs"]
-    paths = [((directory / job["config"]).resolve(), (directory / job["result"]).resolve())
-             for job in jobs]
+    paths = [
+        ((directory / job["config"]).resolve(), (directory / job["result"]).resolve())
+        for job in jobs
+    ]
     configs = {config for config, _ in paths}
     results = {result for _, result in paths}
     if not jobs or len(results) != len(jobs) or configs & results:
@@ -65,8 +67,16 @@ def run(scan_path, workers):
     for path, stamp in timestamps.items():
         if (path.stat().st_size, path.stat().st_mtime_ns) != stamp:
             raise ValueError(f"input changed during scan: {path}")
-    write_json(completed, {"plan": execution_plan(scan), "sources": source_hashes,
-                           "results": {job["result"]: fingerprint(directory / job["result"]) for job in jobs}})
+    # 索引最后发布，绘图可据此校验配置、轨迹和结果属于同一轮运行。
+    result_hashes = {
+        job["result"]: fingerprint(result)
+        for job, (_, result) in zip(jobs, paths)
+    }
+    write_json(completed, {
+        "plan": execution_plan(scan),
+        "sources": source_hashes,
+        "results": result_hashes,
+    })
     return completed
 
 

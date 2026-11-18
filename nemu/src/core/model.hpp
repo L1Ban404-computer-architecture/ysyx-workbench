@@ -6,16 +6,13 @@
 #include <riscv_sim_api.h>
 
 #include "device/device_manager.hpp"
-#include "isa/riscv32/executor.hpp"
+#include "isa/riscv32/state.hpp"
 #include "memory/storage.hpp"
 #include "utils/logger.hpp"
 
 namespace nemu {
 
-/// 单个模拟器实例的组合根。
-///
-/// Model 拥有 CPU、地址空间、存储、设备、日志和执行器的完整生命周期，实例间
-/// 不共享可变状态。一个句柄只能由一个线程调用；不同 Model 可以在不同线程并行。
+// 单个 NEMU 实例持有架构状态、地址空间和设备。同一实例的调用由上层串行化。
 class Model {
  public:
   /// 根据运行期配置建立日志、存储映射和设备映射，并将 CPU/设备复位。
@@ -36,13 +33,12 @@ class Model {
   int readMemory(std::uint64_t addr, void *buffer,
                  std::size_t size) const noexcept;
  private:
-  // 所有子模块均按值持有；Executor 无额外状态，设备仅在运行期保存 Logger 非拥有指针。
   riscv32::Cpu cpu_;
   memory::AddressSpace address_space_;
   memory::Storage storage_;
-  device::DeviceManager devices_;
+  // 设备借用日志对象，因此设备先析构。
   util::Logger logger_;
-  riscv32::Executor executor_;
+  device::DeviceManager devices_;
   // 退休事务编号属于 model 执行状态；reset 后首条成功退休指令编号为 1。
   std::uint64_t instid_ = 0;
   // 宿主关闭请求在下一次执行入口以 ECANCELED 发布，保证当前退休 trace 完整。

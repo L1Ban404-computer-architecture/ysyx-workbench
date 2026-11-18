@@ -11,7 +11,7 @@ void __am_bootloader_stage2(void);
 
 static inline __attribute__((always_inline))
 void copy_bytes(char *dst, const char *src, const char *end) {
-  // Flash reads transfer a word. Copy aligned words so each is fetched once.
+  // Flash 每次传输一个字。对齐段按字搬运，尾部不足一个字的部分逐字节复制。
   if ((((uintptr_t)dst | (uintptr_t)src) & 3) == 0) {
     while ((uintptr_t)end - (uintptr_t)dst >= sizeof(uint32_t)) {
       *(uint32_t *)dst = *(const uint32_t *)src;

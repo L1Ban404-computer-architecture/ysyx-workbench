@@ -3,13 +3,6 @@
 #include <klib.h>
 #include <am_platform.h>
 
-void __am_uart_config(AM_UART_CONFIG_T *cfg);
-void __am_uart_tx(AM_UART_TX_T *tx);
-void __am_uart_rx(AM_UART_RX_T *rx);
-void __am_timer_config(AM_TIMER_CONFIG_T *cfg);
-void __am_timer_rtc(AM_TIMER_RTC_T *rtc);
-void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime);
-
 // 直接调用 ioe_read/ioe_write 的代码可能绕过 amdev.h 权限宏，因此这里
 // 对未知寄存器和错误方向统一给出可诊断的失败信息。
 static void invalid_access(const char *operation, int reg) {
@@ -24,7 +17,7 @@ bool ioe_init(void) {
 }
 
 void ioe_read(int reg, void *buf) {
-  // 可用 UART 访问真实设备；其余尚无完整 AM 语义的设备返回确定性零值。
+  // 已接入的设备处理各自的寄存器。未接入设备的配置和状态统一读零。
   switch (reg) {
     case AM_UART_CONFIG:
       __am_uart_config(buf);

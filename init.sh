@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Adapted from https://github.com/sashimi-yzh/ysyx-submit-test/blob/master/init.sh
+# 初始化参数沿用提交模板 https://github.com/sashimi-yzh/ysyx-submit-test/blob/master/init.sh
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$repo_root"
 
-# Print exports for the calling shell, following the template's variable names.
-# usage: addenv env_name path
+# 向调用方输出可用于 eval 的环境变量设置。
 addenv() {
   printf 'export %s=%q\n' "$1" "$(readlink -f "$2")"
 }
 
-# usage: init repository branch directory commit
+# 外部依赖固定到已验证的版本。已有目录须匹配对应提交。
 init() {
   local repository=$1 branch=$2 directory=$3 commit=$4
   if [[ ! -e "$directory" ]]; then
@@ -34,6 +33,7 @@ init_hardware() {
   local directory patch
   for directory in rt-thread-am ysyxSoC; do
     patch="$repo_root/patch/$directory/0001-runner-assessment.patch"
+    # 反向校验成功表示补丁已应用，允许重复初始化。
     if git -C "$directory" apply --reverse --check "$patch" >/dev/null 2>&1; then
       continue
     fi

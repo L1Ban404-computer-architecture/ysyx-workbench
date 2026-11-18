@@ -3,7 +3,7 @@ SHELL := /bin/bash
 CORE_DIR := $(abspath ..)
 YSYX_HOME ?= $(abspath ../../..)
 
-# Hardware builds default to RV32E; RVE=0 selects RV32I.
+# 默认导出 RV32E，RVE=0 切换到 RV32I。
 RVE ?= 1
 ifeq ($(filter $(RVE),0 1),)
 $(error RVE must be 0 or 1)
@@ -14,7 +14,7 @@ ISA_FLAGS := -DRISCV_CORE_RVE=$(RVE)
 # 工具与综合参数；变量均可由命令行覆盖，便于接入不同环境。
 YOSYS ?= yosys
 VERILATOR ?= verilator
-# Use the workspace flow for native builds too; override explicitly on the command line.
+# 本地综合使用工作区的 yosys-sta，可在命令行指定其他路径。
 YOSYS_STA_HOME := $(YSYX_HOME)/yosys-sta
 # 综合顶层。可改为 icache_top 或 riscv_core_sim。
 TOP ?= ysyx_25080230

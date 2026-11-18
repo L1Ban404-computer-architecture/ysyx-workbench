@@ -68,7 +68,7 @@ typedef struct {
   uint8_t skip_difftest;       // 跳过本次差分执行
 } rv_sim_retire_trace_t;
 
-// 模型自描述信息；runner 不携带目标平台配置。
+// runner 根据模型报告的 ABI、ISA 和平台标识检查兼容性。
 typedef struct {
   uint32_t abi_version; // 必须为 RV_SIM_ABI_VERSION
   uint64_t platform_id; // DUT / REF 的内存与 MMIO 布局必须一致
@@ -80,8 +80,7 @@ typedef struct {
 // 创建模型，同一实例不可并发操作
 int rv_sim_create(const rv_sim_runtime_config_t *config, rv_sim_model_t **out);
 
-// 加载原始镜像，偏移 0 映射 模型声明的镜像加载地址
-// 镜像须位于单个存储窗口且不超过 模型声明的镜像窗口，该调用不会复位模型
+// 将裸镜像复制到模型约定的加载地址。镜像须完整落在加载窗口内，复位由调用方发起。
 int rv_sim_load_image(rv_sim_model_t *model, const void *image, size_t size);
 
 // 复位模型

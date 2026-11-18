@@ -7,18 +7,15 @@
 #include <riscv_sim_api.h>
 
 #include "core/retire_trace.hpp"
-#include "device/device_manager.hpp"
+#include "device/uart16550.hpp"
 #include "memory/storage.hpp"
 #include "rtl/harness.hpp"
 #include "utils/logger.hpp"
 
 namespace mini_soc::core {
 
-/// 单个 DUT 实例的组合根与生命周期协调器。
-///
-/// 成员声明顺序体现依赖关系：日志和地址空间先存在，存储/设备向地址空间注册，
-/// Harness 最后通过 TargetRef 访问它。Model 不可安全移动或复制，因为映射中保存了
-/// 成员子对象地址；外层 rv_sim_model 也始终以固定堆地址持有它。
+// 独立 NPC 实例把 Verilator 核心接到宿主 RAM 与 UART。模型由 ABI 句柄固定地址持有，
+// 地址空间借用存储与设备，Harness 通过总线端口访问地址空间。
 class Model {
 public:
   /// 建立日志、地址图、设备和 Verilator 模型。每个实例只能初始化一次。
@@ -41,13 +38,12 @@ private:
   utils::Logger logger_;
   memory::AddressSpace address_space_;
   memory::Storage storage_;
-  device::DeviceManager devices_;
+  device::Uart16550 uart_;
   rtl::Harness harness_;
   ShadowState shadow_;
   std::string performance_path_;
   bool initialized_ = false;
   bool execution_started_ = false;
-  bool quit_pending_ = false;
 };
 
 } // namespace mini_soc::core

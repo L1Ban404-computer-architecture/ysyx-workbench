@@ -107,16 +107,19 @@ $(DST_DIR)/%.o: %.S
 	@mkdir -p $(dir $@) && echo + AS $<
 	@$(AS) $(ASFLAGS) -c -o $@ $(realpath $<)
 
-# archive 只打包本项目对象，不触发 am/klib 等依赖库构建。
+# 先生成完整归档，再原子替换，供其他进程安全读取。
 $(ARCHIVE): $(OBJS)
 	@echo + AR "->" $(shell realpath $@ --relative-to .)
-	@$(AR) rcs $@ $^
+	@set -e; tmp="$@.$$$$.tmp"; \
+	  trap 'rm -f "$$tmp"' EXIT; \
+	  $(AR) rcs "$$tmp" $^; \
+	  mv "$$tmp" "$@"
 
-# image 需要的库通过递归 make 构建为 archive。规则始终存在；
-# 是否触发由 image 的依赖图决定，而不是由 MAKECMDGOALS 条件分支决定。
+# 多个应用共用 am/klib 的对象和归档。按库目录加锁，避免并行应用重复写入。
 define LIB_ARCHIVE_RULE
 $(AM_HOME)/$(1)/build/$(1)-$(BUILD_KEY).a: FORCE
-	@$$(MAKE) -s -C $(AM_HOME)/$(1) archive ISA=$(ISA) PLATFORM=$(PLATFORM) AM_HOME=$(AM_HOME) AM_RECURSIVE=1
+	@flock "$(AM_HOME)/$(1)" $$(MAKE) -s -C "$(AM_HOME)/$(1)" archive \
+	  ISA=$(ISA) PLATFORM=$(PLATFORM) AM_HOME=$(AM_HOME) AM_RECURSIVE=1
 endef
 
 $(foreach lib,$(IMAGE_LIBS),$(eval $(call LIB_ARCHIVE_RULE,$(lib))))

@@ -1,4 +1,4 @@
-# Runtime sources and image packaging shared by NPC and ysyxSoC.
+# NPC 与 ysyxSoC 共用运行时和裸镜像打包规则。
 PLATFORM_OUT := $(AM_HOME)/build/$(PLATFORM)/platform
 include $(AM_HOME)/../platform/consumer.mk
 
@@ -32,7 +32,7 @@ $(MAINARGS_FILE): FORCE
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 	@rm -f $@.tmp
 
-# Rebuild from the raw image so mainargs can be changed repeatedly.
+# 每次从原始镜像注入参数，使 mainargs 可以反复修改。
 $(RUN_IMAGE): $(RAW_IMAGE) $(MAINARGS_FILE) $(AM_HOME)/tools/insert-arg.py
 	@cp $(RAW_IMAGE) $@
 	@python3 $(AM_HOME)/tools/insert-arg.py $@ $(MAINARGS_MAX_LEN) \

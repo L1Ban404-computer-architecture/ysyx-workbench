@@ -1,4 +1,4 @@
-# A consumer sets PLATFORM_OUT before including this file.
+# 调用方先设 PLATFORM_OUT。平台维护 .config，各调用方生成自己的头文件和 Make 变量。
 PLATFORM_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 PLATFORM ?= npc
 ifeq ($(filter $(PLATFORM),npc ysyxsoc),)

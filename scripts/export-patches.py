@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export git-am mailboxes from the two working trees without creating commits."""
+"""把两个子模块的工作树导出为可由 git am 应用的考核补丁。"""
 import os
 import pathlib
 import subprocess
@@ -14,6 +14,7 @@ total = 0
 for name, base in bases.items():
     directory = root / name
     with tempfile.TemporaryDirectory() as temporary:
+        # 临时索引同时收录已跟踪改动和新增文件，避免影响子模块的实际暂存区。
         env = os.environ.copy()
         env["GIT_INDEX_FILE"] = str(pathlib.Path(temporary) / "index")
 

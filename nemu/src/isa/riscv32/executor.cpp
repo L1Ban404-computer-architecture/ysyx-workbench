@@ -29,6 +29,7 @@ constexpr Word signExtend(Word value) noexcept {
 
 /// 指令字段布局；kC 表示 CSR immediate，kN 表示不需要通用操作数。
 enum class OperandType { kI, kU, kS, kR, kB, kJ, kC, kN };
+enum class CsrOperation { kWrite, kSet, kClear };
 
 enum ExceptionCause : Word {
   kInstructionAddressMisaligned = 0,
@@ -49,27 +50,22 @@ class InstructionExecution {
       : cpu_(cpu), space_(space), decode_(decode) {}
 
   __attribute__((always_inline)) void execute() noexcept {
-    // 每次执行从全零 Decode 开始，确保未发生的行为在 trace 中保持 false/0。
     decode_.pc = cpu_.pc;
-    decode_.snpc = decode_.pc;
+    decode_.snpc = decode_.pc + 4;
+    decode_.dnpc = decode_.snpc;
     decode_.trace.pc = decode_.pc;
 
+    // RV32I/RV32E 的 IALIGN 为 32。先检查地址对齐，再访问地址空间。
     if ((decode_.pc & 3u) != 0) {
-      // 本模型只支持 32 位指令，不支持 C 扩展，因此取指地址必须四字节对齐。
-      decode_.snpc = decode_.pc + 4;
-      decode_.dnpc = decode_.snpc;
       raise(kInstructionAddressMisaligned, decode_.pc);
     } else {
       Word instruction = 0;
       if (physicalRead(decode_.pc, 4, memory::Permission::kExecute,
                        &instruction) != memory::AccessStatus::kOk) {
-        decode_.snpc = decode_.pc + 4;
-        decode_.dnpc = decode_.snpc;
         raise(kInstructionAccessFault, decode_.pc);
       } else {
         // 只有成功取指后 instruction 才进入退休记录；访问异常保留默认 0。
         decode_.instruction = instruction;
-        decode_.snpc = decode_.pc + 4;
         decodeAndExecute();
       }
     }
@@ -126,7 +122,6 @@ class InstructionExecution {
 
   __attribute__((always_inline)) void decodeAndExecute() noexcept {
     Decode &s = decode_;
-    s.dnpc = s.snpc;
     const Word instruction = s.instruction;
     const unsigned shamt = bitSlice(instruction, 24, 20);
 
@@ -139,6 +134,30 @@ class InstructionExecution {
         s.trace.gpr_wdata = value;
         cpu_.gpr[static_cast<std::size_t>(rd)] = value;
       }
+    };
+    auto executeCsr = [&](CsrOperation op, int rd, Word source) {
+      const Word csr = bitSlice(instruction, 31, 20);
+      Word old = 0;
+      if (!readCsr(cpu_, csr, &old)) {
+        invalid();
+        return;
+      }
+
+      // CSRRS/CSRRC 只有编码中的 rs1 或 zimm 为零时才是纯读。
+      // 普通寄存器即使当前值为零，仍须检查 CSR 写权限。
+      if (op == CsrOperation::kWrite || bitSlice(instruction, 19, 15) != 0) {
+        Word value = source;
+        switch (op) {
+          case CsrOperation::kWrite: break;
+          case CsrOperation::kSet: value = old | source; break;
+          case CsrOperation::kClear: value = old & ~source; break;
+        }
+        if (!writeCsr(cpu_, csr, value)) {
+          invalid();
+          return;
+        }
+      }
+      writeRegister(rd, old);
     };
     auto memoryRead = [&](Address addr, unsigned len) -> Word {
       // 对齐异常属于 ISA 语义，必须优先于总线映射/权限错误。
@@ -223,13 +242,13 @@ class InstructionExecution {
                  (bitSlice(instruction, 20, 20) << 11) |
                  (bitSlice(instruction, 30, 21) << 1); break;
         case OperandType::kC:
+          *imm = static_cast<Word>(rs1); break;
         case OperandType::kN: break;
       }
       return true;
     };
 
-// 规则按 ISA 功能组排列。name 仅标明指令助记符以增强可读性；pattern 在编译期
-// 生成 mask/key。命中后提取一次操作数，执行 body 并立即返回。
+// 按 ISA 功能排列译码表。匹配掩码在编译期生成，命中后提取操作数并执行。
 #define MATCH(pattern, name, type, body) do { \
     constexpr auto decoded_pattern = makeInstructionPattern(pattern); \
     if (matches(instruction, decoded_pattern)) { \
@@ -285,36 +304,18 @@ class InstructionExecution {
     MATCH("0000000 ????? ????? 111 ????? 01100 11", and, kR, writeRegister(rd, src1 & src2));
     // FENCE 在单线程、顺序执行的模型中无需额外动作。
     MATCH("??????? ????? ????? 000 ????? 00011 11", fence, kN, (void)0);
-    // The retirement ABI reports FENCE.I serialization as a redirect to pc+4.
+    // FENCE.I 按退休 ABI 记录为指向 PC+4 的改道，与 RTL 提交行为一致。
     MATCH("??????? ????? ????? 001 ????? 00011 11", fence_i, kN, {
       s.trace.redirect_valid = true;
       s.trace.redirect_target_pc = s.snpc;
     });
-    // CSR 原子读改写。rs1/zimm 为 0 时 CSRRS/CSRRC 不执行写入。
-    MATCH("??????? ????? ????? 001 ????? 11100 11", csrrw, kI, {
-      Word old = 0; const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || !writeCsr(cpu_, csr, src1)) invalid(); else writeRegister(rd, old);
-    });
-    MATCH("??????? ????? ????? 010 ????? 11100 11", csrrs, kI, {
-      Word old = 0; const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || (bitSlice(instruction, 19, 15) != 0 && !writeCsr(cpu_, csr, old | src1))) invalid(); else writeRegister(rd, old);
-    });
-    MATCH("??????? ????? ????? 011 ????? 11100 11", csrrc, kI, {
-      Word old = 0; const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || (bitSlice(instruction, 19, 15) != 0 && !writeCsr(cpu_, csr, old & ~src1))) invalid(); else writeRegister(rd, old);
-    });
-    MATCH("??????? ????? ????? 101 ????? 11100 11", csrrwi, kC, {
-      Word old = 0; const Word zimm = bitSlice(instruction, 19, 15); const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || !writeCsr(cpu_, csr, zimm)) invalid(); else writeRegister(rd, old);
-    });
-    MATCH("??????? ????? ????? 110 ????? 11100 11", csrrsi, kC, {
-      Word old = 0; const Word zimm = bitSlice(instruction, 19, 15); const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || (zimm != 0 && !writeCsr(cpu_, csr, old | zimm))) invalid(); else writeRegister(rd, old);
-    });
-    MATCH("??????? ????? ????? 111 ????? 11100 11", csrrci, kC, {
-      Word old = 0; const Word zimm = bitSlice(instruction, 19, 15); const auto csr = bitSlice(instruction, 31, 20);
-      if (!readCsr(cpu_, csr, &old) || (zimm != 0 && !writeCsr(cpu_, csr, old & ~zimm))) invalid(); else writeRegister(rd, old);
-    });
+    // 寄存器和立即数形式共用 CSR 的权限检查、更新及旧值写回。
+    MATCH("??????? ????? ????? 001 ????? 11100 11", csrrw, kI, executeCsr(CsrOperation::kWrite, rd, src1));
+    MATCH("??????? ????? ????? 010 ????? 11100 11", csrrs, kI, executeCsr(CsrOperation::kSet, rd, src1));
+    MATCH("??????? ????? ????? 011 ????? 11100 11", csrrc, kI, executeCsr(CsrOperation::kClear, rd, src1));
+    MATCH("??????? ????? ????? 101 ????? 11100 11", csrrwi, kC, executeCsr(CsrOperation::kWrite, rd, imm));
+    MATCH("??????? ????? ????? 110 ????? 11100 11", csrrsi, kC, executeCsr(CsrOperation::kSet, rd, imm));
+    MATCH("??????? ????? ????? 111 ????? 11100 11", csrrci, kC, executeCsr(CsrOperation::kClear, rd, imm));
     // SYSTEM：ecall/ebreak/mret。EBREAK 只提交 breakpoint trap，终止含义由 runner 解释。
     MATCH("0000000 00000 00000 000 00000 11100 11", ecall, kN, raise(kEcallM, 0));
     MATCH("0000000 00001 00000 000 00000 11100 11", ebreak, kN,
@@ -336,7 +337,7 @@ class InstructionExecution {
 
 }  // namespace
 
-__attribute__((flatten)) int Executor::execute(
+__attribute__((flatten)) int executeInstruction(
     Cpu &cpu, memory::AddressSpace &space,
     rv_sim_retire_trace_t *trace) noexcept {
   if (trace == nullptr) return EINVAL;

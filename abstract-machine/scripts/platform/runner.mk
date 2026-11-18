@@ -1,4 +1,4 @@
-# Native AM run target: image, selected model libraries, then the engine.
+# AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 YSYX_HOME := $(abspath $(AM_HOME)/..)
 export AM_HOME YSYX_HOME
 

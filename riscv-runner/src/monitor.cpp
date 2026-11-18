@@ -76,7 +76,7 @@ std::string MakeModelOutputPathPrefix(const RunOptions &options,
   return (std::filesystem::path(options.log_dir) / stem).string();
 }
 
-// 统一入口：解析运行期选项、加载模型和镜像，再按普通/SDB 模式分发。
+// 解析选项并准备模型，再进入批处理或 SDB。
 int RunMonitor(int argc, char **argv) {
   ClearInterruptRequest();
   if (!InstallInterruptHandler()) {
@@ -147,9 +147,11 @@ int RunMonitor(int argc, char **argv) {
     ref_ptr = &ref;
   }
 
+  // 先检查 ABI、ISA 和平台标识，再让模型分配设备并加载镜像。
   if (!CheckHandshake(dut, ref_ptr)) return 2;
   for (const auto &target : options.trace_regs) {
-    if (target.kind == TraceRegisterTarget::Kind::kGpr && target.index >= dut.info().gpr_count) {
+    if (target.kind == TraceRegisterTarget::Kind::kGpr &&
+        target.index >= dut.info().gpr_count) {
       RunnerLog(true, "trace register is unavailable in this model\n");
       return 2;
     }
@@ -160,7 +162,6 @@ int RunMonitor(int argc, char **argv) {
     if (!insttrace.Open(path, dut.info())) return 1;
     insttrace_ptr = &insttrace;
   }
-
 
   if (!dut.Instantiate(dut_config, image)) return 1;
   if (ref_ptr != nullptr && !ref.Instantiate(ref_config, image)) return 1;

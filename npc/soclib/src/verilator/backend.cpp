@@ -35,15 +35,15 @@ private:
 } // namespace
 
 extern "C" void flash_read(int address, int *data) {
-  if (data == nullptr)
-    return;
+  if (data == nullptr) return;
+
+  // Flash DPI 以小端序读一个字，镜像尾部不足一个字时用零补齐。
   std::uint32_t value = 0;
-  if (address >= 0) {
-    const auto offset = static_cast<std::size_t>(address);
-    for (std::size_t i = 0; i < sizeof(value); ++i) {
-      if (offset <= active_flash.size() && i < active_flash.size() - offset)
-        value |= static_cast<std::uint32_t>(active_flash[offset + i])
-                 << (8u * i);
+  const auto offset = static_cast<std::size_t>(address);
+  if (address >= 0 && offset < active_flash.size()) {
+    const auto remaining = active_flash.size() - offset;
+    for (std::size_t i = 0; i < sizeof(value) && i < remaining; ++i) {
+      value |= static_cast<std::uint32_t>(active_flash[offset + i]) << (8u * i);
     }
   }
   *data = static_cast<int>(value);
@@ -78,6 +78,7 @@ struct VerilatorBackend::Impl {
 
   void cycle(std::span<const std::uint8_t> flash,
              bool update_nvboard) noexcept {
+    // 每次 tick 先驱动板级输入，再分别求值并记录两个时钟边沿。
     if (update_nvboard)
       nvboard.update();
     top->clock = 0;

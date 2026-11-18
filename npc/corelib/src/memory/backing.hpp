@@ -18,8 +18,6 @@ public:
   void clear() noexcept;
   /// 按 RISC-V 小端序读取 offset 起始的 size 个字节并右对齐。
   std::uint32_t read(std::uint32_t offset, unsigned size) const noexcept;
-  /// 按 RISC-V 小端序读取 offset 起始的 32 位字。
-  std::uint32_t readWord(std::uint32_t offset) const noexcept;
   /// 按 strobes 指定的字节通道写入 32 位数据，未选中的字节保持不变。
   void writeStrobes(std::uint32_t offset, std::uint32_t data,
                     std::uint8_t strobes) noexcept;
