@@ -1,0 +1,62 @@
+#include <am.h>
+#include <am_platform.h>
+
+enum {
+  UART_LSR_DATA_READY = 1 << 0,
+  UART_LSR_THR_EMPTY = 1 << 5,
+  UART_LCR_DLAB = 1 << 7,
+  UART_LCR_8N1 = 3,
+  UART_FCR_ENABLE_AND_CLEAR = 7,
+};
+
+// 启动路径和 ioe_init() 都可能调用初始化，因此此状态必须保证操作幂等。
+static bool initialized;
+
+void __am_uart_init(void) {
+#if CONFIG_HAS_DEVICE_UART16550
+  if (initialized) return;
+
+  // divisor=1、8N1，并启用及清空 FIFO；契约没有输入时钟，不推测波特率。
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_DLAB);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_DLL_OFFSET), 1);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_DLM_OFFSET), 0);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LCR_OFFSET), UART_LCR_8N1);
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_FCR_OFFSET), UART_FCR_ENABLE_AND_CLEAR);
+  initialized = true;
+#endif
+}
+
+void __am_uart_putch(char ch) {
+#if CONFIG_HAS_DEVICE_UART16550
+  __am_uart_init();
+  // THRE 置位后才能写 THR，避免覆盖尚未发出的字符。
+  uintptr_t lsr = PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
+  while ((mmio_read8(lsr) & UART_LSR_THR_EMPTY) == 0) {}
+  mmio_write8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_THR_OFFSET), (uint8_t)ch);
+#else
+  (void)ch;
+#endif
+}
+
+void __am_uart_config(AM_UART_CONFIG_T *cfg) {
+  cfg->present = false;
+#if CONFIG_HAS_DEVICE_UART16550
+  cfg->present = true;
+#endif
+}
+
+void __am_uart_tx(AM_UART_TX_T *tx) {
+  __am_uart_putch(tx->data);
+}
+
+void __am_uart_rx(AM_UART_RX_T *rx) {
+  // AM UART 没有独立的“无数据”字段，约定当前无字符时返回 -1。
+  rx->data = -1;
+#if CONFIG_HAS_DEVICE_UART16550
+  __am_uart_init();
+  uintptr_t lsr = PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_LSR_OFFSET);
+  if ((mmio_read8(lsr) & UART_LSR_DATA_READY) != 0) {
+    rx->data = (char)mmio_read8(PLATFORM_UART_REG(CONFIG_DEVICE_UART16550_RBR_OFFSET));
+  }
+#endif
+}

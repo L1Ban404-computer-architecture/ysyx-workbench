@@ -1,36 +1,6 @@
-[submodule "am-kernels"]
-	path = am-kernels
-	url = https://github.com/L1Ban404-computer-architecture/am-kernels.git
-	branch = main
-[submodule "abstract-machine-back"]
-	path = abstract-machine-back
-	url = https://github.com/L1Ban404-computer-architecture/abstract-machine-back.git
-	branch = main
-[submodule "riscv-core"]
-	path = riscv-core
-	url = https://github.com/L1Ban404-computer-architecture/riscv-core.git
-	branch = main
-[submodule "mini-soc"]
-	path = mini-soc
-	url = https://github.com/L1Ban404-computer-architecture/mini-soc.git
-	branch = main
-[submodule "riscv-nemu"]
-	path = riscv-nemu
-	url = https://github.com/L1Ban404-computer-architecture/riscv-nemu.git
-	branch = main
-[submodule "riscv-runner"]
-	path = riscv-runner
-	url = https://github.com/L1Ban404-computer-architecture/riscv-runner.git
-	branch = main
-[submodule "abstract-machine"]
-	path = abstract-machine
-	url = https://github.com/L1Ban404-computer-architecture/abstract-machine.git
-	branch = master
-[submodule "diff-spike"]
-	path = diff-spike
-	url = https://github.com/L1Ban404-computer-architecture/diff-spike.git
-	branch = master
-[submodule "ysyx-soc"]
-	path = ysyx-soc
-	url = https://github.com/L1Ban404-computer-architecture/ysyx-soc.git
-	branch = main
+[submodule "rt-thread-am"]
+	path = rt-thread-am
+	url = https://github.com/NJU-ProjectN/rt-thread-am.git
+[submodule "ysyxSoC"]
+	path = ysyxSoC
+	url = https://github.com/OSCPU/ysyxSoC.git

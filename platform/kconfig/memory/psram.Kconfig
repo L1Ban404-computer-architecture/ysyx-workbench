@@ -1,0 +1,24 @@
+menu "PSRAM Properties"
+  visible if HAS_MEMORY_PSRAM
+
+config MEMORY_PSRAM_BASE
+  hex "Base address"
+  default 0x80000000
+
+config MEMORY_PSRAM_SIZE
+  hex "Address-space size"
+  default 0x00400000
+
+config MEMORY_PSRAM_READABLE
+  bool "Readable"
+  default y
+
+config MEMORY_PSRAM_WRITABLE
+  bool "Writable"
+  default y
+
+config MEMORY_PSRAM_EXECUTABLE
+  bool "Executable"
+  default y
+
+endmenu

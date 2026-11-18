@@ -1,0 +1,10 @@
+/build/
+/.cache/
+/.vscode/
+compile_commands.json
+*.o
+*.d
+*.so
+__pycache__/
+*.pyc
+/tools/*/build/

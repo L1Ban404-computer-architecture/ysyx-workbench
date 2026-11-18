@@ -1,0 +1,24 @@
+menu "Boot layout"
+
+config RESET_VECTOR
+  hex "Reset vector"
+  default 0x30000000
+  help
+    Address of the first instruction executed after reset.  The generated
+    contract requires this address to belong to an enabled executable memory.
+
+config IMAGE_LOAD_BASE
+  hex "Raw image load address"
+  default 0x30000000
+  help
+    Guest address corresponding to byte offset zero of a raw image.
+
+config IMAGE_MAX_SIZE
+  hex "Maximum raw image size"
+  default 0x01000000
+  help
+    Largest raw image accepted by a model.  The complete image range must fit
+    inside one enabled memory window.
+
+
+endmenu

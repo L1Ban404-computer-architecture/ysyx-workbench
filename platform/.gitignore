@@ -1,0 +1,4 @@
+/configs/*/.config*
+/tools/*/build/
+/build/
+__pycache__/

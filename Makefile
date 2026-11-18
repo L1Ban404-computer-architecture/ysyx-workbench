@@ -1,11 +1,18 @@
-STUID = 2211310399
+STUID = ysyx_25080230
 STUNAME = 李博涵
+
+# Keep the official tracer block shared by all subprojects.
+ifeq ($(words $(MAKEFILE_LIST)),1)
+.DEFAULT_GOAL := _default
+endif
+NEMU_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/nemu
 
 # DO NOT modify the following code!!!
 
 TRACER = tracer-ysyx
 GITFLAGS = -q --author='$(TRACER) <tracer@ysyx.org>' --no-verify --allow-empty
 
+YSYX_HOME = $(NEMU_HOME)/..
 WORK_BRANCH = $(shell git rev-parse --abbrev-ref HEAD)
 WORK_INDEX = $(YSYX_HOME)/.git/index.$(WORK_BRANCH)
 TRACER_BRANCH = $(TRACER)

@@ -1,0 +1,20 @@
+# ysyxSoC 完整 RTL 外设集合。这里列出的都是 Verilator 构建所需编译单元；
+@YSYXSOC_HOME@/perip/amba/apb_delayer.v
+@YSYXSOC_HOME@/perip/amba/axi4_delayer.sv
+@YSYXSOC_HOME@/perip/bitrev/bitrev.v
+@YSYXSOC_HOME@/perip/flash/flash.v
+@YSYXSOC_HOME@/perip/gpio/gpio_top_apb.v
+@YSYXSOC_HOME@/perip/ps2/ps2_top_apb.v
+@YSYXSOC_HOME@/perip/psram/efabless/EF_PSRAM_CTRL.v
+@YSYXSOC_HOME@/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
+@YSYXSOC_HOME@/perip/psram/psram.v
+@YSYXSOC_HOME@/perip/psram/psram_top_apb.v
+@YSYXSOC_HOME@/perip/sdram/core_sdram_axi4/sdram_axi_core.v
+@YSYXSOC_HOME@/perip/sdram/core_sdram_axi4/sdram_axi_pmem.v
+@YSYXSOC_HOME@/perip/sdram/core_sdram_axi4/sdram_axi.v
+@YSYXSOC_HOME@/perip/sdram/sdram.v
+@YSYXSOC_HOME@/perip/sdram/sdram_top_apb.v
+@YSYXSOC_HOME@/perip/sdram/sdram_top_axi.v
+@YSYXSOC_HOME@/perip/spi/rtl/*.v
+@YSYXSOC_HOME@/perip/uart16550/rtl/*.v
+@YSYXSOC_HOME@/perip/vga/vga_top_apb.v

@@ -1,0 +1,20 @@
+menu "PS/2 Keyboard Properties"
+  visible if HAS_DEVICE_PS2
+
+config DEVICE_PS2_BASE
+  hex "Base address"
+  default 0x10011000
+
+config DEVICE_PS2_SIZE
+  hex "Address-space size"
+  default 0x00000008
+
+config DEVICE_PS2_DATA_OFFSET
+  hex "Data register offset"
+  default 0x0
+
+config DEVICE_PS2_STATUS_OFFSET
+  hex "Status register offset"
+  default 0x4
+
+endmenu

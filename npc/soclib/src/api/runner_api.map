@@ -1,0 +1,16 @@
+{
+  /* runner ABI v14 的完整且唯一的动态符号白名单。 */
+  global:
+    rv_sim_create;
+    rv_sim_load_image;
+    rv_sim_reset;
+    rv_sim_execute_instruction;
+    rv_sim_execute_behavior;
+    rv_sim_read_register;
+    rv_sim_read_memory;
+    rv_sim_destroy;
+    rv_sim_query_model;
+  local:
+    /* Flash/MROM DPI、C++ 实现和 Verilator 运行时均不得成为公共 ABI。 */
+    *;
+};

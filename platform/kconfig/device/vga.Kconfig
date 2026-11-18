@@ -1,0 +1,24 @@
+menu "VGA Properties"
+  visible if HAS_DEVICE_VGA
+
+config DEVICE_VGA_BASE
+  hex "Base address"
+  default 0x21000000
+
+config DEVICE_VGA_SIZE
+  hex "VGA device window size"
+  default 0x00200000
+
+config DEVICE_VGA_FRAMEBUFFER_OFFSET
+  hex "Framebuffer offset"
+  default 0x0
+
+config DEVICE_VGA_CONTROL_OFFSET
+  hex "Packed width/height control offset"
+  default 0x001ffff8
+
+config DEVICE_VGA_SYNC_OFFSET
+  hex "Framebuffer submit offset"
+  default 0x001ffffc
+
+endmenu

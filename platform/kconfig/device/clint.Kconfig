@@ -1,0 +1,21 @@
+menu "CLINT Properties"
+  visible if HAS_DEVICE_CLINT
+
+config DEVICE_CLINT_BASE
+  hex "Base address"
+  default 0x02000000
+
+config DEVICE_CLINT_SIZE
+  hex "Address-space size"
+  default 0x00010000
+
+config DEVICE_CLINT_MTIME_OFFSET
+  hex "64-bit mtime register offset"
+  default 0x0000bff8
+
+config DEVICE_CLINT_MTIME_FREQ_HZ
+  int "mtime update frequency (Hz)"
+  range 1 2147483647
+  default 10000
+
+endmenu
