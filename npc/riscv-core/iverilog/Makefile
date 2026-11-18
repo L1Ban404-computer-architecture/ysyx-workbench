@@ -46,12 +46,9 @@ run: build
 run-netlist: build-netlist
 run run-netlist:
 	$(if $(WAVE),@mkdir -p "$(dir $(abspath $(WAVE)))")
+	$(call git_commit,sim RTL)
 	@$(VVP) "$(if $(filter run-netlist,$@),$(NETLIST_SIM),$(RTL_SIM))" $(if $(WAVE),-$(DUMP_FORMAT)) \
 	  "+image=$(abspath $(IMG))" "+max_cycles=$(MAX_CYCLES)" \
-	  $(if $(WAVE),"+wave=$(abspath $(WAVE))"); \
-	status=$$?; \
-	flock "$(YSYX_HOME)/.git" $(MAKE) -s -C "$(YSYX_HOME)" .git_commit \
-	  MSG="sim RTL, Icarus: $@, Exit: $$status"; \
-	exit $$status
+	  $(if $(WAVE),"+wave=$(abspath $(WAVE))")
 
 .PHONY: build build-netlist run run-netlist

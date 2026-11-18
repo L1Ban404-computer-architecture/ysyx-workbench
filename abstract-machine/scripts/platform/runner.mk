@@ -50,12 +50,7 @@ runner:
 
 include $(YSYX_HOME)/Makefile
 run: image models runner
-	@$(RUNNER) $(RUNNER_ARGS); \
-	status=$$?; \
-	if [ $$status -eq 0 ]; then result=PASS; else result=FAIL; fi; \
-	if [ "$(DUT)" = nemu ]; then action='run NEMU'; else action='sim RTL'; fi; \
-	flock "$(YSYX_HOME)/.git" env MSG="$$action, DUT: $(DUT), Result: $$result" \
-	  $(MAKE) -s -C $(YSYX_HOME) .git_commit; \
-	exit $$status
+	$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL))
+	@$(RUNNER) $(RUNNER_ARGS)
 
 .PHONY: models runner run model-nemu model-npc model-ysyxsoc
