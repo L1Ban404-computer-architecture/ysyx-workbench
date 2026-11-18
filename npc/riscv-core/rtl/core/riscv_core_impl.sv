@@ -1,6 +1,4 @@
-// 五级顺序 RV32 核心。
-//
-// 连接流水级、级间寄存器、前递、GPR/CSR、流水控制与仿真期观察通路。
+// 五级顺序 RV32 核心。顶层负责级间握手、前递接线和冲刷，架构状态由 WB 提交。
 module riscv_core_impl
   import riscv_bus_pkg::*;
   import riscv_core_pkg::*;
@@ -52,8 +50,7 @@ module riscv_core_impl
   assign imem_miss_allowed_o = rst_ni && (!id_ex.valid ||
       ((id_ex.payload.ctrl.branch_op == BR_NONE) && !id_ex.payload.prediction.taken));
 
-  // 流水级与输出寄存器按 IF → ID → EX → MEM → WB 排列。
-
+  // IF 持有当前在途请求，响应直接交给 ID。
   if_stage u_if_stage (
     .clk_i,
     .rst_ni,
@@ -70,7 +67,7 @@ module riscv_core_impl
 `endif
   );
 
-  // 取指回应直接交给 ID，由 ID ready 反压；IF 在改道当拍取消旧回应。
+  // ID 的反压传回 IF。IF 在改道当拍取消旧响应。
   id_stage u_id_stage (
     .if_id(fetch_result),
     .result(decode_result),
@@ -147,20 +144,12 @@ module riscv_core_impl
 `endif
   );
 
-  stream_register #(
-    .T(mem_wb_payload_t)
-  ) u_mem_wb_register (
-    .clk_i,
-    .rst_ni,
-    // 发起改道的 WB 指令必须先提交；WB 恒 ready，提交后自然弹空。
-    .flush_i(1'b0),
-    .valid_i(memory_result.valid),
-    .ready_o(memory_result.ready),
-    .data_i(memory_result.payload),
-    .valid_o(mem_wb.valid),
-    .ready_i(mem_wb.ready),
-    .data_o(mem_wb.payload)
-  );
+  // WB 每拍都能接收，只有 valid 需要复位，空泡的内容无需保持。
+  always_ff @(posedge clk_i) begin
+    mem_wb.payload <= memory_result.payload;
+    mem_wb.valid <= rst_ni && memory_result.valid;
+  end
+  assign memory_result.ready = 1'b1;
 
   wb_stage u_wb_stage (
     .mem_wb(mem_wb),

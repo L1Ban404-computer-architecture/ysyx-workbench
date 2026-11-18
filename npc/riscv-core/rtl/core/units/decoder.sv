@@ -32,13 +32,16 @@ module decoder
       end
 
       OPC_AUIPC: begin
-        decode_o.ctrl.result_source = RESULT_PC_RELATIVE;
+        decode_o.ctrl.op_a_is_pc = 1'b1;
+        decode_o.ctrl.op_b_sel = OP_B_IMM;
         decode_o.gpr.write = 1'b1;
         decode_o.illegal = 1'b0;
       end
 
       OPC_JAL: begin
-        decode_o.ctrl.result_source = RESULT_PC4;
+        decode_o.ctrl.op_a_is_pc = 1'b1;
+        decode_o.ctrl.op_b_sel = OP_B_IMM;
+        decode_o.ctrl.link_pc4 = 1'b1;
         decode_o.ctrl.branch_op = BR_JAL;
         decode_o.gpr.write = 1'b1;
         decode_o.illegal = 1'b0;
@@ -46,14 +49,16 @@ module decoder
 
       OPC_JALR: begin
         decode_o.ctrl.op_b_sel = OP_B_IMM;
-        decode_o.ctrl.result_source = RESULT_PC4;
+        decode_o.ctrl.link_pc4 = 1'b1;
         decode_o.ctrl.branch_op = BR_JALR;
         decode_o.gpr.write = 1'b1;
         decode_o.illegal = (funct3 != 3'b000);
       end
 
       OPC_BRANCH: begin
-        // 条件分支由 branch_unit 直接比较两个源寄存器。
+        // ALU 计算分支目标，branch_unit 独立比较两个源寄存器。
+        decode_o.ctrl.op_a_is_pc = 1'b1;
+        decode_o.ctrl.op_b_sel = OP_B_IMM;
         case (funct3)
           3'b000: decode_o.ctrl.branch_op = BR_BEQ;
           3'b001: decode_o.ctrl.branch_op = BR_BNE;

@@ -37,21 +37,21 @@ module id_stage
     result.payload.gpr = decoded.gpr;
     result.payload.prediction = if_id.payload.meta.prediction;
     result.payload.exec_data = '{
-      rs1_value: gpr_read.rs1_value, rs2_value: gpr_read.rs2_value, imm: immediate,
-      // AUIPC/B/J 共用立即数计算 PC 相对结果；锁存后 EX 无需重新相加。
-      direct_target: if_id.payload.meta.pc + immediate
+      rs1_value: gpr_read.rs1_value, rs2_value: gpr_read.rs2_value, imm: immediate
     };
     result.payload.ctrl = decoded.ctrl;
     result.payload.commit = decoded.commit;
-    // 优先保留 IF 的访问异常；只有取指成功后才解释译码异常。
-    result.payload.exception = if_id.payload.exception;
-    if (decoded.illegal) begin
-      result.payload.exception =
-          raise_exception(result.payload.exception, EXC_ILLEGAL_INSTR, if_id.payload.meta.instr);
-    end else if (decoded.system_op == SYS_ECALL) begin
-      result.payload.exception = raise_exception(result.payload.exception, EXC_ECALL_M, '0);
-    end else if (decoded.system_op == SYS_EBREAK) begin
-      result.payload.exception = raise_exception(result.payload.exception, EXC_BREAKPOINT, '0);
+    // 取指故障优先于译码异常。把异常地址、指令字或零写入 imm 供 EX 传递。
+    if (if_id.payload.exception.valid) begin
+      result.payload.exception = if_id.payload.exception;
+      result.payload.exec_data.imm = if_id.payload.meta.pc;
+    end else if (decoded.illegal) begin
+      result.payload.exception = '{valid: 1'b1, cause: EXC_ILLEGAL_INSTR};
+      result.payload.exec_data.imm = if_id.payload.meta.instr;
+    end else if (decoded.system_op inside {SYS_ECALL, SYS_EBREAK}) begin
+      result.payload.exception = '{valid: 1'b1,
+          cause: (decoded.system_op == SYS_ECALL) ? EXC_ECALL_M : EXC_BREAKPOINT};
+      result.payload.exec_data.imm = '0;
     end
     // 异常不作为 GPR 生产者，前递单元直接放行异常。
     if (result.payload.exception.valid || (decoded.gpr.addr == ZeroReg))

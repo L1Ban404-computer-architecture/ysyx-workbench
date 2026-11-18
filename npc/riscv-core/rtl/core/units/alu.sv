@@ -1,4 +1,4 @@
-// 整数运算、比较与旁路统一输出结果；地址加法直接供访存和 JALR 使用。
+// 整数运算和地址计算共用加减器，三个移位操作共用一个右移网络。
 module alu
   import riscv_core_pkg::*;
 (
@@ -6,28 +6,48 @@ module alu
   input word_t operand_a_i,
   input word_t operand_b_i,
   output word_t result_o,
-  output word_t address_o
+  output word_t sum_o
 );
 
-  // 地址不经过通用结果选择器，避免拉长对齐检查和跳转路径；ADD 复用此结果。
-  assign address_o = operand_a_i + operand_b_i;
+  logic subtract, unsigned_less, signed_less;
+  logic [XLen+1:0] sum_with_carry;
+  word_t adder_b;
+  logic shift_left, shift_signed;
+  word_t shift_input, shifted, shift_result;
 
+  function automatic word_t reverse_bits(input word_t value);
+    for (int i = 0; i < XLen; i++) reverse_bits[i] = value[XLen-1-i];
+  endfunction
+
+  // 减法把 B 取反，拼接的低位相加向数据位送入进位。最高进位取反得到无符号借位。
+  assign subtract = op_i inside {ALU_SUB, ALU_SLT, ALU_SLTU};
+  assign adder_b = operand_b_i ^ {XLen{subtract}};
+  assign sum_with_carry = {1'b0, operand_a_i, 1'b1} + {1'b0, adder_b, subtract};
+  assign sum_o = sum_with_carry[XLen:1];
+  assign unsigned_less = !sum_with_carry[XLen+1];
+  assign signed_less = (operand_a_i[XLen-1] != operand_b_i[XLen-1]) ?
+      operand_a_i[XLen-1] : unsigned_less;
+
+  // 左移通过首尾各反转一次复用右移网络。扩展的最高位决定右移填充值。
+  assign shift_left = op_i == ALU_SLL;
+  assign shift_signed = op_i == ALU_SRA;
+  assign shift_input = shift_left ? reverse_bits(operand_a_i) : operand_a_i;
+  assign shifted = word_t'($signed({shift_signed && operand_a_i[XLen-1], shift_input})
+      >>> operand_b_i[$clog2(XLen)-1:0]);
+  assign shift_result = shift_left ? reverse_bits(shifted) : shifted;
+
+  // 操作码互斥，各结果按使能归并，避免串联优先级选择。
   always_comb begin
-    case (op_i)
-      ALU_ADD: result_o = address_o;
-      ALU_SUB: result_o = operand_a_i - operand_b_i;
-      ALU_SLL: result_o = operand_a_i << operand_b_i[4:0];
-      ALU_SLT: result_o = word_t'($signed(operand_a_i) < $signed(operand_b_i));
-      ALU_SLTU: result_o = word_t'(operand_a_i < operand_b_i);
-      ALU_XOR: result_o = operand_a_i ^ operand_b_i;
-      ALU_SRL: result_o = operand_a_i >> operand_b_i[4:0];
-      ALU_SRA: result_o = word_t'($signed(operand_a_i) >>> operand_b_i[4:0]);
-      ALU_OR: result_o = operand_a_i | operand_b_i;
-      ALU_AND: result_o = operand_a_i & operand_b_i;
-      ALU_PASS_A: result_o = operand_a_i;
-      ALU_PASS_B: result_o = operand_b_i;
-      default: result_o = '0;
-    endcase
+    result_o = '0;
+    if (op_i inside {ALU_ADD, ALU_SUB}) result_o |= sum_o;
+    if (op_i inside {ALU_SLL, ALU_SRL, ALU_SRA}) result_o |= shift_result;
+    if (op_i == ALU_SLT) result_o[0] |= signed_less;
+    if (op_i == ALU_SLTU) result_o[0] |= unsigned_less;
+    if (op_i == ALU_XOR) result_o |= operand_a_i ^ operand_b_i;
+    if (op_i == ALU_OR) result_o |= operand_a_i | operand_b_i;
+    if (op_i == ALU_AND) result_o |= operand_a_i & operand_b_i;
+    if (op_i == ALU_PASS_A) result_o |= operand_a_i;
+    if (op_i == ALU_PASS_B) result_o |= operand_b_i;
   end
 
 endmodule

@@ -89,7 +89,7 @@ module if_stage
     result.payload.meta.prediction = pending.prediction;
     result.payload.meta.instr = instr_t'(imem.rsp_payload.rdata);
     if (imem.rsp_payload.error) begin
-      result.payload.exception = raise_exception('0, EXC_INST_ACCESS_FAULT, pending.pc);
+      result.payload.exception = '{valid: 1'b1, cause: EXC_INST_ACCESS_FAULT};
     end
   end
 
