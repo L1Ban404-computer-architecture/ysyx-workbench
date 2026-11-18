@@ -76,7 +76,8 @@ module forwarding_unit
     else if (wb_candidate.valid && (wb_candidate.addr == addr))
       candidate = wb_candidate;
 
-    result = '{value: base_value, stall: 1'b0};
+    // 未使用的源操作数在 ID/EX 前归零；实际使用的源值仍按正常前递处理。
+    result = '{value: used ? base_value : '0, stall: 1'b0};
     if (used && (addr != ZeroReg) && candidate.valid) begin
       if (candidate.ready) result.value = candidate.value;
       else result.stall = 1'b1;

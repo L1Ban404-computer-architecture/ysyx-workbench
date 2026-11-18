@@ -26,11 +26,11 @@ package riscv_core_pkg;
 
   // 分支预测器：条件分支与 JAL 共用 RR BTB，条件分支使用两位 Bimodal BHT。
 
-  parameter int unsigned BtbSetCount = 2;
+  parameter int unsigned BtbSetCount = 1;
   parameter int unsigned BtbWayCount = 4;
-  parameter int unsigned BtbPcWidth = 10;
-  parameter int unsigned BtbTargetWidth = 16;
-  parameter int unsigned BhtEntryCount = 16;
+  parameter int unsigned BtbPcWidth = 8;
+  parameter int unsigned BtbTargetWidth = 12;
+  parameter int unsigned BhtEntryCount = 12;
 
   typedef logic [BtbPcWidth-1:0] btb_tag_t;
   // B/J 编码目标的 bit 0 恒为零；保留 bit 1，以覆盖未跳转的非对齐分支。
