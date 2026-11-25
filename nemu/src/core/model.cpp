@@ -53,37 +53,38 @@ void Model::reset() noexcept {
   quit_pending_ = false;
 }
 
-__attribute__((flatten)) int Model::execute(rv_sim_retire_trace_t *trace) noexcept {
-  if (trace == nullptr) return EINVAL;
+__attribute__((flatten)) int Model::execute(
+    rv_sim_retire_trace_t *out_retire) noexcept {
+  if (out_retire == nullptr) return EINVAL;
   if (quit_pending_) {
-    *trace = {};
+    *out_retire = {};
     return ECANCELED;
   }
-  const int rc = riscv32::executeInstruction(cpu_, address_space_, trace);
+  const int rc = riscv32::executeInstruction(cpu_, address_space_, out_retire);
   if (rc != 0) return rc;
-  trace->instid = ++instid_;
+  out_retire->instid = ++instid_;
 
   // 当前退休行为先完整发布；窗口关闭在下一次调用以 ECANCELED 通知 runner。
   quit_pending_ = devices_.update();
   return 0;
 }
 
-int Model::apply(const rv_sim_retire_trace_t &trace) noexcept {
+int Model::apply(const rv_sim_retire_trace_t &retire) noexcept {
   // 第一阶段只验证，不允许修改任何可观察状态。这样非法 store 不会造成部分回放。
   std::uint32_t raw_mem_op = 0;
-  std::memcpy(&raw_mem_op, &trace.mem_op, sizeof(raw_mem_op));
+  std::memcpy(&raw_mem_op, &retire.mem_op, sizeof(raw_mem_op));
   if (raw_mem_op > static_cast<std::uint32_t>(RV_SIM_MEM_WRITE)) return EINVAL;
-  if (trace.gpr_we && trace.gpr_waddr != 0 &&
-      trace.gpr_waddr >= cpu_.gpr.size()) return EINVAL;
+  if (retire.gpr_we && retire.gpr_waddr != 0 &&
+      retire.gpr_waddr >= cpu_.gpr.size()) return EINVAL;
 
   bool apply_store = false;
   if (raw_mem_op != static_cast<std::uint32_t>(RV_SIM_MEM_NONE)) {
-    if (trace.mem_size != 1 && trace.mem_size != 2 && trace.mem_size != 4) {
+    if (retire.mem_size != 1 && retire.mem_size != 2 && retire.mem_size != 4) {
       return EINVAL;
     }
     if (raw_mem_op == static_cast<std::uint32_t>(RV_SIM_MEM_WRITE)) {
-      const int rc = storage_.validateReplay(address_space_, trace.mem_addr,
-                                             trace.mem_size, &apply_store);
+      const int rc = storage_.validateReplay(address_space_, retire.mem_addr,
+                                             retire.mem_size, &apply_store);
       if (rc != 0) return rc;
     }
   }
@@ -91,20 +92,20 @@ int Model::apply(const rv_sim_retire_trace_t &trace) noexcept {
   // 第二阶段统一提交。MMIO store 的 validateReplay 会令 apply_store 为 false，
   // 既保留退休行为，又避免重放 UART/SPI 等不可逆设备副作用。
   if (apply_store) {
-    storage_.replayWrite(address_space_, trace.mem_addr, trace.mem_size,
-                         trace.mem_data);
+    storage_.replayWrite(address_space_, retire.mem_addr, retire.mem_size,
+                         retire.mem_data);
   }
-  if (trace.gpr_we && trace.gpr_waddr != 0) {
-    cpu_.gpr[trace.gpr_waddr] = trace.gpr_wdata;
+  if (retire.gpr_we && retire.gpr_waddr != 0) {
+    cpu_.gpr[retire.gpr_waddr] = retire.gpr_wdata;
   }
   cpu_.gpr[0] = 0;
-  cpu_.mstatus = trace.csr.mstatus;
-  cpu_.mtvec = trace.csr.mtvec;
-  cpu_.mepc = trace.csr.mepc;
-  cpu_.mcause = trace.csr.mcause;
-  cpu_.mtval = trace.csr.mtval;
-  // trace.pc 是当前退休指令地址；顺序执行默认前进 4 字节，跳转/异常使用重定向值。
-  cpu_.pc = trace.redirect_valid ? trace.redirect_target_pc : trace.pc + 4;
+  cpu_.mstatus = retire.csr.mstatus;
+  cpu_.mtvec = retire.csr.mtvec;
+  cpu_.mepc = retire.csr.mepc;
+  cpu_.mcause = retire.csr.mcause;
+  cpu_.mtval = retire.csr.mtval;
+  // retire.pc 是当前退休指令地址；顺序执行默认前进 4 字节，跳转/异常使用重定向值。
+  cpu_.pc = retire.redirect_valid ? retire.redirect_target_pc : retire.pc + 4;
   ++instid_;
   return 0;
 }

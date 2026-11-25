@@ -33,15 +33,15 @@ struct Exception {
 
 /// 单条指令的临时译码上下文。
 ///
-/// snpc 是顺序下一 PC，dnpc 是最终下一 PC；二者不同即形成 trace 重定向。
-/// 临时状态按值创建，执行结束后只有 Cpu 和公开退休 trace 被保留。
+/// snpc 是顺序下一 PC，dnpc 是最终下一 PC；两者不同时，退休记录包含重定向信息。
+/// 执行结束后只保留 Cpu 状态和对外发布的退休记录。
 struct Decode {
   Address pc = 0;
   Address snpc = 0;
   Address dnpc = 0;
   Word instruction = 0;
   Exception exception;
-  rv_sim_retire_trace_t trace{};
+  rv_sim_retire_trace_t retire{};
 };
 
 }  // namespace nemu::riscv32

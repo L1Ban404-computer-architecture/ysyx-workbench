@@ -18,7 +18,7 @@ struct RetireSignals {
   std::uint32_t gpr_waddr = 0;
   std::uint32_t gpr_wdata = 0;
 
-  // 本指令已经完成的访存行为，mem_size 保留 RTL 编码供 trace 层转换。
+  // 本指令已经完成的访存行为，mem_size 保留 RTL 编码，生成退休记录时换算成字节数。
   std::uint8_t mem_op = 0;
   std::uint32_t mem_size = 0;
   std::uint32_t mem_addr = 0;

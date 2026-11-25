@@ -53,7 +53,7 @@ class InstructionExecution {
     decode_.pc = cpu_.pc;
     decode_.snpc = decode_.pc + 4;
     decode_.dnpc = decode_.snpc;
-    decode_.trace.pc = decode_.pc;
+    decode_.retire.pc = decode_.pc;
 
     // RV32I/RV32E 的 IALIGN 为 32。先检查地址对齐，再访问地址空间。
     if ((decode_.pc & 3u) != 0) {
@@ -69,7 +69,7 @@ class InstructionExecution {
         decodeAndExecute();
       }
     }
-    finishTrace();
+    finishRetireRecord();
   }
 
  private:
@@ -99,24 +99,24 @@ class InstructionExecution {
     decode_.exception = {true, cause, tval, decode_.pc};
   }
 
-  void finishTrace() noexcept {
-    decode_.trace.instr = decode_.instruction;
+  void finishRetireRecord() noexcept {
+    decode_.retire.instr = decode_.instruction;
     if (decode_.exception.valid) {
       // 异常使本条指令的 GPR/内存副作用无效，再由统一 trap 入口更新 CSR 和 PC。
       decode_.dnpc = raiseTrap(cpu_, decode_.exception.cause,
                                decode_.exception.epc);
       cpu_.mtval = decode_.exception.tval;
-      decode_.trace.gpr_we = false;
-      decode_.trace.mem_op = RV_SIM_MEM_NONE;
+      decode_.retire.gpr_we = false;
+      decode_.retire.mem_op = RV_SIM_MEM_NONE;
     }
     if (decode_.dnpc != decode_.snpc) {
       // 分支未跳转时 dnpc==snpc，不产生冗余 redirect。
-      decode_.trace.redirect_valid = true;
-      decode_.trace.redirect_target_pc = decode_.dnpc;
+      decode_.retire.redirect_valid = true;
+      decode_.retire.redirect_target_pc = decode_.dnpc;
     }
-    decode_.trace.csr = {cpu_.mstatus, cpu_.mtvec, cpu_.mepc,
+    decode_.retire.csr = {cpu_.mstatus, cpu_.mtvec, cpu_.mepc,
                          cpu_.mcause, cpu_.mtval};
-    decode_.trace.skip_difftest = skip_difftest_;
+    decode_.retire.skip_difftest = skip_difftest_;
     cpu_.pc = decode_.dnpc;
   }
 
@@ -129,9 +129,9 @@ class InstructionExecution {
     auto writeRegister = [&](int rd, Word value) {
       // x0 写入静默丢弃；异常发生后同一指令的寄存器结果也不得提交。
       if (!s.exception.valid && rd != 0) {
-        s.trace.gpr_we = true;
-        s.trace.gpr_waddr = static_cast<std::uint8_t>(rd);
-        s.trace.gpr_wdata = value;
+        s.retire.gpr_we = true;
+        s.retire.gpr_waddr = static_cast<std::uint8_t>(rd);
+        s.retire.gpr_wdata = value;
         cpu_.gpr[static_cast<std::size_t>(rd)] = value;
       }
     };
@@ -171,10 +171,10 @@ class InstructionExecution {
         raise(kLoadAccessFault, addr);
         return 0;
       }
-      s.trace.mem_op = RV_SIM_MEM_READ;
-      s.trace.mem_size = static_cast<std::uint8_t>(len);
-      s.trace.mem_addr = addr;
-      s.trace.mem_data = data;
+      s.retire.mem_op = RV_SIM_MEM_READ;
+      s.retire.mem_size = static_cast<std::uint8_t>(len);
+      s.retire.mem_addr = addr;
+      s.retire.mem_data = data;
       return data;
     };
     auto memoryWrite = [&](Address addr, unsigned len, Word data) {
@@ -186,10 +186,10 @@ class InstructionExecution {
         raise(kStoreAccessFault, addr);
         return;
       }
-      s.trace.mem_op = RV_SIM_MEM_WRITE;
-      s.trace.mem_size = static_cast<std::uint8_t>(len);
-      s.trace.mem_addr = addr;
-      s.trace.mem_data = data;
+      s.retire.mem_op = RV_SIM_MEM_WRITE;
+      s.retire.mem_size = static_cast<std::uint8_t>(len);
+      s.retire.mem_addr = addr;
+      s.retire.mem_data = data;
     };
     auto controlTarget = [&](Address target) {
       // 跳转目标同样按 IALIGN=32 检查；失败时保留顺序 dnpc 供 trap 覆盖。
@@ -306,8 +306,8 @@ class InstructionExecution {
     MATCH("??????? ????? ????? 000 ????? 00011 11", fence, kN, (void)0);
     // FENCE.I 按退休 ABI 记录为指向 PC+4 的改道，与 RTL 提交行为一致。
     MATCH("??????? ????? ????? 001 ????? 00011 11", fence_i, kN, {
-      s.trace.redirect_valid = true;
-      s.trace.redirect_target_pc = s.snpc;
+      s.retire.redirect_valid = true;
+      s.retire.redirect_target_pc = s.snpc;
     });
     // 寄存器和立即数形式共用 CSR 的权限检查、更新及旧值写回。
     MATCH("??????? ????? ????? 001 ????? 11100 11", csrrw, kI, executeCsr(CsrOperation::kWrite, rd, src1));
@@ -339,12 +339,12 @@ class InstructionExecution {
 
 __attribute__((flatten)) int executeInstruction(
     Cpu &cpu, memory::AddressSpace &space,
-    rv_sim_retire_trace_t *trace) noexcept {
-  if (trace == nullptr) return EINVAL;
+    rv_sim_retire_trace_t *out_retire) noexcept {
+  if (out_retire == nullptr) return EINVAL;
   Decode decode{};
   InstructionExecution instruction(cpu, space, decode);
   instruction.execute();
-  *trace = decode.trace;
+  *out_retire = decode.retire;
   return 0;
 }
 

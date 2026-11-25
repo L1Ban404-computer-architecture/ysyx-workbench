@@ -43,15 +43,15 @@ RV_SIM_EXPORT int rv_sim_reset(rv_sim_model_t *model) {
 }
 
 RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model,
-                                             rv_sim_retire_trace_t *out) {
+                                             rv_sim_retire_trace_t *out_retire) {
   if (model == nullptr) return EINVAL;
-  return model->model.execute(out);
+  return model->model.execute(out_retire);
 }
 
 RV_SIM_EXPORT int rv_sim_execute_behavior(
-    rv_sim_model_t *model, const rv_sim_retire_trace_t *trace) {
-  if (model == nullptr || trace == nullptr) return EINVAL;
-  return model->model.apply(*trace);
+    rv_sim_model_t *model, const rv_sim_retire_trace_t *retire) {
+  if (model == nullptr || retire == nullptr) return EINVAL;
+  return model->model.apply(*retire);
 }
 
 RV_SIM_EXPORT int rv_sim_read_register(rv_sim_model_t *model,

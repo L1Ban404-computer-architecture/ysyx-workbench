@@ -25,7 +25,7 @@ class Model {
   /// 复位 RTL 与架构影子状态，保留已加载的 Flash 镜像。
   void reset() noexcept;
   /// 推进 RTL，直至一条指令退休或达到单指令超时上限。
-  int execute(rv_sim_retire_trace_t *) noexcept;
+  int execute(rv_sim_retire_trace_t *out_retire) noexcept;
   /// 读取退休边界上的影子 PC 或通用寄存器。
   int readRegister(rv_sim_reg_kind_t, std::uint32_t,
                    std::uint64_t *) const noexcept;
@@ -37,10 +37,11 @@ class Model {
  private:
   /// 恢复与硬件复位值一致的架构影子状态。
   void resetShadow() noexcept;
-  /// 将 RTL 层的紧凑退休事件转换为稳定的 runner ABI trace。
-  void buildTrace(const RetireEvent &, rv_sim_retire_trace_t *) const noexcept;
+  /// 将 RTL 层的紧凑退休事件转换为runner ABI 的退休记录。
+  void buildRetireRecord(const RetireEvent &,
+                         rv_sim_retire_trace_t *out_retire) const noexcept;
   /// 在一条指令退休后提交 PC 与 GPR 调试影子。
-  void commitTrace(const rv_sim_retire_trace_t &) noexcept;
+  void commitRetireRecord(const rv_sim_retire_trace_t &) noexcept;
 
   // Flash 是本适配层唯一保存的宿主侧存储；容量等于实际镜像大小。
   std::vector<std::uint8_t> flash_;

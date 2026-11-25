@@ -3,14 +3,13 @@
 #include <algorithm>
 #include <utility>
 
-#include "debug_access.h"
-
 WatchpointCreateResult WatchpointManager::Add(const std::string &source,
                                               DebugAccess &access) {
   WatchpointCreateResult result;
   std::unique_ptr<Expression> expression =
       Expression::Compile(source, &result.error);
-  if (expression == nullptr) return result;
+  if (expression == nullptr)
+    return result;
   const ExpressionResult initial = expression->Evaluate(access);
   if (!initial.ok) {
     result.error = initial.error;
@@ -31,7 +30,8 @@ bool WatchpointManager::Remove(uint64_t id) {
   const auto found = std::find_if(
       watchpoints_.begin(), watchpoints_.end(),
       [id](const Watchpoint &watchpoint) { return watchpoint.id == id; });
-  if (found == watchpoints_.end()) return false;
+  if (found == watchpoints_.end())
+    return false;
   watchpoints_.erase(found);
   return true;
 }
@@ -52,16 +52,18 @@ std::vector<WatchpointEvent> WatchpointManager::Check(DebugAccess &access) {
     const ExpressionResult current = watchpoint.expression->Evaluate(access);
     if (!current.ok) {
       events.push_back({WatchpointEvent::Kind::kError, watchpoint.id,
-                        watchpoint.expression->source(), watchpoint.baseline,
-                        0, current.error});
+                        watchpoint.expression->source(), watchpoint.baseline, 0,
+                        current.error});
       continue;
     }
-    if (current.value == watchpoint.baseline) continue;
+    if (current.value == watchpoint.baseline)
+      continue;
+    // 暂停前更新基线，继续运行时从本次命中的值开始比较。
     const uint32_t previous = watchpoint.baseline;
     watchpoint.baseline = current.value;
     events.push_back({WatchpointEvent::Kind::kChanged, watchpoint.id,
-                      watchpoint.expression->source(), previous,
-                      current.value, ""});
+                      watchpoint.expression->source(), previous, current.value,
+                      ""});
   }
   return events;
 }

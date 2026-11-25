@@ -6,7 +6,7 @@
 
 #include <riscv_sim_api.h>
 
-#include "core/retire_trace.hpp"
+#include "core/retire_record.hpp"
 #include "device/uart16550.hpp"
 #include "memory/storage.hpp"
 #include "rtl/harness.hpp"
@@ -24,8 +24,8 @@ public:
   int loadImage(const void *, std::size_t) noexcept;
   /// 复位设备、总线/RTL 和影子架构状态，保留已加载的内存内容。
   void reset() noexcept;
-  /// 推进时钟直到恰好一条指令退休，并产出 runner trace。
-  int execute(rv_sim_retire_trace_t *) noexcept;
+  /// 推进时钟直到恰好一条指令退休，并填充 runner 的退休记录。
+  int execute(rv_sim_retire_trace_t *out_retire) noexcept;
   /// 从退休提交维护的影子状态读取 PC/GPR。
   int readRegister(rv_sim_reg_kind_t, std::uint32_t,
                    std::uint64_t *) const noexcept;

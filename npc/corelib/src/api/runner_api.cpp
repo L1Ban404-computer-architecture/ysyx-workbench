@@ -20,7 +20,7 @@ RV_SIM_EXPORT int rv_sim_create(const rv_sim_runtime_config_t *config,
   if (config == nullptr || out == nullptr)
     return EINVAL;
   *out = nullptr;
-  // RTL 缺少写入完整架构状态的接口，不能作为按 trace 回放行为的 REF。
+  // RTL 缺少写入完整架构状态的接口，不能作为按退休记录回放行为的 REF。
   if (config->role != RV_SIM_ROLE_DUT)
     return ENOTSUP;
   auto *handle = new (std::nothrow) rv_sim_model();
@@ -47,12 +47,12 @@ RV_SIM_EXPORT int rv_sim_reset(rv_sim_model_t *model) {
   return 0;
 }
 RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model,
-                                             rv_sim_retire_trace_t *out) {
-  return model == nullptr ? EINVAL : model->model.execute(out);
+                                             rv_sim_retire_trace_t *out_retire) {
+  return model == nullptr ? EINVAL : model->model.execute(out_retire);
 }
 RV_SIM_EXPORT int rv_sim_execute_behavior(rv_sim_model_t *model,
-                                          const rv_sim_retire_trace_t *trace) {
-  if (model == nullptr || trace == nullptr)
+                                          const rv_sim_retire_trace_t *retire) {
+  if (model == nullptr || retire == nullptr)
     return EINVAL;
   // DUT 只支持逐指令执行；行为回放需要可写 PC/GPR/CSR 的 reference 后端。
   return ENOSYS;

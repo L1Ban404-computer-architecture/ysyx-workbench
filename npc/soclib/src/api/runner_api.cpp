@@ -49,19 +49,19 @@ RV_SIM_EXPORT int rv_sim_reset(rv_sim_model_t *model) {
   return 0;
 }
 
-/** 推进到恰好一条指令退休，并返回完整退休 trace。 */
+/** 推进到恰好一条指令退休，并填充完整的退休记录。 */
 RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model,
-                                             rv_sim_retire_trace_t *out) {
-  return model == nullptr ? EINVAL : model->model.execute(out);
+                                             rv_sim_retire_trace_t *out_retire) {
+  return model == nullptr ? EINVAL : model->model.execute(out_retire);
 }
 
 /**
- * 行为级 trace 回放只属于 REF 模型。本库只实现 RTL DUT，因此有效参数
+ * 通过退休记录回放指令行为是 REF 模型的职责。本库只实现 RTL DUT，因此有效参数
  * 返回 ENOSYS；参数错误仍优先返回 EINVAL，便于 runner 诊断调用错误。
  */
 RV_SIM_EXPORT int rv_sim_execute_behavior(
-    rv_sim_model_t *model, const rv_sim_retire_trace_t *trace) {
-  if (model == nullptr || trace == nullptr) return EINVAL;
+    rv_sim_model_t *model, const rv_sim_retire_trace_t *retire) {
+  if (model == nullptr || retire == nullptr) return EINVAL;
   return ENOSYS;
 }
 

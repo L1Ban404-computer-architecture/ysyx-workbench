@@ -22,10 +22,10 @@ class Model {
   int loadImage(const void *image, std::size_t size) noexcept;
   /// 复位 CPU 和设备寄存器。按照 ABI 契约，普通存储内容保持不变。
   void reset() noexcept;
-  /// 执行并退休一条指令，将完整行为写入 trace。
-  int execute(rv_sim_retire_trace_t *trace) noexcept;
+  /// 执行并退休一条指令，将完整行为写入退休记录。
+  int execute(rv_sim_retire_trace_t *out_retire) noexcept;
   /// 原子回放一条已退休行为：完整验证成功后才提交寄存器、CSR、PC 和内存修改。
-  int apply(const rv_sim_retire_trace_t &trace) noexcept;
+  int apply(const rv_sim_retire_trace_t &retire) noexcept;
   /// 读取调试寄存器。仅支持 ABI 定义的 PC 和有效 GPR 索引。
   int readRegister(rv_sim_reg_kind_t kind, std::uint32_t index,
                    std::uint64_t *out) const noexcept;
@@ -41,7 +41,7 @@ class Model {
   device::DeviceManager devices_;
   // 退休事务编号属于 model 执行状态；reset 后首条成功退休指令编号为 1。
   std::uint64_t instid_ = 0;
-  // 宿主关闭请求在下一次执行入口以 ECANCELED 发布，保证当前退休 trace 完整。
+  // 宿主关闭请求在下一次执行入口以 ECANCELED 发布，保证当前退休记录完整。
   bool quit_pending_ = false;
 };
 

@@ -16,7 +16,7 @@ namespace {
 // 因此上限要大于两个 800×525 扫描帧。
 constexpr std::uint64_t kMaxCyclesPerInstruction = 10000000;
 
-// RTL 调试口使用 log2(bytes) 编码，runner trace 使用实际字节数。
+// RTL 调试口使用 log2(bytes) 编码，runner 的退休记录使用实际字节数。
 std::uint8_t memorySize(std::uint8_t encoding) noexcept {
   switch (encoding & 3u) {
     case 0: return 1;
@@ -84,56 +84,56 @@ void Model::reset() noexcept {
   resetShadow();
 }
 
-void Model::buildTrace(const RetireEvent &in,
-                       rv_sim_retire_trace_t *out) const noexcept {
+void Model::buildRetireRecord(const RetireEvent &in,
+                              rv_sim_retire_trace_t *out_retire) const noexcept {
   // ABI 结构可能包含保留字段；先清零可保证跨编译器的确定性输出。
-  std::memset(out, 0, sizeof(*out));
-  out->pc = in.pc;
-  out->instr = in.instr;
-  out->instid = in.instid;
-  out->gpr_we = in.gpr_we;
-  out->gpr_waddr = in.gpr_waddr;
-  out->gpr_wdata = in.gpr_wdata;
-  out->mem_op = static_cast<rv_sim_mem_op_t>(in.mem_op);
-  out->mem_addr = in.mem_addr;
-  out->mem_data = in.mem_data;
-  out->mem_size = memorySize(in.mem_size);
-  out->redirect_valid = in.redirect_valid;
-  out->redirect_target_pc = in.redirect_target;
-  out->csr = {in.mstatus, in.mtvec, in.mepc, in.mcause, in.mtval};
+  std::memset(out_retire, 0, sizeof(*out_retire));
+  out_retire->pc = in.pc;
+  out_retire->instr = in.instr;
+  out_retire->instid = in.instid;
+  out_retire->gpr_we = in.gpr_we;
+  out_retire->gpr_waddr = in.gpr_waddr;
+  out_retire->gpr_wdata = in.gpr_wdata;
+  out_retire->mem_op = static_cast<rv_sim_mem_op_t>(in.mem_op);
+  out_retire->mem_addr = in.mem_addr;
+  out_retire->mem_data = in.mem_data;
+  out_retire->mem_size = memorySize(in.mem_size);
+  out_retire->redirect_valid = in.redirect_valid;
+  out_retire->redirect_target_pc = in.redirect_target;
+  out_retire->csr = {in.mstatus, in.mtvec, in.mepc, in.mcause, in.mtval};
   // MMIO 读取可能随外部引脚或外设时序变化，不能与纯指令 REF 逐值比较。
-  if (out->mem_op != RV_SIM_MEM_NONE && isMmio(out->mem_addr, out->mem_size))
-    out->skip_difftest = 1;
+  if (out_retire->mem_op != RV_SIM_MEM_NONE &&
+      isMmio(out_retire->mem_addr, out_retire->mem_size))
+    out_retire->skip_difftest = 1;
 }
 
-void Model::commitTrace(const rv_sim_retire_trace_t &trace) noexcept {
+void Model::commitRetireRecord(const rv_sim_retire_trace_t &retire) noexcept {
   // 无重定向时 RV32 基础指令顺序执行；当前核心不支持压缩指令。
-  pc_ = trace.redirect_valid ? trace.redirect_target_pc : trace.pc + 4u;
-  if (trace.gpr_we && trace.gpr_waddr != 0 && trace.gpr_waddr < gpr_.size())
-    gpr_[trace.gpr_waddr] = trace.gpr_wdata;
+  pc_ = retire.redirect_valid ? retire.redirect_target_pc : retire.pc + 4u;
+  if (retire.gpr_we && retire.gpr_waddr != 0 && retire.gpr_waddr < gpr_.size())
+    gpr_[retire.gpr_waddr] = retire.gpr_wdata;
   // 即便 RTL 调试信号异常声明写 x0，也必须维持 RISC-V 的零寄存器语义。
   gpr_[0] = 0;
 }
 
-int Model::execute(rv_sim_retire_trace_t *trace) noexcept {
-  if (!initialized_ || trace == nullptr) return EINVAL;
+int Model::execute(rv_sim_retire_trace_t *out_retire) noexcept {
+  if (!initialized_ || out_retire == nullptr) return EINVAL;
   execution_started_ = true;
-  std::memset(trace, 0, sizeof(*trace));
+  std::memset(out_retire, 0, sizeof(*out_retire));
   if (quit_pending_) return ECANCELED;
   bool quit_requested = false;
-  // 一个 ABI 调用只允许提交一条指令。流水线空泡只消耗时钟，不产生 trace。
+  // 一个 ABI 调用只允许提交一条指令。流水线空泡只消耗时钟。
   for (std::uint64_t waited = 0; waited < kMaxCyclesPerInstruction; ++waited) {
     rtl_.tick(flash_);
     quit_requested |= rtl_.quitRequested();
     RetireEvent event;
     if (!rtl_.sampleRetire(&event)) continue;
-    buildTrace(event, trace);
+    buildRetireRecord(event, out_retire);
     // 当前退休行为先完整发布；窗口关闭在下一次调用以 ECANCELED 通知 runner。
     quit_pending_ = quit_requested;
-    commitTrace(*trace);
+    commitRetireRecord(*out_retire);
     return 0;
   }
-  // 未退休时不伪造 trace；下一次退休快照会包含这些等待周期。
   return ETIMEDOUT;
 }
 

@@ -1,8 +1,8 @@
-#include "sdb.h"
+#include "debugger.h"
 
+#include <cctype>
 #include <cerrno>
 #include <cinttypes>
-#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 
@@ -10,11 +10,35 @@
 #include <sstream>
 #include <string>
 
-#include "interrupt.h"
-#include "loaded_model.h"
-#include "runner.h"
+#include "execution.h"
+#include "model.h"
+#include "watchpoint.h"
 
 namespace {
+
+// 一次调试会话持有自己的观察点，模型的执行和结束由 Executor 管理。
+class SdbContext {
+public:
+  SdbContext(DebugAccess &dut, uint32_t gpr_count, Executor &executor);
+  void MainLoop();
+
+private:
+  void Continue();
+  void StepN(uint64_t n);
+  void PrintRegisters();
+  void PrintState();
+  void PrintMemory(uint64_t addr, uint64_t count);
+  void AddWatchpoint(const std::string &expression);
+  void PrintWatchpoints() const;
+  void DeleteWatchpoint(uint64_t id);
+  bool CheckWatchpoints();
+  void PrintHelp() const;
+
+  DebugAccess &dut_;
+  uint32_t gpr_count_;
+  Executor &executor_;
+  WatchpointManager watchpoints_;
+};
 
 std::string Trim(const std::string &text) {
   size_t begin = 0;
@@ -31,11 +55,13 @@ std::string Trim(const std::string &text) {
 }
 
 bool ParseU64(const std::string &text, uint64_t *out) {
-  if (text.empty() || text[0] == '-') return false;
+  if (text.empty() || text[0] == '-')
+    return false;
   errno = 0;
   char *end = nullptr;
   const unsigned long long value = std::strtoull(text.c_str(), &end, 0);
-  if (errno != 0 || end == text.c_str() || *end != '\0') return false;
+  if (errno != 0 || end == text.c_str() || *end != '\0')
+    return false;
   *out = static_cast<uint64_t>(value);
   return true;
 }
@@ -47,32 +73,29 @@ bool ParseOneU64(const std::string &arguments, uint64_t *out) {
   return (input >> value) && !(input >> extra) && ParseU64(value, out);
 }
 
-uint32_t MemoryDataMask(uint8_t size) {
-  return size == 4 ? UINT32_MAX : (uint32_t{1} << (size * 8)) - 1;
-}
+SdbContext::SdbContext(DebugAccess &dut, uint32_t gpr_count, Executor &executor)
+    : dut_(dut), gpr_count_(gpr_count), executor_(executor) {}
 
-}  // namespace
-
-SdbContext::SdbContext(LoadedModel &dut, Executor &executor)
-    : dut_(dut), executor_(executor) {}
-
-int SdbContext::MainLoop() {
+void SdbContext::MainLoop() {
   PrintHelp();
-  while (true) {
-    if (InterruptRequested()) {
+  while (!executor_.finished()) {
+    if (executor_.interrupt_requested()) {
       return executor_.RequestQuit();
     }
     std::printf("(runner) ");
     std::fflush(stdout);
     std::string line;
     if (!std::getline(std::cin, line)) {
-      return executor_.RequestQuit(InterruptRequested()
-                                       ? "interrupted by user"
-                                       : "debugger input closed");
+      // 阻塞输入可能因 SIGINT 返回，也可能因输入流结束返回。
+      if (executor_.interrupt_requested())
+        return executor_.RequestQuit();
+      return executor_.RequestQuit("debugger input closed");
     }
     line = Trim(line);
-    if (line.empty()) continue;
+    if (line.empty())
+      continue;
 
+    // 仅拆出命令名，保留参数中的空格供表达式解析。
     const size_t split = line.find_first_of(" \t");
     const std::string command = line.substr(0, split);
     const std::string arguments =
@@ -91,16 +114,14 @@ int SdbContext::MainLoop() {
         std::printf("usage: c\n");
         continue;
       }
-      const int rc = Continue();
-      if (rc != 0 || executor_.finished()) return rc;
+      Continue();
     } else if (command == "si" || command == "n") {
       uint64_t count = 1;
       if (!arguments.empty() && !ParseOneU64(arguments, &count)) {
         std::printf("usage: %s [N]\n", command.c_str());
         continue;
       }
-      const int rc = StepN(count);
-      if (rc != 0 || executor_.finished()) return rc;
+      StepN(count);
     } else if (command == "info") {
       if (arguments == "r") {
         PrintRegisters();
@@ -119,8 +140,7 @@ int SdbContext::MainLoop() {
       uint64_t count = 0;
       uint64_t address = 0;
       if (!(input >> count_text >> address_text) || (input >> extra) ||
-          !ParseU64(count_text, &count) ||
-          !ParseU64(address_text, &address)) {
+          !ParseU64(count_text, &count) || !ParseU64(address_text, &address)) {
         std::printf("usage: x N ADDR\n");
         continue;
       }
@@ -144,21 +164,22 @@ int SdbContext::MainLoop() {
   }
 }
 
-int SdbContext::Continue() {
+void SdbContext::Continue() {
   while (true) {
-    const int rc = executor_.Step();
-    if (rc != 0 || executor_.finished()) return rc;
-    if (CheckWatchpoints()) return 0;
+    executor_.Step();
+    // 最终结果优先于观察点。观察点触发时结束本次命令并回到提示符。
+    if (executor_.finished() || CheckWatchpoints())
+      return;
   }
 }
 
-int SdbContext::StepN(uint64_t n) {
+void SdbContext::StepN(uint64_t n) {
+  // 单步 N 条也在每个退休边界检查观察点，命中时可提前暂停。
   for (uint64_t i = 0; i < n; ++i) {
-    const int rc = executor_.Step();
-    if (rc != 0 || executor_.finished()) return rc;
-    if (CheckWatchpoints()) return 0;
+    executor_.Step();
+    if (executor_.finished() || CheckWatchpoints())
+      return;
   }
-  return 0;
 }
 
 void SdbContext::PrintRegisters() {
@@ -171,54 +192,56 @@ void SdbContext::PrintRegisters() {
   }
   std::printf("pc  0x%08" PRIx32 "\n", static_cast<uint32_t>(pc));
 
-  for (uint32_t i = 0; i < dut_.info().gpr_count; ++i) {
+  for (uint32_t i = 0; i < gpr_count_; ++i) {
     uint64_t value = 0;
     if (dut_.ReadRegister(RV_SIM_REG_GPR, i, &value) != 0) {
-      std::printf("x%-2u <unavailable>%c", i,
-                  (i + 1) % 4 == 0 ? '\n' : ' ');
+      std::printf("x%-2u <unavailable>%c", i, (i + 1) % 4 == 0 ? '\n' : ' ');
       continue;
     }
     std::printf("x%-2u 0x%08" PRIx32 "%c", i, static_cast<uint32_t>(value),
                 (i + 1) % 4 == 0 ? '\n' : ' ');
   }
-  if (dut_.info().gpr_count % 4 != 0) std::printf("\n");
+  if (gpr_count_ % 4 != 0)
+    std::printf("\n");
 }
 
 void SdbContext::PrintState() {
+  // 显示上一条退休记录，info r 读取模型当前寄存器。
   std::printf("state   %s\n", executor_.state_name());
-  const rv_sim_retire_trace_t *trace = executor_.last_trace();
-  if (trace == nullptr) {
+  const auto &retire = executor_.last_retire();
+  if (!retire) {
     std::printf("instid  unavailable\n");
     std::printf("last retire unavailable\n");
   } else {
-    std::printf("instid  %" PRIu64 "\n", trace->instid);
+    std::printf("instid  %" PRIu64 "\n", retire->instid);
     std::printf("instr   pc=0x%08" PRIx32 " instr=0x%08" PRIx32 "\n",
-                trace->pc, trace->instr);
-    if (trace->gpr_we != 0) {
+                retire->pc, retire->instr);
+    if (retire->gpr_we != 0) {
       std::printf("gpr     x%u <- 0x%08" PRIx32 "\n",
-                  static_cast<unsigned>(trace->gpr_waddr), trace->gpr_wdata);
+                  static_cast<unsigned>(retire->gpr_waddr), retire->gpr_wdata);
     } else {
       std::printf("gpr     none\n");
     }
-    if (trace->mem_op != RV_SIM_MEM_NONE) {
-      std::printf("memory  %s size=%u addr=0x%08" PRIx32
-                  " %s 0x%08" PRIx32 "\n",
-                  trace->mem_op == RV_SIM_MEM_WRITE ? "write" : "read",
-                  static_cast<unsigned>(trace->mem_size), trace->mem_addr,
-                  trace->mem_op == RV_SIM_MEM_WRITE ? "<-" : "->",
-                  trace->mem_data & MemoryDataMask(trace->mem_size));
+    if (retire->mem_op != RV_SIM_MEM_NONE) {
+      std::printf("memory  %s size=%u addr=0x%08" PRIx32 " %s 0x%08" PRIx32
+                  "\n",
+                  retire->mem_op == RV_SIM_MEM_WRITE ? "write" : "read",
+                  static_cast<unsigned>(retire->mem_size), retire->mem_addr,
+                  retire->mem_op == RV_SIM_MEM_WRITE ? "<-" : "->",
+                  retire->mem_data & RetireMemoryDataMask(retire->mem_size));
     } else {
       std::printf("memory  none\n");
     }
     std::printf("csr     mstatus=0x%08" PRIx32 " mtvec=0x%08" PRIx32
                 " mepc=0x%08" PRIx32 " mcause=0x%08" PRIx32
                 " mtval=0x%08" PRIx32 "\n",
-                trace->csr.mstatus, trace->csr.mtvec, trace->csr.mepc,
-                trace->csr.mcause, trace->csr.mtval);
+                retire->csr.mstatus, retire->csr.mtvec, retire->csr.mepc,
+                retire->csr.mcause, retire->csr.mtval);
   }
 }
 
 void SdbContext::PrintMemory(uint64_t addr, uint64_t count) {
+  // x 按 32 位字递增地址，并将模型提供的字节按小端序显示。
   for (uint64_t i = 0; i < count; ++i) {
     if (i > (UINT64_MAX - addr) / sizeof(uint32_t)) {
       std::printf("memory range overflows address space\n");
@@ -278,7 +301,8 @@ void SdbContext::DeleteWatchpoint(uint64_t id) {
 }
 
 bool SdbContext::CheckWatchpoints() {
-  if (watchpoints_.empty()) return false;
+  if (watchpoints_.empty())
+    return false;
   const std::vector<WatchpointEvent> events = watchpoints_.Check(dut_);
   for (const WatchpointEvent &event : events) {
     if (event.kind == WatchpointEvent::Kind::kChanged) {
@@ -295,17 +319,23 @@ bool SdbContext::CheckWatchpoints() {
 }
 
 void SdbContext::PrintHelp() const {
-  std::printf(
-      "Commands:\n"
-      "  help        show this message\n"
-      "  c           continue execution\n"
-      "  q           quit runner\n"
-      "  si [N]      execute one or N instructions\n"
-      "  n [N]       alias of si\n"
-      "  info r      print pc and general registers\n"
-      "  info s      print runner state and last retire details\n"
-      "  info w      list expression watchpoints\n"
-      "  x N ADDR    read N 32-bit words from memory\n"
-      "  w EXPR      stop when an RV32 expression changes\n"
-      "  d ID        delete a watchpoint\n");
+  std::printf("Commands:\n"
+              "  help        show this message\n"
+              "  c           continue execution\n"
+              "  q           quit runner\n"
+              "  si [N]      execute one or N instructions\n"
+              "  n [N]       alias of si\n"
+              "  info r      print pc and general registers\n"
+              "  info s      print runner state and last retire details\n"
+              "  info w      list expression watchpoints\n"
+              "  x N ADDR    read N 32-bit words from memory\n"
+              "  w EXPR      stop when an RV32 expression changes\n"
+              "  d ID        delete a watchpoint\n");
+}
+
+} // namespace
+
+void RunDebugger(DebugAccess &dut, uint32_t gpr_count, Executor &executor) {
+  SdbContext sdb(dut, gpr_count, executor);
+  sdb.MainLoop();
 }

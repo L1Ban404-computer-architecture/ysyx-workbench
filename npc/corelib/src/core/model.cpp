@@ -59,21 +59,20 @@ void Model::reset() noexcept {
   shadow_.reset();
 }
 
-int Model::execute(rv_sim_retire_trace_t *trace) noexcept {
-  if (!initialized_ || trace == nullptr)
+int Model::execute(rv_sim_retire_trace_t *out_retire) noexcept {
+  if (!initialized_ || out_retire == nullptr)
     return EINVAL;
   execution_started_ = true;
-  std::memset(trace, 0, sizeof(*trace));
+  std::memset(out_retire, 0, sizeof(*out_retire));
   const auto bus_target = address_space_.target();
   for (std::uint64_t waited = 0; waited < kMaxCyclesPerInstruction; ++waited) {
     harness_.tick(bus_target);
     rtl::RetireSignals retired;
     if (!harness_.sampleRetire(&retired)) continue;
-    buildRetireTrace(retired, address_space_, trace);
-    commitRetireTrace(*trace, shadow_);
+    buildRetireRecord(retired, address_space_, out_retire);
+    commitRetireRecord(*out_retire, shadow_);
     return 0;
   }
-  // 未观察到退休时不伪造 trace；下一次退休快照会包含这些等待周期。
   return ETIMEDOUT;
 }
 

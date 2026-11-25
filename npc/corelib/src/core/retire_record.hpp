@@ -25,10 +25,10 @@ struct ShadowState {
   void reset() noexcept;
 };
 
-/// 将 RTL 退休端口转换为稳定 ABI trace，并标注 MMIO 的差分跳过策略。
-void buildRetireTrace(const rtl::RetireSignals &, const memory::AddressSpace &,
-                      rv_sim_retire_trace_t *) noexcept;
-/// 把一条已发布的退休 trace 提交到影子 PC/GPR。
-void commitRetireTrace(const rv_sim_retire_trace_t &, ShadowState &) noexcept;
+/// 将 RTL 退休端口转换为 runner ABI 的退休记录，并标注 MMIO 的差分跳过策略。
+void buildRetireRecord(const rtl::RetireSignals &, const memory::AddressSpace &,
+                      rv_sim_retire_trace_t *out_retire) noexcept;
+/// 根据退休记录更新影子 PC/GPR。
+void commitRetireRecord(const rv_sim_retire_trace_t &, ShadowState &) noexcept;
 
 } // namespace mini_soc::core
