@@ -11,7 +11,7 @@
 namespace {
 
 constexpr uint32_t kEbreak = 0x00100073u;
-constexpr uint8_t kA0Register = 10;
+constexpr uint32_t kA0Register = 10;
 
 } // namespace
 
@@ -41,10 +41,6 @@ void Executor::Step() {
 
   last_retire_ = dut_retire;
   trace_outputs_.RecordRetirement(dut_retire);
-  // 从退休写回跟踪 a0，支持缺少寄存器调试读取的模型。
-  if (dut_retire.gpr_we != 0 && dut_retire.gpr_waddr == kA0Register) {
-    a0_ = dut_retire.gpr_wdata;
-  }
 
   if (ref_ != nullptr) {
     if (const auto failure = CheckReference(*ref_, dut_retire)) {
@@ -58,7 +54,14 @@ void Executor::Step() {
 
   // 按 AM 的约定，EBREAK 结束程序，a0 为 0 表示通过。
   if (dut_retire.instr == kEbreak) {
-    if (a0_ == 0)
+    uint64_t a0 = 0;
+    const int rc = dut_.ReadRegister(RV_SIM_REG_GPR, kA0Register, &a0);
+    if (rc != 0) {
+      RunnerLog(true, "%s: rv_sim_read_register failed for a0: rc=%d\n",
+                dut_.path().c_str(), rc);
+      return Finish(TestStatus::kFail, "DUT register read error");
+    }
+    if (a0 == 0)
       return Finish(TestStatus::kPass, "program ended with a0=0");
     return Finish(TestStatus::kFail, "program aborted with nonzero a0");
   }

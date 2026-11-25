@@ -30,7 +30,7 @@ json::object Simulate(const json::object &input_parameters, insttrace::Reader &r
   insttrace::Record instruction;
   // 先查询和计分，再用当前指令训练，保持与实际预测时序一致。
   while (reader.Next(&instruction)) {
-    ValidateTraceRecord(instruction, reader.gpr_count());
+    ValidateTraceRecord(instruction);
     const Prediction prediction = Predict(instruction.pc, bht, btb);
     stats.Observe(prediction, instruction);
     Update(instruction, bht, btb);

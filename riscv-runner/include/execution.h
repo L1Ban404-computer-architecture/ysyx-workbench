@@ -54,5 +54,4 @@ private:
   const volatile std::sig_atomic_t &interrupt_flag_;
   std::optional<rv_sim_retire_trace_t> last_retire_;
   std::optional<TestStatus> result_;
-  uint32_t a0_ = 0;
 };

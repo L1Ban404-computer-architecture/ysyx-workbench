@@ -7,6 +7,7 @@
 #include <cstdlib>
 
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -19,12 +20,11 @@ namespace {
 // 一次调试会话持有自己的观察点，模型的执行和结束由 Executor 管理。
 class SdbContext {
 public:
-  SdbContext(DebugAccess &dut, uint32_t gpr_count, Executor &executor);
+  SdbContext(DebugAccess &dut, Executor &executor);
   void MainLoop();
 
 private:
-  void Continue();
-  void StepN(uint64_t n);
+  void RunSteps(std::optional<uint64_t> limit);
   void PrintRegisters();
   void PrintState();
   void PrintMemory(uint64_t addr, uint64_t count);
@@ -35,7 +35,6 @@ private:
   void PrintHelp() const;
 
   DebugAccess &dut_;
-  uint32_t gpr_count_;
   Executor &executor_;
   WatchpointManager watchpoints_;
 };
@@ -73,8 +72,8 @@ bool ParseOneU64(const std::string &arguments, uint64_t *out) {
   return (input >> value) && !(input >> extra) && ParseU64(value, out);
 }
 
-SdbContext::SdbContext(DebugAccess &dut, uint32_t gpr_count, Executor &executor)
-    : dut_(dut), gpr_count_(gpr_count), executor_(executor) {}
+SdbContext::SdbContext(DebugAccess &dut, Executor &executor)
+    : dut_(dut), executor_(executor) {}
 
 void SdbContext::MainLoop() {
   PrintHelp();
@@ -114,14 +113,14 @@ void SdbContext::MainLoop() {
         std::printf("usage: c\n");
         continue;
       }
-      Continue();
+      RunSteps(std::nullopt);
     } else if (command == "si" || command == "n") {
       uint64_t count = 1;
       if (!arguments.empty() && !ParseOneU64(arguments, &count)) {
         std::printf("usage: %s [N]\n", command.c_str());
         continue;
       }
-      StepN(count);
+      RunSteps(count);
     } else if (command == "info") {
       if (arguments == "r") {
         PrintRegisters();
@@ -164,19 +163,10 @@ void SdbContext::MainLoop() {
   }
 }
 
-void SdbContext::Continue() {
-  while (true) {
+void SdbContext::RunSteps(std::optional<uint64_t> limit) {
+  for (uint64_t steps = 0; !limit || steps < *limit; ++steps) {
     executor_.Step();
     // 最终结果优先于观察点。观察点触发时结束本次命令并回到提示符。
-    if (executor_.finished() || CheckWatchpoints())
-      return;
-  }
-}
-
-void SdbContext::StepN(uint64_t n) {
-  // 单步 N 条也在每个退休边界检查观察点，命中时可提前暂停。
-  for (uint64_t i = 0; i < n; ++i) {
-    executor_.Step();
     if (executor_.finished() || CheckWatchpoints())
       return;
   }
@@ -186,23 +176,19 @@ void SdbContext::PrintRegisters() {
   uint64_t pc = 0;
   const int pc_rc = dut_.ReadRegister(RV_SIM_REG_PC, 0, &pc);
   if (pc_rc != 0) {
-    std::printf(pc_rc == ENOSYS ? "model does not support register reads\n"
-                                : "failed to read pc\n");
+    std::printf("failed to read pc\n");
     return;
   }
   std::printf("pc  0x%08" PRIx32 "\n", static_cast<uint32_t>(pc));
 
-  for (uint32_t i = 0; i < gpr_count_; ++i) {
+  // 按 RV32 编号顺序读取，RV32E 模型在 x16 处结束枚举。
+  for (uint32_t i = 0; i < 32; ++i) {
     uint64_t value = 0;
-    if (dut_.ReadRegister(RV_SIM_REG_GPR, i, &value) != 0) {
-      std::printf("x%-2u <unavailable>%c", i, (i + 1) % 4 == 0 ? '\n' : ' ');
-      continue;
-    }
+    if (dut_.ReadRegister(RV_SIM_REG_GPR, i, &value) != 0)
+      break;
     std::printf("x%-2u 0x%08" PRIx32 "%c", i, static_cast<uint32_t>(value),
                 (i + 1) % 4 == 0 ? '\n' : ' ');
   }
-  if (gpr_count_ % 4 != 0)
-    std::printf("\n");
 }
 
 void SdbContext::PrintState() {
@@ -335,7 +321,7 @@ void SdbContext::PrintHelp() const {
 
 } // namespace
 
-void RunDebugger(DebugAccess &dut, uint32_t gpr_count, Executor &executor) {
-  SdbContext sdb(dut, gpr_count, executor);
+void RunDebugger(DebugAccess &dut, Executor &executor) {
+  SdbContext sdb(dut, executor);
   sdb.MainLoop();
 }

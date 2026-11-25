@@ -53,7 +53,7 @@ int Model::loadImage(const void *image, std::size_t size) noexcept {
 }
 
 void Model::reset() noexcept {
-  // 存储不在 reset 中清零：runner 的 create -> load_image -> reset 顺序必须保留镜像。
+  // 复位设备和 RTL，保留已装载的镜像。
   uart_.reset();
   harness_.reset(address_space_.target());
   shadow_.reset();

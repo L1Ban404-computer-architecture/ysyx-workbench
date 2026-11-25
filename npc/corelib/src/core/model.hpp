@@ -20,7 +20,7 @@ class Model {
 public:
   /// 建立日志、地址图、设备和 Verilator 模型。每个实例只能初始化一次。
   int initialize(const rv_sim_runtime_config_t &) noexcept;
-  /// 装载裸镜像；不隐式复位 CPU，调用顺序由 runner 控制。
+  /// 模型创建时装载裸镜像，随后由创建入口复位 CPU。
   int loadImage(const void *, std::size_t) noexcept;
   /// 复位设备、总线/RTL 和影子架构状态，保留已加载的内存内容。
   void reset() noexcept;

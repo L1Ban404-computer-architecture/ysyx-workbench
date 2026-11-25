@@ -20,10 +20,10 @@ struct TraceRegisterTarget {
   uint32_t index = 0;
 };
 
-// 用于匹配退休访存的半开区间 [begin, end)。
+// 用于匹配退休访存的半开区间 [begin, end)，终点可以等于 2^32。
 struct TraceMemoryTarget {
-  uint32_t begin = 0;
-  uint32_t end = 1;
+  uint64_t begin = 0;
+  uint64_t end = 1;
 };
 
 // 配置文本、二进制及退休历史轨迹。
@@ -41,8 +41,7 @@ struct TraceOptions {
 // 管理一次运行的退休轨迹输出，文件随对象释放。
 class TraceOutputs {
 public:
-  TraceOutputs(const std::string &log_dir, const TraceOptions &options,
-               const rv_sim_model_info_t &info);
+  TraceOutputs(const std::string &log_dir, const TraceOptions &options);
 
   // 在差分检查前保存有效的 DUT 退休记录。
   void RecordRetirement(const rv_sim_retire_trace_t &retire);
@@ -58,15 +57,12 @@ private:
   using File = std::unique_ptr<std::FILE, int (*)(std::FILE *)>;
 
   void OpenTextTrace(const std::string &path);
-  void OpenInstructionTrace(const std::string &path,
-                            const rv_sim_model_info_t &info);
   void WriteMemoryAddressTrace(uint32_t address);
   bool WriteInstructionTrace(const rv_sim_retire_trace_t &retire,
                              DebugAccess &dut);
   void WriteTextTrace(const rv_sim_retire_trace_t &retire);
 
   TraceOptions options_;
-  uint32_t gpr_count_;
   File text_trace_{nullptr, std::fclose};
   File mtrace_{nullptr, std::fclose};
   File insttrace_{nullptr, std::fclose};

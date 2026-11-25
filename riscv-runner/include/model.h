@@ -8,7 +8,7 @@
 #include "riscv_sim_api.h"
 
 // 为调试命令和轨迹采集提供当前模型状态的只读访问。
-// 读取成功时返回 0，模型缺少对应调试接口时返回 ENOSYS。
+// 读取成功时返回 0，模型缺少内存读取接口时返回 ENOSYS。
 class DebugAccess {
 public:
   virtual ~DebugAccess() = default;
@@ -21,17 +21,13 @@ public:
 // 持有动态库及其模型实例，析构时先销毁实例再卸载动态库。
 class LoadedModel : public DebugAccess {
 public:
-  LoadedModel() = default;
+  // 加载动态库并创建实例，装载镜像后复位。
+  LoadedModel(const std::string &path, rv_sim_role_t role,
+              const std::string &output_path_prefix,
+              const std::vector<uint8_t> &image);
   LoadedModel(const LoadedModel &) = delete;
   LoadedModel &operator=(const LoadedModel &) = delete;
-  ~LoadedModel();
-
-  // 加载符合当前 ABI 的动态库并读取平台信息。再次调用时释放旧模型。
-  void Open(const char *path);
-
-  // 为已加载的模型创建实例、加载匹配的镜像并复位。
-  void Instantiate(const rv_sim_runtime_config_t &config,
-                   const std::vector<uint8_t> &image);
+  ~LoadedModel() override;
 
   // 推进已就绪的实例，返回模型的 ABI 状态码。成功时 out_retire 保存退休记录。
   int ExecuteInstruction(rv_sim_retire_trace_t *out_retire);
@@ -39,7 +35,7 @@ public:
   // 将 DUT 的退休行为同步给已就绪的参考实例，返回模型的 ABI 状态码。
   int ExecuteBehavior(const rv_sim_retire_trace_t *retire);
 
-  // 通过可选调试 ABI 读取寄存器；未实现时返回 ENOSYS。
+  // 读取模型寄存器，返回模型的 ABI 状态码。
   int ReadRegister(rv_sim_reg_kind_t kind, uint32_t index,
                    uint64_t *out) override;
 
@@ -48,14 +44,10 @@ public:
 
   // 返回动态库路径，用于诊断输出。
   const std::string &path() const;
-  // 返回模型报告的平台信息。
-  const rv_sim_model_info_t &info() const { return info_; }
 
 private:
   struct ModelApi {
-    decltype(&rv_sim_create) create = nullptr;
-    decltype(&rv_sim_load_image) load_image = nullptr;
-    decltype(&rv_sim_reset) reset = nullptr;
+    decltype(&rv_sim_create_with_image) create_with_image = nullptr;
     decltype(&rv_sim_execute_instruction) execute_instruction = nullptr;
     decltype(&rv_sim_execute_behavior) execute_behavior = nullptr;
     decltype(&rv_sim_read_register) read_register = nullptr;
@@ -63,13 +55,10 @@ private:
     decltype(&rv_sim_destroy) destroy = nullptr;
   };
 
-  void Close();
-
   std::string path_;
-  void *handle_ = nullptr;
-  rv_sim_model_t *model_ = nullptr;
+  void *handle_;
+  rv_sim_model_t *model_;
   ModelApi api_;
-  rv_sim_model_info_t info_ = {};
 };
 
 // 返回有效内存数据位的掩码，访问宽度非法时返回 0。

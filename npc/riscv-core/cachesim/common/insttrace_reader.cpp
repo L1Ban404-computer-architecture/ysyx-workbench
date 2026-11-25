@@ -1,17 +1,10 @@
 #include "insttrace_reader.hpp"
 
-#include <cstring>
 #include <stdexcept>
-
 
 namespace insttrace {
 
 namespace {
-
-std::uint16_t ReadU16(const unsigned char *bytes) {
-  return static_cast<std::uint16_t>(bytes[0]) |
-         (static_cast<std::uint16_t>(bytes[1]) << 8);
-}
 
 std::uint32_t ReadU32(const unsigned char *bytes) {
   return static_cast<std::uint32_t>(bytes[0]) |
@@ -38,23 +31,6 @@ void Reader::Open(const char *path) {
   path_ = path;
   file_ = std::fopen(path, "rb");
   if (file_ == nullptr) Fail("cannot open insttrace");
-
-  unsigned char bytes[RV_INSTTRACE_HEADER_SIZE];
-  if (std::fread(bytes, 1, sizeof(bytes), file_) != sizeof(bytes)) {
-    if (std::ferror(file_) != 0) Fail("cannot read insttrace header");
-    Fail("missing/truncated insttrace header");
-  }
-  if (std::memcmp(bytes, RV_INSTTRACE_MAGIC, 4) != 0) {
-    Fail("invalid/legacy insttrace");
-  }
-  if (ReadU16(bytes + 4) != RV_INSTTRACE_VERSION ||
-      ReadU16(bytes + 6) != RV_INSTTRACE_HEADER_SIZE ||
-      ReadU16(bytes + 8) != RV_INSTTRACE_RECORD_SIZE || bytes[10] != 32 ||
-      bytes[11] != 4) {
-    Fail("unsupported insttrace version/layout");
-  }
-  gpr_count_ = ReadU32(bytes + 12);
-  if (gpr_count_ != 16 && gpr_count_ != 32) Fail("invalid insttrace GPR count");
 }
 
 bool Reader::Next(Record *record) {

@@ -59,35 +59,25 @@ std::string MakeModelOutputPathPrefix(const std::string &log_dir,
 TestStatus RunSimulation(const RunOptions &options) {
   const auto image = ReadImage(options.image_path);
 
-  LoadedModel dut;
-  dut.Open(options.dut_path.c_str());
-  const std::string dut_output_prefix =
-      MakeModelOutputPathPrefix(options.log_dir, "dut", options.dut_path);
-  rv_sim_runtime_config_t dut_config = {};
-  dut_config.role = RV_SIM_ROLE_DUT;
-  dut_config.output_path_prefix = dut_output_prefix.c_str();
-
-  std::optional<LoadedModel> ref;
-  std::string ref_output_prefix;
-  rv_sim_runtime_config_t ref_config = {};
-  if (!options.ref_path.empty()) {
-    ref.emplace().Open(options.ref_path.c_str());
-    ref_output_prefix =
-        MakeModelOutputPathPrefix(options.log_dir, "ref", options.ref_path);
-    ref_config.role = RV_SIM_ROLE_REF;
-    ref_config.output_path_prefix = ref_output_prefix.c_str();
-  }
-
   std::optional<TraceOutputs> trace_outputs;
   try {
-    trace_outputs.emplace(options.log_dir, options.trace, dut.info());
+    trace_outputs.emplace(options.log_dir, options.trace);
   } catch (const std::bad_alloc &error) {
     RunnerLog(true, "cannot initialize trace outputs: %s\n", error.what());
     return TestStatus::kFail;
   }
-  dut.Instantiate(dut_config, image);
-  if (ref)
-    ref->Instantiate(ref_config, image);
+
+  LoadedModel dut(
+      options.dut_path, RV_SIM_ROLE_DUT,
+      MakeModelOutputPathPrefix(options.log_dir, "dut", options.dut_path),
+      image);
+  std::optional<LoadedModel> ref;
+  if (!options.ref_path.empty()) {
+    ref.emplace(
+        options.ref_path, RV_SIM_ROLE_REF,
+        MakeModelOutputPathPrefix(options.log_dir, "ref", options.ref_path),
+        image);
+  }
 
   // 模型初始化可能覆盖 SIGINT 处理器。就绪后恢复 runner 的处理器，
   // 由执行器在安全的指令边界报告中断。
@@ -96,7 +86,7 @@ TestStatus RunSimulation(const RunOptions &options) {
   Executor executor(dut, ref ? &ref.value() : nullptr, *trace_outputs,
                     g_interrupt_requested);
   if (options.enable_sdb) {
-    RunDebugger(dut, dut.info().gpr_count, executor);
+    RunDebugger(dut, executor);
   } else {
     executor.Run();
   }

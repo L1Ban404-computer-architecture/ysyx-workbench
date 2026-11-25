@@ -6,10 +6,8 @@
 
 #include "model.h"
 
-TraceOutputs::TraceOutputs(const std::string &log_dir,
-                           const TraceOptions &options,
-                           const rv_sim_model_info_t &info)
-    : options_(options), gpr_count_(info.gpr_count) {
+TraceOutputs::TraceOutputs(const std::string &log_dir, const TraceOptions &options)
+    : options_(options) {
   if (!options_.retire_trace_path.empty())
     retire_trace_.reserve(options_.retire_trace_depth);
 
@@ -21,7 +19,8 @@ TraceOutputs::TraceOutputs(const std::string &log_dir,
     mtrace_.reset(std::fopen((output_dir / "runner-mtrace.bin").c_str(), "wb"));
   }
   if (options_.enable_insttrace) {
-    OpenInstructionTrace((output_dir / "runner-insttrace.bin").string(), info);
+    insttrace_.reset(
+        std::fopen((output_dir / "runner-insttrace.bin").c_str(), "wb"));
   }
 }
 
@@ -65,16 +64,16 @@ void TraceOutputs::WriteTextTrace(const rv_sim_retire_trace_t &retire) {
 
   if (retire.mem_op != RV_SIM_MEM_NONE) {
     // 匹配与目标区间重叠的退休访存。
-    const uint32_t access_begin = retire.mem_addr;
-    const uint32_t access_end = access_begin + retire.mem_size;
+    const uint64_t access_begin = retire.mem_addr;
+    const uint64_t access_end = access_begin + retire.mem_size;
 
     for (const TraceMemoryTarget &target : options_.mems) {
       if (access_end <= target.begin || target.end <= access_begin)
         continue;
 
       std::fprintf(file,
-                   "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%016" PRIx32
-                   ",%" PRIu32 "] observed %s"
+                   "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%016" PRIx64
+                   ",%" PRIu64 "] observed %s"
                    " addr=0x%08" PRIx32 " size=%u data=0x%08" PRIx32 "\n",
                    retire.instid, retire.pc, target.begin,
                    target.end - target.begin,

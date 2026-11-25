@@ -45,8 +45,7 @@ int Model::loadImage(const void *image, std::size_t size) noexcept {
 }
 
 void Model::reset() noexcept {
-  // load/reset 明确分离：这里绝不能清空 storage_，否则镜像会在 runner 的
-  // create -> load_image -> reset 标准流程中丢失。
+  // 复位只更新 CPU 和设备状态，保留已装载的镜像。
   riscv32::resetCpu(cpu_);
   devices_.reset();
   instid_ = 0;

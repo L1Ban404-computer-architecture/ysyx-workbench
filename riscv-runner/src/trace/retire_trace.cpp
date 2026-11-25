@@ -77,23 +77,16 @@ bool TraceOutputs::DumpRetireTrace() const {
   for (std::size_t count = 0, index = oldest_retire_;
        count < retire_trace_.size(); ++count) {
     WriteRetireRecord(file.get(), retire_trace_[index]);
-    if (std::ferror(file.get())) {
-      RunnerLog(true, "cannot write retire trace '%s': %s\n", path.c_str(),
-                std::strerror(errno));
-      return false;
-    }
     if (++index == retire_trace_.size())
       index = 0;
   }
 
-  if (std::fflush(file.get()) != 0) {
+  const bool write_failed = std::ferror(file.get()) != 0;
+  const int write_errno = errno;
+  const int close_result = std::fclose(file.release());
+  if (write_failed || close_result != 0) {
     RunnerLog(true, "cannot write retire trace '%s': %s\n", path.c_str(),
-              std::strerror(errno));
-    return false;
-  }
-  if (std::fclose(file.release()) != 0) {
-    RunnerLog(true, "cannot close retire trace '%s': %s\n", path.c_str(),
-              std::strerror(errno));
+              std::strerror(write_failed ? write_errno : errno));
     return false;
   }
   return true;

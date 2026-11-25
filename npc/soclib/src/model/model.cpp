@@ -153,15 +153,6 @@ int Model::readRegister(rv_sim_reg_kind_t kind, std::uint32_t index,
   return EINVAL;
 }
 
-int Model::readMemory(std::uint64_t address, void *buffer,
-                      std::size_t size) const noexcept {
-  if (!initialized_ || (buffer == nullptr && size != 0)) return EINVAL;
-  (void)address;
-  // 内存与设备状态只存在于 RTL。为避免调试读取触发总线副作用或返回过期
-  // 的宿主镜像，此精简适配层明确不实现任意地址读取。
-  return ENOSYS;
-}
-
 void Model::dumpPerformanceCounters() const noexcept {
   if (!initialized_ || !execution_started_) return;
   PerformanceCounters counters;

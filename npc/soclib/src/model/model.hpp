@@ -29,8 +29,6 @@ class Model {
   /// 读取退休边界上的影子 PC 或通用寄存器。
   int readRegister(rv_sim_reg_kind_t, std::uint32_t,
                    std::uint64_t *) const noexcept;
-  /// 保留 ABI 所需入口；本模型不提供无副作用的宿主内存读取。
-  int readMemory(std::uint64_t, void *, std::size_t) const noexcept;
   /// 在 RTL 释放前将私有性能计数器输出到终端和独立日志。
   void dumpPerformanceCounters() const noexcept;
 

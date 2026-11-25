@@ -195,8 +195,7 @@ struct Expression::Node {
       uint64_t raw = 0;
       const int rc = state->access.ReadRegister(reg_kind, reg_index, &raw);
       if (rc != 0) {
-        state->error = rc == ENOSYS ? "model does not support register reads"
-                                    : AccessError("register read", rc);
+        state->error = AccessError("register read", rc);
         return false;
       }
       *out = static_cast<uint32_t>(raw);
