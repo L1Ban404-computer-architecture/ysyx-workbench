@@ -101,11 +101,6 @@ bool ParseMemTarget(const char *text, TraceMemoryTarget *out) {
     return false;
   }
 
-  // 先用减法检查区间是否越界，避免直接相加溢出。
-  constexpr uint64_t kRv32AddressSpaceSize = uint64_t{1} << 32;
-  if (addr >= kRv32AddressSpaceSize || size > kRv32AddressSpaceSize - addr) {
-    return false;
-  }
   out->begin = addr;
   out->end = addr + size;
   return true;
@@ -130,8 +125,10 @@ void PrintUsage(const char *prog) {
       "LOG_DIR/runner-mtrace.bin\n"
       "  --insttrace[=BOOL]     write retired instructions to "
       "LOG_DIR/runner-insttrace.bin\n"
-      "  --retire-trace=PATH    write recent DUT retire records to PATH on exit\n"
-      "  --retire-trace-depth=N number of retire records to keep (default %zu)\n"
+      "  --retire-trace=PATH    write recent DUT retire records to PATH on "
+      "exit\n"
+      "  --retire-trace-depth=N number of retire records to keep (default "
+      "%zu)\n"
       "  -h, --help             show this help\n",
       prog, TraceOptions::kDefaultRetireTraceDepth);
 }
