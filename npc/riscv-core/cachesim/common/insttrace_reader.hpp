@@ -7,10 +7,10 @@
 
 #include "riscv_insttrace.h"
 
-// 文件协议由 runner 定义；缺失时只采集 NEMU microbench train，语义由各消费者解释。
+// 按 runner 定义的格式读取退休指令记录。
 namespace insttrace {
 
-// 已存在的轨迹直接复用；文件锁保护并发采集，成功后才发布目标文件。
+// 轨迹文件缺失时提示采集方式。
 void EnsureTrace(const std::filesystem::path &path);
 
 struct Record {
@@ -32,14 +32,12 @@ class Reader {
   void Open(const char *path);
   // 正常 EOF 返回 false；I/O 错误和非法布局抛出 runtime_error。
   bool Next(Record *record);
-  std::uint32_t gpr_count() const { return gpr_count_; }
 
  private:
   [[noreturn]] void Fail(const char *message) const;
 
   std::FILE *file_ = nullptr;
   std::string path_;
-  std::uint32_t gpr_count_ = 0;
 };
 
 }  // namespace insttrace

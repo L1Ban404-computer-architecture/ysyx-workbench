@@ -4,7 +4,7 @@
 
 namespace ysyx_soc {
 
-/** 一条由 RTL 调试口提交、尚未转换为 runner ABI 的退休事件。 */
+// RTL 调试口的退休事件，地址、宽度等字段保留硬件编码。
 struct RetireEvent {
   std::uint32_t pc = 0;
   std::uint32_t instr = 0;
@@ -23,11 +23,9 @@ struct RetireEvent {
   std::uint32_t mepc = 0;
   std::uint32_t mcause = 0;
   std::uint32_t mtval = 0;
-
 };
 
-/** 实时 RTL 性能计数器，字段可随 ysyx-soc model 独立演进。 */
-// Order must match riscv_debug_pkg::perf_class_e.
+// 性能类别的数组顺序与 riscv_debug_pkg::perf_class_e 一致。
 inline constexpr unsigned kPerfClassCount = 7;
 struct ClassPerformanceCounters {
   std::uint64_t instret_count = 0;

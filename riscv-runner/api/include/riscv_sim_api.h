@@ -8,40 +8,35 @@
 extern "C" {
 #endif
 
-// C ABI 版本，公开签名或结构布局变更时递增
-#define RV_SIM_ABI_VERSION 15u
-
+// 模型内部状态由动态库持有，runner 通过不透明句柄访问。
 typedef struct rv_sim_model rv_sim_model_t;
 
-#define RV_SIM_SUPPORT_DUT 1u
-#define RV_SIM_SUPPORT_REF 2u
-
-// 模型运行期身份
+// 模型实例在本次运行中的角色。
 typedef enum {
   RV_SIM_ROLE_DUT = 0, // 被测模型
   RV_SIM_ROLE_REF = 1  // 参考模型
 } rv_sim_role_t;
 
-// 运行期配置，字符串仅在 rv_sim_create() 期间有效
+// 实例配置。模型在创建期间读取输出路径，后续使用时持有自己的副本。
 typedef struct {
   rv_sim_role_t role;             // DUT 日志上屏，REF 日志不上屏
   const char *output_path_prefix; // 实例输出路径前缀
 } rv_sim_runtime_config_t;
 
-// 可调试读取的寄存器类别
+// 调试接口可读取的寄存器类别。
 typedef enum {
   RV_SIM_REG_PC, // 当前 PC，忽略 index
-  RV_SIM_REG_GPR // 通用寄存器，index < model_info.gpr_count
+  RV_SIM_REG_GPR // 通用寄存器，index 为寄存器编号
 } rv_sim_reg_kind_t;
 
-// 退休指令的内存访问类型
+// 单条退休指令的内存访问类型。
 typedef enum {
   RV_SIM_MEM_NONE = 0, // 无访问
   RV_SIM_MEM_READ = 1, // 读
   RV_SIM_MEM_WRITE = 2 // 写
 } rv_sim_mem_op_t;
 
-// M-mode CSR 架构状态
+// 指令退休后的 M 模式 CSR 快照。
 typedef struct {
   uint32_t mstatus;
   uint32_t mtvec;
@@ -50,66 +45,51 @@ typedef struct {
   uint32_t mtval;
 } rv_sim_csr_state_t;
 
-// 单条退休指令的架构行为，用于差分和状态同步
+// 单条指令的退休记录，供差分、状态同步和轨迹输出使用。
+// GPR 写回、访存和重定向字段分别由 gpr_we、mem_op 和 redirect_valid
+// 标记是否有效。
 typedef struct {
-  uint32_t pc;                 // 指令 PC
-  uint32_t instr;              // 指令内容
-  uint64_t instid;             // 指令编号
-  uint8_t gpr_we;              // GPR 写使能
-  uint8_t gpr_waddr;           // GPR 写地址
-  uint32_t gpr_wdata;          // GPR 写数据
-  rv_sim_mem_op_t mem_op;      // 内存访问类型
-  uint32_t mem_addr;           // 内存地址
-  uint32_t mem_data;           // 低 mem_size 字节有效
-  uint8_t mem_size;            // 访问字节数
-  uint8_t redirect_valid;      // 控制转移或 FENCE.I 串行化；后者目标为 pc+4
+  uint32_t pc;    // 指令 PC
+  uint32_t instr; // 指令内容
+  uint64_t instid; // 模型分配的指令标识，可用于诊断和轨迹关联
+  uint8_t gpr_we;         // GPR 写回标志，取值为 0 或 1
+  uint8_t gpr_waddr;      // GPR 写回编号
+  uint32_t gpr_wdata;     // GPR 写数据
+  rv_sim_mem_op_t mem_op; // 内存访问类型
+  uint32_t mem_addr;      // 内存地址
+  uint32_t mem_data;      // 低 mem_size 字节有效
+  uint8_t mem_size; // 访问字节数，RV32 模型有访存时取 1、2 或 4
+  uint8_t
+      redirect_valid; // 重定向标志，取值为 0 或 1。FENCE.I 串行化的目标为 pc+4
   uint32_t redirect_target_pc; // 重定向目标 PC
   rv_sim_csr_state_t csr;      // 指令执行后的 CSR
-  uint8_t skip_difftest;       // 跳过本次差分执行
+  uint8_t skip_difftest; // 设为 1 时用 DUT 的退休记录同步参考模型
 } rv_sim_retire_trace_t;
 
-// 模型自描述信息；runner 不携带目标平台配置。
-typedef struct {
-  uint32_t abi_version; // 必须为 RV_SIM_ABI_VERSION
-  uint64_t platform_id; // DUT / REF 的内存与 MMIO 布局必须一致
-  uint32_t xlen;
-  uint32_t gpr_count;
-  uint32_t supported_roles; // RV_SIM_SUPPORT_* 位集合
-} rv_sim_model_info_t;
+// 创建实例、复制裸镜像并复位，返回就绪句柄。
+rv_sim_model_t *rv_sim_create_with_image(const rv_sim_runtime_config_t *config,
+                                         const void *image, size_t size);
 
-// 创建模型，同一实例不可并发操作
-int rv_sim_create(const rv_sim_runtime_config_t *config, rv_sim_model_t **out);
-
-// 加载原始镜像，偏移 0 映射 模型声明的镜像加载地址
-// 镜像须位于单个存储窗口且不超过 模型声明的镜像窗口，该调用不会复位模型
-int rv_sim_load_image(rv_sim_model_t *model, const void *image, size_t size);
-
-// 复位模型
-int rv_sim_reset(rv_sim_model_t *model);
-
-// 执行一条指令，0 表示成功，ECANCELED 表示请求退出，其他值表示错误
-// 返回非零值时 out 无效
+// 推进一条退休指令。返回 0 时 out 有效，ECANCELED
+// 表示模型请求退出，其余值表示错误。
 int rv_sim_execute_instruction(rv_sim_model_t *model,
                                rv_sim_retire_trace_t *out);
 
-// 同步 trace 中的 GPR、CSR、下一 PC 和有效 Store
-// 不回放 instid 和 MMIO 副作用
+// 参考模型将退休记录中的 GPR、CSR、下一 PC 和有效内存写入同步到实例。
 int rv_sim_execute_behavior(rv_sim_model_t *model,
                             const rv_sim_retire_trace_t *trace);
 
-// 供 SDB 读取寄存器，可选接口
+// 读取当前 PC 或指定 GPR，成功时将寄存器值写入 out，GPR 编号超出范围时返回
+// EINVAL。
 int rv_sim_read_register(rv_sim_model_t *model, rv_sim_reg_kind_t kind,
                          uint32_t index, uint64_t *out);
 
-// 供 SDB 读取内存，可选接口
+// 可选调试接口。成功时将 addr 起始的 size 个原始字节写入 buf。
 int rv_sim_read_memory(rv_sim_model_t *model, uint64_t addr, void *buf,
                        size_t size);
 
-// 销毁模型并释放资源
+// 销毁模型实例。runner 在卸载动态库前调用。
 void rv_sim_destroy(rv_sim_model_t *model);
-
-// 查询模型 ISA、平台标识和角色能力，无需创建实例
-int rv_sim_query_model(rv_sim_model_info_t *out);
 
 #ifdef __cplusplus
 }

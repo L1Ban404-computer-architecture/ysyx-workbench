@@ -1,24 +1,13 @@
 #ifndef RISCV_INSTTRACE_H
 #define RISCV_INSTTRACE_H
 
-/* Offline retired-instruction trace, independent of the model ABI.
- * All integers are little endian, with no padding.
- * Header (24 bytes): magic[4], uint16 version, uint16 header_size,
- *   uint16 record_size, uint8 xlen, uint8 instruction_bytes,
- *   uint32 gpr_count, uint64 platform_id.
- * Record (26 bytes): uint64 instid, uint32 pc, uint32 instr,
- *   uint32 next_pc, uint32 target, uint8 kind, uint8 taken.
- * next_pc is the architectural next PC, including exception redirects.
- * instid is an opaque model identifier, not a retirement counter or timestamp.
- * Conditional target is the encoded destination, including when untaken.
- * JAL target is encoded; JALR target is next_pc. Both have taken=1.
- * Ordinary instructions have target=0 and taken=0.
- * Control-flow classification covers legal RV32I/RV32E encodings and does not
- * distinguish faults on those instructions; no independent trap event exists.
- */
-#define RV_INSTTRACE_MAGIC "ITRC"
-#define RV_INSTTRACE_VERSION 1u
-#define RV_INSTTRACE_HEADER_SIZE 24u
+// 离线退休指令轨迹从文件开头连续存放记录，整数采用小端序，字段紧密排列。
+// 每条记录（26 字节）包含 uint64 instid、uint32 pc、uint32 instr、
+//   uint32 next_pc、uint32 target、uint8 kind、uint8 taken。
+// next_pc 是架构上的下一条 PC，包含异常改道。instid 是模型分配的标识。
+// 条件分支和 JAL 的 target 按指令解码，条件分支未跳转时仍记录编码目标。
+// JALR 的 target 取 next_pc，JAL 和 JALR 的 taken 恒为 1。
+// 控制流分类假定指令使用有效的 GPR 编号。kind 为 NONE 时，target 和 taken 均为零。
 #define RV_INSTTRACE_RECORD_SIZE 26u
 
 #define RV_INSTTRACE_KIND_NONE 0u

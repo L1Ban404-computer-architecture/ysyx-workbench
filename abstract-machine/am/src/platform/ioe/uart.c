@@ -1,4 +1,5 @@
 #include <am.h>
+#include <ioe.h>
 #include <am_platform.h>
 
 enum {
@@ -9,8 +10,10 @@ enum {
   UART_FCR_ENABLE_AND_CLEAR = 7,
 };
 
-// 启动路径和 ioe_init() 都可能调用初始化，因此此状态必须保证操作幂等。
+#if CONFIG_HAS_DEVICE_UART16550
+// 启动路径与 ioe_init() 共用同一设备，只在第一次调用时配置并清空 FIFO。
 static bool initialized;
+#endif
 
 void __am_uart_init(void) {
 #if CONFIG_HAS_DEVICE_UART16550
@@ -39,10 +42,7 @@ void __am_uart_putch(char ch) {
 }
 
 void __am_uart_config(AM_UART_CONFIG_T *cfg) {
-  cfg->present = false;
-#if CONFIG_HAS_DEVICE_UART16550
-  cfg->present = true;
-#endif
+  cfg->present = CONFIG_HAS_DEVICE_UART16550;
 }
 
 void __am_uart_tx(AM_UART_TX_T *tx) {

@@ -2,16 +2,16 @@
 /* verilator lint_off UNDRIVEN */
 /* verilator lint_off UNUSEDSIGNAL */
 
-// 单笔查询结果 stream，背压期间保持地址、数据和命中标志。
+// 单笔查询按 hit 解释 value。命中时是指令字，缺失时是交给回填控制器的地址。
 interface icache_lookup_if
   import icache_pkg::*;
 #(
   parameter int unsigned AddrWidth = ICacheAddrWidth,
-  parameter int unsigned DataWidth = ICacheDataWidth
+  parameter int unsigned DataWidth = ICacheDataWidth,
+  localparam int unsigned LookupValueW = (AddrWidth > DataWidth) ? AddrWidth : DataWidth
 );
   typedef struct packed {
-    logic [AddrWidth-1:0] addr;
-    logic [DataWidth-1:0] rdata;
+    logic [LookupValueW-1:0] value;
     logic hit;
   } payload_t;
 

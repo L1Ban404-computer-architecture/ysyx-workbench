@@ -80,13 +80,10 @@ module mem_stage
     result.payload = ex_mem.payload.commit_ctx;
     if (memory_access) begin
       if (dmem.rsp_payload.error) begin
-        result.payload.exception = raise_exception(result.payload.exception,
-            ex_mem.payload.mem_req.write ? EXC_STORE_ACCESS_FAULT : EXC_LOAD_ACCESS_FAULT,
-            memory_address);
-      end
-      if (result.payload.exception.valid) begin
+        // EX 有异常时不会发送访存请求。访问故障沿用 value 中的地址作为 tval。
+        result.payload.exception = '{valid: 1'b1, cause: ex_mem.payload.mem_req.write ?
+            EXC_STORE_ACCESS_FAULT : EXC_LOAD_ACCESS_FAULT};
         result.payload.gpr = '0;
-        result.payload.value = '0;
       end else if (!ex_mem.payload.mem_req.write && result.payload.gpr.write) begin
         result.payload.gpr.ready = 1'b1;
         result.payload.value = load_result;

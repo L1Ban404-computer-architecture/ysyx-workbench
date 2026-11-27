@@ -1,4 +1,4 @@
-# Model libraries and the standalone HDL checks have separate entry points.
+# 此入口负责考核用 Verilog 和 Icarus 仿真。corelib、soclib 各自构建模型库。
 .DEFAULT_GOAL := all
 VERILOG_OUT ?= $(CURDIR)/build
 

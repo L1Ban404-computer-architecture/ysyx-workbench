@@ -1,0 +1,727 @@
+From 14aab9a81d8a198d417bad6a2b269a20c7489bd3 Mon Sep 17 00:00:00 2001
+From: Li Bohan <ysyx_25080230@ysyx.org>
+Date: Sun, 15 Nov 2026 12:00:00 +0800
+Subject: [PATCH 1/1] rt-thread-am: integrate runner assessment platform
+
+Upstream base: 72ba231bb79db53f1c07920f2642ef20679faeff
+
+diff --git a/bsp/abstract-machine/.config.runner b/bsp/abstract-machine/.config.runner
+new file mode 100644
+index 0000000..86c173b
+--- /dev/null
++++ b/bsp/abstract-machine/.config.runner
+@@ -0,0 +1,53 @@
++CONFIG_RT_CONFIG_H__=y
++CONFIG_RT_NAME_MAX=24
++CONFIG_RT_ALIGN_SIZE=8
++CONFIG_RT_THREAD_PRIORITY_32=y
++CONFIG_RT_THREAD_PRIORITY_MAX=32
++CONFIG_RT_TICK_PER_SECOND=100
++CONFIG_RT_USING_OVERFLOW_CHECK=y
++CONFIG_RT_USING_HOOK=y
++CONFIG_RT_HOOK_USING_FUNC_PTR=y
++CONFIG_RT_USING_IDLE_HOOK=y
++CONFIG_RT_IDLE_HOOK_LIST_SIZE=4
++CONFIG_IDLE_THREAD_STACK_SIZE=16384
++CONFIG_RT_KPRINTF_USING_LONGLONG=y
++CONFIG_RT_DEBUG=y
++CONFIG_RT_DEBUG_COLOR=y
++CONFIG_RT_USING_SEMAPHORE=y
++CONFIG_RT_USING_MUTEX=y
++CONFIG_RT_USING_EVENT=y
++CONFIG_RT_USING_MAILBOX=y
++CONFIG_RT_USING_MESSAGEQUEUE=y
++CONFIG_RT_USING_MEMPOOL=y
++CONFIG_RT_USING_SMALL_MEM=y
++CONFIG_RT_USING_SMALL_MEM_AS_HEAP=y
++CONFIG_RT_USING_MEMTRACE=y
++CONFIG_RT_USING_HEAP=y
++CONFIG_RT_USING_DEVICE=y
++CONFIG_RT_USING_DEVICE_OPS=y
++CONFIG_RT_USING_DEVICE_IPC=y
++CONFIG_RT_USING_CONSOLE=y
++CONFIG_RT_CONSOLEBUF_SIZE=256
++CONFIG_RT_CONSOLE_DEVICE_NAME="uart"
++CONFIG_RT_VER_NUM=0x50001
++CONFIG_RT_USING_COMPONENTS_INIT=y
++CONFIG_RT_USING_USER_MAIN=y
++CONFIG_RT_MAIN_THREAD_STACK_SIZE=2048
++CONFIG_RT_MAIN_THREAD_PRIORITY=10
++CONFIG_RT_USING_MSH=y
++CONFIG_RT_USING_FINSH=y
++CONFIG_FINSH_USING_MSH=y
++CONFIG_FINSH_THREAD_NAME="tshell"
++CONFIG_FINSH_THREAD_PRIORITY=20
++CONFIG_FINSH_THREAD_STACK_SIZE=4096
++CONFIG_FINSH_USING_HISTORY=y
++CONFIG_FINSH_HISTORY_LINES=10
++CONFIG_FINSH_USING_SYMTAB=y
++CONFIG_FINSH_CMD_SIZE=80
++CONFIG_MSH_USING_BUILT_IN_COMMANDS=y
++CONFIG_FINSH_USING_DESCRIPTION=y
++CONFIG_FINSH_ARG_MAX=10
++CONFIG_RT_USING_SERIAL=y
++CONFIG_RT_USING_SERIAL_V1=y
++CONFIG_RT_SERIAL_RB_BUFSZ=64
++CONFIG_BOARD_AM=y
+diff --git a/bsp/abstract-machine/.gitignore b/bsp/abstract-machine/.gitignore
+index 27ab723..ff2b3dc 100644
+--- a/bsp/abstract-machine/.gitignore
++++ b/bsp/abstract-machine/.gitignore
+@@ -1,2 +1,11 @@
++# Generated RT-Thread/SCons configuration
+ rtconfig.h
+ files.mk
++.sconsign.dblite
++
++# Build and tooling outputs
++build/
++compile_commands.json
++.cache/
++__pycache__/
++*.py[cod]
+diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
+index 8d70f31..9febf0c 100644
+--- a/bsp/abstract-machine/Makefile
++++ b/bsp/abstract-machine/Makefile
+@@ -1,40 +1,69 @@
+-ARCH ?= native
+-AM_APPS_MK = build/${ARCH}/am-apps.mk
+-FILE_MK = files.mk
+-FILE_TMP = .tmp.$(FILE_MK)
+-RTCONFIG_H = rtconfig.h
++.DELETE_ON_ERROR:
++include $(AM_HOME)/scripts/arch.mk
++ISA ?= riscv32e
++PLATFORM ?= ysyxsoc
++BUILD_KEY := $(ISA)-$(PLATFORM)
++CROSS_COMPILE ?= riscv64-linux-gnu-
++CONFIG_FILE = .config.runner
++CONFIG_FILTER = grep -v '/components/libc/'
++
++AM_APPS_MK = build/${BUILD_KEY}/am-apps.mk
++CONFIG_DIR = build/${BUILD_KEY}
++FILE_MK = ${CONFIG_DIR}/files.mk
++FILE_TMP = ${CONFIG_DIR}/.tmp.files.mk
++RTCONFIG_H = ${CONFIG_DIR}/rtconfig.h
+ 
+ NAME = rtthread
+-SRCS = $(shell find src -name "*.c")
++SRCS = $(shell find src -name "*.c" -o -name "*.S")
+ CFLAGS += -DHAVE_CCONFIG_H -D__RTTHREAD__
+ CFLAGS += -Wno-nonnull-compare
+-LDFLAGS += -T extra.ld
++CFLAGS += -I$(CONFIG_DIR)
++ifneq ($(filter $(PLATFORM),npc ysyxsoc),)
++EXTRA_LDSCRIPTS += $(CONFIG_DIR)/extra.ld
++$(CONFIG_DIR)/extra.ld: extra.ld
++	@mkdir -p $(@D)
++ifeq ($(PLATFORM),npc)
++	@sed -e 's/sdram/ram/g' -e 's/ AT> flash//g' $< > $@
++else
++	@cp $< $@
++endif
++
++endif
++ifeq ($(filter clean print-image,$(MAKECMDGOALS)),)
+ -include $(FILE_MK)
+ -include $(AM_APPS_MK)
++endif
+ include $(AM_HOME)/Makefile
+ 
+-$(RTCONFIG_H):
+-	touch $@
+-	scons --useconfig=.config
+-	if [ "`sed -n '3p' $@`"x = x ]; then sed -i -e '2a#include "extra.h"' $@; fi
++$(RTCONFIG_H): $(CONFIG_FILE)
++	mkdir -p $(@D)
++	touch rtconfig.h
++	scons --useconfig=$(CONFIG_FILE)
++	if [ "`sed -n '3p' rtconfig.h`"x = x ]; then sed -i -e '2a#include "extra.h"' rtconfig.h; fi
++	cp rtconfig.h $@
+ 
+-init: $(RTCONFIG_H)
++$(FILE_MK): $(RTCONFIG_H) Makefile
++	cp $(RTCONFIG_H) rtconfig.h
+ 	scons -c
+ 	scons --verbose -n > $(FILE_TMP)
+-	cat $(FILE_TMP) | grep -o '[^ ]*.c$$' | awk '{print "SRCS += " $$1}' > $(FILE_MK)
+-	cat $(FILE_TMP) | grep 'gcc ' | head -n 1 | grep -o " -I[^ ]*" | awk '{print "CFLAGS += " $$1}' >> $(FILE_MK)
++	cat $(FILE_TMP) | grep -o '[^ ]*.c$$' | $(CONFIG_FILTER) | awk '{print "SRCS += " $$1}' > $@
++	cat $(FILE_TMP) | grep 'gcc ' | head -n 1 | grep -o " -I[^ ]*" | $(CONFIG_FILTER) | awk '{print "CFLAGS += " $$1}' >> $@
+ 	rm $(FILE_TMP)
+ 
++init: $(RTCONFIG_H) $(FILE_MK)
++
+ menuconfig:
+ 	scons --menuconfig
+ 	scons --genconfig
+-	$(MAKE) init
++	if [ "$(CONFIG_FILE)" != ".config" ]; then cp .config $(CONFIG_FILE); fi
++	rm -f $(RTCONFIG_H) $(FILE_MK)
++	$(MAKE) init ISA=$(ISA) PLATFORM=$(PLATFORM)
+ 
+-ifneq ($(MAKECMDGOALS),clean)
++ifeq ($(filter clean print-image,$(MAKECMDGOALS)),)
+ update: $(AM_APPS_MK)
+ $(AM_APPS_MK): integrate-am-apps.py
+ 	mkdir -p $(@D)
+-	python3 $^ ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE)
++	python3 $^ ISA=$(ISA) PLATFORM=$(PLATFORM) CROSS_COMPILE=$(CROSS_COMPILE)
+ endif
+ 
+ .PHONY: init menuconfig update
+diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
+index 5cdc656..6975258 100644
+--- a/bsp/abstract-machine/extra.ld
++++ b/bsp/abstract-machine/extra.ld
+@@ -1,22 +1,24 @@
++/* 必须确保每个写入flash的段大小都是8的整数倍，以便 bootloader 以8字节为单位快速加载 */
+ SECTIONS {
+-  .data.extra : {
++  .data.extra : ALIGN(8) {
+     /* section information for finsh shell */
++    . = ALIGN(8);
+     __fsymtab_start = .;
+     KEEP(*(FSymTab))
+     __fsymtab_end = .;
++
+     . = ALIGN(8);
+     __vsymtab_start = .;
+     KEEP(*(VSymTab))
+     __vsymtab_end = .;
+-    . = ALIGN(8);
+ 
+     /* section information for initial. */
+     . = ALIGN(8);
+     __rt_init_start = .;
+     KEEP(*(SORT(.rti_fn*)))
+     __rt_init_end = .;
+-    . = ALIGN(8);
+ 
++    . = ALIGN(8);
+     __rt_utest_tc_tab_start = .;
+     KEEP(*(UtestTcTab))
+     __rt_utest_tc_tab_end = .;
+@@ -26,20 +28,27 @@ SECTIONS {
+     *(__am_apps.data*)
+     *(__am_apps.sdata*)
+     __am_apps_data_end = .;
++
+     . = ALIGN(8);
+-  }
++  } > sdram AT> flash
++  _data_extra_start = ADDR(.data.extra);
++  _data_extra_end   = ADDR(.data.extra) + SIZEOF(.data.extra);
++  _data_extra_load = LOADADDR(.data.extra);
+ }
+ INSERT BEFORE .data;
+ 
+ SECTIONS {
+-  .bss.extra : {
++  .bss.extra (NOLOAD) : ALIGN(8) {
+     . = ALIGN(8);
+     __am_apps_bss_start = .;
+     *(__am_apps.bss*)
+     *(__am_apps.sbss*)
+     *(__am_apps.scommon*)
+     __am_apps_bss_end = .;
++
+     . = ALIGN(8);
+-  }
++  } > sdram
++  _bss_extra_start = ADDR(.bss.extra);
++  _bss_extra_end   = ADDR(.bss.extra) + SIZEOF(.bss.extra);
+ }
+ INSERT BEFORE .bss;
+diff --git a/bsp/abstract-machine/include/extra.h b/bsp/abstract-machine/include/extra.h
+index 27c72f4..5bf36af 100644
+--- a/bsp/abstract-machine/include/extra.h
++++ b/bsp/abstract-machine/include/extra.h
+@@ -1,6 +1,8 @@
+ typedef long suseconds_t;
+ typedef unsigned long useconds_t;
++#ifdef __ISA_NATIVE__
+ #include <sys/types.h>
++#endif
+ 
+ #ifdef __ISA_NATIVE__
+ // rename posix API to avoid conflict with glibc in native
+diff --git a/bsp/abstract-machine/integrate-am-apps.py b/bsp/abstract-machine/integrate-am-apps.py
+index 8968df3..e385942 100644
+--- a/bsp/abstract-machine/integrate-am-apps.py
++++ b/bsp/abstract-machine/integrate-am-apps.py
+@@ -10,25 +10,22 @@ app_dir_list = [
+   AM_KERNELS_HOME / "kernels" / "hello",
+   AM_KERNELS_HOME / "benchmarks" / "microbench",
+   AM_KERNELS_HOME / "kernels" / "typing-game",
+-  AM_KERNELS_HOME / "kernels" / "snake",
+-  AM_KERNELS_HOME / ".." / "fceux-am",
++#   AM_KERNELS_HOME / "fceux-am"
+ ]
++if os.environ.get("RT_AM_INCLUDE_SNAKE") == "1":
++    app_dir_list.append(AM_KERNELS_HOME / "kernels" / "snake")
++if os.environ.get("RT_AM_INCLUDE_FCEUX") == "1":
++    app_dir_list.append(AM_KERNELS_HOME / "fceux-am")
+ 
+-if len(sys.argv) != 3:
+-    print("Usage: python3 integrate-am-apps.py ARCH=[AM arch] CROSS_COMPILE=[prefix]")
+-    exit(-1)
+-if not sys.argv[1].startswith("ARCH="):
+-    print("Bad ARCH argument")
+-    exit(-1)
+-ARCH = sys.argv[1][5:]
+-if not sys.argv[2].startswith("CROSS_COMPILE="):
+-    print("Bad CROSS_COMPILE argument")
+-    exit(-1)
+-CROSS_COMPILE = sys.argv[2][14:]
++settings = dict(arg.split("=", 1) for arg in sys.argv[1:])
++ISA = settings["ISA"]
++PLATFORM = settings["PLATFORM"]
++BUILD_KEY = f"{ISA}-{PLATFORM}"
++CROSS_COMPILE = settings["CROSS_COMPILE"]
+ 
+ Path("build").mkdir(exist_ok=True)
+-am_app_mk_fp = open(f"build/{ARCH}/am-apps.mk", "w")
+-am_app_c_fp  = open("build/am-apps.c" , "w")
++am_app_mk_fp = open(f"build/{BUILD_KEY}/am-apps.mk.tmp", "w")
++am_app_c_fp  = open(f"build/{BUILD_KEY}/am-apps.c.tmp", "w")
+ lib_sym = [
+   "memset", "memcpy", "memmove", "memcmp",
+   "strlen", "strcat", "strcpy", "strncpy", "strcmp", "strncmp",
+@@ -38,20 +35,25 @@ lib_sym = [
+ am_init_sym = [ "trm_init", "ioe_init", "cte_init", "vme_init", "mpe_init" ]
+ 
+ def read_lib_symbols(lib):
+-    libfile = AM_HOME / lib / "build" / f"{lib}-{ARCH}.a"
++    libfile = AM_HOME / lib / "build" / f"{lib}-{BUILD_KEY}.a"
+     if (not libfile.exists()):
+-        os.system("make -j ARCH=" + ARCH + " -C " + str(AM_HOME / lib))
+-    cmd = f"{CROSS_COMPILE}nm -g --defined-only --format=just-symbols {str(libfile)}"
+-    res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
++        subprocess.run(
++            ["make", "-j", "archive", f"ISA={ISA}", f"PLATFORM={PLATFORM}", "-C", str(AM_HOME / lib)],
++            check=True,
++        )
++    cmd = [f"{CROSS_COMPILE}nm", "-g", "--defined-only",
++           "--format=just-symbols", str(libfile)]
++    res = subprocess.run(cmd, check=True, capture_output=True, text=True)
+     global lib_sym
+-    lib_sym = list(set(lib_sym + res.stdout.strip().split('\n')))
++    lib_sym = sorted(set(lib_sym + res.stdout.splitlines()))
+ 
+ def integrate(app_dir):
+     app_name = app_dir.name.replace("-", "_")
+-    os.system(f"make -j ARCH={ARCH} -C {str(app_dir)}")
+-    dst = Path("build") / ARCH / "am-apps" / app_name
++    subprocess.run(["make", "-j", f"ISA={ISA}", f"PLATFORM={PLATFORM}", "-C", str(app_dir)],
++                   check=True)
++    dst = Path("build") / BUILD_KEY / "am-apps" / app_name
+     dst.mkdir(parents=True, exist_ok=True)
+-    shutil.copytree(app_dir / "build" / ARCH / "", dst, dirs_exist_ok=True)
++    shutil.copytree(app_dir / "build" / BUILD_KEY / "", dst, dirs_exist_ok=True)
+     objs = dst.rglob("*.o")
+     redefine_sym_file = "redefine_sym.txt"
+     redefine_sym_fp = open(redefine_sym_file, "w")
+@@ -67,7 +69,7 @@ def integrate(app_dir):
+         os.system(f"{CROSS_COMPILE}objcopy --prefix-symbols=__am_{app_name}_ --set-section-flags .text*=readonly,noload --set-section-flags .*rodata*=readonly,noload {str(obj)}")
+         os.system(f"{CROSS_COMPILE}objcopy --redefine-syms=redefine_sym.txt --prefix-alloc-sections=__am_apps {str(obj)}")
+         os.system(f"{CROSS_COMPILE}objcopy --set-section-flags .text*=readonly,code,alloc --set-section-flags .*rodata*=readonly,data,alloc {str(obj)}")
+-        am_app_mk_fp.write("SRCS += " + str(obj.relative_to("build/" + ARCH)) + "\n")
++        am_app_mk_fp.write("SRCS += " + str(obj.relative_to("build/" + BUILD_KEY)) + "\n")
+     os.remove(redefine_sym_file)
+     am_app_c_fp.write(f"""extern int __am_{app_name}_main(const char *);
+ static void am_{app_name}(int argc, char *argv[]) {{
+@@ -79,7 +81,7 @@ MSH_CMD_EXPORT(am_{app_name}, AM {app_name});
+ read_lib_symbols("am")
+ read_lib_symbols("klib")
+ 
+-am_app_mk_fp.write("SRCS += build/am-apps.c\n")
++am_app_mk_fp.write(f"SRCS += build/{BUILD_KEY}/am-apps.c\n")
+ am_app_c_fp.write("""#include <am.h>
+ #include <klib.h>
+ #include <rtthread.h>
+@@ -111,3 +113,6 @@ for app in app_dir_list:
+     integrate(app)
+ am_app_mk_fp.close()
+ am_app_c_fp.close()
++
++os.replace(f"build/{BUILD_KEY}/am-apps.c.tmp", f"build/{BUILD_KEY}/am-apps.c")
++os.replace(f"build/{BUILD_KEY}/am-apps.mk.tmp", f"build/{BUILD_KEY}/am-apps.mk")
+diff --git a/bsp/abstract-machine/src/console.c b/bsp/abstract-machine/src/console.c
+new file mode 100644
+index 0000000..354ff67
+--- /dev/null
++++ b/bsp/abstract-machine/src/console.c
+@@ -0,0 +1,11 @@
++#include <rtthread.h>
++#include <finsh.h>
++
++/* The bare AM board has no filesystem; retain the usual shell echo command. */
++static int echo(int argc, char **argv) {
++  for (int i = 1; i < argc; ++i)
++    rt_kprintf("%s%s", i == 1 ? "" : " ", argv[i]);
++  rt_kprintf("\n");
++  return 0;
++}
++MSH_CMD_EXPORT(echo, print arguments);
+diff --git a/bsp/abstract-machine/src/context.c b/bsp/abstract-machine/src/context.c
+index ee38829..617778c 100644
+--- a/bsp/abstract-machine/src/context.c
++++ b/bsp/abstract-machine/src/context.c
+@@ -2,30 +2,117 @@
+ #include <klib.h>
+ #include <rtthread.h>
+ 
+-static Context* ev_handler(Event e, Context *c) {
++typedef struct {
++  Context **from;
++  Context **to;
++  bool pending;
++} switch_request_t;
++
++static switch_request_t switch_request;
++
++static void request_switch(rt_ubase_t from, rt_ubase_t to) {
++  assert(to != 0);
++  assert(!switch_request.pending);
++  switch_request.from = (Context **)from;
++  switch_request.to = (Context **)to;
++  switch_request.pending = true;
++}
++
++static void request_interrupt_switch(rt_ubase_t from, rt_ubase_t to) {
++  assert(to != 0);
++  if (!switch_request.pending) {
++    switch_request.from = (Context **)from;
++    switch_request.pending = true;
++  }
++  switch_request.to = (Context **)to;
++}
++
++static Context *finish_switch(Context *current) {
++  if (!switch_request.pending) {
++    return current;
++  }
++
++  Context **from = switch_request.from;
++  Context **to = switch_request.to;
++  switch_request.pending = false;
++
++  if (from != NULL) {
++    *from = current;
++  }
++  assert(to != NULL && *to != NULL);
++  return *to;
++}
++
++static Context *ev_handler(Event e, Context *c) {
+   switch (e.event) {
+-    default: printf("Unhandled event ID = %d\n", e.event); assert(0);
++  case EVENT_YIELD:
++    return finish_switch(c);
++
++  case EVENT_IRQ_TIMER:
++    rt_interrupt_enter();
++    rt_tick_increase();
++    rt_interrupt_leave();
++    return finish_switch(c);
++
++  case EVENT_IRQ_IODEV:
++    rt_interrupt_enter();
++    rt_interrupt_leave();
++    return finish_switch(c);
++
++  default:
++    printf("Unhandled AM event: event=%d cause=0x%lx\n", e.event,
++           (unsigned long)e.cause);
++    assert(0);
++    return c;
+   }
+-  return c;
+ }
+ 
+-void __am_cte_init() {
+-  cte_init(ev_handler);
++void __am_cte_init(void) { cte_init(ev_handler); }
++
++void rt_hw_context_switch(rt_ubase_t from, rt_ubase_t to) {
++  request_switch(from, to);
++  yield();
+ }
+ 
+ void rt_hw_context_switch_to(rt_ubase_t to) {
+-  assert(0);
++  rt_hw_context_switch(0, to);
+ }
+ 
+-void rt_hw_context_switch(rt_ubase_t from, rt_ubase_t to) {
+-  assert(0);
++void rt_hw_context_switch_interrupt(rt_ubase_t from, rt_ubase_t to,
++                                    rt_thread_t from_thread,
++                                    rt_thread_t to_thread) {
++  (void)from_thread;
++  (void)to_thread;
++  request_interrupt_switch(from, to);
+ }
+ 
+-void rt_hw_context_switch_interrupt(void *context, rt_ubase_t from, rt_ubase_t to, struct rt_thread *to_thread) {
+-  assert(0);
++typedef struct {
++  void (*tentry)(void *);
++  void *parameter;
++  void (*texit)(void);
++} entry_par_t;
++
++static void am_entry(void *arg) {
++  entry_par_t *par = arg;
++  par->tentry(par->parameter);
++  par->texit();
+ }
+ 
+-rt_uint8_t *rt_hw_stack_init(void *tentry, void *parameter, rt_uint8_t *stack_addr, void *texit) {
+-  assert(0);
+-  return NULL;
++rt_uint8_t *rt_hw_stack_init(void *tentry, void *parameter,
++                             rt_uint8_t *stack_addr, void *texit) {
++  uintptr_t stack_top = ROUNDDOWN(stack_addr, 16);
++  uintptr_t par_addr = stack_top - sizeof(entry_par_t);
++  entry_par_t *par = (entry_par_t *)par_addr;
++  par->tentry = tentry;
++  par->parameter = parameter;
++  par->texit = texit;
++
++  Area kstack = {NULL, (void *)par_addr};
++  Context *c = kcontext(kstack, am_entry, par);
++#if defined(__riscv) && (__riscv_xlen == 32)
++  /* kcontext() establishes the AM context, including gp. Enable interrupts
++   * when the new RT-Thread context returns through mret. */
++  c->mstatus |= (1u << 7); /* MPIE=1 */
++#endif
++  return (rt_uint8_t *)c;
+ }
+diff --git a/bsp/abstract-machine/src/init.c b/bsp/abstract-machine/src/init.c
+index 93e2711..7738aea 100644
+--- a/bsp/abstract-machine/src/init.c
++++ b/bsp/abstract-machine/src/init.c
+@@ -1,14 +1,16 @@
+ #include <am.h>
+-#include <rtthread.h>
+-#include <klib.h>
+ #include <klib-macros.h>
++#include <klib.h>
++#include <rtthread.h>
++#include <finsh.h>
++#include <shell.h>
+ 
+-#define AM_APPS_HEAP_SIZE  0x2000000
++#define AM_APPS_HEAP_SIZE 0x2000000
+ #define RT_HW_HEAP_BEGIN heap.start
+ #define RT_HW_HEAP_END heap.end
+ 
+ Area am_apps_heap = {}, am_apps_data = {}, am_apps_bss = {};
+-uint8_t * am_apps_data_content = NULL;
++uint8_t *am_apps_data_content = NULL;
+ 
+ void rt_hw_board_init() {
+   int rt_hw_uart_init(void);
+@@ -17,19 +19,23 @@ void rt_hw_board_init() {
+ #ifdef RT_USING_HEAP
+   /* initialize memory system */
+   rt_system_heap_init(RT_HW_HEAP_BEGIN, RT_HW_HEAP_END);
++  finsh_set_prompt("msh /");
+ #endif
+ 
+   uint32_t size = AM_APPS_HEAP_SIZE;
+   void *p = NULL;
+-  for (; p == NULL && size != 0; size /= 2) { p = rt_malloc(size); }
++  for (; p == NULL && size != 0; size /= 2) {
++    p = rt_malloc(size);
++  }
+   am_apps_heap = RANGE(p, p + size);
+ 
+   extern char __am_apps_data_start, __am_apps_data_end;
+   extern char __am_apps_bss_start, __am_apps_bss_end;
+   am_apps_data = RANGE(&__am_apps_data_start, &__am_apps_data_end);
+-  am_apps_bss  = RANGE(&__am_apps_bss_start,  &__am_apps_bss_end);
++  am_apps_bss = RANGE(&__am_apps_bss_start, &__am_apps_bss_end);
+   printf("am-apps.data.size = %ld, am-apps.bss.size = %ld\n",
+-      am_apps_data.end - am_apps_data.start, am_apps_bss.end - am_apps_bss.start);
++         am_apps_data.end - am_apps_data.start,
++         am_apps_bss.end - am_apps_bss.start);
+ 
+   uint32_t data_size = am_apps_data.end - am_apps_data.start;
+   if (data_size != 0) {
+@@ -48,7 +54,8 @@ void rt_hw_board_init() {
+ #endif
+ 
+ #ifdef RT_USING_HEAP
+-  rt_kprintf("heap: [0x%08x - 0x%08x]\n", (rt_ubase_t) RT_HW_HEAP_BEGIN, (rt_ubase_t) RT_HW_HEAP_END);
++  rt_kprintf("heap: [0x%08x - 0x%08x]\n", (rt_ubase_t)RT_HW_HEAP_BEGIN,
++             (rt_ubase_t)RT_HW_HEAP_END);
+ #endif
+ }
+ 
+@@ -61,6 +68,8 @@ int main() {
+ #endif
+   extern void __am_cte_init();
+   __am_cte_init();
++  extern void rtt_bootloader();
++  rtt_bootloader();
+   extern int entry(void);
+   entry();
+   return 0;
+diff --git a/bsp/abstract-machine/src/interrupt.c b/bsp/abstract-machine/src/interrupt.c
+index 1652c5d..0794056 100644
+--- a/bsp/abstract-machine/src/interrupt.c
++++ b/bsp/abstract-machine/src/interrupt.c
+@@ -1,10 +1,12 @@
+ #include <am.h>
+-#include <klib.h>
++#include <rtthread.h>
+ 
+-void rt_hw_interrupt_enable() {
+-  iset(1);
++rt_base_t rt_hw_interrupt_disable(void) {
++  rt_base_t level = ienabled() ? 1 : 0;
++  iset(false);
++  return level;
+ }
+ 
+-void rt_hw_interrupt_disable() {
+-  iset(0);
++void rt_hw_interrupt_enable(rt_base_t level) {
++  iset(level != 0);
+ }
+diff --git a/bsp/abstract-machine/src/libc.c b/bsp/abstract-machine/src/libc.c
+index b57efe1..cdeb054 100644
+--- a/bsp/abstract-machine/src/libc.c
++++ b/bsp/abstract-machine/src/libc.c
+@@ -13,10 +13,12 @@ __attribute__((weak)) char *strstr(const char *haystack, const char *needle) {
+   return rt_strstr(haystack, needle);
+ }
+ 
+-__attribute__((weak)) long strtol(const char *restrict nptr, char **restrict endptr, int base) {
++__attribute__((weak)) long strtol(const char *restrict nptr,
++                                  char **restrict endptr, int base) {
+   assert(0);
+ }
+ 
+-__attribute__((weak)) char *strncat(char *restrict dst, const char *restrict src, size_t sz) {
++__attribute__((weak)) char *strncat(char *restrict dst,
++                                    const char *restrict src, size_t sz) {
+   assert(0);
+ }
+diff --git a/bsp/abstract-machine/src/rtt_bootloader.c b/bsp/abstract-machine/src/rtt_bootloader.c
+new file mode 100644
+index 0000000..59f846a
+--- /dev/null
++++ b/bsp/abstract-machine/src/rtt_bootloader.c
+@@ -0,0 +1,23 @@
++// 这是针对 extra.ld 段的 bootloader 补丁代码
++// 需要将此代码添加到 abstract-machine/am/src/riscv/ysyxsoc/bootloader.c 中
++
++#include <stdint.h>
++
++void rtt_bootloader() {
++
++  // ====== 新增：复制 .data.extra 段从 FLASH 到 SDRAM ======
++  extern char _data_extra_load[];
++  extern char _data_extra_start[], _data_extra_end[];
++  uint64_t *d = (uint64_t *)_data_extra_start;
++  uint64_t *s = (uint64_t *)_data_extra_load;
++  uint64_t *end = (uint64_t *)_data_extra_end;
++  while (d < end)
++    *d++ = *s++;
++
++  // ====== 新增：清零 .bss.extra 段 ======
++  extern char _bss_extra_start[], _bss_extra_end[];
++  d = (uint64_t *)_bss_extra_start;
++  end = (uint64_t *)_bss_extra_end;
++  while (d < end)
++    *d++ = 0;
++}
+diff --git a/bsp/abstract-machine/src/uart.c b/bsp/abstract-machine/src/uart.c
+index e4eb866..2092c07 100644
+--- a/bsp/abstract-machine/src/uart.c
++++ b/bsp/abstract-machine/src/uart.c
+@@ -7,11 +7,13 @@
+  * Date           Author       Notes
+  */
+ 
+-#include <rtdevice.h>
+-#include <rtthread.h>
+ #include <am.h>
++#include <klib-macros.h>
+ #include <klib.h>
+ 
++#include <rtdevice.h>
++#include <rtthread.h>
++
+ #define UART_DEFAULT_BAUDRATE 115200
+ 
+ struct device_uart {
+@@ -19,15 +21,17 @@ struct device_uart {
+   rt_uint32_t irqno;
+ };
+ 
+-static void *uart0_base = (void*)0x10000000;
++static void *uart0_base = (void *)0x10000000;
+ static struct rt_serial_device serial0;
+ static struct device_uart uart0;
+ 
+-static rt_err_t _uart_configure(struct rt_serial_device *serial, struct serial_configure *cfg) {
++static rt_err_t _uart_configure(struct rt_serial_device *serial,
++                                struct serial_configure *cfg) {
+   return (RT_EOK);
+ }
+ 
+-static rt_err_t _uart_control(struct rt_serial_device *serial, int cmd, void *arg) {
++static rt_err_t _uart_control(struct rt_serial_device *serial, int cmd,
++                              void *arg) {
+   return (RT_EOK);
+ }
+ 
+@@ -37,17 +41,13 @@ static int _uart_putc(struct rt_serial_device *serial, char c) {
+ }
+ 
+ static int _uart_getc(struct rt_serial_device *serial) {
+-  static const char *p = "help\ndate\nversion\nfree\nps\npwd\nls\nmemtrace\nmemcheck\nutest_list\n";
+-  return (*p != '\0' ? *(p ++) : -1);
++  return io_read(AM_UART_RX).data;
+ }
+ 
+-const struct rt_uart_ops _uart_ops = {
+-  _uart_configure,
+-  _uart_control,
+-  _uart_putc,
+-  _uart_getc,
+-  // TODO: add DMA support
+-  RT_NULL};
++const struct rt_uart_ops _uart_ops = {_uart_configure, _uart_control,
++                                      _uart_putc, _uart_getc,
++                                      // TODO: add DMA support
++                                      RT_NULL};
+ 
+ /*
+  * UART Initiation
+@@ -66,14 +66,12 @@ int rt_hw_uart_init(void) {
+   uart->hw_base = (rt_ubase_t)uart0_base;
+   uart->irqno = 0x0a;
+ 
+-  rt_hw_serial_register(serial,
+-      RT_CONSOLE_DEVICE_NAME,
+-      RT_DEVICE_FLAG_STREAM | RT_DEVICE_FLAG_RDWR | RT_DEVICE_FLAG_INT_RX,
+-      uart);
++  rt_hw_serial_register(serial, RT_CONSOLE_DEVICE_NAME,
++                        RT_DEVICE_FLAG_STREAM | RT_DEVICE_FLAG_RDWR |
++                            RT_DEVICE_FLAG_INT_RX,
++                        uart);
+   return 0;
+ }
+ 
+ /* WEAK for SDK 0.5.6 */
+-rt_weak void uart_debug_init(int uart_channel)
+-{
+-}
++rt_weak void uart_debug_init(int uart_channel) {}

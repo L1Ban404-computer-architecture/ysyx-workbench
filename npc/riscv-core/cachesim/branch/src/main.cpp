@@ -28,14 +28,16 @@ json::object Simulate(const json::object &input_parameters, insttrace::Reader &r
 
   BranchStats stats;
   insttrace::Record instruction;
+  // 先查询和计分，再用当前指令训练，保持与实际预测时序一致。
   while (reader.Next(&instruction)) {
-    ValidateTraceRecord(instruction, reader.gpr_count());
+    ValidateTraceRecord(instruction);
     const Prediction prediction = Predict(instruction.pc, bht, btb);
     stats.Observe(prediction, instruction);
     Update(instruction, bht, btb);
   }
 
-  const std::uint64_t entries = config.method == "none" ? 0 : std::uint64_t(config.sets) * config.ways;
+  const std::uint64_t entries =
+      config.method == "none" ? 0 : std::uint64_t(config.sets) * config.ways;
   const std::uint64_t jal_entries = entries && config.jal_btb ? config.jal_btb_entries : 0;
   const auto replacement = [&config](std::uint32_t sets, std::uint32_t ways) {
     std::uint32_t way_bits = 0;

@@ -2,10 +2,6 @@
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
 include $(AM_HOME)/scripts/platform/common.mk
 
-ifneq ($(CONFIG_PLATFORM_NPC),y)
-$(error PLATFORM=npc requires the NPC platform configuration)
-endif
-
 AM_SRCS += platform/start-npc.S
 LDSCRIPTS += $(AM_HOME)/scripts/platform/npc-memory.ld
 LDSCRIPTS_AFTER += $(AM_HOME)/scripts/platform/npc.ld

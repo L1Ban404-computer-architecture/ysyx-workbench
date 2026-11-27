@@ -26,6 +26,7 @@ module wb_stage
   // 同一流水 value 在 CSR 指令中是源操作数，普通写回中是已完成的 GPR 结果。
   assign csr_source = mem_wb.payload.value;
   assign writeback_value = is_csr ? csr_read.data : mem_wb.payload.value;
+  assign wb.payload = '{rd_addr: mem_wb.payload.gpr.addr, wdata: writeback_value};
 
   // CSR 旧值在提交点读取，新值不再占用流水寄存器或接入 EX 前递。
   always_comb begin
@@ -40,14 +41,13 @@ module wb_stage
     redirect.valid = 1'b0;
     redirect.payload = '0;
     wb.valid = 1'b0;
-    wb.payload = '0;
     csr_commit.payload = '{
       op: CSR_COMMIT_NONE,
       index: mem_wb.payload.commit.csr.index,
       wdata: csr_new_value,
       trap_epc: mem_wb.payload.pc,
       trap_cause: mem_wb.payload.exception.cause,
-      trap_tval: mem_wb.payload.exception.tval
+      trap_tval: mem_wb.payload.value
     };
 
     // classify_commit 已确定优先级；这里按提交类别生成互斥副作用。
@@ -71,7 +71,6 @@ module wb_stage
         end
         default: begin
           wb.valid = mem_wb.payload.gpr.write && (mem_wb.payload.gpr.ready || is_csr);
-          wb.payload = '{rd_addr: mem_wb.payload.gpr.addr, wdata: writeback_value};
           if (is_csr && mem_wb.payload.commit.csr.write)
             csr_commit.payload.op = CSR_COMMIT_WRITE;
         end

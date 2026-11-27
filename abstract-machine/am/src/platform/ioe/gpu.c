@@ -15,6 +15,7 @@ static uint32_t vga_control(void) {
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
   *cfg = (AM_GPU_CONFIG_T) {0};
 #if CONFIG_HAS_DEVICE_VGA
+  // 控制寄存器按高 16 位宽度、低 16 位高度编码。
   uint32_t control = vga_control();
   cfg->present = true;
   cfg->has_accel = false;
@@ -25,10 +26,7 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_status(AM_GPU_STATUS_T *status) {
-  status->ready = false;
-#if CONFIG_HAS_DEVICE_VGA
-  status->ready = true;
-#endif
+  status->ready = CONFIG_HAS_DEVICE_VGA;
 }
 
 void __am_gpu_draw(volatile uint32_t *framebuffer, int width, int height,
@@ -38,6 +36,7 @@ void __am_gpu_draw(volatile uint32_t *framebuffer, int width, int height,
     return;
   }
 
+  // 裁掉目标矩形超出屏幕的像素，源缓冲仍按原矩形宽度寻址。
   const uint32_t *pixels = ctl->pixels;
   for (int src_y = 0; src_y < ctl->h; src_y++) {
     int dst_y = ctl->y + src_y;

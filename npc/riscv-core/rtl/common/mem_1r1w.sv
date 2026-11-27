@@ -30,8 +30,11 @@ module mem_1r1w #(
   assign mem_raddr = (Depth == 1) ? '0 : raddr_i;
   assign mem_waddr = (Depth == 1) ? '0 : waddr_i;
 
-  always_ff @(posedge clk_i) begin
-    if (wen_i) mem[mem_waddr] <= wdata_i;
+  // 显式译码各字的写使能，所有字共用写数据。
+  for (genvar i = 0; i < Depth; i++) begin : gen_word
+    always_ff @(posedge clk_i) begin
+      if (wen_i && (mem_waddr == AddrW'(i))) mem[i] <= wdata_i;
+    end
   end
 
   if (CombRead) begin : gen_comb_read

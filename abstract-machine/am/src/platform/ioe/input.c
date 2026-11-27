@@ -2,6 +2,7 @@
 #include <ioe.h>
 #include <am_platform.h>
 
+// PS/2 Set 2 的 E0 和 F0 前缀可能分多次读取，保留至对应键码到达。
 static bool extended;
 static bool released;
 
@@ -124,10 +125,7 @@ bool __am_input_decode(uint8_t scan, AM_INPUT_KEYBRD_T *kbd) {
 }
 
 void __am_input_config(AM_INPUT_CONFIG_T *cfg) {
-  cfg->present = false;
-#if CONFIG_HAS_DEVICE_PS2
-  cfg->present = true;
-#endif
+  cfg->present = CONFIG_HAS_DEVICE_PS2;
 }
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {

@@ -16,7 +16,7 @@ BUILD_DIR := $(CURDIR)/build/$(ISA)
 OBJ_DIR := $(BUILD_DIR)/obj
 VERILATOR_DIR := $(BUILD_DIR)/verilated
 TARGET := $(BUILD_DIR)/npc.so
-# The model consumes only the public runner API and its own fixed layout.
+# 独立 NPC 依赖 runner 的公共 ABI，地址图固定在本组件内。
 RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 RUNNER_API_INCLUDE := $(RUNNER_HOME)/api/include
 

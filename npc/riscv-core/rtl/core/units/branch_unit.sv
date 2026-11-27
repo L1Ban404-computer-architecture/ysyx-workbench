@@ -3,7 +3,6 @@ module branch_unit
   import riscv_core_pkg::*;
 (
   input branch_op_e branch_op_i,
-  input pc_t direct_target_i,
   input word_t alu_target_i,
   input word_t rs1_value_i,
   input word_t rs2_value_i,
@@ -14,25 +13,32 @@ module branch_unit
   output logic target_match_o
 );
 
+  logic equal, unsigned_less, signed_less;
+
+  assign equal = rs1_value_i == rs2_value_i;
+  assign unsigned_less = rs1_value_i < rs2_value_i;
+  assign signed_less = (rs1_value_i[XLen-1] != rs2_value_i[XLen-1]) ?
+      rs1_value_i[XLen-1] : unsigned_less;
+
   always_comb begin
     taken_o = 1'b0;
     case (branch_op_i)
       BR_JAL, BR_JALR: taken_o = 1'b1;
-      BR_BEQ: taken_o = rs1_value_i == rs2_value_i;
-      BR_BNE: taken_o = rs1_value_i != rs2_value_i;
-      BR_BLT: taken_o = $signed(rs1_value_i) < $signed(rs2_value_i);
-      BR_BGE: taken_o = $signed(rs1_value_i) >= $signed(rs2_value_i);
-      BR_BLTU: taken_o = rs1_value_i < rs2_value_i;
-      BR_BGEU: taken_o = rs1_value_i >= rs2_value_i;
+      BR_BEQ: taken_o = equal;
+      BR_BNE: taken_o = !equal;
+      BR_BLT: taken_o = signed_less;
+      BR_BGE: taken_o = !signed_less;
+      BR_BLTU: taken_o = unsigned_less;
+      BR_BGEU: taken_o = !unsigned_less;
       default: ;
     endcase
   end
 
   // JALR 清除最低位后，EX 仍须检查 IALIGN=32 的两位对齐要求。
-  assign target_pc_o = (branch_op_i == BR_JALR) ? (alu_target_i & word_t'(~1)) : direct_target_i;
+  assign target_pc_o = (branch_op_i == BR_JALR) ? (alu_target_i & word_t'(~1)) : alu_target_i;
 
-  // JALR 不参与预测器训练，强制目标不匹配，使 EX 在正常握手时总是改道。
+  // BTB 只训练直接跳转。JALR 令匹配信号为零，由 EX 使用实际目标改道。
   assign target_match_o = (branch_op_i != BR_JALR) &&
-      (predicted_target_i == direct_target_i);
+      (predicted_target_i == alu_target_i);
 
 endmodule

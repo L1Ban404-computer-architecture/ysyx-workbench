@@ -1,0 +1,21 @@
+From dd733a99b356a174eda728505e3d4edc17647c06 Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Thu, 17 Sep 2026 20:27:09 +0800
+Subject: [PATCH 19/21] =?UTF-8?q?=E6=8F=90=E4=BE=9Brv32e=E6=94=AF=E6=8C=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+(cherry picked from commit f41db6f38557cd2b713834702b7b8b36ece6d017)
+
+diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
+index 8e674536..76b07dd9 100644
+--- a/perip/amba/apb_delayer.v
++++ b/perip/amba/apb_delayer.v
+@@ -1,5 +1,5 @@
+ module apb_delayer #(
+-    parameter real CLK_RATE = 5,
++    parameter real CLK_RATE = 5.37247,
+     parameter [31:0] ACCURACY = 1 << 10
+ ) (
+     input         clock,

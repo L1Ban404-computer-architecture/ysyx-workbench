@@ -2,10 +2,6 @@
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
 include $(AM_HOME)/scripts/platform/common.mk
 
-ifneq ($(CONFIG_PLATFORM_YSYXSOC),y)
-$(error PLATFORM=ysyxsoc requires the ysyxSoC platform configuration)
-endif
-
 AM_SRCS += platform/start-ysyxsoc.S platform/bootloader.c
 LDSCRIPTS += $(AM_HOME)/scripts/platform/ysyxsoc-memory.ld
 LDSCRIPTS_AFTER += $(AM_HOME)/scripts/platform/ysyxsoc.ld

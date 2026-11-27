@@ -7,9 +7,10 @@ ROOT := $(CURDIR)
 CONF := $(ROOT)/tools/kconfig/build/conf
 MCONF := $(ROOT)/tools/kconfig/build/mconf
 CONFIG_FILE := $(ROOT)/configs/$(PLATFORM)/.config
-ARGS = --platform-home "$(ROOT)" --config-file "$(CONFIG_FILE)" \
+ARGS = --platform "$(PLATFORM)" --platform-home "$(ROOT)" --config-file "$(CONFIG_FILE)" \
        --default-defconfig "$(ROOT)/configs/$(PLATFORM)_defconfig" --conf "$(CONF)"
 
+# conf 和 mconf 共用 Kconfig 中间文件，串行构建以免并发生成解析器。
 $(CONF):
 	@flock "$(ROOT)/tools" $(MAKE) -s -j1 -C tools/kconfig NAME=conf
 $(MCONF):

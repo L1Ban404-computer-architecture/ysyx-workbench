@@ -24,13 +24,13 @@ package riscv_core_pkg;
   typedef logic [XLen-1:0] pc_t;
   typedef logic [RegAddrW-1:0] reg_addr_t;
 
-  // 分支预测器：条件分支与 JAL 共用 RR BTB，条件分支使用两位 Bimodal BHT。
+  // 条件分支与 JAL 共用 BTB，多路时用轮转替换。BHT 的两位饱和计数器只训练条件分支。
 
-  parameter int unsigned BtbSetCount = 1;
-  parameter int unsigned BtbWayCount = 4;
+  parameter int unsigned BtbSetCount = 2;
+  parameter int unsigned BtbWayCount = 1;
   parameter int unsigned BtbPcWidth = 8;
   parameter int unsigned BtbTargetWidth = 12;
-  parameter int unsigned BhtEntryCount = 12;
+  parameter int unsigned BhtEntryCount = 4;
 
   typedef logic [BtbPcWidth-1:0] btb_tag_t;
   // B/J 编码目标的 bit 0 恒为零；保留 bit 1，以覆盖未跳转的非对齐分支。
@@ -93,13 +93,6 @@ package riscv_core_pkg;
     ALU_PASS_B = 4'ha,
     ALU_SRA = 4'hd
   } alu_op_e;
-
-  // EX 的单路 value：运算结果、访存地址或 CSR 源操作数。
-  typedef enum logic [1:0] {
-    RESULT_ALU,
-    RESULT_PC4,
-    RESULT_PC_RELATIVE
-  } result_source_e;
 
   typedef enum logic {
     OP_B_RS2,
@@ -237,18 +230,18 @@ package riscv_core_pkg;
     logic rs2_used;
   } reg_addr_payload_t;
 
-  // EX 所需的寄存器快照、立即数和 ID 预计算的 PC 相对结果。
+  // ID 向 EX 传递已前递的寄存器值和立即数。发生异常时 imm 改为携带 tval。
   typedef struct packed {
     word_t rs1_value;
     word_t rs2_value;
     word_t imm;
-    pc_t direct_target;
   } exec_data_payload_t;
 
-  // decoder 产生的完整执行控制，字段均描述归一化语义而非原始指令编码。
+  // 译码器把指令编码转换为 ALU、分支和访存控制。link_pc4 选择跳转的链接值。
   typedef struct packed {
     alu_op_e alu_op;
-    result_source_e result_source;
+    logic link_pc4;
+    logic op_a_is_pc;
     op_b_sel_e op_b_sel;
     branch_op_e branch_op;
     mem_cmd_e mem_cmd;
@@ -256,19 +249,11 @@ package riscv_core_pkg;
     logic mem_sign_ext;
   } execute_ctrl_payload_t;
 
-  // 随指令传播的精确异常；后续流水级不得覆盖已记录的异常。
+  // 异常原因单独传递，tval 在 ID/EX 复用 imm，在后续级间复用 value。
   typedef struct packed {
     logic valid;
     exception_cause_e cause;
-    word_t tval;
   } exception_payload_t;
-
-  // 先检测出的异常优先。existing.valid 时保持原样，否则记录新异常。
-  function automatic exception_payload_t raise_exception(
-      input exception_payload_t existing, input exception_cause_e cause, input word_t tval);
-    if (existing.valid) return existing;
-    return '{valid: 1'b1, cause: cause, tval: tval};
-  endfunction
 
   // EX 生成、MEM 消费的访存属性；地址在 commit_ctx.value 中。
   // wdata 保存原始 rs2，MEM 按访问宽度整理总线 lane。
@@ -349,8 +334,8 @@ package riscv_core_pkg;
   } csr_commit_payload_t;
 
   // EX/MEM 与 MEM/WB 共用的提交上下文；退休观察字段不进入功能流水。
-  // value 共用一个 XLEN 寄存器：EX 输出运算结果、访存地址或 CSR 源操作数，
-  // MEM 用 load 结果替换地址，WB 用 CSR 旧值完成 GPR 写回。
+  // value 共用一个 XLEN 寄存器：异常时为 tval，其余情况为运算结果、
+  // 访存地址或 CSR 源。MEM 用成功的 load 结果替换地址。
   // value 是否可作为 GPR 结果由 gpr.ready 决定，不能仅检查 gpr.write。
   typedef struct packed {
     pc_t pc;
@@ -359,8 +344,6 @@ package riscv_core_pkg;
     exception_payload_t exception;
     commit_ctrl_payload_t commit;
   } commit_context_payload_t;
-
-  // 流水级边界事务
 
   // 四个流水级边界的事务类型；越靠后只保留仍可能影响提交的功能字段。
   typedef struct packed {
@@ -372,6 +355,7 @@ package riscv_core_pkg;
     pc_t pc;
     gpr_dest_t gpr;
     branch_prediction_payload_t prediction;
+    // exception.valid 时，exec_data.imm 保存 tval。
     exec_data_payload_t exec_data;
     execute_ctrl_payload_t ctrl;
     commit_ctrl_payload_t commit;

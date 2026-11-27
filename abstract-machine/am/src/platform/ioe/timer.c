@@ -1,14 +1,11 @@
 #include <am.h>
+#include <ioe.h>
 #include <am_platform.h>
 
 #if CONFIG_HAS_DEVICE_CLINT
-static uintptr_t mtime_address(void) {
-  return (uintptr_t)CONFIG_DEVICE_CLINT_BASE +
-         (uintptr_t)CONFIG_DEVICE_CLINT_MTIME_OFFSET;
-}
-
 static uint64_t read_mtime(void) {
-  uintptr_t address = mtime_address();
+  const uintptr_t address = (uintptr_t)CONFIG_DEVICE_CLINT_BASE +
+                            CONFIG_DEVICE_CLINT_MTIME_OFFSET;
   uint32_t high_before;
   uint32_t low;
   uint32_t high_after;
@@ -26,10 +23,7 @@ static uint64_t read_mtime(void) {
 #endif
 
 void __am_timer_config(AM_TIMER_CONFIG_T *cfg) {
-  *cfg = (AM_TIMER_CONFIG_T) {0};
-#if CONFIG_HAS_DEVICE_CLINT
-  cfg->present = true;
-#endif
+  *cfg = (AM_TIMER_CONFIG_T) {.present = CONFIG_HAS_DEVICE_CLINT};
 }
 
 void __am_timer_rtc(AM_TIMER_RTC_T *rtc) {

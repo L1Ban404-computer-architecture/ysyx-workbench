@@ -25,7 +25,7 @@ module icache_miss
     RefillSendAddress,
     RefillReceiveData
   } refill_state_e;
-  // Keep the interface payload layout explicit for the CI Verilator version.
+  // 显式声明首字响应的位布局，兼容考核使用的 Verilator 版本。
   typedef struct packed {
     logic [DataWidth-1:0] rdata;
     logic error;

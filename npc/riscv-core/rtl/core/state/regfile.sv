@@ -18,17 +18,13 @@ module regfile
 
   assign wb_write = wb.valid && (wb.payload.rd_addr != ZeroReg) && (int'(wb.payload.rd_addr) < GprCount);
 
-  // 组合读取
-
+  // 两个读口各自译码为独热选择。x0 和超出 RV32E 范围的地址保持零值。
   always_comb begin
     gpr_read.rs1_value = '0;
-    if ((gpr_read.rs1_addr != ZeroReg) && (int'(gpr_read.rs1_addr) < GprCount)) begin
-      gpr_read.rs1_value = regs_q[gpr_read.rs1_addr];
-    end
-
     gpr_read.rs2_value = '0;
-    if ((gpr_read.rs2_addr != ZeroReg) && (int'(gpr_read.rs2_addr) < GprCount)) begin
-      gpr_read.rs2_value = regs_q[gpr_read.rs2_addr];
+    for (int i = 1; i < GprCount; i++) begin
+      if (gpr_read.rs1_addr == reg_addr_t'(i)) gpr_read.rs1_value |= regs_q[i];
+      if (gpr_read.rs2_addr == reg_addr_t'(i)) gpr_read.rs2_value |= regs_q[i];
     end
   end
 

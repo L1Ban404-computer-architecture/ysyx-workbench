@@ -12,8 +12,8 @@ module ex_stage
 `endif
 );
 
-  word_t operand_b;
-  word_t alu_result, address, execution_value;
+  word_t operand_a, operand_b;
+  word_t alu_result, address, execution_value, commit_value;
   logic branch_taken, branch_target_match;
   logic data_misaligned;
   exception_payload_t exception;
@@ -22,24 +22,26 @@ module ex_stage
   assign id_ex.ready = result.ready;
   assign result.valid = id_ex.valid;
   assign pc_plus4 = id_ex.payload.pc + pc_t'(4);
-  // 使用本条指令的 PC 高位还原取指预测快照；这里只拼接位，不做算术。
+  // BTB 只保存目标低位，用本条指令的 PC 高位还原取指时采用的目标。
   assign predicted_target_pc = btb_target_pc(id_ex.payload.pc, id_ex.payload.prediction.target);
 
-  // A 始终为 rs1；ID/EX 保留 rs2 与立即数，在 EX 选择 B。
+  // AUIPC、B/J 的目标与整数加减、访存地址共用 ALU。
+  assign operand_a = id_ex.payload.ctrl.op_a_is_pc ?
+      id_ex.payload.pc : id_ex.payload.exec_data.rs1_value;
   assign operand_b = (id_ex.payload.ctrl.op_b_sel == OP_B_IMM) ?
       id_ex.payload.exec_data.imm : id_ex.payload.exec_data.rs2_value;
 
   alu u_alu (
     .op_i(id_ex.payload.ctrl.alu_op),
-    .operand_a_i(id_ex.payload.exec_data.rs1_value),
+    .operand_a_i(operand_a),
     .operand_b_i(operand_b),
     .result_o(alu_result),
-    .address_o(address)
+    // 地址和 PC 相对目标直接取加法结果。
+    .sum_o(address)
   );
 
   branch_unit u_branch_unit (
     .branch_op_i(id_ex.payload.ctrl.branch_op),
-    .direct_target_i(id_ex.payload.exec_data.direct_target),
     .alu_target_i(address),
     .rs1_value_i(id_ex.payload.exec_data.rs1_value),
     .rs2_value_i(id_ex.payload.exec_data.rs2_value),
@@ -49,15 +51,8 @@ module ex_stage
     .target_match_o(branch_target_match)
   );
 
-  // PC+4 在 EX 本地计算；PC 相对结果使用 ID 预计算的目标。
-  always_comb begin
-    case (id_ex.payload.ctrl.result_source)
-      RESULT_ALU: execution_value = alu_result;
-      RESULT_PC4: execution_value = pc_plus4;
-      RESULT_PC_RELATIVE: execution_value = id_ex.payload.exec_data.direct_target;
-      default: execution_value = '0;
-    endcase
-  end
+  // JAL/JALR 同时使用跳转目标与 PC+4，其他写回结果来自 ALU。
+  assign execution_value = id_ex.payload.ctrl.link_pc4 ? pc_plus4 : alu_result;
 
   // 先归并异常，再组装 EX/MEM 事务；异常关闭 GPR 与访存副作用。
   always_comb begin
@@ -68,24 +63,29 @@ module ex_stage
       default: data_misaligned = 1'b1;
     endcase
 
-    // 上游异常优先；仅实际跳转时检查指令目标对齐。
+    // 上游异常优先。发生异常时，提交值通道携带 tval。
     exception = id_ex.payload.exception;
-    if (branch_taken && (branch_target[1:0] != 2'b00))
-      exception = raise_exception(exception, EXC_INST_ADDR_MISALIGNED, branch_target);
-    else if ((id_ex.payload.ctrl.mem_cmd != MEM_NONE) && data_misaligned)
-      exception = raise_exception(exception,
-          (id_ex.payload.ctrl.mem_cmd == MEM_STORE) ?
-              EXC_STORE_ADDR_MISALIGNED : EXC_LOAD_ADDR_MISALIGNED, address);
+    commit_value = execution_value;
+    if (exception.valid) begin
+      commit_value = id_ex.payload.exec_data.imm;
+    end else if (branch_taken && (branch_target[1:0] != 2'b00)) begin
+      exception = '{valid: 1'b1, cause: EXC_INST_ADDR_MISALIGNED};
+      commit_value = branch_target;
+    end else if ((id_ex.payload.ctrl.mem_cmd != MEM_NONE) && data_misaligned) begin
+      exception = '{valid: 1'b1, cause: (id_ex.payload.ctrl.mem_cmd == MEM_STORE) ?
+          EXC_STORE_ADDR_MISALIGNED : EXC_LOAD_ADDR_MISALIGNED};
+      commit_value = address;
+    end
 
     result.payload = '{
       commit_ctx: '{
         pc: id_ex.payload.pc,
         gpr: id_ex.payload.gpr,
-        value: execution_value,
+        value: commit_value,
         exception: exception,
         commit: id_ex.payload.commit
       },
-      // value 共用为 GPR 结果、访存地址或 CSR 源；store 数据独立保存。
+      // 地址随 value 传递，store 的写入数据单独保留。
       mem_req: '{
         valid: (id_ex.payload.ctrl.mem_cmd != MEM_NONE) && !exception.valid,
         write: id_ex.payload.ctrl.mem_cmd == MEM_STORE,
@@ -108,14 +108,14 @@ module ex_stage
     imem_invalidate: 1'b0
   };
 
-  // 训练仅接受 B/J，只检查上游异常及直接目标对齐，保持与访存异常路径独立。
+  // 训练只接收条件分支和 JAL。已跳转的指令须通过目标对齐检查。
   assign branch_update.valid = id_ex.fire && !id_ex.payload.exception.valid &&
-      !(branch_taken && (id_ex.payload.exec_data.direct_target[1:0] != 2'b00)) &&
+      !(branch_taken && (address[1:0] != 2'b00)) &&
       (id_ex.payload.ctrl.branch_op inside
           {BR_BEQ, BR_BNE, BR_BLT, BR_BGE, BR_BLTU, BR_BGEU, BR_JAL});
   assign branch_update.payload = '{
     tag: btb_tag_t'(id_ex.payload.pc >> 2),
-    target: id_ex.payload.exec_data.direct_target[BtbTargetWidth-1:1],
+    target: address[BtbTargetWidth-1:1],
     is_jal: id_ex.payload.ctrl.branch_op == BR_JAL,
     taken: branch_taken
   };

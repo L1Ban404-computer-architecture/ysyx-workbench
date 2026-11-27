@@ -8,6 +8,7 @@ module icache_array
   parameter int unsigned SetCount = ICacheSetCount,
   parameter int unsigned WayCount = ICacheWayCount,
   parameter icache_replacement_policy_e ReplacementPolicy = ICacheReplacementPolicy,
+  localparam int unsigned LookupValueW = (AddrWidth > DataWidth) ? AddrWidth : DataWidth,
   localparam int unsigned BlockOffsetW = $clog2(BlockBytes),
   localparam int unsigned SetIndexBits = $clog2(SetCount),
   localparam int unsigned SetIndexW = (SetCount > 1) ? SetIndexBits : 1,
@@ -35,10 +36,9 @@ module icache_array
   typedef logic [WayIndexW-1:0] way_index_t;
   typedef logic [TagW-1:0] tag_t;
   typedef logic [DataAddrW-1:0] data_addr_t;
-  // Keep the interface payload layout explicit for the CI Verilator version.
+  // 显式声明接口负载的位布局，兼容考核使用的 Verilator 版本。
   typedef struct packed {
-    logic [AddrWidth-1:0] addr;
-    logic [DataWidth-1:0] rdata;
+    logic [LookupValueW-1:0] value;
     logic hit;
   } lookup_payload_t;
 
@@ -104,8 +104,10 @@ module icache_array
   end
 
   assign lookup_hit = |lookup_hit_oh;
-  assign lookup_push_payload = '{addr: core_bus.req_payload.addr,
-      rdata: lookup_rdata, hit: lookup_hit};
+  // 命中时保存数据，未命中时保存地址，两者共用查找寄存器。
+  assign lookup_push_payload.value = LookupValueW'(lookup_rdata) |
+      ({LookupValueW{!lookup_hit}} & LookupValueW'(core_bus.req_payload.addr));
+  assign lookup_push_payload.hit = lookup_hit;
   // 在途回填只记录已成功写入的字，复用 data 阵列，不额外缓存整行。
   // 未到达的字继续背压；写入沿后才可读，避免同址读写取得旧数据。
   assign lookup_refill_line = refill.valid &&

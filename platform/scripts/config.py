@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Configure, validate, and generate the execution platform configuration."""
+"""校验平台地址图，并为 C/C++ 和 Make 生成同一份配置。"""
 
 import argparse
 import filecmp
@@ -20,9 +20,6 @@ DECIMAL_RE = re.compile(r"^-?[0-9]+$")
 HEX_RE = re.compile(r"^0[xX][0-9a-fA-F]+$")
 
 
-# Complete .config parsing -------------------------------------------------
-
-
 def value_kind(value):
     if value in ("y", "n"):
         return "bool"
@@ -36,6 +33,7 @@ def value_kind(value):
 
 
 def parse_config(path):
+    # Kconfig 用注释表示关闭的布尔项。显式记录 n，确保两种输出都有该符号。
     values = []
     seen = set()
     for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -105,9 +103,6 @@ def reject_orphan_properties(values, component_type, components):
             )
 
 
-# Platform validation ------------------------------------------------------
-
-
 def validate_contract(config_values):
     values = dict(config_values)
     address_limit = 1 << 32
@@ -120,8 +115,7 @@ def validate_contract(config_values):
     reject_orphan_properties(values, "DEVICE", devices)
 
     for memory in memories:
-        enabled = boolean(values, f"HAS_MEMORY_{memory}")
-        if not enabled:
+        if not boolean(values, f"HAS_MEMORY_{memory}"):
             continue
         prefix = f"MEMORY_{memory}_"
         base = integer(values, prefix + "BASE")
@@ -130,8 +124,6 @@ def validate_contract(config_values):
             permission: boolean(values, prefix + permission)
             for permission in MEMORY_PERMISSIONS
         }
-        if not enabled:
-            continue
         if (
             size <= 0
             or base < 0
@@ -143,8 +135,7 @@ def validate_contract(config_values):
         memory_ranges.append((base, size, permissions))
 
     for device in devices:
-        enabled = boolean(values, f"HAS_DEVICE_{device}")
-        if not enabled:
+        if not boolean(values, f"HAS_DEVICE_{device}"):
             continue
         prefix = f"DEVICE_{device}_"
         base = integer(values, prefix + "BASE")
@@ -154,8 +145,6 @@ def validate_contract(config_values):
             if key.startswith(prefix) and key.endswith("_OFFSET")
         )
         parsed_offsets = [(key, integer(values, key)) for key in offsets]
-        if not enabled:
-            continue
         if (
             size <= 0
             or base < 0
@@ -200,6 +189,7 @@ def validate_contract(config_values):
         if overlaps(framebuffer, framebuffer_size, control, 8):
             raise ValueError("VGA control registers overlap the visible framebuffer")
 
+    # 地址窗口使用半开区间，相邻窗口可以首尾相接。
     ranges.sort()
     for (_, end, name), (next_base, _, next_name) in zip(ranges, ranges[1:]):
         if end > next_base:
@@ -228,9 +218,6 @@ def validate_contract(config_values):
         raise ValueError("raw image range is outside enabled memory")
 
 
-# Stable platform ID and language rendering -------------------------------
-
-
 def canonical_value(value):
     kind = value_kind(value)
     if kind == "hex":
@@ -241,6 +228,7 @@ def canonical_value(value):
 
 
 def platform_id(values):
+    # 对排序、正规化后的配置计算 FNV-1a，供 runner 检查模型的平台是否一致。
     normalized = [
         (name, value_kind(value), canonical_value(value))
         for name, value in sorted(values)
@@ -276,7 +264,7 @@ def render_header(values):
 def render_makefile(values):
     lines = ["# Automatically generated from .config. DO NOT EDIT."]
     for name, value in values:
-        # Quotes do not suppress GNU Make expansion or comments.
+        # GNU Make 即使在引号内也会展开 $，并将 # 视为注释起点。
         rendered = value.replace("$", "$$").replace("#", r"\#")
         lines.append(f"CONFIG_{name}={rendered}")
     lines.append("")
@@ -295,14 +283,8 @@ def generate_contract(config, output_dir):
         (output_dir / name).write_text(content, encoding="utf-8")
 
 
-# Staged Kconfig and publication pipeline ---------------------------------
-
-
-def run(command, *, cwd, env):
-    subprocess.run(command, cwd=cwd, env=env, check=True)
-
-
 def publish_if_changed(source, destination):
+    # 同目录替换保持单个文件的原子性，内容相同时保留时间戳。
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and filecmp.cmp(source, destination, shallow=False):
         return False
@@ -322,36 +304,19 @@ def prepare_stage_config(args, mode, stage, env, kconfig):
     stage_config = stage / ".config"
     env["KCONFIG_CONFIG"] = str(stage_config)
 
-    if mode == "config":
-        defconfig = args.defconfig.resolve()
-        if not defconfig.is_file():
-            raise ValueError(f"config file does not exist: {defconfig}")
-        run(
-            [str(args.conf), "-s", f"--defconfig={defconfig}", str(kconfig)],
-            cwd=stage,
-            env=env,
-        )
-        return stage_config
-
-    if args.config_file.is_file():
+    if mode != "config" and args.config_file.is_file():
         shutil.copyfile(args.config_file, stage_config)
-        run(
-            [str(args.conf), "-s", "--olddefconfig", str(kconfig)],
-            cwd=stage,
-            env=env,
-        )
+        config_option = "--olddefconfig"
     else:
-        default = args.default_defconfig.resolve()
+        default = (args.defconfig if mode == "config" else args.default_defconfig).resolve()
         if not default.is_file():
-            raise ValueError(f"default config file does not exist: {default}")
-        run(
-            [str(args.conf), "-s", f"--defconfig={default}", str(kconfig)],
-            cwd=stage,
-            env=env,
-        )
+            raise ValueError(f"config file does not exist: {default}")
+        config_option = f"--defconfig={default}"
 
+    subprocess.run([str(args.conf), "-s", config_option, str(kconfig)],
+                   cwd=stage, env=env, check=True)
     if mode == "menuconfig":
-        run([str(args.mconf), str(kconfig)], cwd=stage, env=env)
+        subprocess.run([str(args.mconf), str(kconfig)], cwd=stage, env=env, check=True)
     return stage_config
 
 
@@ -368,6 +333,7 @@ def publish_pipeline(args, mode):
     if args.generated_dir is not None:
         args.generated_dir.parent.mkdir(parents=True, exist_ok=True)
 
+    # 在临时目录内运行 Kconfig。校验通过后才发布 .config 和派生文件。
     with tempfile.TemporaryDirectory(
         prefix=".config-stage-", dir=args.config_file.parent
     ) as temporary:
@@ -376,6 +342,8 @@ def publish_pipeline(args, mode):
         env["srctree"] = str(platform_home)
         stage_config = prepare_stage_config(args, mode, stage, env, kconfig)
         values = parse_config(stage_config)
+        if not boolean(dict(values), f"PLATFORM_{args.platform.upper()}"):
+            raise ValueError(f"configuration does not select platform {args.platform}")
         validate_contract(values)
         changed = []
         if args.generated_dir is not None:
@@ -394,6 +362,7 @@ def publish_pipeline(args, mode):
 
 
 def add_pipeline_arguments(parser, *, defconfig=False, menuconfig=False):
+    parser.add_argument("--platform", required=True, choices=("npc", "ysyxsoc"))
     parser.add_argument("--platform-home", required=True, type=Path)
     parser.add_argument("--config-file", required=True, type=Path)
     parser.add_argument("--generated-dir", type=Path)
@@ -403,9 +372,6 @@ def add_pipeline_arguments(parser, *, defconfig=False, menuconfig=False):
         parser.add_argument("--defconfig", required=True, type=Path)
     if menuconfig:
         parser.add_argument("--mconf", required=True, type=Path)
-
-
-# Command-line interface ---------------------------------------------------
 
 
 def main():

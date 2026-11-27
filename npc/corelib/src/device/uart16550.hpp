@@ -10,7 +10,7 @@ class Logger;
 
 namespace mini_soc::device {
 
-/// Minimal 16550 with DLAB, synchronous TX and nonblocking stdin RX.
+// 用宿主日志和标准输入模拟 16550，支持 DLAB、同步发送和非阻塞接收。
 class Uart16550 {
 public:
   /// 保存日志接收器并按契约映射 UART；二者生命周期须覆盖 UART 使用期。

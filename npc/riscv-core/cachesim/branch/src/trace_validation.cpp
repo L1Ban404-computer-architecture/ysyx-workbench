@@ -25,20 +25,16 @@ std::uint32_t JalOffset(std::uint32_t instr) {
   return SignExtend(imm, 21);
 }
 
-std::uint8_t DecodeKind(std::uint32_t instr, std::uint32_t gpr_count) {
+std::uint8_t DecodeKind(std::uint32_t instr) {
   const std::uint32_t opcode = instr & 0x7fu;
   const std::uint32_t funct3 = (instr >> 12) & 7u;
-  const std::uint32_t rd = (instr >> 7) & 31u;
-  const std::uint32_t rs1 = (instr >> 15) & 31u;
-  const std::uint32_t rs2 = (instr >> 20) & 31u;
-  if (opcode == 0x63u && funct3 != 2 && funct3 != 3 &&
-      rs1 < gpr_count && rs2 < gpr_count) {
+  if (opcode == 0x63u && funct3 != 2 && funct3 != 3) {
     return RV_INSTTRACE_KIND_BRANCH;
   }
-  if (opcode == 0x6fu && rd < gpr_count) {
+  if (opcode == 0x6fu) {
     return RV_INSTTRACE_KIND_JAL;
   }
-  if (opcode == 0x67u && funct3 == 0 && rd < gpr_count && rs1 < gpr_count) {
+  if (opcode == 0x67u && funct3 == 0) {
     return RV_INSTTRACE_KIND_JALR;
   }
   return RV_INSTTRACE_KIND_NONE;
@@ -46,8 +42,8 @@ std::uint8_t DecodeKind(std::uint32_t instr, std::uint32_t gpr_count) {
 
 }  // namespace
 
-void ValidateTraceRecord(const insttrace::Record &record, std::uint32_t gpr_count) {
-  if (record.kind != DecodeKind(record.instr, gpr_count)) {
+void ValidateTraceRecord(const insttrace::Record &record) {
+  if (record.kind != DecodeKind(record.instr)) {
     throw std::runtime_error("invalid insttrace control-flow kind/taken");
   }
   switch (record.kind) {

@@ -33,10 +33,6 @@ std::uint32_t ByteBacking::read(std::uint32_t offset,
   return value;
 }
 
-std::uint32_t ByteBacking::readWord(std::uint32_t offset) const noexcept {
-  return read(offset, 4);
-}
-
 void ByteBacking::writeStrobes(std::uint32_t offset, std::uint32_t data,
                                std::uint8_t strobes) noexcept {
   // CoreBus 的 strobe 位与小端字节通道一一对应：lane 0 是最低地址。

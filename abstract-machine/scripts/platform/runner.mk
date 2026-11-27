@@ -1,4 +1,4 @@
-# Native AM run target: image, selected model libraries, then the engine.
+# AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 YSYX_HOME := $(abspath $(AM_HOME)/..)
 export AM_HOME YSYX_HOME
 
@@ -50,12 +50,7 @@ runner:
 
 include $(YSYX_HOME)/Makefile
 run: image models runner
-	@$(RUNNER) $(RUNNER_ARGS); \
-	status=$$?; \
-	if [ $$status -eq 0 ]; then result=PASS; else result=FAIL; fi; \
-	if [ "$(DUT)" = nemu ]; then action='run NEMU'; else action='sim RTL'; fi; \
-	flock "$(YSYX_HOME)/.git" env MSG="$$action, DUT: $(DUT), Result: $$result" \
-	  $(MAKE) -s -C $(YSYX_HOME) .git_commit; \
-	exit $$status
+	$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL))
+	@$(RUNNER) $(RUNNER_ARGS)
 
 .PHONY: models runner run model-nemu model-npc model-ysyxsoc

@@ -1,0 +1,30 @@
+From 9568788f71c4873f6bbd12e116b8194c4b690242 Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Wed, 22 Jul 2026 12:46:23 +0800
+Subject: [PATCH 03/21] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=E4=B8=8D=E8=A7=84?=
+ =?UTF-8?q?=E8=8C=83=E7=9A=84=E5=A4=8D=E4=BD=8D=E9=97=AE=E9=A2=98?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+(cherry picked from commit 78e74e67297e300a82758aaeb4f5b9387591b04f)
+
+diff --git a/src/SoC.scala b/src/SoC.scala
+index 1c65cd87..2cd79754 100644
+--- a/src/SoC.scala
++++ b/src/SoC.scala
+@@ -57,9 +57,11 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {
+ 
+   override lazy val module = new Impl
+   class Impl extends LazyModuleImp(this) with DontTouch {
+-    // generate delayed reset for cpu, since chiplink should finish reset
+-    // to initialize some async modules before accept any requests from cpu
+-    cpu.module.reset := SynchronizerShiftReg(reset.asBool, 10) || reset.asBool
++    // Keep the CPU in reset while the rest of the SoC settles.  The reset must
++    // assert asynchronously and de-assert synchronously: a plain unreset
++    // SynchronizerShiftReg depends on reset being held for its full depth and
++    // can otherwise produce a low-high-low pulse on the CPU reset input.
++    cpu.module.reset := ResetCatchAndSync(clock, reset.asBool, 10)
+ 
+     val fpga_io = if (Config.hasChipLink) Some(IO(chiselTypeOf(chipMaster.get.module.fpga_io))) else None
+     if (Config.hasChipLink) {

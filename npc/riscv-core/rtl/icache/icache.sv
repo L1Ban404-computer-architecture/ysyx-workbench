@@ -95,7 +95,10 @@ module icache
     .refill
   );
 
-  icache_rsp u_rsp (
+  icache_rsp #(
+    .AddrWidth(AddrWidth),
+    .DataWidth(DataWidth)
+  ) u_rsp (
     .clk_i,
     .rst_ni,
     .miss_allowed_i,

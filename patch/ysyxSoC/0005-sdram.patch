@@ -1,0 +1,377 @@
+From 29473c96b3a7a68489060833701d1f89c653f6bf Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Sun, 26 Jul 2026 08:35:01 +0800
+Subject: [PATCH 05/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0sdram?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+(cherry picked from commit b7be51dedd10147210ec16b36c1e8c44b9b7761f)
+
+diff --git a/perip/sdram/sdram.v b/perip/sdram/sdram.v
+index 3613b231..87d80097 100644
+--- a/perip/sdram/sdram.v
++++ b/perip/sdram/sdram.v
+@@ -1,16 +1,350 @@
+-module sdram(
+-  input        clk,
+-  input        cke,
+-  input        cs,
+-  input        ras,
+-  input        cas,
+-  input        we,
+-  input [12:0] a,
+-  input [ 1:0] ba,
+-  input [ 1:0] dqm,
+-  inout [15:0] dq
++// -----------------------------------------------------------------------------
++// 简化 SDRAM 仿真模型
++// -----------------------------------------------------------------------------
++// 仅实现当前控制器使用的功能，结构分为：
++//   1. sdram_command_decoder：命令译码，并将一个突发命令展开为若干单拍访存；
++//   2. sdram_storage：保存模式寄存器、各 bank 激活行及真正的数据阵列；
++//   3. sdram_read_delay：仅对单拍读响应施加固定 CAS latency。
++//
++// 模块间只传递单拍访存和读响应。所有逻辑在 clk 上升沿工作，cke 为同步低有效
++// 复位；数据阵列不复位。
++module sdram (
++    input        clk,
++    input        cke,
++    input        cs,
++    input        ras,
++    input        cas,
++    input        we,
++    input [12:0] a,
++    input [ 1:0] ba,
++    input [ 1:0] dqm,
++    inout [15:0] dq
+ );
+ 
+-  assign dq = 16'bz;
++  // cs/ras/cas/we 分别对应低有效的 CS#/RAS#/CAS#/WE#。
++  wire [ 3:0] command = {cs, ras, cas, we};
++
++  // 配置寄存器接口。
++  wire        mode_register_write;
++  wire [12:0] mode_register_write_data;
++  wire [12:0] mode_register_read_data;
++  wire        active_row_write;
++  wire [ 1:0] active_row_write_bank;
++  wire [12:0] active_row_write_data;
++
++  // 单拍随机访存接口，不包含任何突发属性。
++  wire        memory_valid;
++  wire        memory_write;
++  wire [ 1:0] memory_bank;
++  wire [ 8:0] memory_column;
++  wire [15:0] memory_write_data;
++  wire [ 1:0] memory_byte_enable;
++
++  // 存储单元读响应及其延迟结果。
++  wire        read_response_valid;
++  wire [15:0] read_response_data;
++  wire        delayed_read_valid;
++  wire [15:0] delayed_read_data;
++
++  sdram_command_decoder u_command_decoder (
++      .clk(clk),
++      .cke(cke),
++      .command_i(command),
++      .address_i(a),
++      .bank_i(ba),
++      .dqm_i(dqm),
++      .write_data_i(dq),
++      .mode_register_i(mode_register_read_data),
++      .mode_register_write_o(mode_register_write),
++      .mode_register_write_data_o(mode_register_write_data),
++      .active_row_write_o(active_row_write),
++      .active_row_write_bank_o(active_row_write_bank),
++      .active_row_write_data_o(active_row_write_data),
++      .memory_valid_o(memory_valid),
++      .memory_write_o(memory_write),
++      .memory_bank_o(memory_bank),
++      .memory_column_o(memory_column),
++      .memory_write_data_o(memory_write_data),
++      .memory_byte_enable_o(memory_byte_enable)
++  );
++
++  sdram_storage u_storage (
++      .clk(clk),
++      .cke(cke),
++      .mode_register_write_i(mode_register_write),
++      .mode_register_write_data_i(mode_register_write_data),
++      .mode_register_o(mode_register_read_data),
++      .active_row_write_i(active_row_write),
++      .active_row_write_bank_i(active_row_write_bank),
++      .active_row_write_data_i(active_row_write_data),
++      .memory_valid_i(memory_valid),
++      .memory_write_i(memory_write),
++      .memory_bank_i(memory_bank),
++      .memory_column_i(memory_column),
++      .memory_write_data_i(memory_write_data),
++      .memory_byte_enable_i(memory_byte_enable),
++      .read_response_valid_o(read_response_valid),
++      .read_response_data_o(read_response_data)
++  );
++
++  sdram_read_delay u_read_delay (
++      .clk(clk),
++      .cke(cke),
++      .read_valid_i(read_response_valid),
++      .read_data_i(read_response_data),
++      .read_valid_o(delayed_read_valid),
++      .read_data_o(delayed_read_data)
++  );
++
++  // 仅在读响应有效时驱动 DQ，其余时间释放总线。
++  assign dq = delayed_read_valid ? delayed_read_data : 16'bz;
++
++endmodule
++
++// -----------------------------------------------------------------------------
++// 第一部分：命令译码与突发展开
++// -----------------------------------------------------------------------------
++// 将 SDRAM 命令转换为配置写和单拍访存，突发状态仅保存在本模块。
++//
++// 支持的 {CS#, RAS#, CAS#, WE#} 编码：
++//   4'b0000：LOAD MODE REGISTER
++//   4'b0011：ACTIVE
++//   4'b0100：WRITE
++//   4'b0101：READ
++// 其他命令均按 NOP 处理。
++module sdram_command_decoder (
++    input         clk,
++    input         cke,
++    input  [ 3:0] command_i,
++    input  [12:0] address_i,
++    input  [ 1:0] bank_i,
++    input  [ 1:0] dqm_i,
++    input  [15:0] write_data_i,
++    input  [12:0] mode_register_i,
++    output        mode_register_write_o,
++    output [12:0] mode_register_write_data_o,
++    output        active_row_write_o,
++    output [ 1:0] active_row_write_bank_o,
++    output [12:0] active_row_write_data_o,
++    output        memory_valid_o,
++    output        memory_write_o,
++    output [ 1:0] memory_bank_o,
++    output [ 8:0] memory_column_o,
++    output [15:0] memory_write_data_o,
++    output [ 1:0] memory_byte_enable_o
++);
++
++  localparam [3:0] CMD_LOAD_MODE = 4'b0000,
++                   CMD_ACTIVE    = 4'b0011,
++                   CMD_READ      = 4'b0101,
++                   CMD_WRITE     = 4'b0100;
++
++  // Mode Register A[2:0] 编码 BL=1/2/4/8，其他编码返回 0。
++  function [3:0] burst_length;
++    input [2:0] mode;
++    begin
++      case (mode)
++        3'b000:  burst_length = 4'd1;
++        3'b001:  burst_length = 4'd2;
++        3'b010:  burst_length = 4'd4;
++        3'b011:  burst_length = 4'd8;
++        default: burst_length = 4'd0;
++      endcase
++    end
++  endfunction
++
++  // 顺序突发的列地址低位掩码，用于在 BL 边界内回绕。
++  function [8:0] burst_mask;
++    input [2:0] mode;
++    begin
++      case (mode)
++        3'b000:  burst_mask = 9'h000;
++        3'b001:  burst_mask = 9'h001;
++        3'b010:  burst_mask = 9'h003;
++        3'b011:  burst_mask = 9'h007;
++        default: burst_mask = 9'h000;
++      endcase
++    end
++  endfunction
++
++  // 保持高位不变，低位加一并在 BL 边界内回绕。
++  function [8:0] next_burst_column;
++    input [8:0] column;
++    input [8:0] mask;
++    begin
++      next_burst_column = (column & ~mask) | ((column + 9'd1) & mask);
++    end
++  endfunction
++
++  wire [3:0] configured_burst_length = burst_length(mode_register_i[2:0]);
++  wire [8:0] configured_burst_mask = burst_mask(mode_register_i[2:0]);
++  // 仅支持 A3=0 的 sequential burst。
++  wire       mode_supported = !mode_register_i[3] && (configured_burst_length != 4'd0);
++
++  // 本设计唯一的突发状态；burst_column 始终指向下一拍。
++  reg        burst_active;
++  reg        burst_write;
++  reg  [3:0] burst_remaining;
++  reg  [1:0] burst_bank;
++  reg  [8:0] burst_column;
++  reg  [8:0] active_burst_mask;
++
++  // 活跃突发期间忽略新命令。
++  wire       start_read = !burst_active && mode_supported && (command_i == CMD_READ);
++  wire       start_write = !burst_active && mode_supported && (command_i == CMD_WRITE);
++  wire       start_access = start_read || start_write;
++
++  // LOAD MODE 写模式值；ACTIVE 写指定 bank 的激活行。
++  assign mode_register_write_o = !burst_active && (command_i == CMD_LOAD_MODE);
++  assign mode_register_write_data_o = address_i;
++  assign active_row_write_o = !burst_active && (command_i == CMD_ACTIVE);
++  assign active_row_write_bank_o = bank_i;
++  assign active_row_write_data_o = address_i;
++
++  // 命令当拍输出首拍，后续拍由内部状态连续输出；接口不暴露突发信息。
++  assign memory_valid_o = burst_active || start_access;
++  assign memory_write_o = burst_active ? burst_write : start_write;
++  assign memory_bank_o = burst_active ? burst_bank : bank_i;
++  assign memory_column_o = burst_active ? burst_column : address_i[8:0];
++  assign memory_write_data_o = write_data_i;
++  // DQM 为高有效屏蔽，内部 byte_enable 为高有效写使能。
++  assign memory_byte_enable_o = ~dqm_i;
++
++  always @(posedge clk) begin
++    if (!cke) begin
++      burst_active      <= 1'b0;
++      burst_write       <= 1'b0;
++      burst_remaining   <= 4'd0;
++      burst_bank        <= 2'd0;
++      burst_column      <= 9'd0;
++      active_burst_mask <= 9'd0;
++    end else if (burst_active) begin
++      // 当前拍完成后结束突发或准备下一列。
++      if (burst_remaining == 4'd1) begin
++        burst_active    <= 1'b0;
++        burst_write     <= 1'b0;
++        burst_remaining <= 4'd0;
++      end else begin
++        burst_remaining <= burst_remaining - 4'd1;
++        burst_column <= next_burst_column(burst_column, active_burst_mask);
++      end
++    end else if (start_access) begin
++      // 首拍已在命令周期发出，这里只保存后续拍状态。
++      burst_bank        <= bank_i;
++      active_burst_mask <= configured_burst_mask;
++
++      if (configured_burst_length > 4'd1) begin
++        burst_active    <= 1'b1;
++        burst_write     <= start_write;
++        burst_remaining <= configured_burst_length - 4'd1;
++        burst_column    <= next_burst_column(address_i[8:0], configured_burst_mask);
++      end else begin
++        burst_active    <= 1'b0;
++        burst_write     <= 1'b0;
++        burst_remaining <= 4'd0;
++        burst_column    <= address_i[8:0];
++      end
++    end
++  end
++
++endmodule
++
++// -----------------------------------------------------------------------------
++// 第二部分：配置寄存器与数据存储
++// -----------------------------------------------------------------------------
++// 保存 Mode Register、四个激活行和 32 MiB 数据阵列；每个请求均为独立访问。
++module sdram_storage (
++    input         clk,
++    input         cke,
++    input         mode_register_write_i,
++    input  [12:0] mode_register_write_data_i,
++    output [12:0] mode_register_o,
++    input         active_row_write_i,
++    input  [ 1:0] active_row_write_bank_i,
++    input  [12:0] active_row_write_data_i,
++    input         memory_valid_i,
++    input         memory_write_i,
++    input  [ 1:0] memory_bank_i,
++    input  [ 8:0] memory_column_i,
++    input  [15:0] memory_write_data_i,
++    input  [ 1:0] memory_byte_enable_i,
++    output        read_response_valid_o,
++    output [15:0] read_response_data_o
++);
++
++  // 完整保存 13-bit Mode Register。
++  reg [12:0] mode_register;
++  // PRECHARGE 按 NOP 处理，因此只需记录各 bank 最近激活的行。
++  reg [12:0] active_row[0:3];
++
++  // 16-bit 地址映射：{bank[1:0], row[12:0], column[8:0]}。
++  wire [23:0] memory_address = {memory_bank_i, active_row[memory_bank_i], memory_column_i};
++
++  // 数据阵列不初始化、不复位，并关闭 Verilator 波形追踪。
++  /* verilator tracing_off */
++  reg [15:0] memory[0:16777215];
++  /* verilator tracing_on */
++
++  assign mode_register_o = mode_register;
++  // 组合读不增加延迟，CAS latency 统一由下一模块实现。
++  assign read_response_valid_o = memory_valid_i && !memory_write_i;
++  assign read_response_data_o = memory[memory_address];
++
++  integer index;
++  always @(posedge clk) begin
++    // cke 仅复位配置寄存器，保留 memory 内容。
++    if (!cke) begin
++      mode_register <= 13'd0;
++      for (index = 0; index < 4; index = index + 1) active_row[index] <= 13'd0;
++    end else begin
++      if (mode_register_write_i) mode_register <= mode_register_write_data_i;
++
++      if (active_row_write_i) active_row[active_row_write_bank_i] <= active_row_write_data_i;
++
++      // 两个字节通道独立写入，未使能字节保持原值。
++      if (memory_valid_i && memory_write_i) begin
++        if (memory_byte_enable_i[0]) memory[memory_address][7:0] <= memory_write_data_i[7:0];
++        if (memory_byte_enable_i[1]) memory[memory_address][15:8] <= memory_write_data_i[15:8];
++      end
++    end
++  end
++
++endmodule
++
++// -----------------------------------------------------------------------------
++// 第三部分：固定 CAS latency 读响应延迟
++// -----------------------------------------------------------------------------
++// 只处理单拍 valid/data，不保存地址或突发状态。CAS latency=2：
++//   边沿 N   ：read_valid_i/read_data_i 被采入 slot 0；
++//   边沿 N+1 ：响应移动到 slot 1；
++module sdram_read_delay (
++    input         clk,
++    input         cke,
++    input         read_valid_i,
++    input  [15:0] read_data_i,
++    output        read_valid_o,
++    output [15:0] read_data_o
++);
++
++  // slot 0 采样输入，slot 2 输出。
++  reg [ 1:0] read_valid;
++  reg [15:0] read_data  [0:1];
++
++  assign read_valid_o = read_valid[1];
++  assign read_data_o  = read_data[1];
++
++  always @(posedge clk) begin
++    // cke 同步清空流水线并释放 DQ。
++    if (!cke) begin
++      read_valid   <= 2'd0;
++      read_data[0] <= 16'd0;
++      read_data[1] <= 16'd0;
++    end else begin
++      read_valid[1] <= read_valid[0];
++      read_valid[0] <= read_valid_i;
++      read_data[1]  <= read_data[0];
++      read_data[0]  <= read_data_i;
++    end
++  end
+ 
+ endmodule

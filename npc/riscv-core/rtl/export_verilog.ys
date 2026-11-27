@@ -10,8 +10,8 @@ bwmuxmap
 opt -purge
 memory_collect
 
-# Avoid generated Verilog functions whose expanded names break the CI STA parser.
-pmuxtree
+# 将并行选择展开成掩码与归约，保留独热结构，并避免生成 STA 无法解析的函数。
+techmap -map +/techmap.v t:$pmux
 
 # 内部信号使用短名称，顶层端口保持原名。enumerate 将名称固定下来，
 # 便于对导出前后的设计做等价检查。

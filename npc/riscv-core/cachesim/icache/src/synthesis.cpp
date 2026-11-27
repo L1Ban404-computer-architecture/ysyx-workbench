@@ -46,7 +46,7 @@ const char *Policy(ReplacementPolicy policy) {
 
 sim::json::object Synthesize(const CacheConfig &config, const std::filesystem::path &work) {
   const std::string pdk = std::getenv("PDK") ? std::getenv("PDK") : "nangate45";
-  const auto directory = work / "icache_top-1000MHz";
+  const auto directory = work / "new" / "icache_top-1000MHz";
   std::filesystem::create_directories(directory);
   const auto area_report = directory / "yosys-fixed.log";
   const auto timing_report = directory / "icache_top.rpt";
@@ -56,7 +56,7 @@ sim::json::object Synthesize(const CacheConfig &config, const std::filesystem::p
   const std::string parameters = "-GBlockBytes=" + std::to_string(config.block_bytes) +
       " -GSetCount=" + std::to_string(config.sets) + " -GWayCount=" + std::to_string(config.ways) +
       " -GReplacementPolicy=" + Policy(config.policy);
-  sim::RunCommand({"make", "-C", (sim::CoreDirectory() / "rtl").string(), "perf", "TOP=icache_top",
+  sim::RunCommand({"make", "-C", (sim::CoreDirectory() / "rtl").string(), "perf-new", "TOP=icache_top",
                    "CLK_PORT_NAME=clk_i", "CLK_FREQ_MHZ=1000", "PDK=" + pdk,
                    "PERF_OUT=" + work.string(), "SLANG_PARAMS=" + parameters}, work / "make.log");
 
