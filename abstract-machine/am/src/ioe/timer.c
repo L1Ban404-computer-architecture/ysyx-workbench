@@ -1,6 +1,5 @@
-#include <am.h>
-#include <ioe.h>
-#include <am_platform.h>
+#include "ioe.h"
+#include "platform.h"
 
 #if CONFIG_HAS_DEVICE_CLINT
 static uint64_t read_mtime(void) {
@@ -13,25 +12,28 @@ static uint64_t read_mtime(void) {
   // RV32 无法原子读取 64 位 mtime。如果低位读取期间高位变化，
   // 重试可避免把回卷前的高位与回卷后的低位拼在一起。
   do {
-    high_before = mmio_read32(address + sizeof(uint32_t));
-    low = mmio_read32(address);
-    high_after = mmio_read32(address + sizeof(uint32_t));
+    high_before = inl(address + sizeof(uint32_t));
+    low = inl(address);
+    high_after = inl(address + sizeof(uint32_t));
   } while (high_before != high_after);
 
   return ((uint64_t)high_after << 32) | low;
 }
 #endif
 
-void __am_timer_config(AM_TIMER_CONFIG_T *cfg) {
+void __am_timer_config(void *buf) {
+  AM_TIMER_CONFIG_T *cfg = buf;
   *cfg = (AM_TIMER_CONFIG_T) {.present = CONFIG_HAS_DEVICE_CLINT};
 }
 
-void __am_timer_rtc(AM_TIMER_RTC_T *rtc) {
+void __am_timer_rtc(void *buf) {
+  AM_TIMER_RTC_T *rtc = buf;
   // CLINT 只提供 uptime timebase，不提供日历时钟。
   *rtc = (AM_TIMER_RTC_T) {0};
 }
 
-void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime) {
+void __am_timer_uptime(void *buf) {
+  AM_TIMER_UPTIME_T *uptime = buf;
   *uptime = (AM_TIMER_UPTIME_T) {0};
 #if CONFIG_HAS_DEVICE_CLINT
   const uint64_t frequency = CONFIG_DEVICE_CLINT_MTIME_FREQ_HZ;

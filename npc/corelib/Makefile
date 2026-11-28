@@ -12,7 +12,7 @@ CXX ?= g++
 VERILATOR ?= verilator
 
 # 所有生成物集中在 build/；最终交付物保持为 runner 约定的 npc.so。
-BUILD_DIR := $(CURDIR)/build/$(ISA)
+BUILD_DIR ?= $(abspath ../build/$(ISA)-core)
 OBJ_DIR := $(BUILD_DIR)/obj
 VERILATOR_DIR := $(BUILD_DIR)/verilated
 TARGET := $(BUILD_DIR)/npc.so

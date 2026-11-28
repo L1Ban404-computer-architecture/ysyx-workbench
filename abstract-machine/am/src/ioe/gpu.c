@@ -1,6 +1,5 @@
-#include <am.h>
-#include <ioe.h>
-#include <am_platform.h>
+#include "ioe.h"
+#include "platform.h"
 
 #if CONFIG_HAS_DEVICE_VGA
 static uintptr_t vga_address(uintptr_t offset) {
@@ -8,11 +7,12 @@ static uintptr_t vga_address(uintptr_t offset) {
 }
 
 static uint32_t vga_control(void) {
-  return mmio_read32(vga_address(CONFIG_DEVICE_VGA_CONTROL_OFFSET));
+  return inl(vga_address(CONFIG_DEVICE_VGA_CONTROL_OFFSET));
 }
 #endif
 
-void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
+void __am_gpu_config(void *buf) {
+  AM_GPU_CONFIG_T *cfg = buf;
   *cfg = (AM_GPU_CONFIG_T) {0};
 #if CONFIG_HAS_DEVICE_VGA
   // 控制寄存器按高 16 位宽度、低 16 位高度编码。
@@ -25,7 +25,8 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 #endif
 }
 
-void __am_gpu_status(AM_GPU_STATUS_T *status) {
+void __am_gpu_status(void *buf) {
+  AM_GPU_STATUS_T *status = buf;
   status->ready = CONFIG_HAS_DEVICE_VGA;
 }
 
@@ -50,17 +51,18 @@ void __am_gpu_draw(volatile uint32_t *framebuffer, int width, int height,
   }
 }
 
-void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
+void __am_gpu_fbdraw(void *buf) {
 #if CONFIG_HAS_DEVICE_VGA
+  const AM_GPU_FBDRAW_T *ctl = buf;
   uintptr_t framebuffer = vga_address(CONFIG_DEVICE_VGA_FRAMEBUFFER_OFFSET);
   uint32_t control = vga_control();
   int width = (int)(control >> 16);
   int height = (int)(control & 0xffffu);
   __am_gpu_draw((volatile uint32_t *)framebuffer, width, height, ctl);
   if (ctl != NULL && ctl->sync) {
-    mmio_write32(vga_address(CONFIG_DEVICE_VGA_SYNC_OFFSET), 1);
+    outl(vga_address(CONFIG_DEVICE_VGA_SYNC_OFFSET), 1);
   }
 #else
-  (void)ctl;
+  (void)buf;
 #endif
 }

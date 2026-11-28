@@ -1,10 +1,7 @@
 #ifndef __AMDEV_H__
 #define __AMDEV_H__
 
-#include "amtypes.h"
-
-// AM 设备寄存器 ABI。每个条目同时声明编号、访问方向和参数结构体；平台实现
-// 不得私自改变这些公共类型。
+// **MAY SUBJECT TO CHANGE IN THE FUTURE**
 
 #define AM_DEVREG(id, reg, perm, ...) \
   enum { AM_##reg = (id) }; \
@@ -35,7 +32,7 @@ AM_DEVREG(22, NET_STATUS,   RD, int rx_len, tx_len);
 AM_DEVREG(23, NET_TX,       WR, Area buf);
 AM_DEVREG(24, NET_RX,       WR, Area buf);
 
-// 输入设备的稳定键码集合，与宿主按键或 PS/2 扫描码解耦。
+// Input
 
 #define AM_KEYS(_) \
   _(ESCAPE) _(F1) _(F2) _(F3) _(F4) _(F5) _(F6) _(F7) _(F8) _(F9) _(F10) _(F11) _(F12) \
@@ -52,7 +49,7 @@ enum {
   AM_KEYS(AM_KEY_NAMES)
 };
 
-// 可选 GPU 加速接口使用的紧凑描述符；基础 framebuffer 不依赖这些类型。
+// GPU
 
 #define AM_GPU_TEXTURE  1
 #define AM_GPU_SUBTREE  2

@@ -1,3 +1,6 @@
+#include "platform_config.h"
+
+#if CONFIG_BOOT_FROM_FLASH
 #include <stdint.h>
 
 extern char _bootloader_stage2_load_start, _bootloader_stage2_start;
@@ -42,3 +45,4 @@ void __am_bootloader_stage2(void) {
     *dst++ = 0;
   }
 }
+#endif

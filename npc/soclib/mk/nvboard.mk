@@ -32,7 +32,7 @@ NVBOARD_ARCHIVE := $(BUILD_DIR)/nvboard/nvboard.a
 NVBOARD_DEPS := $(NVBOARD_OBJS:.o=.d)
 
 # 上游 NVBoard 含有历史告警，本项目自己的代码仍保持 -Werror；只在编译
-# 上游源文件时过滤该选项。所有对象均使用 -fPIC，才能安全进入 soc.so。
+# 上游源文件时过滤该选项。所有对象均使用 -fPIC，才能安全进入 npc.so。
 NVBOARD_CXXFLAGS = $(filter-out -Werror,$(CXXFLAGS))
 
 # EXTRA_* 与 LINK_DEPS 是交给 mk/library.mk 的扩展点。静态库必须位于使用

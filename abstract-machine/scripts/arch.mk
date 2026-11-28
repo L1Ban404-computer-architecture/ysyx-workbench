@@ -1,8 +1,15 @@
-# ARCH is shorthand for the same ISA and PLATFORM used internally.
+# 将 CI 的 ARCH 参数转换为 AM 的默认配置。
 ifneq ($(strip $(ARCH)),)
-ISA ?= $(word 1,$(subst -, ,$(ARCH)))
-PLATFORM ?= $(word 2,$(subst -, ,$(ARCH)))
-ifneq ($(ARCH),$(ISA)-$(PLATFORM))
-$(error ARCH must be ISA-PLATFORM and agree with ISA and PLATFORM)
+CI_ARCHES := riscv32-npc riscv32e-npc \
+             riscv32-ysyxsoc riscv32e-ysyxsoc \
+             riscv32-nemu riscv32e-nemu
+ifneq ($(strip $(ARCH)),$(firstword $(filter $(CI_ARCHES),$(ARCH))))
+$(error Unsupported ARCH=$(ARCH))
 endif
+
+CI_ARCH_PARTS := $(subst -, ,$(ARCH))
+CI_ARCH_TARGET := $(word 2,$(CI_ARCH_PARTS))
+ISA ?= $(firstword $(CI_ARCH_PARTS))
+PLATFORM ?= $(if $(filter npc,$(CI_ARCH_TARGET)),core,soc)
+DUT ?= $(if $(filter nemu,$(CI_ARCH_TARGET)),nemu,npc)
 endif
