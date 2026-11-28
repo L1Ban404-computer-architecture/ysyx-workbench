@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #if CONFIG_HAS_DEVICE_GPIO
+// LED 和数码管保存写入值，拨码开关读零并忽略写入。
 static AccessStatus gpio_read(void *opaque, uint32_t offset, unsigned len,
                               word_t *data) {
   const uint8_t *bytes = opaque;
@@ -32,18 +33,21 @@ static AccessStatus gpio_write(void *opaque, uint32_t offset, unsigned len,
 int gpio_init(uint8_t **bytes, AddressSpace *space, DeviceMode mode) {
 #if CONFIG_HAS_DEVICE_GPIO
   static const uint64_t offsets[] = {
-    CONFIG_DEVICE_GPIO_LED_OFFSET, CONFIG_DEVICE_GPIO_SWITCH_OFFSET,
-    CONFIG_DEVICE_GPIO_SEG_OFFSET,
+      CONFIG_DEVICE_GPIO_LED_OFFSET,
+      CONFIG_DEVICE_GPIO_SWITCH_OFFSET,
+      CONFIG_DEVICE_GPIO_SEG_OFFSET,
   };
   for (size_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i) {
-    if (!mmio_offset_fits(CONFIG_DEVICE_GPIO_SIZE, offsets[i], 4)) return EINVAL;
+    if (!mmio_offset_fits(CONFIG_DEVICE_GPIO_SIZE, offsets[i], 4))
+      return EINVAL;
   }
   if (mode == DEVICE_REPLAY) {
-    return mmio_map_replay(space, CONFIG_DEVICE_GPIO_BASE, CONFIG_DEVICE_GPIO_SIZE,
-                           bytes);
+    return mmio_map_replay(space, CONFIG_DEVICE_GPIO_BASE,
+                           CONFIG_DEVICE_GPIO_SIZE, bytes);
   }
   *bytes = calloc(1, CONFIG_DEVICE_GPIO_SIZE);
-  if (*bytes == NULL) return ENOMEM;
+  if (*bytes == NULL)
+    return ENOMEM;
   return mmio_map(space, CONFIG_DEVICE_GPIO_BASE, CONFIG_DEVICE_GPIO_SIZE,
                   MEM_READ | MEM_WRITE, gpio_read, gpio_write, *bytes);
 #else

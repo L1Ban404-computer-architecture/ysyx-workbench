@@ -7,7 +7,7 @@ BINARY    := $(BUILD_DIR)/nemu.so
 SRCS := $(sort $(shell find src -type f -name '*.c'))
 OBJS := $(SRCS:src/%.c=$(OBJ_DIR)/%.o)
 
-INC_PATH := $(CURDIR)/include $(CURDIR)/src $(CURDIR)/src/isa/riscv32/include \
+INC_PATH := $(CURDIR)/include $(CURDIR)/src \
             $(YSYX_HOME)/riscv-runner/api/include $(INC_PATH)
 
 PROJECT_CFLAGS := \

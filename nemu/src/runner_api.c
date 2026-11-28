@@ -1,13 +1,17 @@
-#include "model.h"
+#include "model/model.h"
 
 #include <stdlib.h>
 
+// 共享库默认隐藏内部符号，只导出 runner 的 C 接口。
 #define RV_SIM_EXPORT __attribute__((visibility("default")))
 
-RV_SIM_EXPORT rv_sim_model_t *rv_sim_create_with_image(
-    const rv_sim_runtime_config_t *config, const void *image, size_t size) {
+// 创建成功即返回可执行的模型，失败时先释放已初始化的资源。
+RV_SIM_EXPORT rv_sim_model_t *
+rv_sim_create_with_image(const rv_sim_runtime_config_t *config,
+                         const void *image, size_t size) {
   rv_sim_model_t *model = malloc(sizeof(*model));
-  if (model == NULL) abort();
+  if (model == NULL)
+    abort();
   *model = (rv_sim_model_t){0};
   if (model_init(model, config, image, size) != 0) {
     model_destroy(model);

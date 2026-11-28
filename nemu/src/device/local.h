@@ -1,11 +1,13 @@
 #ifndef NEMU_DEVICE_LOCAL_H
 #define NEMU_DEVICE_LOCAL_H
 
-#include "device/device.h"
-#include "device/mmio.h"
+#include "device.h"
+#include "io/mmio.h"
 
+// 设备调度层使用的各外设入口。
 int clint_init(Clint *clint, AddressSpace *space);
-int uart_init(Uart16550 *uart, AddressSpace *space, Logger *logger, DeviceMode mode);
+int uart_init(Uart16550 *uart, AddressSpace *space, Logger *logger,
+              DeviceMode mode);
 int spi_init(uint8_t **bytes, AddressSpace *space, DeviceMode mode);
 int gpio_init(uint8_t **bytes, AddressSpace *space, DeviceMode mode);
 

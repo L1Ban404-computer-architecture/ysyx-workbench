@@ -1,9 +1,9 @@
-#ifndef NEMU_MEMORY_HOST_H
-#define NEMU_MEMORY_HOST_H
+#ifndef NEMU_UTILS_ENDIAN_H
+#define NEMU_UTILS_ENDIAN_H
 
 #include "common.h"
 
-// 调用方已检查范围。逐字节访问使端序与对齐独立于宿主。
+// 调用方先检查范围。按小端逐字节读写，允许宿主地址未对齐。
 static inline word_t host_read(const uint8_t *bytes, unsigned len) {
   word_t data = 0;
   for (unsigned i = 0; i < len; ++i) {

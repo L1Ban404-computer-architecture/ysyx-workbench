@@ -1,8 +1,9 @@
 #ifndef NEMU_MEMORY_STORAGE_H
 #define NEMU_MEMORY_STORAGE_H
 
-#include "memory/paddr.h"
+#include "paddr.h"
 
+// 存储模块拥有缓冲区，地址表只借用缓冲区指针。
 typedef struct {
   uint8_t *buffers[MEMORY_REGION_COUNT];
 } Storage;
@@ -12,6 +13,8 @@ void storage_destroy(Storage *storage);
 // 仅在创建实例时使用。未被镜像覆盖的字节来自 storage_init 的零填充分配。
 int storage_load_initial_image(const AddressSpace *space, const void *image,
                                size_t size);
+
+// 调试读取仅访问普通存储，不触发设备读回调。
 int storage_debug_read(const AddressSpace *space, uint64_t addr, void *buffer,
                        size_t size);
 
