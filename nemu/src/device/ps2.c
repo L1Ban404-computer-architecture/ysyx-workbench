@@ -1,7 +1,7 @@
 #include "local.h"
 
-#include <errno.h>
-#include <stdio.h>
+#include <err.h>
+#include <stdlib.h>
 
 #if CONFIG_HAS_DEVICE_PS2
 #include <SDL.h>
@@ -115,8 +115,7 @@ static uint8_t pop(Ps2 *ps2) {
   return scancode;
 }
 
-static AccessStatus ps2_read(void *opaque, uint32_t offset, unsigned len,
-                             word_t *data) {
+static bool ps2_read(void *opaque, uint32_t offset, unsigned len, word_t *data) {
   Ps2 *ps2 = opaque;
   *data = 0;
   if (mmio_register_byte(offset, CONFIG_DEVICE_PS2_DATA_OFFSET)) {
@@ -127,58 +126,38 @@ static AccessStatus ps2_read(void *opaque, uint32_t offset, unsigned len,
         len == sizeof(word_t) ? UINT32_MAX : (1u << (len * 8)) - 1;
     *data = (scancode >> shift) & mask;
   }
-  return ACCESS_OK;
+  return true;
 }
 
-static AccessStatus ps2_write(void *opaque, uint32_t offset, unsigned len,
-                              word_t data) {
+static void ps2_write(void *opaque, uint32_t offset, unsigned len, word_t data) {
   (void)opaque;
   (void)offset;
   (void)len;
   (void)data;
   // 数据和保留寄存器接受写事务，但保持原值。
-  return ACCESS_OK;
 }
 #endif
 
-int ps2_init(Ps2 *ps2, AddressSpace *space, DeviceMode mode) {
+void ps2_init(Ps2 *ps2, AddressSpace *space, DeviceMode mode) {
 #if CONFIG_HAS_DEVICE_PS2
-  const uint64_t data = CONFIG_DEVICE_PS2_DATA_OFFSET;
-  const uint64_t status = CONFIG_DEVICE_PS2_STATUS_OFFSET;
-  if (data % _Alignof(word_t) != 0 || status % _Alignof(word_t) != 0 ||
-      !mmio_offset_fits(CONFIG_DEVICE_PS2_SIZE, data, sizeof(word_t)) ||
-      !mmio_offset_fits(CONFIG_DEVICE_PS2_SIZE, status, sizeof(word_t)) ||
-      mmio_ranges_overlap(data, sizeof(word_t), status, sizeof(word_t))) {
-    return EINVAL;
-  }
   if (mode == DEVICE_REPLAY) {
-    return mmio_map_replay(space, CONFIG_DEVICE_PS2_BASE,
-                           CONFIG_DEVICE_PS2_SIZE, ps2);
+    mmio_map_replay(space, CONFIG_DEVICE_PS2_BASE, CONFIG_DEVICE_PS2_SIZE);
+    return;
   }
-  int rc = mmio_map(space, CONFIG_DEVICE_PS2_BASE, CONFIG_DEVICE_PS2_SIZE,
-                    MEM_READ | MEM_WRITE, ps2_read, ps2_write, ps2);
-  if (rc != 0)
-    return rc;
-  if (SDL_InitSubSystem(SDL_INIT_EVENTS) != 0) {
-    fprintf(stderr, "riscv-nemu PS/2: SDL_InitSubSystem failed: %s\n",
-            SDL_GetError());
-    return EIO;
-  }
-  ps2->events_initialized = true;
+  mmio_map(space, CONFIG_DEVICE_PS2_BASE, CONFIG_DEVICE_PS2_SIZE,
+           MEM_READ | MEM_WRITE, ps2_read, ps2_write, ps2);
+  if (SDL_InitSubSystem(SDL_INIT_EVENTS) != 0)
+    errx(EXIT_FAILURE, "riscv-nemu PS/2: SDL_InitSubSystem: %s", SDL_GetError());
 #else
   (void)ps2;
   (void)space;
   (void)mode;
 #endif
-  return 0;
 }
 
-void ps2_destroy(Ps2 *ps2) {
+void ps2_destroy(void) {
 #if CONFIG_HAS_DEVICE_PS2
-  if (ps2->events_initialized)
-    SDL_QuitSubSystem(SDL_INIT_EVENTS);
-#else
-  (void)ps2;
+  SDL_QuitSubSystem(SDL_INIT_EVENTS);
 #endif
 }
 

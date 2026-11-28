@@ -30,7 +30,6 @@ typedef struct {
   size_t read_position;
   size_t write_position;
   size_t count;
-  bool events_initialized;
 } Ps2;
 
 typedef struct {
@@ -38,7 +37,6 @@ typedef struct {
   struct SDL_Window *window;
   struct SDL_Renderer *renderer;
   struct SDL_Texture *texture;
-  bool video_initialized;
   bool sync_pending; // 下次设备更新时提交帧缓冲
 } Vga;
 
@@ -54,9 +52,9 @@ typedef struct {
   uint64_t last_update_ns;
 } Devices;
 
-// 按平台地址图注册设备。失败时由 device_destroy 清理已有资源。
-int init_device(Devices *devices, struct AddressSpace *space, Logger *logger,
-                DeviceMode mode);
+// 按平台地址图注册设备，功能模式同时初始化宿主资源。
+void init_device(Devices *devices, struct AddressSpace *space, Logger *logger,
+                 DeviceMode mode);
 void device_destroy(Devices *devices);
 
 // 在指令退休后推进设备。返回 true 表示宿主请求退出。

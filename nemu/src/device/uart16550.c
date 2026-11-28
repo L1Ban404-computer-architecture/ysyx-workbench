@@ -1,6 +1,5 @@
 #include "local.h"
 
-#include <errno.h>
 #include <poll.h>
 #include <unistd.h>
 
@@ -66,53 +65,39 @@ static void write_register(Uart16550 *uart, uint32_t offset, uint8_t data) {
   }
 }
 
-static AccessStatus uart_read(void *opaque, uint32_t offset, unsigned len,
-                              word_t *data) {
+static bool uart_read(void *opaque, uint32_t offset, unsigned len, word_t *data) {
   Uart16550 *uart = opaque;
   *data = 0;
   for (unsigned i = 0; i < len; ++i) {
     *data |= (word_t)read_register(uart, offset + i) << (8 * i);
   }
-  return ACCESS_OK;
+  return true;
 }
 
-static AccessStatus uart_write(void *opaque, uint32_t offset, unsigned len,
-                               word_t data) {
+static void uart_write(void *opaque, uint32_t offset, unsigned len, word_t data) {
   Uart16550 *uart = opaque;
   for (unsigned i = 0; i < len; ++i) {
     write_register(uart, offset + i, (uint8_t)(data >> (8 * i)));
   }
-  return ACCESS_OK;
 }
 #endif
 
-int uart_init(Uart16550 *uart, AddressSpace *space, Logger *logger,
-              DeviceMode mode) {
+void uart_init(Uart16550 *uart, AddressSpace *space, Logger *logger,
+               DeviceMode mode) {
 #if CONFIG_HAS_DEVICE_UART16550
-  static const uint64_t offsets[] = {
-      CONFIG_DEVICE_UART16550_RBR_OFFSET, CONFIG_DEVICE_UART16550_IER_OFFSET,
-      CONFIG_DEVICE_UART16550_IIR_OFFSET, CONFIG_DEVICE_UART16550_LCR_OFFSET,
-      CONFIG_DEVICE_UART16550_MCR_OFFSET, CONFIG_DEVICE_UART16550_LSR_OFFSET,
-      CONFIG_DEVICE_UART16550_MSR_OFFSET, CONFIG_DEVICE_UART16550_SCR_OFFSET,
-  };
-  for (size_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i) {
-    if (!mmio_offset_fits(CONFIG_DEVICE_UART16550_SIZE, offsets[i], 1))
-      return EINVAL;
-  }
   if (mode == DEVICE_REPLAY) {
-    return mmio_map_replay(space, CONFIG_DEVICE_UART16550_BASE,
-                           CONFIG_DEVICE_UART16550_SIZE, uart);
+    mmio_map_replay(space, CONFIG_DEVICE_UART16550_BASE,
+                    CONFIG_DEVICE_UART16550_SIZE);
+    return;
   }
   uart->logger = logger;
   uart->received = -1;
-  return mmio_map(space, CONFIG_DEVICE_UART16550_BASE,
-                  CONFIG_DEVICE_UART16550_SIZE, MEM_READ | MEM_WRITE, uart_read,
-                  uart_write, uart);
+  mmio_map(space, CONFIG_DEVICE_UART16550_BASE, CONFIG_DEVICE_UART16550_SIZE,
+           MEM_READ | MEM_WRITE, uart_read, uart_write, uart);
 #else
   (void)uart;
   (void)space;
   (void)logger;
   (void)mode;
-  return 0;
 #endif
 }

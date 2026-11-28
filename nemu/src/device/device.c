@@ -7,34 +7,22 @@
 #include <SDL.h>
 #endif
 
-int init_device(Devices *devices, AddressSpace *space, Logger *logger,
-                DeviceMode mode) {
-  // 注册顺序固定，非法配置和地址重叠有确定的报告顺序。
-  int rc = clint_init(&devices->clint, space);
-  if (rc != 0)
-    return rc;
-  rc = uart_init(&devices->uart, space, logger, mode);
-  if (rc != 0)
-    return rc;
-  rc = spi_init(&devices->spi, space, mode);
-  if (rc != 0)
-    return rc;
-  rc = gpio_init(&devices->gpio, space, mode);
-  if (rc != 0)
-    return rc;
-  rc = ps2_init(&devices->ps2, space, mode);
-  if (rc != 0)
-    return rc;
-  rc = vga_init(&devices->vga, space, mode);
-  if (rc != 0)
-    return rc;
+void init_device(Devices *devices, AddressSpace *space, Logger *logger,
+                 DeviceMode mode) {
   devices->mode = mode;
-  return 0;
+  clint_init(&devices->clint, space);
+  uart_init(&devices->uart, space, logger, mode);
+  spi_init(&devices->spi, space, mode);
+  gpio_init(&devices->gpio, space, mode);
+  ps2_init(&devices->ps2, space, mode);
+  vga_init(&devices->vga, space, mode);
 }
 
 void device_destroy(Devices *devices) {
+  if (devices->mode != DEVICE_FUNCTIONAL)
+    return;
   vga_destroy(&devices->vga);
-  ps2_destroy(&devices->ps2);
+  ps2_destroy();
   free(devices->gpio);
   free(devices->spi);
 }

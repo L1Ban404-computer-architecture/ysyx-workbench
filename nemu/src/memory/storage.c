@@ -1,14 +1,14 @@
 #include "storage.h"
 
 #include <errno.h>
-#include <stdlib.h>
 #include <string.h>
 
+#include "utils/alloc.h"
 #include "utils/endian.h"
 
 typedef struct {
-  uint64_t base;
-  uint64_t size;
+  paddr_t base;
+  uint32_t size;
   unsigned permissions;
 } MemoryRegionConfig;
 
@@ -47,68 +47,51 @@ _Static_assert(sizeof(memory_regions) / sizeof(memory_regions[0]) ==
                    MEMORY_REGION_COUNT,
                "platform memory region count");
 
-static AccessStatus pmem_read(void *opaque, uint32_t offset, unsigned len,
-                              word_t *data) {
+static bool pmem_read(void *opaque, uint32_t offset, unsigned len,
+                      word_t *data) {
   const uint8_t *bytes = opaque;
   *data = host_read(bytes + offset, len);
-  return ACCESS_OK;
+  return true;
 }
 
-static AccessStatus pmem_write(void *opaque, uint32_t offset, unsigned len,
-                               word_t data) {
+static void pmem_write(void *opaque, uint32_t offset, unsigned len, word_t data) {
   uint8_t *bytes = opaque;
   host_write(bytes + offset, len, data);
-  return ACCESS_OK;
 }
 
-int storage_init(Storage *storage, AddressSpace *space) {
+void storage_init(AddressSpace *space) {
   for (size_t i = 0; i < MEMORY_REGION_COUNT; ++i) {
     const MemoryRegionConfig *region = &memory_regions[i];
-    if (region->size == 0 || region->size > SIZE_MAX)
-      return EINVAL;
-
-    uint8_t *bytes = calloc(1, (size_t)region->size);
-    if (bytes == NULL)
-      return ENOMEM;
-    // 先记下缓冲区。注册失败时，销毁路径也能释放它。
-    storage->buffers[i] = bytes;
-    int rc = paddr_map(space, region->base, region->size, region->permissions,
-                       REGION_MEMORY, pmem_read, pmem_write, bytes);
-    if (rc != 0)
-      return rc;
-  }
-  return paddr_valid(space, CONFIG_RESET_VECTOR, 4, MEM_EXECUTE) ? 0 : EINVAL;
-}
-
-void storage_destroy(Storage *storage) {
-  for (size_t i = MEMORY_REGION_COUNT; i > 0; --i) {
-    free(storage->buffers[i - 1]);
+    paddr_map(space, region->base, region->size, region->permissions,
+              REGION_MEMORY, pmem_read, pmem_write, alloc_zeroed(region->size));
   }
 }
 
-int storage_load_initial_image(const AddressSpace *space, const void *image,
-                               size_t size) {
+void storage_destroy(const AddressSpace *space) {
+  for (size_t i = 0; i < space->count; ++i) {
+    const AddressRegion *region = &space->regions[i];
+    if (region->kind == REGION_MEMORY)
+      free(region->opaque);
+  }
+}
+
+void storage_load_initial_image(const AddressSpace *space, const void *image,
+                                size_t size) {
   if (size > CONFIG_IMAGE_MAX_SIZE)
-    return EFBIG;
-  if (image == NULL && size != 0)
-    return EINVAL;
+    errx(EXIT_FAILURE, "riscv-nemu: image size %zu exceeds %u bytes", size,
+         (unsigned)CONFIG_IMAGE_MAX_SIZE);
+  if (size == 0)
+    return;
   const AddressRegion *region =
-      paddr_find_range(space, CONFIG_IMAGE_LOAD_BASE, size == 0 ? 1 : size);
-  if (region == NULL || region->kind != REGION_MEMORY)
-    return EFAULT;
+      paddr_find_range(space, CONFIG_IMAGE_LOAD_BASE, size);
 
   // 装载由宿主完成，访客对 Flash 的只读权限不限制此步骤。
-  if (size != 0) {
-    uint8_t *bytes = region->opaque;
-    memcpy(bytes + (CONFIG_IMAGE_LOAD_BASE - region->base), image, size);
-  }
-  return 0;
+  uint8_t *bytes = region->opaque;
+  memcpy(bytes + (CONFIG_IMAGE_LOAD_BASE - region->base), image, size);
 }
 
 int storage_debug_read(const AddressSpace *space, uint64_t addr, void *buffer,
                        size_t size) {
-  if (buffer == NULL && size != 0)
-    return EINVAL;
   if (size == 0)
     return 0;
   const AddressRegion *region = paddr_find_range(space, addr, size);
@@ -121,7 +104,7 @@ int storage_debug_read(const AddressSpace *space, uint64_t addr, void *buffer,
 
 int storage_replay_write(const AddressSpace *space, paddr_t addr, unsigned len,
                          word_t data) {
-  if (!paddr_valid_width(len))
+  if (len != 1 && len != 2 && len != 4)
     return EINVAL;
   const AddressRegion *region = paddr_find_range(space, addr, len);
   if (region == NULL)

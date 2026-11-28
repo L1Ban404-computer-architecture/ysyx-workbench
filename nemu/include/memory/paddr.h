@@ -16,20 +16,11 @@ typedef enum {
   REGION_MMIO,
 } RegionKind;
 
-typedef enum {
-  ACCESS_OK,
-  ACCESS_INVALID_SIZE,
-  ACCESS_UNMAPPED,
-  ACCESS_CROSS_BOUNDARY,
-  ACCESS_PERMISSION_DENIED,
-  ACCESS_DEVICE_REJECTED,
-} AccessStatus;
-
-// 后端收到的是区域内偏移。opaque 指向由注册方持有的状态。
-typedef AccessStatus (*MapRead)(void *opaque, uint32_t offset, unsigned len,
-                                word_t *data);
-typedef AccessStatus (*MapWrite)(void *opaque, uint32_t offset, unsigned len,
-                                 word_t data);
+// 后端收到的是区域内偏移。读回调可以拒绝设备未实现的访问。
+typedef bool (*MapRead)(void *opaque, uint32_t offset, unsigned len,
+                        word_t *data);
+typedef void (*MapWrite)(void *opaque, uint32_t offset, unsigned len,
+                         word_t data);
 
 typedef struct {
   paddr_t base;
@@ -47,22 +38,15 @@ typedef struct AddressSpace {
   size_t count;
 } AddressSpace;
 
-static inline bool paddr_valid_width(unsigned len) {
-  return len == 1 || len == 2 || len == 4;
-}
-
-// 注册互不重叠且落在 32 位物理地址空间内的区域。
-int paddr_map(AddressSpace *space, uint64_t base, uint64_t size,
-              unsigned permissions, RegionKind kind, MapRead read,
-              MapWrite write, void *opaque);
-// 校验单次访问并调用后端，通过 kind 返回访问的区域类型。
-AccessStatus paddr_read(AddressSpace *space, paddr_t addr, unsigned len,
-                        MemPermission permission, word_t *data,
-                        RegionKind *kind);
-AccessStatus paddr_write(AddressSpace *space, paddr_t addr, unsigned len,
-                         word_t data, RegionKind *kind);
-bool paddr_valid(const AddressSpace *space, paddr_t addr, unsigned len,
-                 MemPermission permission);
+// 注册平台地址图中已定义的窗口。
+void paddr_map(AddressSpace *space, paddr_t base, uint32_t size,
+               unsigned permissions, RegionKind kind, MapRead read,
+               MapWrite write, void *opaque);
+// 执行译码器发出的 1、2 或 4 字节访问，成功时返回区域类型。
+bool paddr_read(const AddressSpace *space, paddr_t addr, unsigned len,
+                MemPermission permission, word_t *data, RegionKind *kind);
+bool paddr_write(const AddressSpace *space, paddr_t addr, unsigned len,
+                 word_t data, RegionKind *kind);
 
 // 宿主侧批量访问使用区域本身，不调用后端。
 const AddressRegion *paddr_find_range(const AddressSpace *space, uint64_t addr,

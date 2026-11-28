@@ -158,7 +158,7 @@ static void exec_csr(CPU_state *cpu, Decode *s, CsrOp op, unsigned rd,
 static bool read_bus(AddressSpace *space, Decode *s, paddr_t addr, unsigned len,
                      MemPermission permission, word_t *data) {
   RegionKind kind;
-  if (paddr_read(space, addr, len, permission, data, &kind) != ACCESS_OK)
+  if (!paddr_read(space, addr, len, permission, data, &kind))
     return false;
   // MMIO 访问由 runner 同步到参考模型，避免重复访问宿主设备。
   if (kind == REGION_MMIO)
@@ -192,7 +192,7 @@ static void store(AddressSpace *space, Decode *s, vaddr_t addr, unsigned len,
   }
 
   RegionKind kind;
-  if (paddr_write(space, addr, len, data, &kind) != ACCESS_OK) {
+  if (!paddr_write(space, addr, len, data, &kind)) {
     raise_exception(s, EXC_STORE_ACCESS, addr);
     return;
   }
@@ -230,7 +230,7 @@ static void decode_exec(CPU_state *cpu, AddressSpace *space, Decode *s) {
       } else {                                                                 \
         invalid_inst(s);                                                       \
       }                                                                        \
-      goto instpat_end;                                                        \
+      return;                                                                  \
     }                                                                          \
   } while (0)
 
@@ -346,8 +346,6 @@ static void decode_exec(CPU_state *cpu, AddressSpace *space, Decode *s) {
       s->dnpc = isa_mret(cpu);
   });
   invalid_inst(s);
-instpat_end:
-  cpu->gpr[0] = 0;
 #undef INSTPAT
 }
 
