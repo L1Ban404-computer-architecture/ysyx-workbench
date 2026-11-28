@@ -1,5 +1,5 @@
-#include "isa/decode.h"
-#include "isa/isa.h"
+#include "cpu/decode.h"
+#include "isa.h"
 #include "memory/paddr.h"
 #include "system/csr.h"
 

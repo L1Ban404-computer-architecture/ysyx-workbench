@@ -9,14 +9,9 @@
 RV_SIM_EXPORT rv_sim_model_t *
 rv_sim_create_with_image(const rv_sim_runtime_config_t *config,
                          const void *image, size_t size) {
-  rv_sim_model_t *model = malloc(sizeof(*model));
+  rv_sim_model_t *model = model_create(config, image, size);
   if (model == NULL)
     abort();
-  *model = (rv_sim_model_t){0};
-  if (model_init(model, config, image, size) != 0) {
-    model_destroy(model);
-    abort();
-  }
   return model;
 }
 
@@ -38,7 +33,7 @@ RV_SIM_EXPORT int rv_sim_read_register(rv_sim_model_t *model,
 
 RV_SIM_EXPORT int rv_sim_read_memory(rv_sim_model_t *model, uint64_t address,
                                      void *buffer, size_t size) {
-  return storage_debug_read(&model->space, address, buffer, size);
+  return model_read_memory(model, address, buffer, size);
 }
 
 RV_SIM_EXPORT void rv_sim_destroy(rv_sim_model_t *model) {

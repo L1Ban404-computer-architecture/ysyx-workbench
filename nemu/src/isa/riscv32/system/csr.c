@@ -1,7 +1,5 @@
 #include "csr.h"
 
-#include "isa/isa.h"
-
 enum {
   CSR_MVENDORID = 0xf11,
   CSR_MARCHID = 0xf12,

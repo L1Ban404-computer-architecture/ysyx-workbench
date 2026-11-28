@@ -13,8 +13,8 @@
  * See the Mulan PSL v2 for more details.
  ***************************************************************************************/
 
-#ifndef NEMU_ISA_DECODE_H
-#define NEMU_ISA_DECODE_H
+#ifndef NEMU_CPU_DECODE_H
+#define NEMU_CPU_DECODE_H
 
 #include <stdlib.h>
 

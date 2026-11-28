@@ -1,8 +1,10 @@
 #ifndef NEMU_DEVICE_DEVICE_H
 #define NEMU_DEVICE_DEVICE_H
 
-#include "memory/paddr.h"
+#include "common.h"
 #include "utils/log.h"
+
+struct AddressSpace;
 
 // 回放模式只维护设备地址图，功能模式执行设备读写和宿主交互。
 typedef enum {
@@ -53,7 +55,7 @@ typedef struct {
 } Devices;
 
 // 按平台地址图注册设备。失败时由 device_destroy 清理已有资源。
-int init_device(Devices *devices, AddressSpace *space, Logger *logger,
+int init_device(Devices *devices, struct AddressSpace *space, Logger *logger,
                 DeviceMode mode);
 void device_destroy(Devices *devices);
 

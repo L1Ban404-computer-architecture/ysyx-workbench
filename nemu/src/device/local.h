@@ -1,7 +1,7 @@
 #ifndef NEMU_DEVICE_LOCAL_H
 #define NEMU_DEVICE_LOCAL_H
 
-#include "device.h"
+#include "device/device.h"
 #include "io/mmio.h"
 
 // 设备调度层使用的各外设入口。

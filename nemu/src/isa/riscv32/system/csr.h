@@ -1,7 +1,7 @@
 #ifndef NEMU_RISCV32_CSR_H
 #define NEMU_RISCV32_CSR_H
 
-#include "isa/state.h"
+#include "isa.h"
 
 // 未实现的 CSR 或不允许的写操作返回 false。
 bool csr_read(const CPU_state *cpu, uint32_t csr, word_t *value);

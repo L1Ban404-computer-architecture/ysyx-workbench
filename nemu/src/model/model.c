@@ -4,12 +4,28 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "isa/decode.h"
-#include "isa/isa.h"
+#include "cpu/decode.h"
+#include "device/device.h"
+#include "isa.h"
+#include "memory/paddr.h"
+#include "memory/storage.h"
 #include "platform/platform.h"
+#include "utils/log.h"
 
-int model_init(rv_sim_model_t *model, const rv_sim_runtime_config_t *config,
-               const void *image, size_t size) {
+// runner 持有不透明句柄，模型独立拥有执行和设备状态。
+struct rv_sim_model {
+  CPU_state cpu;
+  AddressSpace space;
+  Storage storage;
+  Logger logger;
+  Devices devices;
+  uint64_t instid; // 单步执行和退休回放共用的序号
+  bool quit_pending;
+};
+
+static int model_init(rv_sim_model_t *model,
+                      const rv_sim_runtime_config_t *config, const void *image,
+                      size_t size) {
   if (config->role != RV_SIM_ROLE_DUT && config->role != RV_SIM_ROLE_REF) {
     return EINVAL;
   }
@@ -33,6 +49,19 @@ int model_init(rv_sim_model_t *model, const rv_sim_runtime_config_t *config,
     return rc;
   isa_reset(&model->cpu, CONFIG_RESET_VECTOR);
   return 0;
+}
+
+rv_sim_model_t *model_create(const rv_sim_runtime_config_t *config,
+                             const void *image, size_t size) {
+  rv_sim_model_t *model = malloc(sizeof(*model));
+  if (model == NULL)
+    return NULL;
+  *model = (rv_sim_model_t){0};
+  if (model_init(model, config, image, size) != 0) {
+    model_destroy(model);
+    return NULL;
+  }
+  return model;
 }
 
 void model_destroy(rv_sim_model_t *model) {
@@ -120,4 +149,9 @@ int model_read_register(const rv_sim_model_t *model, rv_sim_reg_kind_t kind,
     return 0;
   }
   return EINVAL;
+}
+
+int model_read_memory(const rv_sim_model_t *model, uint64_t address,
+                      void *buffer, size_t size) {
+  return storage_debug_read(&model->space, address, buffer, size);
 }

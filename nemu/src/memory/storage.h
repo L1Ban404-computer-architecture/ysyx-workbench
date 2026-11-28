@@ -1,7 +1,7 @@
 #ifndef NEMU_MEMORY_STORAGE_H
 #define NEMU_MEMORY_STORAGE_H
 
-#include "paddr.h"
+#include "memory/paddr.h"
 
 // 存储模块拥有缓冲区，地址表只借用缓冲区指针。
 typedef struct {
