@@ -1,4 +1,3 @@
-// 整数运算和地址计算共用加减器，三个移位操作共用一个右移网络。
 module alu
   import riscv_core_pkg::*;
 (
@@ -19,7 +18,6 @@ module alu
     for (int i = 0; i < XLen; i++) reverse_bits[i] = value[XLen-1-i];
   endfunction
 
-  // 减法把 B 取反，拼接的低位相加向数据位送入进位。最高进位取反得到无符号借位。
   assign subtract = op_i inside {ALU_SUB, ALU_SLT, ALU_SLTU};
   assign adder_b = operand_b_i ^ {XLen{subtract}};
   assign sum_with_carry = {1'b0, operand_a_i, 1'b1} + {1'b0, adder_b, subtract};
@@ -28,7 +26,6 @@ module alu
   assign signed_less = (operand_a_i[XLen-1] != operand_b_i[XLen-1]) ?
       operand_a_i[XLen-1] : unsigned_less;
 
-  // 左移通过首尾各反转一次复用右移网络。扩展的最高位决定右移填充值。
   assign shift_left = op_i == ALU_SLL;
   assign shift_signed = op_i == ALU_SRA;
   assign shift_input = shift_left ? reverse_bits(operand_a_i) : operand_a_i;
@@ -36,7 +33,6 @@ module alu
       >>> operand_b_i[$clog2(XLen)-1:0]);
   assign shift_result = shift_left ? reverse_bits(shifted) : shifted;
 
-  // 操作码互斥，各结果按使能归并，避免串联优先级选择。
   always_comb begin
     result_o = '0;
     if (op_i inside {ALU_ADD, ALU_SUB}) result_o |= sum_o;

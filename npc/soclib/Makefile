@@ -9,10 +9,10 @@
 #   1. config.mk    校验用户配置并定义公共工具、路径和编译选项；
 #   2. verilator.mk 收集 RTL，配置并生成 Vtop；
 #   3. nvboard.mk   追加板级源码、绑定代码和 SDL 依赖；
-#   4. library.mk   在所有选项确定后计算指纹，编译 C++ 并链接 soc.so。
+#   4. library.mk   在所有选项确定后计算指纹，编译 C++ 并链接 npc.so。
 #
 # 用户入口为 make build 和 make clean。最终共享库生成到
-# build/<ISA>/ysyxsoc.so，并始终包含 NVBoard 板级前端。
+# npc/build/<ISA>-soc/npc.so，并始终包含 NVBoard 板级前端。
 # =============================================================================
 include mk/config.mk
 include mk/verilator.mk

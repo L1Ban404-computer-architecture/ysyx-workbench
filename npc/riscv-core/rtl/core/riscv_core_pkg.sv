@@ -1,5 +1,3 @@
-// RV32I/E/Zicsr/Zifencei 指令字段、执行操作、异常原因及核心公共类型。
-// 功能流水事务由本 package 定义。
 `ifndef RISCV_CORE_RVE
 `define RISCV_CORE_RVE 1
 `endif
@@ -8,23 +6,17 @@ package riscv_core_pkg;
   localparam bit Rve = `RISCV_CORE_RVE;
   localparam int unsigned GprCount = Rve ? 16 : 32;
 
-  // 基础宽度与标量类型
-
-  // 当前实现的数据与地址宽度均为 32 位，每个数据字由 4 个 8 位 byte lane 组成。
   parameter int unsigned XLen = 32;
   typedef logic [XLen-1:0] word_t;
 
-  // RV32I/E 共用指令编码：指令固定为 32 位，整数寄存器地址固定为 5 位。
   parameter int unsigned ILen = 32;
   parameter int unsigned RegAddrW = 5;
 
-  localparam logic [RegAddrW-1:0] ZeroReg = '0;
+  localparam logic [RegAddrW-1:0] ZeroReg = {RegAddrW{1'b0}};
 
   typedef logic [ILen-1:0] instr_t;
   typedef logic [XLen-1:0] pc_t;
   typedef logic [RegAddrW-1:0] reg_addr_t;
-
-  // 条件分支与 JAL 共用 BTB，多路时用轮转替换。BHT 的两位饱和计数器只训练条件分支。
 
   parameter int unsigned BtbSetCount = 2;
   parameter int unsigned BtbWayCount = 1;
@@ -33,14 +25,13 @@ package riscv_core_pkg;
   parameter int unsigned BhtEntryCount = 4;
 
   typedef logic [BtbPcWidth-1:0] btb_tag_t;
-  // B/J 编码目标的 bit 0 恒为零；保留 bit 1，以覆盖未跳转的非对齐分支。
+
   typedef logic [BtbTargetWidth-1:1] btb_target_t;
   typedef struct packed {
     logic taken;
     btb_target_t target;
   } branch_prediction_payload_t;
 
-  // 预测接口只传目标低位，高位由取指 PC 重建。
   function automatic pc_t btb_target_pc(input pc_t pc, input btb_target_t target);
     pc_t result;
     result = pc;
@@ -48,18 +39,12 @@ package riscv_core_pkg;
     return result;
   endfunction
 
-  // 指令编码与执行操作
-
-  // 核心内部的访存操作宽度。编码等于 log2(访问字节数)，描述 RISC-V load/store
-  // 执行语义，与 CoreBus 的 core_bus_size_e 相互独立。
   typedef enum logic [1:0] {
     MEM_SIZE_BYTE = 2'd0,
     MEM_SIZE_HALF = 2'd1,
     MEM_SIZE_WORD = 2'd2
   } mem_size_e;
 
-  // 这里只枚举 decoder 需要直接识别的 RV32I opcode。funct3/funct7 的具体组合由
-  // decoder 按指令类别解释，不在 package 中复制完整指令编码表。
   typedef enum logic [6:0] {
     OPC_LOAD = 7'b0000011,
     OPC_MISC_MEM = 7'b0001111,
@@ -77,8 +62,6 @@ package riscv_core_pkg;
   typedef logic [2:0] funct3_t;
   typedef logic [6:0] funct7_t;
 
-  // 普通整数操作的低三位沿用 funct3，SUB/SRA 用高位区分，减少译码转换。
-  // 比较指令直接产生零扩展的 0/1 结果；旁路使用剩余编码。
   typedef enum logic [3:0] {
     ALU_ADD = 4'h0,
     ALU_SLL = 4'h1,
@@ -99,7 +82,6 @@ package riscv_core_pkg;
     OP_B_IMM
   } op_b_sel_e;
 
-  // 控制流操作已经包含无跳转状态，便于后级统一生成 redirect。
   typedef enum logic [3:0] {
     BR_NONE,
     BR_JAL,
@@ -112,18 +94,14 @@ package riscv_core_pkg;
     BR_BGEU
   } branch_op_e;
 
-  // 处理器访存方向。具体访问宽度使用 core 私有的 mem_size_e 表示。
   typedef enum logic [1:0] {
     MEM_NONE,
     MEM_LOAD,
     MEM_STORE
   } mem_cmd_e;
 
-  // CSR、SYSTEM 与异常
-
   typedef logic [11:0] csr_addr_t;
 
-  // Zicsr 的三种读改写语义；rs1/zimm 已经由 EX 的逻辑旁路选入 value。
   typedef enum logic [1:0] {
     CSR_NONE,
     CSR_RW,
@@ -131,14 +109,12 @@ package riscv_core_pkg;
     CSR_RC
   } csr_cmd_e;
 
-  // ECALL/EBREAK 在 ID 转为异常；MRET 独立保存在提交控制中。
   typedef enum logic [1:0] {
     SYS_NONE,
     SYS_ECALL,
     SYS_EBREAK
   } system_op_e;
 
-  // WB 作为唯一架构提交点产出的提交类别。
   typedef enum logic [1:0] {
     COMMIT_NORMAL,
     COMMIT_TRAP,
@@ -146,7 +122,6 @@ package riscv_core_pkg;
     COMMIT_FENCE_I
   } commit_kind_e;
 
-  // 当前核心支持的同步异常 cause，编码与 RISC-V mcause 的低位定义一致。
   typedef enum logic [3:0] {
     EXC_INST_ADDR_MISALIGNED = 4'd0,
     EXC_INST_ACCESS_FAULT = 4'd1,
@@ -159,7 +134,6 @@ package riscv_core_pkg;
     EXC_ECALL_M = 4'd11
   } exception_cause_e;
 
-  // 已实现的 M-mode CSR 地址；ID 将这些架构地址映射为内部编号。
   localparam csr_addr_t CsrMstatus = 12'h300;
   localparam csr_addr_t CsrMtvec = 12'h305;
   localparam csr_addr_t CsrMepc = 12'h341;
@@ -168,7 +142,6 @@ package riscv_core_pkg;
   localparam csr_addr_t CsrMvendorid = 12'hf11;
   localparam csr_addr_t CsrMarchid = 12'hf12;
 
-  // 完整 CSR 地址只在 ID 检查一次；后续流水级携带紧凑编号。
   typedef enum logic [2:0] {
     CSR_IDX_INVALID,
     CSR_IDX_MSTATUS,
@@ -193,16 +166,12 @@ package riscv_core_pkg;
     endcase
   endfunction
 
-  // CSR 源操作数经 commit_ctx.value 传到 WB，旧值和新值均在 WB 产生。
   typedef struct packed {
     csr_cmd_e cmd;
     csr_index_e index;
     logic write;
   } csr_op_payload_t;
 
-  // 执行与提交子事务 payload 类型
-
-  // 无背压事件接口的数据；有效位由对应 interface 单独携带。
   typedef struct packed {
     reg_addr_t rd_addr;
     word_t wdata;
@@ -210,11 +179,10 @@ package riscv_core_pkg;
 
   typedef struct packed {
     pc_t  target_pc;
-    // 取指侧指令状态失效，可同时用于 I-cache 与分支预测器。
+
     logic imem_invalidate;
   } redirect_payload_t;
 
-  // EX 筛选合法条件分支/JAL，仅传训练需要的低位；BHT 用实际 taken 更新。
   typedef struct packed {
     btb_tag_t tag;
     btb_target_t target;
@@ -222,7 +190,6 @@ package riscv_core_pkg;
     logic taken;
   } branch_update_payload_t;
 
-  // ID 内的源寄存器地址与使用标志；前递完成后不再进入流水事务。
   typedef struct packed {
     reg_addr_t rs1_addr;
     reg_addr_t rs2_addr;
@@ -230,14 +197,12 @@ package riscv_core_pkg;
     logic rs2_used;
   } reg_addr_payload_t;
 
-  // ID 向 EX 传递已前递的寄存器值和立即数。发生异常时 imm 改为携带 tval。
   typedef struct packed {
     word_t rs1_value;
     word_t rs2_value;
     word_t imm;
   } exec_data_payload_t;
 
-  // 译码器把指令编码转换为 ALU、分支和访存控制。link_pc4 选择跳转的链接值。
   typedef struct packed {
     alu_op_e alu_op;
     logic link_pc4;
@@ -249,14 +214,11 @@ package riscv_core_pkg;
     logic mem_sign_ext;
   } execute_ctrl_payload_t;
 
-  // 异常原因单独传递，tval 在 ID/EX 复用 imm，在后续级间复用 value。
   typedef struct packed {
     logic valid;
     exception_cause_e cause;
   } exception_payload_t;
 
-  // EX 生成、MEM 消费的访存属性；地址在 commit_ctx.value 中。
-  // wdata 保存原始 rs2，MEM 按访问宽度整理总线 lane。
   typedef struct packed {
     logic valid;
     logic write;
@@ -265,15 +227,12 @@ package riscv_core_pkg;
     word_t wdata;
   } mem_req_payload_t;
 
-  // GPR 目的寄存器与结果就绪状态。write 标识生产者，ready 才允许前递 value。
-  // Load 到 MEM、CSR 到 WB 才就绪；等待时不能绕过它们前递更老的结果。
   typedef struct packed {
     logic write;
     logic ready;
     reg_addr_t addr;
   } gpr_dest_t;
 
-  // 已实现 M-mode CSR 的架构状态。
   typedef struct packed {
     word_t mstatus;
     word_t mtvec;
@@ -282,14 +241,12 @@ package riscv_core_pkg;
     word_t mtval;
   } csr_state_payload_t;
 
-  // 随指令送往 WB 的提交控制；FENCE.I 在提交时失效取指状态并重取 PC+4。
   typedef struct packed {
     logic is_mret;
     logic fence_i;
     csr_op_payload_t csr;
   } commit_ctrl_payload_t;
 
-  // WB 统一分类提交事件；异常覆盖普通串行化指令。
   function automatic commit_kind_e classify_commit(
       input logic exception_valid, input commit_ctrl_payload_t control);
     if (exception_valid) return COMMIT_TRAP;
@@ -298,7 +255,6 @@ package riscv_core_pkg;
     return COMMIT_NORMAL;
   endfunction
 
-  // 译码只在 ID 解释一次；执行控制与提交控制独立，后级不再解析指令。
   typedef struct packed {
     reg_addr_payload_t reg_addr;
     gpr_dest_t gpr;
@@ -308,15 +264,13 @@ package riscv_core_pkg;
     logic illegal;
   } decode_result_t;
 
-  // 前端执行与异常检测所需的指令元数据。
   typedef struct packed {
     pc_t pc;
     instr_t instr;
-    // 请求被接受时采纳的预测快照，仅保留到 EX，用于方向和目标纠错。
+
     branch_prediction_payload_t prediction;
   } instruction_meta_payload_t;
 
-  // WB 到 CSR 单元的完整架构状态更新请求。
   typedef enum logic [1:0] {
     CSR_COMMIT_NONE,
     CSR_COMMIT_WRITE,
@@ -333,10 +287,6 @@ package riscv_core_pkg;
     word_t trap_tval;
   } csr_commit_payload_t;
 
-  // EX/MEM 与 MEM/WB 共用的提交上下文；退休观察字段不进入功能流水。
-  // value 共用一个 XLEN 寄存器：异常时为 tval，其余情况为运算结果、
-  // 访存地址或 CSR 源。MEM 用成功的 load 结果替换地址。
-  // value 是否可作为 GPR 结果由 gpr.ready 决定，不能仅检查 gpr.write。
   typedef struct packed {
     pc_t pc;
     gpr_dest_t gpr;
@@ -345,7 +295,6 @@ package riscv_core_pkg;
     commit_ctrl_payload_t commit;
   } commit_context_payload_t;
 
-  // 四个流水级边界的事务类型；越靠后只保留仍可能影响提交的功能字段。
   typedef struct packed {
     instruction_meta_payload_t meta;
     exception_payload_t exception;
@@ -355,7 +304,7 @@ package riscv_core_pkg;
     pc_t pc;
     gpr_dest_t gpr;
     branch_prediction_payload_t prediction;
-    // exception.valid 时，exec_data.imm 保存 tval。
+
     exec_data_payload_t exec_data;
     execute_ctrl_payload_t ctrl;
     commit_ctrl_payload_t commit;

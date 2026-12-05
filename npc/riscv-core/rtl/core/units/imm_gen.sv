@@ -1,4 +1,3 @@
-// 按指令格式生成立即数，供 ALU 和 ID 的 PC 相对计算共用。
 module imm_gen
   import riscv_core_pkg::*;
 (
@@ -9,7 +8,7 @@ module imm_gen
   always_comb begin
     imm_o = '0;
     case (opcode_e'(instr_i[6:0]))
-      // 移位运算只读取 operand_b[4:0]，同样使用 I 型立即数，无需单独译码。
+
       OPC_LOAD, OPC_JALR, OPC_OP_IMM: imm_o = {{20{instr_i[31]}}, instr_i[31:20]};
       OPC_STORE: imm_o = {{20{instr_i[31]}}, instr_i[31:25], instr_i[11:7]};
       OPC_BRANCH: imm_o = {{19{instr_i[31]}}, instr_i[31], instr_i[7], instr_i[30:25],
@@ -21,7 +20,7 @@ module imm_gen
         if (instr_i[14:12] inside {3'b101, 3'b110, 3'b111})
           imm_o = word_t'(instr_i[19:15]);
       end
-      default: ;
+      default:;
     endcase
   end
 

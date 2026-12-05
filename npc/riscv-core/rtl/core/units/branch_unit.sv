@@ -1,4 +1,3 @@
-// 组合计算分支方向、实际目标和预测目标匹配；握手、异常和事件由 EX 处理。
 module branch_unit
   import riscv_core_pkg::*;
 (
@@ -30,14 +29,12 @@ module branch_unit
       BR_BGE: taken_o = !signed_less;
       BR_BLTU: taken_o = unsigned_less;
       BR_BGEU: taken_o = !unsigned_less;
-      default: ;
+      default:;
     endcase
   end
 
-  // JALR 清除最低位后，EX 仍须检查 IALIGN=32 的两位对齐要求。
   assign target_pc_o = (branch_op_i == BR_JALR) ? (alu_target_i & word_t'(~1)) : alu_target_i;
 
-  // BTB 只训练直接跳转。JALR 令匹配信号为零，由 EX 使用实际目标改道。
   assign target_match_o = (branch_op_i != BR_JALR) &&
       (predicted_target_i == alu_target_i);
 

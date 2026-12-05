@@ -55,7 +55,7 @@ BUILD_CONFIG_STAMP := $(BUILD_DIR)/.build-config-$(BUILD_CONFIG_HASH)
 # -----------------------------------------------------------------------------
 .PHONY: build clean
 
-# 默认只生成 runner 可加载的 build/soc.so。
+# 默认生成 runner 可加载的 npc.so。
 build: $(TARGET)
 
 # 只删除当前工程 build/ 下的可再生产物，不修改源码、子模块或程序镜像。

@@ -1,5 +1,3 @@
-// 服务延迟从请求接受到响应首次有效；响应背压单独计数。
-// flush 只取消旧请求，同拍接受的新请求仍保留。数据侧 flush 接 0。
 `ifndef SYNTHESIS
 module memory_performance_stats
   import riscv_debug_pkg::*;
@@ -22,7 +20,6 @@ module memory_performance_stats
   assign req_fire = bus_i.req_valid && bus_i.req_ready;
   assign rsp_fire = bus_i.rsp_valid && bus_i.rsp_ready;
 
-  // 有旧请求时响应归属旧请求；否则请求和响应同拍表示零周期服务。
   assign zero_cycle_response = !waiting_q && req_fire && bus_i.rsp_valid;
   assign sample_response = bus_i.rsp_valid && !flush_i &&
       (waiting_q ? !response_seen_q : req_fire);
@@ -46,8 +43,6 @@ module memory_performance_stats
       if (bus_i.rsp_valid && !bus_i.rsp_ready)
         stats_q.response_stall_cycle_count <= stats_q.response_stall_cycle_count + 64'd1;
 
-      // 计数使用更新前的旧请求时间戳。同拍接受新请求时，保留新事务；
-      // 零周期响应已完成服务，只有响应背压才需要继续保留它。
       if (req_fire) begin
         request_cycle_q <= cycle_i;
         waiting_q <= !zero_cycle_response || !bus_i.rsp_ready;

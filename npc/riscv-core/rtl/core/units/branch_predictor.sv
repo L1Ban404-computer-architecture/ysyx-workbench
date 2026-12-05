@@ -1,5 +1,3 @@
-// 条件分支与 JAL 共用 RR BTB；条件分支方向使用 Bimodal BHT。
-// 只按 PC 组合查询，同步训练；EX 负责筛选合法训练事件和预测纠错。
 module branch_predictor
   import riscv_core_pkg::*;
 #(
@@ -9,7 +7,7 @@ module branch_predictor
 )(
   input logic clk_i,
   input logic rst_ni,
-  // FENCE.I 当拍屏蔽预测，上升沿失效；失效优先于训练。
+
   input logic invalidate_i,
   branch_predict_if.responder predict,
   branch_update_if.consumer update
@@ -22,7 +20,7 @@ module branch_predictor
 
   branch_target_table #(
     .SetCount(SetCount), .WayCount(WayCount)
-  ) u_btb (
+) u_btb (
     .clk_i, .rst_ni, .invalidate_i,
     .predict_tag_i(predict.tag),
     .predict_hit_o(btb_hit),
@@ -32,7 +30,7 @@ module branch_predictor
     .update_tag_i(update.payload.tag),
     .update_target_i(update.payload.target),
     .update_is_jal_i(update.payload.is_jal)
-  );
+);
 
   branch_bht #(.EntryCount(BhtEntries)) u_bht (
     .clk_i, .rst_ni, .invalidate_i,
@@ -41,9 +39,8 @@ module branch_predictor
     .update_valid_i(update_branch),
     .update_tag_i(update.payload.tag),
     .update_taken_i(update.payload.taken)
-  );
+);
 
-  // JAL 命中即跳转；条件分支命中后由 BHT 决定方向。
   always_comb begin
     predict.payload = '0;
     if (btb_hit && (btb_is_jal || branch_taken))

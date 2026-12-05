@@ -1,5 +1,3 @@
-// 仅供 export_verilog.ys 的 techmap 使用，不属于 CPU 源文件列表。
-// 将 !vector 显式写为与等宽零常量比较；保持四态逻辑和字级结构。
 (* techmap_celltype = "$logic_not" *)
 module export_logic_not #(
   parameter A_SIGNED = 0,
@@ -13,11 +11,6 @@ module export_logic_not #(
   assign Y = A == {A_WIDTH{1'b0}};
 endmodule
 
-// The CI Yosys clockgate pass removes SDFFE enables without including the
-// higher-priority synchronous reset in the gate enable. Publish that reset as
-// data masking plus an explicit (reset | enable), so a gated clock can reset
-// the register even when its functional enable is low. Keep this in the export
-// adapter; the source RTL retains its original synchronous-reset structure.
 (* techmap_celltype = "$sdffe" *)
 module export_sdffe #(
   parameter WIDTH = 1,
@@ -38,8 +31,6 @@ module export_sdffe #(
       _TECHMAP_REPLACE_ (.CLK(CLK), .EN(updating), .D(next_data), .Q(Q));
 endmodule
 
-// 按 RTLIL 规则将比较两端扩展到相同宽度：两端均 signed 才符号扩展。
-// 等宽比较不再映射，避免递归；保留 <、<=、>、>= 表达式供下游综合。
 (* techmap_celltype = "$lt $le $gt $ge" *)
 module export_compare #(
   parameter A_SIGNED = 0,

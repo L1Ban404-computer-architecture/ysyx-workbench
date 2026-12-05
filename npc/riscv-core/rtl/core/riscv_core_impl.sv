@@ -1,21 +1,19 @@
-// 五级顺序 RV32 核心。顶层负责级间握手、前递接线和冲刷，架构状态由 WB 提交。
 module riscv_core_impl
   import riscv_bus_pkg::*;
   import riscv_core_pkg::*;
 (
-  // 全局控制
+
   input logic clk_i,
-  // 低有效同步复位，由上游保持多个 clk_i 周期。
+
   input logic rst_ni,
   input pc_t boot_pc_i,
 
   core_bus_if imem,
   core_bus_if dmem,
 
-  // 取消旧取指的延迟 redirect，以及 FENCE.I 执行时的取指状态失效请求。
   output logic imem_flush_o,
   output logic imem_invalidate_o,
-  // 仅许可启动新 miss；已启动回填不受影响。
+
   output logic imem_miss_allowed_o
 `ifndef SYNTHESIS
   , output logic debug_retire_valid_o,
@@ -24,7 +22,6 @@ module riscv_core_impl
 `endif
 );
 
-  // 各级计算输出与寄存后的流水边界。
   if_id_if fetch_result ();
   reg_addr_payload_t decoded_sources;
   id_ex_if decode_result ();
@@ -45,12 +42,9 @@ module riscv_core_impl
   id_ex_if forwarded ();
   gpr_write_if wb ();
 
-  // 普通 EX 指令即使因后端访存背压而停留，也允许提前启动取指 miss。
-  // 分支/跳转及截断标签误预测仍等待 EX 排空，减少错误路径访问。
   assign imem_miss_allowed_o = rst_ni && (!id_ex.valid ||
       ((id_ex.payload.ctrl.branch_op == BR_NONE) && !id_ex.payload.prediction.taken));
 
-  // IF 持有当前在途请求，响应直接交给 ID。
   if_stage u_if_stage (
     .clk_i,
     .rst_ni,
@@ -65,9 +59,8 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.fetch)
 `endif
-  );
+);
 
-  // ID 的反压传回 IF。IF 在改道当拍取消旧响应。
   id_stage u_id_stage (
     .if_id(fetch_result),
     .result(decode_result),
@@ -76,9 +69,8 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.decode)
 `endif
-  );
+);
 
-  // 各阶段组合结果直接前递到 ID；最新生产者尚未就绪时反压 ID。
   forwarding_unit u_forwarding_unit (
     .source_regs_i(decoded_sources),
     .decoded(decode_result),
@@ -88,11 +80,11 @@ module riscv_core_impl
     .mem_result(memory_result),
     .wb,
     .result(forwarded)
-  );
+);
 
   stream_register #(
     .T(id_ex_payload_t)
-  ) u_id_ex_register (
+) u_id_ex_register (
     .clk_i,
     .rst_ni,
     .flush_i(wb_redirect.valid),
@@ -102,7 +94,7 @@ module riscv_core_impl
     .valid_o(id_ex.valid),
     .ready_i(id_ex.ready),
     .data_o(id_ex.payload)
-  );
+);
 
   ex_stage u_ex_stage (
     .id_ex(id_ex),
@@ -112,11 +104,11 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.execute)
 `endif
-  );
+);
 
   stream_register #(
     .T(ex_mem_payload_t)
-  ) u_ex_mem_register (
+) u_ex_mem_register (
     .clk_i,
     .rst_ni,
     .flush_i(wb_redirect.valid),
@@ -126,9 +118,8 @@ module riscv_core_impl
     .valid_o(ex_mem.valid),
     .ready_i(ex_mem.ready),
     .data_o(ex_mem.payload)
-  );
+);
 
-  // WB 统一决定 trap/MRET/FENCE.I 改道；当拍阻止年轻事务进入 MEM。
   assign memory_input.payload = ex_mem.payload;
   assign memory_input.valid = ex_mem.valid && !wb_redirect.valid;
   assign ex_mem.ready = memory_input.ready && !wb_redirect.valid;
@@ -142,9 +133,8 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.memory)
 `endif
-  );
+);
 
-  // WB 每拍都能接收，只有 valid 需要复位，空泡的内容无需保持。
   always_ff @(posedge clk_i) begin
     mem_wb.payload <= memory_result.payload;
     mem_wb.valid <= rst_ni && memory_result.valid;
@@ -161,15 +151,13 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.writeback)
 `endif
-  );
-
-  // 架构状态：只接受 WB 提交。
+);
 
   regfile u_regfile (
     .clk_i,
     .gpr_read,
     .wb
-  );
+);
 
   csr_unit u_csr_unit (
     .clk_i,
@@ -180,7 +168,7 @@ module riscv_core_impl
 `ifndef SYNTHESIS
     , .debug_o(gen_debug.bus.csr)
 `endif
-  );
+);
 
 `ifndef SYNTHESIS
   generate
@@ -197,7 +185,7 @@ module riscv_core_impl
         .classes_o(debug_classes),
         .retire_valid_o(debug_retire_valid_o),
         .retire_o(debug_retire_o)
-      );
+);
 
       performance_stats u_performance_stats (
         .clk_i,
@@ -205,7 +193,7 @@ module riscv_core_impl
         .debug(bus),
         .classes_i(debug_classes),
         .performance_o
-      );
+);
     end
   endgenerate
 `endif

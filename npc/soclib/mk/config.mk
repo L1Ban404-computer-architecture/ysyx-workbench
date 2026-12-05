@@ -47,11 +47,11 @@ RTL_TOP := ysyxSoCFull
 # -----------------------------------------------------------------------------
 # 所有可再生文件均位于 build/。源码对象保留原目录层级，便于从报错路径
 # 直接定位所属子系统；自动生成的 C++ 则统一放在 build/generated/。
-BUILD_DIR := $(CURDIR)/build/$(ISA)
+BUILD_DIR ?= $(abspath ../build/$(ISA)-soc)
 OBJ_DIR := $(BUILD_DIR)/obj
 GENERATED_DIR := $(BUILD_DIR)/generated
 VERILATOR_DIR := $(BUILD_DIR)/verilated
-TARGET := $(BUILD_DIR)/ysyxsoc.so
+TARGET := $(BUILD_DIR)/npc.so
 
 # -----------------------------------------------------------------------------
 # runner ABI 与固定硬件布局

@@ -1,6 +1,6 @@
-#include <errno.h>
+#include "model.h"
 
-#include <riscv_sim_api.h>
+#include <errno.h>
 
 #include "cpu/decode.h"
 #include "device/device.h"
@@ -10,9 +10,6 @@
 #include "platform/platform.h"
 #include "utils/alloc.h"
 #include "utils/log.h"
-
-// 共享库默认隐藏内部符号，只导出 runner 的 C 接口。
-#define RV_SIM_EXPORT __attribute__((visibility("default")))
 
 // runner 持有不透明句柄，模型独立拥有执行和设备状态。
 struct rv_sim_model {
@@ -24,9 +21,8 @@ struct rv_sim_model {
   bool quit_pending;
 };
 
-RV_SIM_EXPORT rv_sim_model_t *
-rv_sim_create_with_image(const rv_sim_runtime_config_t *config,
-                         const void *image, size_t size) {
+rv_sim_model_t *model_create(const rv_sim_runtime_config_t *config,
+                             const void *image, size_t size) {
   rv_sim_model_t *model = alloc_zeroed(sizeof(*model));
   const bool dut = config->role == RV_SIM_ROLE_DUT;
 
@@ -39,7 +35,7 @@ rv_sim_create_with_image(const rv_sim_runtime_config_t *config,
   return model;
 }
 
-RV_SIM_EXPORT void rv_sim_destroy(rv_sim_model_t *model) {
+void model_destroy(rv_sim_model_t *model) {
   // 设备借用日志，先销毁设备再关闭日志。
   device_destroy(&model->devices);
   storage_destroy(&model->space);
@@ -47,8 +43,7 @@ RV_SIM_EXPORT void rv_sim_destroy(rv_sim_model_t *model) {
   free(model);
 }
 
-RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model,
-                                             rv_sim_retire_trace_t *out) {
+int model_exec_once(rv_sim_model_t *model, rv_sim_retire_trace_t *out) {
   if (model->quit_pending) {
     *out = (rv_sim_retire_trace_t){0};
     return ECANCELED;
@@ -65,8 +60,8 @@ RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model,
   return 0;
 }
 
-RV_SIM_EXPORT int rv_sim_execute_behavior(rv_sim_model_t *model,
-                                          const rv_sim_retire_trace_t *retire) {
+int model_apply_retire(rv_sim_model_t *model,
+                       const rv_sim_retire_trace_t *retire) {
   if (retire->gpr_we && retire->gpr_waddr >= CONFIG_GPR_COUNT)
     return EINVAL;
 
@@ -94,9 +89,8 @@ RV_SIM_EXPORT int rv_sim_execute_behavior(rv_sim_model_t *model,
   return 0;
 }
 
-RV_SIM_EXPORT int rv_sim_read_register(rv_sim_model_t *model,
-                                       rv_sim_reg_kind_t kind, uint32_t index,
-                                       uint64_t *out) {
+int model_read_register(const rv_sim_model_t *model, rv_sim_reg_kind_t kind,
+                        uint32_t index, uint64_t *out) {
   const CPU_state *cpu = &model->cpu;
   switch (kind) {
   case RV_SIM_REG_PC:
@@ -111,7 +105,7 @@ RV_SIM_EXPORT int rv_sim_read_register(rv_sim_model_t *model,
   return EINVAL;
 }
 
-RV_SIM_EXPORT int rv_sim_read_memory(rv_sim_model_t *model, uint64_t address,
-                                     void *buffer, size_t size) {
+int model_read_memory(const rv_sim_model_t *model, uint64_t address,
+                      void *buffer, size_t size) {
   return storage_debug_read(&model->space, address, buffer, size);
 }

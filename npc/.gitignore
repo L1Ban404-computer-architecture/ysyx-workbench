@@ -1,3 +1,4 @@
 /build/
 /.cache/
+/.slang/local/
 __pycache__/

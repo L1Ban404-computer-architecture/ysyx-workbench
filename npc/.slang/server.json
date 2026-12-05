@@ -1,0 +1,8 @@
+{
+  "index": [
+    { "dirs": ["riscv-core/rtl", "riscv-core/iverilog"] }
+  ],
+  "flags": "-DRISCV_CORE_RVE=1 -I riscv-core/rtl",
+  "build": ".slang/npc.f",
+  "buildPattern": ".slang/*.f"
+}

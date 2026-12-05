@@ -1,5 +1,3 @@
-// 条件分支与 JAL 共用表项；保存 valid、截断 PC 标签、目标低位和 JAL 标志。
-// 组合查询、同步写入，无写入旁路；RR 只在插入新项时推进。
 module branch_target_table
   import riscv_core_pkg::*;
 #(
@@ -35,21 +33,9 @@ module branch_target_table
   way_index_t replacement_way, update_way;
   logic update_hit;
 
-  initial begin
-    if (SetCount == 0 || ((SetCount & (SetCount - 1)) != 0))
-      $fatal(1, "BTB SetCount must be a positive power of two");
-    if (WayCount == 0 || ((WayCount & (WayCount - 1)) != 0))
-      $fatal(1, "BTB WayCount must be a positive power of two");
-    if (BtbPcWidth < 1 || BtbPcWidth > XLen - 2 || BtbPcWidth < $clog2(SetCount))
-      $fatal(1, "BTB tag must cover set index and fit PC[31:2]");
-    if (BtbTargetWidth < 2 || BtbTargetWidth > XLen)
-      $fatal(1, "BTB target width must be in [2, 32]");
-  end
-
   assign predict_set = set_index_t'(predict_tag_i & btb_tag_t'(SetCount - 1));
   assign update_set = set_index_t'(update_tag_i & btb_tag_t'(SetCount - 1));
 
-  // 每组标签唯一；按命中掩码 OR 选择目标，避免优先级多路器链。
   always_comb begin
     predict_hit_o = 1'b0;
     predict_target_o = '0;
@@ -64,7 +50,6 @@ module branch_target_table
     end
   end
 
-  // 写入位置：命中项、编号最小的空路、RR 指针，依次优先。
   always_comb begin
     logic empty_found;
 
@@ -77,14 +62,13 @@ module branch_target_table
         update_way = way_index_t'(way);
         update_hit = 1'b1;
       end else if (!update_hit && !empty_found && !entries_q[update_set][way].valid) begin
-        // 先记住首个空路；后续命中仍覆盖它，复用已有表项。
+
         update_way = way_index_t'(way);
         empty_found = 1'b1;
       end
     end
   end
 
-  // 单路表不需要替换状态，也不产生零宽索引。
   if (WayCount > 1) begin : gen_rr
     way_index_t next_way_q [SetCount];
     assign replacement_way = next_way_q[update_set];
@@ -100,7 +84,6 @@ module branch_target_table
     assign replacement_way = '0;
   end
 
-  // 只复位 valid；标签和目标由 valid 屏蔽。失效优先于同拍训练。
   always_ff @(posedge clk_i) begin
     if (!rst_ni || invalidate_i) begin
       for (int unsigned set_idx = 0; set_idx < SetCount; set_idx++)

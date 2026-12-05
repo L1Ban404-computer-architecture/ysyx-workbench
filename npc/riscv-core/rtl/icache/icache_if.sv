@@ -2,7 +2,6 @@
 /* verilator lint_off UNDRIVEN */
 /* verilator lint_off UNUSEDSIGNAL */
 
-// 单笔查询按 hit 解释 value。命中时是指令字，缺失时是交给回填控制器的地址。
 interface icache_lookup_if
   import icache_pkg::*;
 #(
@@ -27,9 +26,6 @@ interface icache_lookup_if
   modport monitor(input payload, valid, ready, fire);
 endinterface
 
-// req_fire 后 miss 控制器独立保存请求，不再依赖 lookup 保持。首拍响应保持到 rsp_fire，
-// 不受后续 beat 错误影响。回填和响应均完成后才接受下一笔 miss；背景回填不
-// 阻塞其他 lookup 命中。
 interface icache_miss_if
   import icache_pkg::*;
 #(
@@ -63,10 +59,6 @@ interface icache_miss_if
       rsp_payload, rsp_valid, rsp_ready, rsp_fire);
 endinterface
 
-// valid 从 miss 接受当拍持续到末拍，包括 AR 等待及 beat 间隙。addr 是当前
-// beat 字节地址，仅在 beat_valid 后推进，在 line 内回绕。beat_valid 表示本拍
-// 写入，没有 ready。last 与 beat_valid 同时有效，error 为本拍及此前拍累计故障。
-// 无错误末拍才置整行有效；首个 beat_valid 至少晚于 valid 开始一拍。
 interface icache_refill_if
   import icache_pkg::*;
 #(

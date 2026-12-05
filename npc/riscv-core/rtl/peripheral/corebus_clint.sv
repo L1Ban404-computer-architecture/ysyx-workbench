@@ -1,9 +1,3 @@
-// 最小 CoreBus CLINT。
-//
-// 提供每周期自增的 64 位 mtime，并通过两个相邻 32 位地址读取低、高半字。
-// 当前不产生中断且 mtime 只读；仅接受对齐字读取；内部只保留一笔响应，
-// 响应被上游接收前不得覆盖。
-
 module corebus_clint
   import riscv_bus_pkg::*;
 #(
@@ -11,15 +5,12 @@ module corebus_clint
   parameter int unsigned DataWidth = 32,
   parameter logic [AddrWidth-1:0] MtimeAddr = 32'h0200_bff8
 ) (
-  // 全局控制
+
   input logic clk_i,
   input logic rst_ni,
 
-  // CoreBus 从接口
   core_bus_if.slave core_bus
 );
-
-  // 计时器与响应状态
 
   logic [63:0] mtime_q;
   logic rsp_valid_q;
@@ -40,8 +31,6 @@ module corebus_clint
   assign core_bus.rsp_payload.rdata = rsp_rdata_q;
   assign core_bus.rsp_payload.error = rsp_error_q;
   assign core_bus.rsp_valid = rsp_valid_q;
-
-  // 计时与 CoreBus 事务处理
 
   always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
