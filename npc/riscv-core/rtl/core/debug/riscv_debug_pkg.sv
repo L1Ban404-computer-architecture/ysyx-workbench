@@ -3,7 +3,6 @@ package riscv_debug_pkg;
   import riscv_bus_pkg::*;
   import riscv_core_pkg::*;
 
-  // 调试接口中的退休访存事件编码；相关调试 payload 类型同样由本 package 定义。
   typedef enum logic [1:0] {
     RETIRE_MEM_NONE = 2'd0,
     RETIRE_MEM_READ = 2'd1,
@@ -16,7 +15,6 @@ package riscv_debug_pkg;
     logic [63:0] instid;
   } instruction_debug_payload_t;
 
-  // 退休观察器从功能 mem_req 与数据响应推导访存事件；功能通路不携带这些字段。
   typedef struct packed {
     retire_mem_op_e mem_op;
     mem_size_e mem_size;
@@ -29,8 +27,6 @@ package riscv_debug_pkg;
     pc_t target_pc;
   } retire_redirect_payload_t;
 
-  // 完整退休快照由核心顶层观察器生成，不随流水级功能事务传播。
-  // 独立 valid 仅在退休当拍拉高；无效时这些字段不具有事件语义。
   typedef struct packed {
     instruction_debug_payload_t meta;
     logic gpr_we;
@@ -41,7 +37,6 @@ package riscv_debug_pkg;
     csr_state_payload_t csr;
   } retire_debug_payload_t;
 
-  // 仅供性能观测；顺序与仿真端的类别数组一致。
   localparam int unsigned PerfClassCount = 7;
   typedef enum logic [2:0] {
     PERF_COMPUTE, PERF_LOAD, PERF_STORE, PERF_BRANCH,
@@ -56,7 +51,6 @@ package riscv_debug_pkg;
     logic [63:0] wb_local_stall_cycle_count;
   } class_performance_payload_t;
 
-  // 响应首次有效时累计服务延迟；未响应的请求和取消不形成样本。
   typedef struct packed {
     logic [63:0] response_count;
     logic [63:0] latency_cycle_sum;
@@ -64,11 +58,10 @@ package riscv_debug_pkg;
     logic [63:0] response_stall_cycle_count;
   } memory_performance_payload_t;
 
-  // 局部阻塞按被挡在阶段入口的指令分类；IF 未译码，只统计总体。
   typedef struct packed {
     logic [63:0] cycle_count;
     logic [63:0] instret_count;
-    // 最终送到 IF 的 redirect 事件总数，包含 EX 分支纠错和 WB trap/MRET/FENCE.I。
+
     logic [63:0] redirect_count;
     logic [63:0] if_local_stall_cycle_count;
     class_performance_payload_t [PerfClassCount-1:0] classes;
@@ -95,7 +88,7 @@ package riscv_debug_pkg;
   typedef struct packed {
     logic valid;
     logic ready;
-    // EX 前端预测纠错事件与架构跳转语义分离。
+
     logic redirect;
     retire_redirect_payload_t branch;
   } execute_debug_payload_t;

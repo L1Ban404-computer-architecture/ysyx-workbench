@@ -1,5 +1,3 @@
-// 消费已前递的 rs1/rs2/imm，生成执行结果、访存请求和提交上下文。
-// 此处选择数据并连接运算、控制流和执行完成事务，不读取架构状态。
 module ex_stage
   import riscv_core_pkg::*;
 (
@@ -22,10 +20,9 @@ module ex_stage
   assign id_ex.ready = result.ready;
   assign result.valid = id_ex.valid;
   assign pc_plus4 = id_ex.payload.pc + pc_t'(4);
-  // BTB 只保存目标低位，用本条指令的 PC 高位还原取指时采用的目标。
+
   assign predicted_target_pc = btb_target_pc(id_ex.payload.pc, id_ex.payload.prediction.target);
 
-  // AUIPC、B/J 的目标与整数加减、访存地址共用 ALU。
   assign operand_a = id_ex.payload.ctrl.op_a_is_pc ?
       id_ex.payload.pc : id_ex.payload.exec_data.rs1_value;
   assign operand_b = (id_ex.payload.ctrl.op_b_sel == OP_B_IMM) ?
@@ -36,9 +33,9 @@ module ex_stage
     .operand_a_i(operand_a),
     .operand_b_i(operand_b),
     .result_o(alu_result),
-    // 地址和 PC 相对目标直接取加法结果。
+
     .sum_o(address)
-  );
+);
 
   branch_unit u_branch_unit (
     .branch_op_i(id_ex.payload.ctrl.branch_op),
@@ -49,12 +46,10 @@ module ex_stage
     .taken_o(branch_taken),
     .target_pc_o(branch_target),
     .target_match_o(branch_target_match)
-  );
+);
 
-  // JAL/JALR 同时使用跳转目标与 PC+4，其他写回结果来自 ALU。
   assign execution_value = id_ex.payload.ctrl.link_pc4 ? pc_plus4 : alu_result;
 
-  // 先归并异常，再组装 EX/MEM 事务；异常关闭 GPR 与访存副作用。
   always_comb begin
     case (id_ex.payload.ctrl.mem_size)
       MEM_SIZE_BYTE: data_misaligned = 1'b0;
@@ -63,7 +58,6 @@ module ex_stage
       default: data_misaligned = 1'b1;
     endcase
 
-    // 上游异常优先。发生异常时，提交值通道携带 tval。
     exception = id_ex.payload.exception;
     commit_value = execution_value;
     if (exception.valid) begin
@@ -85,7 +79,7 @@ module ex_stage
         exception: exception,
         commit: id_ex.payload.commit
       },
-      // 地址随 value 传递，store 的写入数据单独保留。
+
       mem_req: '{
         valid: (id_ex.payload.ctrl.mem_cmd != MEM_NONE) && !exception.valid,
         write: id_ex.payload.ctrl.mem_cmd == MEM_STORE,
@@ -97,8 +91,6 @@ module ex_stage
     if (exception.valid) result.payload.commit_ctx.gpr = '0;
   end
 
-  // 分支计算与异常归并完成后，在 EX 统一生成一次性事件。
-  // FENCE.I 的改道和失效由 WB 提交处理。
   assign redirect.valid = id_ex.fire && !exception.valid &&
       !id_ex.payload.commit.fence_i &&
       ((id_ex.payload.prediction.taken != branch_taken) ||
@@ -108,7 +100,6 @@ module ex_stage
     imem_invalidate: 1'b0
   };
 
-  // 训练只接收条件分支和 JAL。已跳转的指令须通过目标对齐检查。
   assign branch_update.valid = id_ex.fire && !id_ex.payload.exception.valid &&
       !(branch_taken && (address[1:0] != 2'b00)) &&
       (id_ex.payload.ctrl.branch_op inside

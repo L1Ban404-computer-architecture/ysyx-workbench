@@ -2,7 +2,7 @@
 
 ## 1. Basic Setup
 
-.DEFAULT_GOAL := image
+.DEFAULT_GOAL := $(if $(filter am klib,$(NAME)),archive,image)
 ifndef AM_HOME
 AM_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 endif
@@ -18,7 +18,7 @@ ifeq ($(filter $(PLATFORM),core soc),)
 $(error PLATFORM must be core or soc)
 endif
 BUILD_KEY   := $(ISA)-$(PLATFORM)
-BUILD_GOALS := $(filter-out clean clean-all print-image,$(or $(MAKECMDGOALS),image))
+BUILD_GOALS := $(filter-out clean clean-all print-image,$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 
 ifneq ($(BUILD_GOALS),)
 ifeq ($(AM_RECURSIVE),)

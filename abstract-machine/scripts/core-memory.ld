@@ -7,3 +7,6 @@ __am_reset_vector = __am_image_load_base;
 MEMORY {
   ram (rwx) : ORIGIN = __am_ram_base, LENGTH = __am_ram_size
 }
+
+REGION_ALIAS("REGION_DATA", ram);
+REGION_ALIAS("REGION_DATA_LOAD", ram);

@@ -1,4 +1,3 @@
-// RV32I/E/Zicsr/Zifencei 译码：分别生成源寄存器、执行控制和提交控制。
 module decoder
   import riscv_core_pkg::*;
 (
@@ -20,7 +19,7 @@ module decoder
     decode_o.reg_addr.rs2_addr = instr_i[24:20];
     decode_o.gpr.addr = instr_i[11:7];
     decode_o.ctrl.mem_size = MEM_SIZE_WORD;
-    // 默认 ADD/ALU/RS2；指令类别只覆盖需要改变的执行语义。
+
     decode_o.illegal = 1'b1;
 
     case (opcode)
@@ -56,7 +55,7 @@ module decoder
       end
 
       OPC_BRANCH: begin
-        // ALU 计算分支目标，branch_unit 独立比较两个源寄存器。
+
         decode_o.ctrl.op_a_is_pc = 1'b1;
         decode_o.ctrl.op_b_sel = OP_B_IMM;
         case (funct3)
@@ -66,7 +65,7 @@ module decoder
           3'b101: decode_o.ctrl.branch_op = BR_BGE;
           3'b110: decode_o.ctrl.branch_op = BR_BLTU;
           3'b111: decode_o.ctrl.branch_op = BR_BGEU;
-          default: ;
+          default:;
         endcase
         decode_o.illegal = (decode_o.ctrl.branch_op == BR_NONE);
       end
@@ -97,11 +96,10 @@ module decoder
         decode_o.illegal = (decode_o.ctrl.mem_cmd == MEM_NONE);
       end
 
-      // 两类整数运算共用 funct3，只在来源和 funct7 合法性上区分。
       OPC_OP, OPC_OP_IMM: begin
         decode_o.gpr.write = 1'b1;
         decode_o.ctrl.op_b_sel = (opcode == OPC_OP_IMM) ? OP_B_IMM : OP_B_RS2;
-        // funct3 直接对应八种基本运算，只有 SUB/SRA 需要覆盖基本操作。
+
         decode_o.ctrl.alu_op = alu_op_e'({1'b0, funct3});
         if ((opcode == OPC_OP) && (funct3 == 3'b000) && instr_i[30])
           decode_o.ctrl.alu_op = ALU_SUB;
@@ -116,7 +114,6 @@ module decoder
         else decode_o.illegal = 1'b0;
       end
 
-      // 严格顺序访存已满足 FENCE；FENCE.I 的保留字段忽略，动作留到 WB。
       OPC_MISC_MEM: begin
         case (funct3)
           3'b000: decode_o.illegal = 1'b0;
@@ -124,7 +121,7 @@ module decoder
             decode_o.commit.fence_i = 1'b1;
             decode_o.illegal = 1'b0;
           end
-          default: ;
+          default:;
         endcase
       end
 
@@ -143,10 +140,10 @@ module decoder
               decode_o.commit.is_mret = 1'b1;
               decode_o.illegal = 1'b0;
             end
-            default: ;
+            default:;
           endcase
         end else begin
-          // CSR 的 value 来自 rs1 或 zimm；读改写及 GPR 旧值在 WB 产生。
+
           decode_o.gpr.write = 1'b1;
           decode_o.ctrl.alu_op = funct3[2] ? ALU_PASS_B : ALU_PASS_A;
           decode_o.ctrl.op_b_sel = OP_B_IMM;
@@ -155,9 +152,9 @@ module decoder
             2'b01: decode_o.commit.csr.cmd = CSR_RW;
             2'b10: decode_o.commit.csr.cmd = CSR_RS;
             2'b11: decode_o.commit.csr.cmd = CSR_RC;
-            default: ;
+            default:;
           endcase
-          // RS/RC 是否写入取决于寄存器编号或 zimm，不取决于寄存器值。
+
           decode_o.commit.csr.write = (decode_o.commit.csr.cmd == CSR_RW) ||
               (instr_i[19:15] != '0);
           decode_o.illegal = (decode_o.commit.csr.cmd == CSR_NONE) ||
@@ -166,15 +163,14 @@ module decoder
         end
       end
 
-      default: ;
+      default:;
     endcase
 
-    // store 的 rs2 用于写数据，即使 B 选择立即数，也必须参与前递。
     decode_o.reg_addr.rs1_used = (opcode inside
         {OPC_JALR, OPC_BRANCH, OPC_LOAD, OPC_STORE, OPC_OP_IMM, OPC_OP}) ||
         ((opcode == OPC_SYSTEM) && (decode_o.commit.csr.cmd != CSR_NONE) && !funct3[2]);
     decode_o.reg_addr.rs2_used = opcode inside {OPC_BRANCH, OPC_STORE, OPC_OP};
-    // 只有 load 和 CSR 的 GPR 结果需要等后级，其余写入在 EX 就绪。
+
     decode_o.gpr.ready = decode_o.gpr.write && (decode_o.ctrl.mem_cmd != MEM_LOAD) &&
         (decode_o.commit.csr.cmd == CSR_NONE);
     if (Rve && ((decode_o.gpr.write && instr_i[11]) ||

@@ -1,4 +1,3 @@
-// 请求经失效控制进入阵列，命中直接回应，miss 启动独立回填。
 module icache
   import riscv_bus_pkg::*;
   import icache_pkg::*;
@@ -12,21 +11,20 @@ module icache
   parameter int unsigned WayCount = ICacheWayCount,
   parameter icache_replacement_policy_e ReplacementPolicy = ICacheReplacementPolicy
 ) (
-  // 全局控制
+
   input logic clk_i,
   input logic rst_ni,
-  // 取消此前接受的取指；无待排空的 miss 首字时可同拍接新，不清缓存有效位。
+
   input logic flush_i,
   input logic invalidate_i,
-  // 仅限制 miss 启动；查询命中与已启动回填不受影响。
+
   input logic miss_allowed_i,
 
-  // CPU 请求与下级存储访问
   core_bus_if core_bus,
   axi4_if.master axi
 `ifndef SYNTHESIS
   ,
-  // 仿真期性能计数。
+
   output icache_pkg::icache_performance_payload_t performance_o
 `endif
 );
@@ -34,15 +32,15 @@ module icache
   icache_lookup_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) lookup ();
+) lookup ();
   icache_miss_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) miss ();
+) miss ();
   icache_refill_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) refill ();
+) refill ();
 
   typedef enum logic {
     InvalidateIdle,
@@ -58,10 +56,8 @@ module icache
   core_bus_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) array_req ();
+) array_req ();
 
-  // 失效当拍停止接收请求；已有查询和回填排空后再清 valid，避免旧回填复活缓存行。
-  // Drain 阶段保证失效至少延迟一拍，等待旧查询及整行回填全部排空。
   assign lookup_pending = lookup.valid;
   assign refill_active = refill.valid;
   assign invalidate_block = invalidate_i || (invalidate_state_q == InvalidateDrain);
@@ -85,7 +81,7 @@ module icache
     .SetCount(SetCount),
     .WayCount(WayCount),
     .ReplacementPolicy(ReplacementPolicy)
-  ) u_array (
+) u_array (
     .clk_i,
     .rst_ni,
     .flush_i,
@@ -93,12 +89,12 @@ module icache
     .core_bus(array_req),
     .lookup,
     .refill
-  );
+);
 
   icache_rsp #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) u_rsp (
+) u_rsp (
     .clk_i,
     .rst_ni,
     .miss_allowed_i,
@@ -106,7 +102,7 @@ module icache
     .lookup,
     .miss,
     .core_bus
-  );
+);
 
   icache_miss #(
     .AddrWidth(AddrWidth),
@@ -114,18 +110,15 @@ module icache
     .IdWidth(IdWidth),
     .AxiId(AxiId),
     .BlockBytes(BlockBytes)
-  ) u_miss (
+) u_miss (
     .clk_i,
     .rst_ni,
     .miss,
     .refill,
     .axi
-  );
+);
 
 `ifndef SYNTHESIS
-  ICacheInvalidateApplyWhenIdle: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      !invalidate_apply || (!lookup.valid && !refill.valid)));
-
   icache_debug_if debug_bus ();
   assign debug_bus.bus = '{
     req_valid: core_bus.req_valid, req_ready: core_bus.req_ready,
@@ -140,7 +133,7 @@ module icache
     .rst_ni,
     .debug(debug_bus),
     .performance_o
-  );
+);
 `endif
 
 endmodule

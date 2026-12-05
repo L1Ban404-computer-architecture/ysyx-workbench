@@ -11,3 +11,6 @@ MEMORY {
   sram  (rwx) : ORIGIN = __am_sram_base,       LENGTH = __am_sram_size
   sdram (rwx) : ORIGIN = __am_sdram_base,      LENGTH = __am_sdram_size
 }
+
+REGION_ALIAS("REGION_DATA", sdram);
+REGION_ALIAS("REGION_DATA_LOAD", flash);

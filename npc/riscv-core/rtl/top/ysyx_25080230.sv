@@ -1,9 +1,3 @@
-// ysyx SoC 集成顶层。
-//
-// 连接 RV32 核心、指令 I-cache、数据 CoreBus AXI4 适配器、AXI4 仲裁器和片内
-// CLINT，并将参数化内部接口适配为评测平台规定的固定引脚。
-// 外部 AXI4 主接口固定为 32 位地址/数据和 4 位 ID；外部从接口当前停用；
-// CLINT 占用 0x0200_0000～0x0200_ffff，其余数据访问转发至外部主接口。
 module ysyx_25080230
   import riscv_bus_pkg::*;
   import riscv_core_pkg::*;
@@ -11,13 +5,12 @@ module ysyx_25080230
   import riscv_debug_pkg::*;
 `endif
 (
-  // 全局控制
+
   input clock,
-  // 高有效同步复位，由上游连续保持至少 10 个 clock 周期。
+
   input reset,
   input io_interrupt,
 
-  // 外部 AXI4 主接口
   input io_master_awready,
   output io_master_awvalid,
   output [31:0] io_master_awaddr,
@@ -48,7 +41,6 @@ module ysyx_25080230
   input io_master_rlast,
   input [3:0] io_master_rid,
 
-  // 外部 AXI4 从接口
   output io_slave_awready,
   input io_slave_awvalid,
   input [31:0] io_slave_awaddr,
@@ -80,8 +72,6 @@ module ysyx_25080230
   output [3:0] io_slave_rid
 );
 
-  // 内部总线与调试接口
-
   core_bus_if imem_bus ();
   core_bus_if dmem_bus ();
   core_bus_if clint_bus ();
@@ -94,10 +84,7 @@ module ysyx_25080230
   logic imem_flush;
   logic imem_miss_allowed;
 
-
   assign rst_ni = ~reset;
-
-  // 核心与片上互连实例
 
   riscv_core_impl u_core (
     .clk_i(clock),
@@ -113,26 +100,26 @@ module ysyx_25080230
     .debug_retire_o(gen_debug.retire),
     .performance_o(gen_debug.performance)
 `endif
-  );
+);
 
   corebus_addr_router #(
     .DeviceBase(32'h0200_0000),
     .DeviceMask(32'hffff_0000)
-  ) u_dmem_router (
+) u_dmem_router (
     .clk_i(clock),
     .rst_ni,
     .master_bus(dmem_bus),
     .device_bus(clint_bus),
     .fallback_bus(axi_dmem_bus)
-  );
+);
 
   corebus_clint #(
     .MtimeAddr(32'h0200_bff8)
-  ) u_clint (
+) u_clint (
     .clk_i(clock),
     .rst_ni,
     .core_bus(clint_bus)
-  );
+);
 
   icache u_icache (
     .clk_i(clock),
@@ -146,14 +133,14 @@ module ysyx_25080230
     ,
     .performance_o(gen_debug.icache_performance)
 `endif
-  );
+);
 
   mem_axi4 u_mem_axi4 (
     .clk_i(clock),
     .rst_ni,
     .core_bus(axi_dmem_bus),
     .axi(mem_axi)
-  );
+);
 
   axi4_fixed_priority_arb u_axi4_fixed_priority_arb (
     .clk_i(clock),
@@ -161,11 +148,8 @@ module ysyx_25080230
     .if_axi,
     .mem_axi,
     .core_axi
-  );
+);
 
-  // 外部 AXI4 接口适配
-
-  // 主接口逐字段适配，外部从接口保持停用。
   assign io_master_awvalid = core_axi.awvalid;
   assign io_master_awaddr = core_axi.aw_payload.addr;
   assign io_master_awid = core_axi.aw_payload.id;
@@ -269,8 +253,6 @@ module ysyx_25080230
   logic [63:0] debug_perf_icache_miss_response_count /* verilator public_flat_rd */;
   logic [63:0] debug_perf_icache_miss_latency_cycle_sum /* verilator public_flat_rd */;
 `endif
-
-  // 退休与性能观测信号
 
 `ifndef SYNTHESIS
   assign debug_retire_pc = gen_debug.retire.meta.pc;

@@ -1,11 +1,3 @@
-// 行为级 1R1W 存储原语，用寄存器阵列模拟，便于在无宏 SRAM 的工艺上综合。
-//
-// 读、写地址独立。全宽写入，没有写掩码。`CombRead=0`（默认）为同步读：`ren_i`
-// 的 `raddr_i` 下一拍出现在 `rdata_o`，`ren_i` 为低时保持。`CombRead=1` 为组合读：
-// `rdata_o` 组合反映 `mem[raddr_i]`，`ren_i` 不参与。
-// 同步读在同址写入时返回旧值；组合读在写入沿前见旧值，沿后反映新值。
-// 存储和同步读输出都不复位。
-
 module mem_1r1w #(
   parameter int unsigned Width = 32,
   parameter int unsigned Depth = 16,
@@ -30,7 +22,6 @@ module mem_1r1w #(
   assign mem_raddr = (Depth == 1) ? '0 : raddr_i;
   assign mem_waddr = (Depth == 1) ? '0 : waddr_i;
 
-  // 显式译码各字的写使能，所有字共用写数据。
   for (genvar i = 0; i < Depth; i++) begin : gen_word
     always_ff @(posedge clk_i) begin
       if (wen_i && (mem_waddr == AddrW'(i))) mem[i] <= wdata_i;

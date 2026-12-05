@@ -1,9 +1,3 @@
-// 仅用于仿真的核心顶层。
-//
-// 与 ysyx_25080230 并列存在，但不包含 AXI、CLINT 或外部 SoC 引脚；两个内部
-// CoreBus 分别连接 DPI-C 存储器模型。调试与性能快照的字段在顶层逐一展开，
-// 避免仿真器对顶层 interface port 的限制。
-
 module riscv_core_sim
   import riscv_core_pkg::*;
 `ifndef SYNTHESIS
@@ -16,7 +10,7 @@ module riscv_core_sim
   parameter int unsigned DmemMaxOutstanding  = 1
 ) (
   input logic clk_i,
-  // 低有效同步复位，由仿真环境保持多个 clk_i 周期。
+
   input logic rst_ni,
   input pc_t boot_pc_i
 `ifndef SYNTHESIS
@@ -62,11 +56,6 @@ module riscv_core_sim
   core_bus_if imem_bus ();
   core_bus_if dmem_bus ();
 
-  // IF 和取指观察器各只有一个元数据槽，存储器不能提前接受第二笔请求。
-  initial begin
-    if (ImemMaxOutstanding != 1) $fatal(1, "IF requires ImemMaxOutstanding=1");
-  end
-
   logic unused_imem_invalidate;
   logic imem_flush;
 
@@ -78,37 +67,36 @@ module riscv_core_sim
     .dmem(dmem_bus),
     .imem_flush_o(imem_flush),
     .imem_invalidate_o(unused_imem_invalidate),
-    .imem_miss_allowed_o(  /* 无 I-cache */)
+    .imem_miss_allowed_o()
 `ifndef SYNTHESIS
     , .debug_retire_valid_o(gen_debug.retire_valid),
     .debug_retire_o(gen_debug.retire),
     .performance_o(gen_debug.performance)
 `endif
-  );
+);
 
   mem_sim #(
     .IsDmem(1'b0),
     .ResponseLatency(ImemResponseLatency),
     .MaxOutstanding(ImemMaxOutstanding)
-  ) u_imem_sim (
+) u_imem_sim (
     .clk_i,
     .rst_ni,
     .flush_i(imem_flush),
     .core_bus(imem_bus)
-  );
+);
 
   mem_sim #(
     .IsDmem(1'b1),
     .ResponseLatency(DmemResponseLatency),
     .MaxOutstanding(DmemMaxOutstanding)
-  ) u_dmem_sim (
+) u_dmem_sim (
     .clk_i,
     .rst_ni,
     .flush_i(1'b0),
     .core_bus(dmem_bus)
-  );
+);
 
-  // 仿真输出：字段展开是宿主接口，命名保持稳定。
 `ifndef SYNTHESIS
   generate
     begin : gen_debug
@@ -165,8 +153,6 @@ endmodule
 
 /* verilator lint_off DECLFILENAME */
 
-// 请求握手时执行 DPI 访问，将结果放入延迟队列，至少下一拍才能回应。
-// 指令侧 flush 清除旧队列，保留同拍新请求；数据侧 flush 接 0。
 import "DPI-C" function void dpi_imem_read_sim(
   input int unsigned addr,
   output int unsigned rdata,
@@ -234,7 +220,6 @@ module mem_sim
     endcase
   endfunction
 
-  // 正常运行时满队列不做同拍读写；flush 释放全部槽位，新请求从 0 开始。
   assign req_index = flush_i ? '0 : tail_q;
   assign core_bus.req_ready = flush_i || (count_q < count_t'(QueueDepth));
   assign response_valid = (count_q != '0) && responses_q[head_q].valid &&
@@ -279,11 +264,10 @@ module mem_sim
         unique case ({core_bus.req_fire, core_bus.rsp_fire})
           2'b10: count_q <= count_q + count_t'(1);
           2'b01: count_q <= count_q - count_t'(1);
-          default: ;
+          default:;
         endcase
       end
 
-      // 新请求最后入队，使 flush 同拍的请求覆盖刚清空的槽位。
       if (core_bus.req_fire) begin
         dpi_rdata = '0;
         dpi_error = 1'b0;

@@ -1,8 +1,3 @@
-// 单笔在途 CoreBus 到 AXI4 适配器。
-//
-// CoreBus 请求保持到 AR 或 AW/W 全部握手，期间直接驱动 AXI payload。
-// 写地址、写数据可独立接受；状态明确记录尚未发送的通道，不保存请求数据。
-
 module mem_axi4
   import riscv_bus_pkg::*;
 #(
@@ -11,16 +6,13 @@ module mem_axi4
   parameter int unsigned AxiId = MEM_AXI_ID,
   localparam int unsigned StrbWidth = DataWidth / 8
 ) (
-  // 全局控制
+
   input logic clk_i,
   input logic rst_ni,
 
-  // CoreBus 与 AXI4
   core_bus_if.slave core_bus,
   axi4_if.master axi
 );
-
-  // 事务状态与握手事件
 
   typedef enum logic [2:0] {
     StateIdle,
@@ -41,8 +33,6 @@ module mem_axi4
   logic [2:0] axi_size;
   logic [StrbWidth-1:0] write_strb;
 
-  // CoreBus 不携带 wstrb；写掩码由 size 与地址低位还原，并保留原始 byte 地址，
-  // 以便 UART 等按 paddr 低位译码的 MMIO 正确。
   function automatic logic [StrbWidth-1:0] wstrb_from_size_addr(
       input core_bus_size_e size, input logic [1:0] addr_offset);
     unique case (size)
@@ -60,17 +50,13 @@ module mem_axi4
   assign write_request = core_bus.req_valid && core_bus.req_payload.write &&
       (state_q inside {StateIdle, StateWriteAddressPending, StateWriteDataPending});
 
-  // Pending 状态表示另一通道已经交付；两路都交付后才接受上游请求。
   assign write_address_done = (state_q == StateWriteDataPending) || axi.aw_fire;
   assign write_data_done = (state_q == StateWriteAddressPending) || axi.w_fire;
   assign write_request_complete =
       write_request && write_address_done && write_data_done;
 
-  // 同拍 AXI 响应无需额外保存：请求握手期间直接让 CoreBus 响应通道可用。
   assign active_read_response = (state_q == StateReadResponse) || axi.ar_fire;
   assign active_write_response = (state_q == StateWriteResponse) || write_request_complete;
-
-  // CoreBus 与 AXI4 通道适配
 
   assign axi.awvalid = write_request && (state_q != StateWriteDataPending);
   assign axi.aw_payload.addr = core_bus.req_payload.addr;
@@ -108,8 +94,6 @@ module mem_axi4
           (axi.b_payload.id != IdWidth'(AxiId));
     end
   end
-
-  // 状态更新逻辑
 
   always_ff @(posedge clk_i) begin
     if (!rst_ni) state_q <= StateIdle;

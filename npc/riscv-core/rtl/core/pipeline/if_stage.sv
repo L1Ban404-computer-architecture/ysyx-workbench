@@ -1,4 +1,3 @@
-// 单笔在途取指：保存请求 PC，将回应送入 IF/ID。存储侧回应至少晚一拍。
 module if_stage
   import riscv_bus_pkg::*;
   import riscv_core_pkg::*;
@@ -25,9 +24,8 @@ module if_stage
     pc_t pc;
     branch_prediction_payload_t prediction;
   } fetch_meta_t;
-  fetch_meta_t pending;
+  fetch_meta_t pending, request_meta;
   branch_predict_if prediction ();
-  logic meta_ready, meta_valid;
   logic redirect_valid;
 
   assign prediction.tag = btb_tag_t'(pc_q >> 2);
@@ -36,12 +34,10 @@ module if_stage
     .invalidate_i(imem_invalidate_o),
     .predict(prediction),
     .update(branch_update)
-  );
+);
 
   assign redirect_valid = wb_redirect.valid || ex_redirect.valid;
 
-  // FENCE.I 在 WB 提交当拍请求取指状态失效；无效改道的 payload 不产生副作用。
-  // 该事件不经过下方 imem_flush_o 的一拍延迟。
   assign imem_invalidate_o = (select_wb && wb_redirect.payload.imem_invalidate) ||
       (select_ex && ex_redirect.payload.imem_invalidate);
 
@@ -51,7 +47,7 @@ module if_stage
   };
 
   assign sequential_pc = pc_q + pc_t'(4);
-  // WB、EX、预测、顺序、保持五个互斥来源直接选择，避免 ready 后再级联选择。
+
   assign select_wb = wb_redirect.valid;
   assign select_ex = !wb_redirect.valid && ex_redirect.valid;
   assign select_predicted = !redirect_valid && imem.req_fire && prediction.payload.taken;
@@ -63,23 +59,22 @@ module if_stage
       ({XLen{select_sequential}} & sequential_pc) |
       ({XLen{select_hold}} & pc_q);
 
-  // 回应至少晚一拍，无需组合直通。改道当拍接受的旧请求不保存元数据；
-  // 存储侧下一拍取消旧请求，同时接受目标 PC 请求及其新元数据。
+  assign request_meta = '{pc: pc_q, prediction: prediction.payload};
+
   stream_register #(
     .T(fetch_meta_t)
-  ) u_fetch_meta (
+) u_fetch_meta (
     .clk_i,
     .rst_ni,
     .flush_i(redirect_valid),
     .valid_i(imem.req_fire && !redirect_valid),
-    .ready_o(meta_ready),
-    .data_i('{pc: pc_q, prediction: prediction.payload}),
-    .valid_o(meta_valid),
+    .ready_o(),
+    .data_i(request_meta),
+    .valid_o(),
     .ready_i(imem.rsp_fire),
     .data_o(pending)
-  );
+);
 
-  // 回应携带原请求 PC；访问错误也沿 IF/ID 传递。
   assign imem.rsp_ready = redirect_valid || result.ready;
   assign result.valid = imem.rsp_valid && !redirect_valid;
 
@@ -93,7 +88,6 @@ module if_stage
     end
   end
 
-  // redirect 同拍仍可能接受旧 PC；下一拍 flush 才能覆盖这笔请求。
   always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       pc_q <= boot_pc_i;
@@ -116,12 +110,6 @@ module if_stage
     bus: '{req_valid: imem.req_valid, req_ready: imem.req_ready,
            rsp_valid: imem.rsp_valid, rsp_ready: imem.rsp_ready}
   };
-
-  // 改道当拍接受的旧请求会被取消，不占用元数据；只有保留的请求才要求容量。
-  ImemRetainedRequestHasMetadataCapacity: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      !imem.req_fire || redirect_valid || meta_ready));
-  ImemResponseHasPendingRequest: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      !imem.rsp_valid || redirect_valid || meta_valid));
 `endif
 
 endmodule

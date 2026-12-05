@@ -1,7 +1,3 @@
-// I-cache 引脚展开顶层，可直接嵌入不使用 SystemVerilog interface 端口的设计。
-//
-// 内部实例化 CoreBus 与 AXI4 interface，接到 `icache`；对外将 CPU 侧 CoreBus
-// 从设备和存储器侧 AXI4 主设备展开为标量端口。参数默认与 `icache` 相同。
 module icache_top
   import riscv_bus_pkg::*;
   import icache_pkg::*;
@@ -16,15 +12,14 @@ module icache_top
   parameter icache_replacement_policy_e ReplacementPolicy = ICacheReplacementPolicy,
   localparam int unsigned StrbWidth = DataWidth / 8
 ) (
-  // 全局控制
+
   input logic clk_i,
-  // 低有效同步复位，由上游保持多个 clk_i 周期。
+
   input logic rst_ni,
   input logic flush_i,
   input logic invalidate_i,
   input logic miss_allowed_i,
 
-  // CPU 侧 CoreBus 从设备
   input logic req_valid_i,
   output logic req_ready_o,
   input logic [AddrWidth-1:0] req_addr_i,
@@ -36,7 +31,6 @@ module icache_top
   output logic [DataWidth-1:0] rsp_rdata_o,
   output logic rsp_error_o,
 
-  // 存储器侧 AXI4 主设备
   input logic axi_awready_i,
   output logic axi_awvalid_o,
   output logic [AddrWidth-1:0] axi_awaddr_o,
@@ -70,14 +64,12 @@ module icache_top
   core_bus_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth)
-  ) core_bus ();
+) core_bus ();
   axi4_if #(
     .AddrWidth(AddrWidth),
     .DataWidth(DataWidth),
     .IdWidth(IdWidth)
-  ) axi ();
-
-  // CoreBus 接口适配
+) axi ();
 
   assign core_bus.req_valid = req_valid_i;
   assign core_bus.req_payload.addr = req_addr_i;
@@ -89,8 +81,6 @@ module icache_top
   assign rsp_valid_o = core_bus.rsp_valid;
   assign rsp_rdata_o = core_bus.rsp_payload.rdata;
   assign rsp_error_o = core_bus.rsp_payload.error;
-
-  // AXI4 主接口适配
 
   assign axi_awvalid_o = axi.awvalid;
   assign axi_awaddr_o = axi.aw_payload.addr;
@@ -132,7 +122,7 @@ module icache_top
     .SetCount(SetCount),
     .WayCount(WayCount),
     .ReplacementPolicy(ReplacementPolicy)
-  ) u_icache (
+) u_icache (
     .clk_i,
     .rst_ni,
     .flush_i,
@@ -142,8 +132,8 @@ module icache_top
     .axi
 `ifndef SYNTHESIS
     ,
-    .performance_o(  /* 未使用 */)
+    .performance_o()
 `endif
-  );
+);
 
 endmodule

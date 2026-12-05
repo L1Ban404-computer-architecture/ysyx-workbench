@@ -1,5 +1,3 @@
-// hit 分类晚一拍出现在 lookup。服务延迟止于 CoreBus 响应首次有效，
-// lookup 弹出释放旧事务；尚未响应的 flush 取消不形成延迟样本。
 `ifndef SYNTHESIS
 module icache_performance_stats
   import icache_pkg::*;
@@ -31,7 +29,7 @@ module icache_performance_stats
       request_cycle_q <= '0;
       cycle_q <= '0;
     end else begin
-      // 请求接受后一拍，lookup 才提供这笔请求的命中分类。
+
       if (request_accepted_q) begin
         stats_q.request_count <= stats_q.request_count + 64'd1;
         if (debug.lookup_hit)
@@ -47,8 +45,6 @@ module icache_performance_stats
         end
       end
 
-      // lookup 保存在途事务；这里只保存时间戳和是否已采样。新请求优先，
-      // 避免旧 lookup 弹出时清掉同拍接受的新请求。
       cycle_q <= cycle_q + 64'd1;
       request_accepted_q <= request_fire;
       if (request_fire) begin

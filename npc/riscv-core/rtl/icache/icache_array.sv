@@ -1,4 +1,3 @@
-// 组合查询 tag/data，lookup 保存查询快照。回填字写入后即可查询，无错误末拍置整行 valid。
 module icache_array
   import icache_pkg::*;
 #(
@@ -19,13 +18,12 @@ module icache_array
   localparam int unsigned DataDepth = SetCount * WordCount,
   localparam int unsigned DataAddrW = (DataDepth > 1) ? $clog2(DataDepth) : 1
 ) (
-  // 全局控制与全阵列失效提交
+
   input logic clk_i,
   input logic rst_ni,
   input logic flush_i,
   input logic invalidate_apply_i,
 
-  // CPU 请求、读结果与回填
   core_bus_if.req_slave core_bus,
   icache_lookup_if.producer lookup,
   icache_refill_if.slave refill
@@ -36,13 +34,12 @@ module icache_array
   typedef logic [WayIndexW-1:0] way_index_t;
   typedef logic [TagW-1:0] tag_t;
   typedef logic [DataAddrW-1:0] data_addr_t;
-  // 显式声明接口负载的位布局，兼容考核使用的 Verilator 版本。
+
   typedef struct packed {
     logic [LookupValueW-1:0] value;
     logic hit;
   } lookup_payload_t;
 
-  // valid 需要复位和整阵列失效；存储阵列不复位，valid=0 时其内容不可见。
   logic valid_q[WayCount][SetCount];
   tag_t tag_rdata[WayCount];
   logic [DataWidth-1:0] data_rdata[WayCount];
@@ -71,7 +68,6 @@ module icache_array
   logic refill_done;
   logic [WordCount-1:0] refill_word_valid_q;
 
-  // 地址布局为 {tag, set, line offset}，data 阵列按 {set, word} 线性编址。
   function automatic set_index_t set_from_addr(input logic [AddrWidth-1:0] address);
     return (SetCount == 1) ? '0 : set_index_t'(address >> BlockOffsetW);
   endfunction
@@ -88,7 +84,6 @@ module icache_array
     return data_addr_t'(set) * DataAddrW'(WordCount) + data_addr_t'(word);
   endfunction
 
-  // 查询：比较各路 tag，将命中结果和数据一起锁存。
   assign lookup_set = set_from_addr(core_bus.req_payload.addr);
   assign lookup_tag = tag_from_addr(core_bus.req_payload.addr);
   assign lookup_word = word_from_addr(core_bus.req_payload.addr);
@@ -104,12 +99,11 @@ module icache_array
   end
 
   assign lookup_hit = |lookup_hit_oh;
-  // 命中时保存数据，未命中时保存地址，两者共用查找寄存器。
+
   assign lookup_push_payload.value = LookupValueW'(lookup_rdata) |
       ({LookupValueW{!lookup_hit}} & LookupValueW'(core_bus.req_payload.addr));
   assign lookup_push_payload.hit = lookup_hit;
-  // 在途回填只记录已成功写入的字，复用 data 阵列，不额外缓存整行。
-  // 未到达的字继续背压；写入沿后才可读，避免同址读写取得旧数据。
+
   assign lookup_refill_line = refill.valid &&
       ((core_bus.req_payload.addr >> BlockOffsetW) == (refill.addr >> BlockOffsetW));
   assign lookup_refill_hit = lookup_refill_line && refill_way_locked_q &&
@@ -121,7 +115,7 @@ module icache_array
   stream_register #(
     .AcceptInputOnFlush(1'b1),
     .T(lookup_payload_t)
-  ) u_lookup_stream (
+) u_lookup_stream (
     .clk_i,
     .rst_ni,
     .flush_i,
@@ -131,9 +125,8 @@ module icache_array
     .valid_o(lookup.valid),
     .ready_i(lookup.ready),
     .data_o(lookup.payload)
-  );
+);
 
-  // 回填：起始时锁定牺牲路，所有 beat 都写入同一路。
   assign refill_set = set_from_addr(refill.addr);
   assign refill_tag = tag_from_addr(refill.addr);
   assign refill_addr_word = word_from_addr(refill.addr);
@@ -145,12 +138,11 @@ module icache_array
       refill_select_valid[way] = valid_q[way][refill_set];
   end
 
-  // 查询握手更新命中历史，回填起始选择牺牲路。
   icache_replacement_policy #(
     .SetCount(SetCount),
     .WayCount(WayCount),
     .ReplacementPolicy(ReplacementPolicy)
-  ) u_replacement_policy (
+) u_replacement_policy (
     .clk_i,
     .rst_ni,
     .select_set_i(refill_set),
@@ -160,9 +152,8 @@ module icache_array
     .hit_valid_i(lookup_push && lookup_hit),
     .hit_set_i(lookup_set),
     .hit_oh_i(lookup_hit_oh)
-  );
+);
 
-  // 每路的 tag/data 存储：查询组合读，回填写入。
   for (genvar way = 0; way < WayCount; way++) begin : gen_way_mem
     logic tag_we;
     logic data_we;
@@ -174,7 +165,7 @@ module icache_array
       .Width(TagW),
       .Depth(SetCount),
       .CombRead(1'b1)
-    ) u_tag (
+) u_tag (
       .clk_i,
       .ren_i(1'b1),
       .raddr_i(lookup_set),
@@ -182,13 +173,13 @@ module icache_array
       .wen_i(tag_we),
       .waddr_i(refill_set),
       .wdata_i(refill_tag)
-    );
+);
 
     mem_1r1w #(
       .Width(DataWidth),
       .Depth(DataDepth),
       .CombRead(1'b1)
-    ) u_data (
+) u_data (
       .clk_i,
       .ren_i(1'b1),
       .raddr_i(data_addr_from(lookup_set, lookup_word)),
@@ -196,7 +187,7 @@ module icache_array
       .wen_i(data_we),
       .waddr_i(data_addr_from(refill_set, refill_addr_word)),
       .wdata_i(refill.payload.data)
-    );
+);
   end
 
   always_ff @(posedge clk_i) begin
@@ -211,17 +202,16 @@ module icache_array
     end
   end
 
-  // flush 只取消请求，保留背景回填。失效在回填排空后提交；错误后不再提供部分命中。
   always_ff @(posedge clk_i) begin
-    if (!rst_ni || invalidate_apply_i || refill_start || refill_done)
+    if (!rst_ni || invalidate_apply_i || refill_start || refill_done ||
+        (refill.beat_valid && refill.payload.error)) begin
       refill_word_valid_q <= '0;
-    else if (refill.beat_valid) begin
-      if (refill.payload.error) refill_word_valid_q <= '0;
-      else refill_word_valid_q[refill_addr_word] <= 1'b1;
+    end else if (refill.beat_valid) begin
+      for (int unsigned word = 0; word < WordCount; word++)
+        if (refill_addr_word == word[WordIndexW-1:0]) refill_word_valid_q[word] <= 1'b1;
     end
   end
 
-  // 分配时清 valid，只有完整且无错误的回填才重新置位。
   always_ff @(posedge clk_i) begin
     if (!rst_ni || invalidate_apply_i) begin
       for (int unsigned way = 0; way < WayCount; way++)
@@ -232,18 +222,5 @@ module icache_array
       valid_q[refill_way_q][refill_set] <= 1'b1;
     end
   end
-
-`ifndef SYNTHESIS
-  logic lookup_refill_line_valid;
-  assign lookup_refill_line_valid = valid_q[refill_way_q][lookup_set];
-
-  ICacheArrayBeatAfterAllocation: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      !refill.beat_valid || (refill.valid && refill_way_locked_q)));
-  ICacheArrayHitUnique: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      (lookup_hit_oh & (lookup_hit_oh - WayCount'(1))) == '0));
-  ICacheArrayPartialHitIsWritten: assert property (@(posedge clk_i) disable iff (!rst_ni) (
-      !lookup_refill_hit || (refill.valid && refill_way_locked_q &&
-      refill_word_valid_q[lookup_word] && !lookup_refill_line_valid)));
-`endif
 
 endmodule

@@ -1,4 +1,3 @@
-// 独立影子流水线只消费调试事件，不向功能流水施加反压。
 `ifndef SYNTHESIS
 module retire_debug
   import riscv_core_pkg::*;
@@ -58,27 +57,26 @@ module retire_debug
 
   stream_register #(
     .T(fetch_meta_t)
-  ) u_fetch_meta (
+) u_fetch_meta (
     .clk_i,
     .rst_ni,
     .flush_i(redirect),
     .valid_i(debug.fetch.request_fire && !redirect),
-    .ready_o(  /* 未使用 */),
+    .ready_o(),
     .data_i('{pc: debug.fetch.request_pc, instid: instid_q}),
-    .valid_o(  /* 未使用 */),
+    .valid_o(),
     .ready_i(debug.fetch.response_fire),
     .data_o(fetch_meta)
-  );
+);
 
   assign fetched = '{
     meta: '{pc: fetch_meta.pc, instr: debug.fetch.instr, instid: fetch_meta.instid},
     perf_class: classify_opcode(debug.fetch.instr[6:0], debug.fetch.access_fault)
   };
 
-  // flush 时取指输出和 ID/EX 的 valid 已屏蔽，两路入口 fire 都为零，影子队列直接清空。
   retire_inflight_queue #(
     .T(instruction_trace_t)
-  ) u_id_ex_trace (
+) u_id_ex_trace (
     .clk_i,
     .rst_ni,
     .flush_i(debug.writeback.redirect.valid),
@@ -86,12 +84,12 @@ module retire_debug
     .in_data_i(fetched),
     .out_fire_i(execute_fire),
     .out_data_o(executing)
-  );
+);
 
   retire_inflight_queue #(
     .Depth(ExMaxInflight),
     .T(ex_trace_t)
-  ) u_ex_mem_trace (
+) u_ex_mem_trace (
     .clk_i,
     .rst_ni,
     .flush_i(debug.writeback.redirect.valid),
@@ -99,21 +97,21 @@ module retire_debug
     .in_data_i('{instruction: executing, redirect: debug.execute.branch}),
     .out_fire_i(memory_fire),
     .out_data_o(executed)
-  );
+);
 
   retire_inflight_queue #(
     .Depth(MemMaxInflight),
     .T(mem_trace_t)
-  ) u_mem_wb_trace (
+) u_mem_wb_trace (
     .clk_i,
     .rst_ni,
-    // 与功能 MEM/WB 一致：保留当拍退休，靠 out_fire 弹出。
+
     .flush_i(1'b0),
     .in_fire_i(memory_fire),
     .in_data_i('{executed: executed, mem: debug.memory.mem}),
     .out_fire_i(writeback_fire),
     .out_data_o(completed)
-  );
+);
 
   assign classes_o = '{
     id_class: fetched.perf_class,
