@@ -1,20 +1,26 @@
 # RV32E 和 RV32 共用源码，按 ISA 选择编译器 ABI。
-AM_SRCS := bootloader.c cte.c mpe.c start.S trap.S trm.c vme.c \
+AM_SRCS := $(addprefix runner/, bootloader.c cte.c mpe.c start.S trap.S trm.c vme.c \
            ioe/gpu.c ioe/input.c ioe/ioe.c ioe/timer.c ioe/uart.c \
            libgcc/ashldi3.c libgcc/div.S libgcc/muldi3.S libgcc/multi3.c \
-           libgcc/unsupported-fp.c
+           libgcc/unsupported-fp.c)
+ARCH_H := arch/riscv.h
+AM_CONFIG_CPPFLAGS := -DISA=AM_ISA_ID_$(ISA) -DPLATFORM=AM_PLATFORM_ID_$(PLATFORM)
 
 CROSS_COMPILE ?= riscv64-linux-gnu-
 ifeq ($(ISA),riscv32e)
 RISCV_MARCH := rv32e_zicsr_zifencei
 RISCV_MABI := ilp32e
-else
+else ifeq ($(ISA),riscv32)
 RISCV_MARCH := rv32i_zicsr_zifencei
 RISCV_MABI := ilp32
+else
+$(error runner requires ISA=riscv32e or ISA=riscv32)
 endif
 
 COMMON_CFLAGS := -fno-pic -march=$(RISCV_MARCH) -mabi=$(RISCV_MABI) -mcmodel=medany -mstrict-align
 CFLAGS        += $(COMMON_CFLAGS) -static -ffreestanding -fdata-sections -ffunction-sections
+CFLAGS        += -D__ISA__=\"$(ISA)\" -D__ISA_$(call make_identifier,$(ISA))__ \
+                 -D__ARCH__=$(BUILD_KEY) -D__ARCH_$(call make_identifier,$(BUILD_KEY))__
 ASFLAGS       += $(COMMON_CFLAGS) -O0
 LDFLAGS       += -melf32lriscv --gc-sections -e _start
 

@@ -1,5 +1,8 @@
-# 将 CI 的 ARCH 参数转换为 AM 的默认配置。
-ifneq ($(strip $(ARCH)),)
+# 将 ARCH 参数转换为 AM 的默认配置。
+ifeq ($(strip $(ARCH)),native)
+override ISA := x86
+override PLATFORM := native
+else ifneq ($(strip $(ARCH)),)
 CI_ARCHES := riscv32-npc riscv32e-npc \
              riscv32-ysyxsoc riscv32e-ysyxsoc \
              riscv32-nemu riscv32e-nemu
