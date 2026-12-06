@@ -1,22 +1,30 @@
 .DEFAULT_GOAL := build
-CXX ?= g++
+NAME := sim-runner
 BUILD_DIR := build
-TARGET := $(BUILD_DIR)/sim-runner
-# 收集程序入口和各模块源码，保留相对路径以区分同名对象文件。
-SRCS := $(sort $(wildcard src/*.cpp src/*/*.cpp))
-OBJS := $(SRCS:src/%.cpp=$(BUILD_DIR)/obj/%.o)
-CXXFLAGS ?= -O2 -g
-CPPFLAGS += -Iinclude -Iapi/include
-CXXFLAGS += -std=c++17 -Wall -Wextra -MMD -MP
-build: $(TARGET)
-$(TARGET): $(OBJS)
-	$(CXX) -o $@ $^ $(LDFLAGS) -ldl $(LDLIBS)
-# 并行编译时按需创建对象目录，编译器同时生成头文件依赖。
-$(BUILD_DIR)/obj/%.o: src/%.cpp Makefile
+OBJ_DIR := $(BUILD_DIR)/obj-$(NAME)
+BINARY := $(BUILD_DIR)/$(NAME)
+
+# .o 文件保留源码的子目录，两个同名的 .c 文件也能一起编译。
+SRCS := $(sort $(shell find src -name '*.c'))
+OBJS := $(SRCS:src/%.c=$(OBJ_DIR)/%.o)
+INC_PATH := include api/include
+INCLUDES := $(addprefix -I,$(INC_PATH))
+CFLAGS ?= -O2 -g
+
+build: $(BINARY)
+
+$(BINARY): $(OBJS) Makefile
+	@echo + LD $@
+	@$(CC) $(LDFLAGS) -o $@ $(OBJS) -ldl $(LDLIBS)
+
+$(OBJ_DIR)/%.o: src/%.c Makefile
+	@echo + CC $<
 	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+	@$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) -std=gnu11 -Wall -Wextra -MMD -MP -c -o $@ $<
+
 clean:
 	rm -rf $(BUILD_DIR)
+
 .PHONY: build clean
-# 首次构建时依赖文件尚未生成，允许缺失。
+# 让修改过的头文件触发重新编译。第一次构建时还没有这些 .d 文件。
 -include $(OBJS:.o=.d)
