@@ -97,7 +97,7 @@ index 64641f58..3d400c52 100644
  );
  
 diff --git a/perip/sdram/core_sdram_axi4/sdram_axi_core.v b/perip/sdram/core_sdram_axi4/sdram_axi_core.v
-index cedbf77b..a37f1f2a 100644
+index cedbf77b..5add220a 100644
 --- a/perip/sdram/core_sdram_axi4/sdram_axi_core.v
 +++ b/perip/sdram/core_sdram_axi4/sdram_axi_core.v
 @@ -39,10 +39,12 @@ module sdram_axi_core
@@ -321,7 +321,7 @@ index cedbf77b..a37f1f2a 100644
      end
      //-----------------------------------------
      // STATE_PRECHARGE
-@@ -483,32 +464,34 @@ always @ (posedge clk_i or posedge rst_i)
+@@ -483,32 +464,33 @@ always @ (posedge clk_i or posedge rst_i)
  if (rst_i)
  begin
      command_q       <= CMD_NOP;
@@ -344,7 +344,6 @@ index cedbf77b..a37f1f2a 100644
  end
  else
  begin
-+    // Deselect both ranks unless the current state emits a command.
 +    command_q    <= CMD_NOP;
 +    cs_q         <= {SDRAM_RANKS{1'b1}};
 +    addr_q       <= {SDRAM_ROW_W{1'b0}};
@@ -365,12 +364,11 @@ index cedbf77b..a37f1f2a 100644
      end
      //-----------------------------------------
      // STATE_INIT
-@@ -524,28 +507,24 @@ begin
+@@ -524,28 +506,23 @@ begin
          // PRECHARGE
          else if (refresh_timer_q == 40)
          begin
 -            // Precharge all banks
-+            // Precharge all banks in both ranks
              command_q           <= CMD_PRECHARGE;
 +            cs_q                <= {SDRAM_RANKS{1'b0}};
              addr_q[ALL_BANKS]   <= 1'b1;
@@ -398,7 +396,7 @@ index cedbf77b..a37f1f2a 100644
      end
      //-----------------------------------------
      // STATE_ACTIVATE
-@@ -554,11 +533,12 @@ begin
+@@ -554,11 +531,12 @@ begin
      begin
          // Select a row and activate it
          command_q     <= CMD_ACTIVE;
@@ -413,12 +411,11 @@ index cedbf77b..a37f1f2a 100644
      end
      //-----------------------------------------
      // STATE_PRECHARGE
-@@ -568,19 +548,21 @@ begin
+@@ -568,19 +546,19 @@ begin
          // Precharge due to refresh, close all banks
          if (target_state_r == STATE_REFRESH)
          begin
 -            // Precharge all banks
-+            // Precharge all banks in both ranks
              command_q           <= CMD_PRECHARGE;
 +            cs_q                <= {SDRAM_RANKS{1'b0}};
              addr_q[ALL_BANKS]   <= 1'b1;
@@ -428,7 +425,6 @@ index cedbf77b..a37f1f2a 100644
          else
          begin
 -            // Precharge specific banks
-+            // Precharge the selected bank in the selected rank
              command_q           <= CMD_PRECHARGE;
 +            cs_q                <= addr_rank_select_w;
              addr_q[ALL_BANKS]   <= 1'b0;
@@ -439,7 +435,7 @@ index cedbf77b..a37f1f2a 100644
          end
      end
      //-----------------------------------------
-@@ -590,6 +572,7 @@ begin
+@@ -590,6 +568,7 @@ begin
      begin
          // Auto refresh
          command_q   <= CMD_REFRESH;
@@ -447,7 +443,7 @@ index cedbf77b..a37f1f2a 100644
          addr_q      <= {SDRAM_ROW_W{1'b0}};
          bank_q      <= {SDRAM_BANK_W{1'b0}};
      end
-@@ -599,6 +582,7 @@ begin
+@@ -599,6 +578,7 @@ begin
      STATE_READ :
      begin
          command_q   <= CMD_READ;
@@ -455,7 +451,7 @@ index cedbf77b..a37f1f2a 100644
          addr_q      <= addr_col_w;
          bank_q      <= addr_bank_w;
  
-@@ -614,35 +598,19 @@ begin
+@@ -614,35 +594,19 @@ begin
      STATE_WRITE0 :
      begin
          command_q       <= CMD_WRITE;
@@ -494,7 +490,7 @@ index cedbf77b..a37f1f2a 100644
      endcase
  end
  
-@@ -657,22 +625,18 @@ if (rst_i)
+@@ -657,22 +621,16 @@ if (rst_i)
  else
      rd_q    <= {rd_q[SDRAM_READ_LATENCY:0], (state_q == STATE_READ)};
  
@@ -504,9 +500,7 @@ index cedbf77b..a37f1f2a 100644
 -
 -// Buffer upper 16-bits of write data so write command can be accepted
 -// in WRITE0. Also buffer lower 16-bits of read data.
-+// Hold the completed read data stable when ACK is asserted. The SDRAM only
-+// drives DQ for its read response window, so the continuously sampled pipeline
-+// must not be connected directly to the inport response.
++// Latch read data for ACK because DQ is only driven during the response window.
 +reg [SDRAM_DATA_W-1:0] read_data_q;
  always @ (posedge clk_i or posedge rst_i)
  if (rst_i)
@@ -524,7 +518,7 @@ index cedbf77b..a37f1f2a 100644
  
  //-----------------------------------------------------------------
  // ACK
-@@ -684,7 +648,7 @@ if (rst_i)
+@@ -684,7 +642,7 @@ if (rst_i)
      ack_q   <= 1'b0;
  else
  begin
@@ -533,7 +527,7 @@ index cedbf77b..a37f1f2a 100644
          ack_q <= 1'b1;
      else if (rd_q[SDRAM_READ_LATENCY+1])
          ack_q <= 1'b1;
-@@ -706,7 +670,7 @@ assign sdram_data_output_o   =  data_q;
+@@ -706,7 +664,7 @@ assign sdram_data_output_o   =  data_q;
  assign sdram_data_in_w       = sdram_data_input_i;
  
  assign sdram_cke_o  = cke_q;
@@ -542,7 +536,7 @@ index cedbf77b..a37f1f2a 100644
  assign sdram_ras_o  = command_q[2];
  assign sdram_cas_o  = command_q[1];
  assign sdram_we_o   = command_q[0];
-@@ -718,6 +682,7 @@ assign sdram_addr_o = addr_q;
+@@ -718,6 +676,7 @@ assign sdram_addr_o = addr_q;
  // Simulation only
  //-----------------------------------------------------------------
  `ifdef verilator
@@ -550,7 +544,7 @@ index cedbf77b..a37f1f2a 100644
  reg [79:0] dbg_state;
  
  always @ *
-@@ -730,12 +695,12 @@ begin
+@@ -730,12 +689,12 @@ begin
      STATE_READ        : dbg_state = "READ";
      STATE_READ_WAIT   : dbg_state = "READ_WAIT";
      STATE_WRITE0      : dbg_state = "WRITE0";
@@ -565,15 +559,11 @@ index cedbf77b..a37f1f2a 100644
  
  
 diff --git a/perip/sdram/sdram.v b/perip/sdram/sdram.v
-index 87d80097..a0a7906a 100644
+index 7103778b..1bd5737d 100644
 --- a/perip/sdram/sdram.v
 +++ b/perip/sdram/sdram.v
-@@ -1,3 +1,75 @@
-+// -----------------------------------------------------------------------------
-+// 2 rank x 2 chip SDRAM array
-+// -----------------------------------------------------------------------------
-+// Two x16 chips form one x32 rank. The two ranks share the data, address and
-+// command buses and are selected independently through the active-low cs bus.
+@@ -1,3 +1,71 @@
++// Two x16 chips form each x32 rank, with a separate CS# per rank.
 +module sdram_array_2x2 (
 +    input         clk,
 +    input         cke,
@@ -641,14 +631,14 @@ index 87d80097..a0a7906a 100644
 +
 +endmodule
 +
- // -----------------------------------------------------------------------------
- // 简化 SDRAM 仿真模型
- // -----------------------------------------------------------------------------
+ // x16 SDRAM 仿真模型，CKE 拉低时同步复位控制状态。
+ module sdram (
+     input        clk,
 diff --git a/perip/sdram/sdram_top_apb.v b/perip/sdram/sdram_top_apb.v
-index 3bc5b93b..c1046d00 100644
+index 3bc5b93b..f2e6cf82 100644
 --- a/perip/sdram/sdram_top_apb.v
 +++ b/perip/sdram/sdram_top_apb.v
-@@ -14,23 +14,27 @@ module sdram_top_apb (
+@@ -14,21 +14,23 @@ module sdram_top_apb (
  
    output        sdram_clk,
    output        sdram_cke,
@@ -677,20 +667,7 @@ index 3bc5b93b..c1046d00 100644
 +                   ST_WAIT_ACK    = 2'd2;
    reg [1:0] state;
    wire req_accept;
-+  wire is_read  = ((in_psel && !in_penable) || (state == ST_WAIT_ACCEPT)) && !in_pwrite;
-+  wire is_write = ((in_psel && !in_penable) || (state == ST_WAIT_ACCEPT)) &&  in_pwrite;
  
-   always @(posedge clock) begin
-     if (reset) state <= ST_IDLE;
-@@ -43,8 +47,6 @@ module sdram_top_apb (
-       endcase
-   end
- 
--  wire is_read  = ((in_psel && !in_penable) || (state == ST_WAIT_ACCEPT)) && !in_pwrite;
--  wire is_write = ((in_psel && !in_penable) || (state == ST_WAIT_ACCEPT)) &&  in_pwrite;
-   sdram_axi_core #(
-     .SDRAM_MHZ(100),
-     .SDRAM_ADDR_W(24),
 @@ -55,7 +57,7 @@ module sdram_top_apb (
      .rst_i(reset),
      .inport_wr_i(is_write ? in_pstrb : 4'b0),
@@ -730,7 +707,7 @@ index f0fd6fdb..90659420 100644
      .SDRAM_MHZ(100),
      .SDRAM_ADDR_W(24),
 diff --git a/src/SoC.scala b/src/SoC.scala
-index 2cd79754..df12c0a4 100644
+index 1edb1674..b092f57f 100644
 --- a/src/SoC.scala
 +++ b/src/SoC.scala
 @@ -43,7 +43,7 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {
@@ -742,7 +719,7 @@ index 2cd79754..df12c0a4 100644
    val lsdram_apb = if (!Config.sdramUseAXI) Some(LazyModule(new APBSDRAM (sdramAddressSet))) else None
    val lsdram_axi = if ( Config.sdramUseAXI) Some(LazyModule(new AXI4SDRAM(sdramAddressSet))) else None
  
-@@ -144,7 +144,7 @@ class ysyxSoCFull(implicit p: Parameters) extends LazyModule {
+@@ -141,7 +141,7 @@ class ysyxSoCFull(implicit p: Parameters) extends LazyModule {
  
      val psram = Module(new psram)
      psram.io <> masic.psram

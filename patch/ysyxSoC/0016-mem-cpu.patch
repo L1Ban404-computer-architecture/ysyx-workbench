@@ -13,11 +13,11 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit 174d5a950c56d23d6ecdfd48afafd69cb27b4514)
 
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
-index 27683dbf..3f013d8c 100644
+index d05a2d4f..95a543c7 100644
 --- a/perip/amba/axi4_delayer.sv
 +++ b/perip/amba/axi4_delayer.sv
-@@ -126,8 +126,8 @@ module axi4_read_delayer #(
-   // ============================================================
+@@ -121,8 +121,8 @@ module axi4_read_delayer #(
+ );
  
    localparam int unsigned R_TXN_IDX_W = (R_TXN_DEPTH <= 1) ? 1 : $clog2(R_TXN_DEPTH);
 -  localparam int unsigned R_ROB_IDX_W = (R_ROB_DEPTH <= 1) ? 1 : $clog2(R_ROB_DEPTH);
@@ -27,7 +27,7 @@ index 27683dbf..3f013d8c 100644
    localparam int unsigned R_BURST_CNT_W = (MAX_BURST_BEATS <= 1) ? 1 : $clog2(MAX_BURST_BEATS + 1);
    localparam int unsigned CLK_RATE_Q_WIDTH = CLK_RATE_INT_BITS + CLK_RATE_FRAC_BITS;
    localparam longint unsigned CLK_RATE_SCALE = (64'd1 << CLK_RATE_FRAC_BITS);
-@@ -135,8 +135,8 @@ module axi4_read_delayer #(
+@@ -130,8 +130,8 @@ module axi4_read_delayer #(
    typedef logic [IN_AXI_ID_WIDTH-1:0] in_axi_id_t;
    typedef logic [OUT_AXI_ID_WIDTH-1:0] out_axi_id_t;
    typedef logic [R_TXN_IDX_W-1:0] r_txn_idx_t;
@@ -38,7 +38,7 @@ index 27683dbf..3f013d8c 100644
    typedef logic [R_BURST_CNT_W-1:0] r_burst_cnt_t;
    typedef logic [TIME_CNT_WIDTH-1:0] time_cnt_t;
    typedef logic [CLK_RATE_Q_WIDTH-1:0] clk_rate_q_t;
-@@ -158,13 +158,10 @@ module axi4_read_delayer #(
+@@ -153,13 +153,10 @@ module axi4_read_delayer #(
    } entry_state_t;
  
    typedef struct packed {
@@ -56,7 +56,7 @@ index 27683dbf..3f013d8c 100644
    } r_txn_entry_t;
  
    typedef struct packed {
-@@ -174,7 +171,7 @@ module axi4_read_delayer #(
+@@ -169,7 +166,7 @@ module axi4_read_delayer #(
      logic [1:0]                rresp;
      logic                      rlast;
      time_cnt_t                 target_mem_cnt;
@@ -65,7 +65,7 @@ index 27683dbf..3f013d8c 100644
  
  `ifndef SYNTHESIS
    initial begin
-@@ -193,14 +190,14 @@ module axi4_read_delayer #(
+@@ -184,14 +181,14 @@ module axi4_read_delayer #(
    logic mem_clk_edge;
  
    r_txn_entry_t r_txn[R_TXN_DEPTH];
@@ -85,7 +85,7 @@ index 27683dbf..3f013d8c 100644
  
    logic ar_hold_valid;
    out_axi_id_t ar_hold_id;
-@@ -212,10 +209,9 @@ module axi4_read_delayer #(
+@@ -203,19 +200,35 @@ module axi4_read_delayer #(
  
    logic r_match;
    r_txn_idx_t r_match_txn_idx;
@@ -97,9 +97,7 @@ index 27683dbf..3f013d8c 100644
    time_cnt_t r_raw_latency, r_target_mem_cnt;
    logic in_r_fire;
  
-@@ -223,10 +219,27 @@ module axi4_read_delayer #(
    // AR 分配
-   // ============================================================
  
 +  always_ff @(posedge clock) begin
 +    if (reset) begin
@@ -128,7 +126,7 @@ index 27683dbf..3f013d8c 100644
    end
  
    always_comb begin
-@@ -240,7 +253,15 @@ module axi4_read_delayer #(
+@@ -229,7 +242,15 @@ module axi4_read_delayer #(
      end
    end
  
@@ -145,7 +143,7 @@ index 27683dbf..3f013d8c 100644
    assign ar_alloc_fire = in_arvalid && in_arready;
    assign out_arvalid = ar_hold_valid || ar_alloc_fire;
    assign out_arid = ar_hold_valid ? ar_hold_id : out_axi_id_t'(txn_alloc_idx);
-@@ -263,9 +284,6 @@ module axi4_read_delayer #(
+@@ -250,9 +271,6 @@ module axi4_read_delayer #(
            TXN_IDLE: begin
              if (ar_alloc_fire && (txn_alloc_idx == r_txn_idx_t'(i))) begin
                r_txn[i].original_id <= in_arid;
@@ -155,7 +153,7 @@ index 27683dbf..3f013d8c 100644
                r_txn[i].start_cpu_cnt <= out_clk_cnt;
                r_txn[i].start_mem_cnt <= mem_clk_now;
                r_txn[i].state <= (out_ar_fire && (out_arid == out_axi_id_t'(i))) ? TXN_INFLIGHT : TXN_ISSUE;
-@@ -277,14 +295,8 @@ module axi4_read_delayer #(
+@@ -264,14 +282,8 @@ module axi4_read_delayer #(
            end
  
            TXN_INFLIGHT: begin
@@ -172,13 +170,12 @@ index 27683dbf..3f013d8c 100644
            end
  
            default: r_txn[i].state <= TXN_IDLE;
-@@ -315,32 +327,17 @@ module axi4_read_delayer #(
+@@ -300,31 +312,16 @@ module axi4_read_delayer #(
+     end
    end
  
-   // ============================================================
 -  // Beat ROB allocation
 +  // R FIFO
-   // ============================================================
  
    always_ff @(posedge clock) begin
 -    if (reset) ar_beat_ptr <= '0;
@@ -209,8 +206,8 @@ index 27683dbf..3f013d8c 100644
 +    else if (in_r_fire) r_fifo_rptr <= r_fifo_rptr + r_fifo_idx_t'(1);
    end
  
-   // ============================================================
-@@ -350,25 +347,18 @@ module axi4_read_delayer #(
+   // R 回填
+@@ -332,25 +329,18 @@ module axi4_read_delayer #(
    always_comb begin
      r_match = 1'b0;
      r_match_txn_idx = '0;
@@ -242,7 +239,7 @@ index 27683dbf..3f013d8c 100644
        end
      end
    end
-@@ -378,44 +368,44 @@ module axi4_read_delayer #(
+@@ -360,44 +350,44 @@ module axi4_read_delayer #(
    assign r_raw_latency = out_r_fire ? (out_clk_cnt - r_match_start_cpu) : '0;
    assign r_target_mem_cnt = out_r_fire ? (r_match_start_mem + r_raw_latency) : '0;
  
@@ -306,8 +303,8 @@ index 27683dbf..3f013d8c 100644
 +  assign in_rlast = r_fifo[r_fifo_rptr].rlast;
    assign in_r_fire = in_rvalid && in_rready;
  
-   // ============================================================
-@@ -444,19 +434,21 @@ module axi4_read_delayer #(
+   // 定点相位累加模拟 MEM 时钟。
+@@ -424,19 +414,21 @@ module axi4_read_delayer #(
  `ifndef SYNTHESIS
    always_ff @(posedge clock) begin
      if (!reset) begin

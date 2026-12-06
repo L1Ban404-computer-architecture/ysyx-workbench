@@ -10,19 +10,12 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit 41d38eab2306d9b47aa713623dd8e8c368e23442)
 
 diff --git a/perip/bitrev/bitrev.v b/perip/bitrev/bitrev.v
-index f1c3b363..fa25ff52 100644
+index f1c3b363..21195374 100644
 --- a/perip/bitrev/bitrev.v
 +++ b/perip/bitrev/bitrev.v
-@@ -1,8 +1,35 @@
- module bitrev (
--  input  sck,
--  input  ss,
--  input  mosi,
--  output miso
-+    input  sck,
-+    input  ss,
-+    input  mosi,
-+    output miso
+@@ -4,5 +4,31 @@ module bitrev (
+   input  mosi,
+   output miso
  );
 -  assign miso = 1'b1;
 +  reg [7:0] data;
@@ -36,7 +29,6 @@ index f1c3b363..fa25ff52 100644
 +    end else if (!out_en) begin
 +      data[cnt] <= mosi;
 +      if (cnt == 3'd7) begin
-+        cnt <= 3'd7;
 +        out_en <= 1'b1;
 +      end else begin
 +        cnt <= cnt + 3'd1;

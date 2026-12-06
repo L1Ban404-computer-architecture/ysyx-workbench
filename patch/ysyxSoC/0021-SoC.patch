@@ -505,14 +505,14 @@ index be54fb2c..00000000
 -  "$output/Vaxi4_write_delayer"
 -done
 diff --git a/perip/spi/rtl/spi_top_apb.v b/perip/spi/rtl/spi_top_apb.v
-index f501ac37..cad5c368 100644
+index c5b13107..edb0f0e5 100644
 --- a/perip/spi/rtl/spi_top_apb.v
 +++ b/perip/spi/rtl/spi_top_apb.v
-@@ -33,8 +33,23 @@ module spi_top_apb #(
-   // 接管 spi_top 的 Wishbone 输入，模拟软件 flash_read() 的寄存器序列。
+@@ -26,8 +26,23 @@ module spi_top_apb #(
+   // SPI 寄存器直通，Flash XIP 读由状态机代发 03h 命令。
    wire is_xip_address = (in_paddr >= flash_addr_start) &&
                          (in_paddr <= flash_addr_end);
-+  // Reuse the upstream FAST_FLASH model for XIP while retaining real SPI registers.
++  // FAST_FLASH bypasses the SPI transfer for XIP reads.
 +`ifdef FAST_FLASH
 +  wire fast_xip = is_xip_address;
 +  wire [31:0] fast_data;
@@ -533,7 +533,7 @@ index f501ac37..cad5c368 100644
    wire xip_write_setup = in_psel && !in_penable &&
                           is_xip_address && in_pwrite;
  
-@@ -251,11 +266,14 @@ module spi_top_apb #(
+@@ -205,11 +220,14 @@ module spi_top_apb #(
  
    wire xip_write_response = (xip_state == XIP_IDLE) &&
                              is_xip_address && in_pwrite;

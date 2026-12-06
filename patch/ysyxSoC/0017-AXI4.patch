@@ -10,11 +10,10 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit ba7138827d473f8921f99641371c99c85e4d4795)
 
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
-index 3f013d8c..2733faa5 100644
+index 95a543c7..f0b546c7 100644
 --- a/perip/amba/axi4_delayer.sv
 +++ b/perip/amba/axi4_delayer.sv
-@@ -1,7 +1,10 @@
- 
+@@ -1,6 +1,9 @@
  module axi4_delayer #(
 +    parameter real CLK_RATE_REAL = 8.5,
      parameter int unsigned R_TXN_DEPTH = 8,
@@ -25,7 +24,7 @@ index 3f013d8c..2733faa5 100644
  ) (
      input  logic        clock,
      input  logic        reset,
-@@ -66,12 +69,19 @@ module axi4_delayer #(
+@@ -65,12 +68,19 @@ module axi4_delayer #(
  );
    axi4_read_delayer #(
        .R_TXN_DEPTH  (R_TXN_DEPTH),
@@ -46,7 +45,7 @@ index 3f013d8c..2733faa5 100644
  endmodule
  
  module axi4_read_delayer #(
-@@ -80,7 +90,7 @@ module axi4_read_delayer #(
+@@ -79,7 +89,7 @@ module axi4_read_delayer #(
      parameter int unsigned IN_AXI_ID_WIDTH    = 4,
      parameter int unsigned OUT_AXI_ID_WIDTH   = 4,
      parameter int unsigned R_TXN_DEPTH        = 8,
@@ -55,8 +54,8 @@ index 3f013d8c..2733faa5 100644
      parameter int unsigned MAX_BURST_BEATS    = 8,
      parameter real         CLK_RATE_REAL      = 3.1415926,
      parameter int unsigned CLK_RATE_INT_BITS  = 8,
-@@ -126,8 +136,8 @@ module axi4_read_delayer #(
-   // ============================================================
+@@ -121,8 +131,8 @@ module axi4_read_delayer #(
+ );
  
    localparam int unsigned R_TXN_IDX_W = (R_TXN_DEPTH <= 1) ? 1 : $clog2(R_TXN_DEPTH);
 -  localparam int unsigned R_FIFO_IDX_W = (R_ROB_DEPTH <= 1) ? 1 : $clog2(R_ROB_DEPTH);
@@ -66,7 +65,7 @@ index 3f013d8c..2733faa5 100644
    localparam int unsigned R_BURST_CNT_W = (MAX_BURST_BEATS <= 1) ? 1 : $clog2(MAX_BURST_BEATS + 1);
    localparam int unsigned CLK_RATE_Q_WIDTH = CLK_RATE_INT_BITS + CLK_RATE_FRAC_BITS;
    localparam longint unsigned CLK_RATE_SCALE = (64'd1 << CLK_RATE_FRAC_BITS);
-@@ -176,8 +186,8 @@ module axi4_read_delayer #(
+@@ -171,8 +181,8 @@ module axi4_read_delayer #(
  `ifndef SYNTHESIS
    initial begin
      if (OUT_AXI_ID_WIDTH < R_TXN_IDX_W) $fatal(1, "OUT_AXI_ID_WIDTH is too small for R_TXN_DEPTH");
@@ -77,7 +76,7 @@ index 3f013d8c..2733faa5 100644
    end
  `endif
  
-@@ -190,7 +200,7 @@ module axi4_read_delayer #(
+@@ -181,7 +191,7 @@ module axi4_read_delayer #(
    logic mem_clk_edge;
  
    r_txn_entry_t r_txn[R_TXN_DEPTH];
@@ -86,7 +85,7 @@ index 3f013d8c..2733faa5 100644
    r_fifo_idx_t r_fifo_wptr, r_fifo_rptr;
    r_fifo_cnt_t r_reserved_count;
  
-@@ -238,7 +248,7 @@ module axi4_read_delayer #(
+@@ -227,7 +237,7 @@ module axi4_read_delayer #(
  
    always_comb begin
      ar_need_beats = r_burst_cnt_t'(in_arlen) + r_burst_cnt_t'(1);
@@ -95,7 +94,7 @@ index 3f013d8c..2733faa5 100644
                         r_fifo_cnt_t'(ar_need_beats));
    end
  
-@@ -369,7 +379,7 @@ module axi4_read_delayer #(
+@@ -351,7 +361,7 @@ module axi4_read_delayer #(
    assign r_target_mem_cnt = out_r_fire ? (r_match_start_mem + r_raw_latency) : '0;
  
    always_ff @(posedge clock) begin : r_fifo_update
@@ -104,7 +103,7 @@ index 3f013d8c..2733faa5 100644
        if (reset) begin
          r_fifo[i] <= '0;
        end else begin
-@@ -447,7 +457,7 @@ module axi4_read_delayer #(
+@@ -427,7 +437,7 @@ module axi4_read_delayer #(
            (r_txn[r_txn_idx_t'(out_rid)].state == TXN_INFLIGHT) &&
            (r_fifo[r_fifo_wptr].state != ENTRY_IDLE))
          $error("R FIFO overflow: write pointer %0d is not idle", r_fifo_wptr);
@@ -113,7 +112,7 @@ index 3f013d8c..2733faa5 100644
          $error("R reserved beat count overflow: %0d", r_reserved_count);
      end
    end
-@@ -455,58 +465,409 @@ module axi4_read_delayer #(
+@@ -435,58 +445,395 @@ module axi4_read_delayer #(
  
  endmodule
  
@@ -216,9 +215,6 @@ index 3f013d8c..2733faa5 100644
 -  assign in_bvalid = out_bvalid;
 -  assign in_bid = out_bid;
 -  assign in_bresp = out_bresp;
-+  // ============================================================
-+  // 参数与类型
-+  // ============================================================
 +
 +  localparam int unsigned W_TXN_IDX_W = (W_TXN_DEPTH <= 1) ? 1 : $clog2(W_TXN_DEPTH);
 +  localparam int unsigned W_FIFO_IDX_W = (W_FIFO_DEPTH <= 1) ? 1 : $clog2(W_FIFO_DEPTH);
@@ -274,10 +270,6 @@ index 3f013d8c..2733faa5 100644
 +  end
 +`endif
 +
-+  // ============================================================
-+  // 内部信号
-+  // ============================================================
-+
 +  time_cnt_t out_clk_cnt, mem_clk_cnt, mem_clk_now;
 +  clk_rate_q_t mem_phase, mem_phase_next;
 +  logic mem_clk_edge;
@@ -314,9 +306,7 @@ index 3f013d8c..2733faa5 100644
 +  time_cnt_t b_match_start_cpu, b_match_start_mem;
 +  time_cnt_t b_raw_latency, b_target_mem_cnt;
 +
-+  // ============================================================
 +  // AW/W 分配与配对
-+  // ============================================================
 +
 +  always_comb begin
 +    txn_alloc_found = 1'b0;
@@ -418,7 +408,6 @@ index 3f013d8c..2733faa5 100644
 +    end
 +  end
 +
-+  // AW/W backpressure hold registers.
 +  always_ff @(posedge clock) begin
 +    if (reset) begin
 +      aw_hold_valid <= 1'b0;
@@ -453,9 +442,7 @@ index 3f013d8c..2733faa5 100644
 +    end
 +  end
 +
-+  // ============================================================
 +  // B 回填与延迟 FIFO
-+  // ============================================================
 +
 +  always_comb begin
 +    b_match = 1'b0;
@@ -528,9 +515,7 @@ index 3f013d8c..2733faa5 100644
 +  assign in_bresp = w_fifo[w_fifo_rptr].bresp;
 +  assign in_b_fire = in_bvalid && in_bready;
 +
-+  // ============================================================
-+  // 虚拟 MEM 时钟（与读通道采用相同的定点相位累加器）
-+  // ============================================================
++  // 定点相位累加模拟 MEM 时钟。
 +
 +  always_ff @(posedge clock) begin
 +    if (reset) out_clk_cnt <= '0;

@@ -11,17 +11,15 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit 5cc736c62e08fd64ea947bd5ae517e2cbd1d22a7)
 
 diff --git a/perip/ps2/ps2_top_apb.v b/perip/ps2/ps2_top_apb.v
-index e61a70be..8d510c7b 100644
+index 6e94a370..b91a603c 100644
 --- a/perip/ps2/ps2_top_apb.v
 +++ b/perip/ps2/ps2_top_apb.v
-@@ -83,7 +83,14 @@ module ps2_top_apb(
+@@ -49,7 +49,12 @@ module ps2_top_apb(
        ps2_frame     <= 10'b0;
        ps2_bit_count <= 4'b0;
      end else if (ps2_falling) begin
 -      if (ps2_bit_count == 4'd10) begin
 +      if (ps2_bit_count == 4'd0) begin
-+        // 空闲时只把低数据位识别为新帧起始位。这样即使外部键盘模型或
-+        // 异步同步器产生伪下降沿，也不会让下一帧永久错开一位。
 +        if (!ps2_data_sync[1]) begin
 +          ps2_frame[0] <= 1'b0;
 +          ps2_bit_count <= 4'd1;

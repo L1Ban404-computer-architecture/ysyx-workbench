@@ -11,22 +11,22 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit 6e1c5d24f88bf8f546f15ed4c321396bffddec67)
 
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
-index d78ab52b..b27d58b5 100644
+index 16c108e5..49454c77 100644
 --- a/perip/amba/apb_delayer.v
 +++ b/perip/amba/apb_delayer.v
-@@ -40,7 +40,7 @@ module apb_delayer #(
+@@ -39,7 +39,7 @@ module apb_delayer #(
+   reg [31:0] apb_rdata;
    reg        apb_slverr;
  
-   // 状态转移逻辑
 -  always @(posedge clock or posedge reset) begin
 +  always @(posedge clock) begin
      if (reset) state_q <= IDLE;
      else state_q <= state_d;
    end
-@@ -56,7 +56,7 @@ module apb_delayer #(
+@@ -55,7 +55,7 @@ module apb_delayer #(
    end
  
-   // 延迟计数器更新逻辑
+   // 用定点计数模拟慢设备时钟，计入下游等待时间。
 -  always @(posedge clock or posedge reset) begin
 +  always @(posedge clock) begin
      if (reset) delay_cnt_q <= 32'b0;
@@ -34,10 +34,10 @@ index d78ab52b..b27d58b5 100644
    end
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
 new file mode 100644
-index 00000000..66ae882c
+index 00000000..9003e776
 --- /dev/null
 +++ b/perip/amba/axi4_delayer.sv
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,344 @@
 +module axi4_delayer #(
 +    parameter int unsigned R_ROB_DEPTH = 16,
 +    // 虚拟 MEM 周期 / CPU 周期倍率
@@ -111,9 +111,7 @@ index 00000000..66ae882c
 +    input  logic [ 3:0] out_bid,
 +    input  logic [ 1:0] out_bresp
 +);
-+  // ============================================================
 +  // 参数与类型定义
-+  // ============================================================
 +  localparam int unsigned Q_FRAC_BITS = 8;
 +  localparam int unsigned R_ROB_IDX_W = (R_ROB_DEPTH <= 1) ? 1 : $clog2(R_ROB_DEPTH);
 +
@@ -154,9 +152,7 @@ index 00000000..66ae882c
 +    else r_ptr_inc = ptr + 1'b1;
 +  endfunction
 +
-+  // ============================================================
 +  // 内部信号定义
-+  // ============================================================
 +
 +  // CPU/MEM 周期计数
 +  logic         [31:0] out_clk_cnt;
@@ -192,12 +188,7 @@ index 00000000..66ae882c
 +  logic         [31:0] r_target_mem_cnt;
 +  logic                in_r_fire;
 +
-+  // ============================================================
 +  // 读请求接收及下游 AR 输出
-+  // 新请求只允许在 mem_clk_edge 到来时被接受。
-+  // 若 out_arready 为 1，请求在当前周期直接旁路，不增加额外流水级；
-+  // 否则请求进入 AR 保持寄存器，使 VALID 和请求载荷能够持续保持。
-+  // ============================================================
 +  assign ar_entry_free = (r_rob[ar_ptr].state == ENTRY_IDLE);
 +  // 只有虚拟 MEM 边沿到来才允许接受新 AR，保持寄存器中已有请求时不能继续接收。
 +  assign in_arready = mem_clk_edge && !ar_hold_valid && ar_entry_free;
@@ -212,9 +203,7 @@ index 00000000..66ae882c
 +  assign out_arburst = ar_hold_valid ? ar_hold_burst : in_arburst;
 +  assign out_ar_fire = out_arvalid && out_arready;
 +
-+  // ============================================================
 +  // 读响应重排序缓冲区核心状态机
-+  // ============================================================
 +  always_ff @(posedge clock) begin : r_rob_update
 +    for (int unsigned i = 0; i < R_ROB_DEPTH; i++) begin
 +      if (reset) begin
@@ -273,9 +262,7 @@ index 00000000..66ae882c
 +    end
 +  end
 +
-+  // ============================================================
 +  // 上游 R 响应及顺序释放
-+  // ============================================================
 +  assign in_rvalid = (r_rob[r_ptr].state == ENTRY_RESP);
 +  assign in_rid = r_rob[r_ptr].original_id;
 +  assign in_rdata = r_rob[r_ptr].rdata;
@@ -291,9 +278,7 @@ index 00000000..66ae882c
 +    end
 +  end
 +
-+  // ============================================================
 +  // AR 保持寄存器与分配指针维护
-+  // ============================================================
 +  always_ff @(posedge clock) begin
 +    if (reset) begin
 +      ar_hold_valid <= 1'b0;
@@ -325,9 +310,7 @@ index 00000000..66ae882c
 +    end
 +  end
 +
-+  // ============================================================
 +  // 下游 R 响应匹配
-+  // ============================================================
 +  always_comb begin
 +    r_match = 1'b0;
 +    r_match_start_cpu = 32'd0;
@@ -345,11 +328,7 @@ index 00000000..66ae882c
 +  assign out_rready = r_match;
 +  assign out_r_fire = out_rvalid && out_rready;
 +
-+  // ============================================================
 +  // R 响应延迟计算
-+  // 原始延迟 = 当前 CPU 周期 - 请求起始 CPU 周期
-+  // 目标 MEM 周期 = 请求起始 MEM 周期 + 原始延迟
-+  // ============================================================
 +  always_comb begin
 +    if (out_r_fire) begin
 +      r_raw_latency = out_clk_cnt - r_match_start_cpu;
@@ -360,19 +339,13 @@ index 00000000..66ae882c
 +    end
 +  end
 +
-+  // ============================================================
 +  // 全局 CPU 周期计数器
-+  // ============================================================
 +  always_ff @(posedge clock) begin
 +    if (reset) out_clk_cnt <= 32'd0;
 +    else out_clk_cnt <= out_clk_cnt + 1'b1;
 +  end
 +
-+  // ============================================================
-+  // 虚拟 MEM 时钟生成器
-+  // 这里不生成真实时钟，只产生时钟使能脉冲，并使用相位累加方式实现非整数周期比。
-+  // 例如 CLK_RATE_REAL = 3.14：MEM 边沿间隔会在 3/4 个 CPU 周期之间抖动，长期平均周期约为 3.14。
-+  // ============================================================
++  // 定点相位累加模拟 MEM 时钟。
 +  assign mem_clk_edge = (mem_phase >= MEM_PHASE_LIMIT);
 +  assign mem_phase_next = mem_clk_edge ? mem_phase - MEM_PHASE_LIMIT : mem_phase + Q_ONE;
 +  // 表示当前 CPU 时钟沿完成后的 MEM 计数值，ROB 状态变化也发生在这个 CPU 时钟沿。
@@ -390,10 +363,7 @@ index 00000000..66ae882c
 +    end
 +  end
 +
-+  // ============================================================
 +  // 写通路
-+  // 当前版本完全直通。
-+  // ============================================================
 +  assign in_awready = out_awready;
 +  assign out_awvalid = in_awvalid;
 +  assign out_awid = in_awid;
