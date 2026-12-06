@@ -2,15 +2,21 @@
 
 ## 1. Basic Setup
 
-.DEFAULT_GOAL := $(if $(filter am klib,$(NAME)),archive,image)
 ifndef AM_HOME
 AM_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 endif
 
+ifeq ($(CURDIR),$(abspath $(AM_HOME)))
+.DEFAULT_GOAL := libraries
+else
+.DEFAULT_GOAL := $(if $(filter am klib,$(NAME)),archive,image)
+endif
+
 -include $(AM_HOME)/scripts/arch.mk
 
-ISA ?=
-PLATFORM ?=
+ISA ?= riscv32e
+PLATFORM ?= core
+BEAR ?= bear
 ifeq ($(filter $(ISA),riscv32e riscv32),)
 $(error ISA must be riscv32e or riscv32)
 endif
@@ -18,7 +24,7 @@ ifeq ($(filter $(PLATFORM),core soc),)
 $(error PLATFORM must be core or soc)
 endif
 BUILD_KEY   := $(ISA)-$(PLATFORM)
-BUILD_GOALS := $(filter-out clean clean-all print-image,$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
+BUILD_GOALS := $(filter-out clangd clean clean-all print-image,$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 
 ifneq ($(BUILD_GOALS),)
 ifeq ($(AM_RECURSIVE),)
@@ -30,7 +36,7 @@ endif
 
 WORK_DIR  := $(CURDIR)
 DST_DIR   := $(WORK_DIR)/build/$(BUILD_KEY)
-IMAGE_REL := build/$(NAME)-$(BUILD_KEY)
+IMAGE_REL := build/$(NAME)-$(or $(ARCH),$(BUILD_KEY))
 IMAGE     := $(abspath $(IMAGE_REL))
 ARCHIVE   := $(WORK_DIR)/build/$(NAME)-$(BUILD_KEY).a
 
@@ -40,7 +46,8 @@ endif
 
 OBJS := $(addprefix $(DST_DIR)/, $(addsuffix .o, $(basename $(SRCS))))
 override LIBS := $(filter-out $(NAME), $(sort $(LIBS) am klib))
-override LINKAGE := $(OBJS) $(foreach lib,$(LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUILD_KEY).a) $(LINKAGE)
+LIB_ARCHIVES := $(foreach lib,$(LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUILD_KEY).a)
+override LINKAGE := $(OBJS) $(LIB_ARCHIVES) $(LINKAGE)
 
 ## 3. General Compilation Flags
 
@@ -120,6 +127,10 @@ $(IMAGE).elf: $(LINKAGE) $(LINKER_SCRIPTS)
 image: image-dep
 archive: $(ARCHIVE)
 image-dep: $(IMAGE).elf
+libraries: $(LIB_ARCHIVES)
+
+clangd:
+	+@$(BEAR) -- $(MAKE) -B -j1
 
 ifneq ($(filter run models runner model-nemu model-npc,$(MAKECMDGOALS)),)
 include $(AM_HOME)/scripts/runner.mk
@@ -130,6 +141,7 @@ print-image:
 
 clean:
 	rm -rf $(WORK_DIR)/build/
+	rm -f compile_commands.json
 
 CLEAN_ALL := $(dir $(shell find . -mindepth 2 -name Makefile -not -path './.git/*'))
 clean-all: $(CLEAN_ALL) clean
@@ -138,4 +150,4 @@ $(CLEAN_ALL):
 
 force:
 
-.PHONY: image image-dep archive print-image clean clean-all force $(CLEAN_ALL)
+.PHONY: image image-dep archive libraries clangd print-image clean clean-all force $(CLEAN_ALL)

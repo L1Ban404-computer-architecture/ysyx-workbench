@@ -1,33 +1,30 @@
-.DEFAULT_GOAL := all
-VERILOG_OUT ?= $(CURDIR)/build
+# NPC 构建入口，按平台选择仿真库，并把 RTL 目标转交给 rtl 子目录。
+.DEFAULT_GOAL := build
 
-BUILD_KEY := $(ISA)-$(PLATFORM)
-BUILD_DIR := $(CURDIR)/build/$(BUILD_KEY)
-BACKEND_core := corelib
-BACKEND_soc := soclib
+include mk/config.mk
 
-all: help
-
-help:
-	@echo 'Model: make build ISA=<riscv32e|riscv32> PLATFORM=<core|soc>'
-	@echo 'Targets: verilog, sim-iverilog IMG=..., sim-iverilog-netlist IMG=... NETLIST=... CELLS=..., clean'
+# 默认构建最小平台，指定 PLATFORM=soc 可切换完整 SoC。
+PLATFORM ?= core
+BEAR ?= bear
+RTL_GOALS := verilog lint perf sim-iverilog sim-iverilog-netlist
 
 build:
-	$(if $(BACKEND_$(PLATFORM)),,$(error PLATFORM must be core or soc))
-	$(MAKE) -C $(BACKEND_$(PLATFORM)) ISA=$(ISA) BUILD_DIR="$(BUILD_DIR)" build
+	@$(MAKE) -C $(PLATFORM)lib build
 
-verilog:
-	$(MAKE) -C riscv-core verilog VERILOG_OUT="$(abspath $(VERILOG_OUT))"
+# 由同一个内部目标转发本次命令指定的全部 RTL 操作。
+$(RTL_GOALS): .rtl ; @:
 
-sim-iverilog: IVERILOG_TARGET = run
-sim-iverilog-netlist: IVERILOG_TARGET = run-netlist
-sim-iverilog sim-iverilog-netlist:
-	$(MAKE) -C riscv-core/iverilog $(IVERILOG_TARGET) \
-	  RTL="$(abspath $(VERILOG_OUT))/ysyx_25080230.v" \
-	  IMG="$(abspath $(IMG))" NETLIST="$(abspath $(NETLIST))" CELLS="$(abspath $(CELLS))" \
-	  WAVE="$(abspath $(WAVE))"
+.rtl:
+	@$(MAKE) -C rtl $(filter $(RTL_GOALS),$(MAKECMDGOALS))
+
+clangd:
+	+@$(BEAR) -- sh -ec '$(MAKE) -B -C corelib; \
+		$(MAKE) -B -C soclib; \
+		$(MAKE) -B -C optimize build MODEL=branch; \
+		$(MAKE) -B -C optimize build MODEL=icache'
 
 clean:
-	rm -rf build riscv-core/build corelib/build soclib/build
+	@rm -rf "$(BUILD_DIR)"
+	@rm -f compile_commands.json
 
-.PHONY: all help build verilog sim-iverilog sim-iverilog-netlist clean
+.PHONY: build clangd clean $(RTL_GOALS) .rtl

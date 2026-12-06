@@ -1,9 +1,3 @@
-[*]
-[*] GTKWave Analyzer save file
-[*] ysyx-soc minimal CPU and bus waveform view
-[*] Core, Cache, and SoC use the same hierarchy as the Surfer setup.
-[*] Pipeline, cache, and bus-heavy groups start folded.
-[*]
 [timestart] 0
 [size] 1600 900
 [pos] -1 -1

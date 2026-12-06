@@ -1,6 +1,6 @@
-# 路径相对于 npc 工作区根目录。缺省时间单位与 Icarus 测试台一致。
+# 设置 Slang 的默认仿真时间单位，并收集 RTL 与测试台源码。
 --timescale 1ns/1ps
 
-# 递归查找编译单元。头文件由 `include 加载，综合专用的 .v 映射单独使用。
-riscv-core/rtl/.../*.sv
-riscv-core/iverilog/.../*.sv
+# 递归匹配设计和测试台的 SystemVerilog 文件，供编辑器建立交叉引用。
+rtl/.../*.sv
+iverilog/.../*.sv
