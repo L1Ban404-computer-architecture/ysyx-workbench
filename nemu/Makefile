@@ -1,5 +1,11 @@
 .DEFAULT_GOAL := build
 
+-include .config
+YSYX_HOME ?= $(abspath ..)
+ISA ?= $(or $(subst ",,$(CONFIG_ISA)),riscv32e)
+PLATFORM ?= $(or $(subst ",,$(CONFIG_PLATFORM)),core)
+
+BEAR ?= bear
 BUILD_DIR := $(CURDIR)/build/$(ISA)-$(PLATFORM)
 OBJ_DIR   := $(BUILD_DIR)/obj
 BINARY    := $(BUILD_DIR)/nemu.so
@@ -18,7 +24,7 @@ PROJECT_CFLAGS := \
 PROJECT_LDFLAGS := -O2 -flto $(PROJECT_LDFLAGS) -shared -fPIC
 LIBS += $(shell sdl2-config --libs)
 
-.PHONY: build clean
+.PHONY: build clangd clean
 build: $(BINARY)
 
 $(BINARY): $(OBJS) $(ARCHIVES) Makefile
@@ -31,8 +37,12 @@ $(OBJ_DIR)/%.o: src/%.c Makefile
 	@mkdir -p "$(@D)"
 	@$(CC) $(CPPFLAGS) $(PROJECT_CFLAGS) $(CFLAGS) -c -o "$@" "$<"
 
+clangd:
+	+@$(BEAR) -- $(MAKE) -B
+
 clean:
-	rm -rf -- "$(BUILD_DIR)"
+	rm -rf build
+	rm -f compile_commands.json
 
 -include $(OBJS:.o=.d)
 

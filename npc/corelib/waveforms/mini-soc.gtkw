@@ -1,9 +1,3 @@
-[*]
-[*] GTKWave Analyzer save file
-[*] mini-soc minimal CPU and bus waveform view
-[*] Core contains Retirement, Pipeline, and CoreBus groups.
-[*] Pipeline and bus-heavy groups start folded.
-[*]
 [timestart] 0
 [size] 1600 900
 [pos] -1 -1

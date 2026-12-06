@@ -1,20 +1,70 @@
+# 构建完整 SoC 仿真库，加入外部 SoC RTL、外设与 NVBoard。
 .DEFAULT_GOAL := build
 
-# =============================================================================
-# ysyx-soc 顶层构建入口
-#
-# 本文件只负责组合构建模块，不在这里定义具体编译规则。include 顺序同时
-# 表达变量和规则的依赖方向：
-#
-#   1. config.mk    校验用户配置并定义公共工具、路径和编译选项；
-#   2. verilator.mk 收集 RTL，配置并生成 Vtop；
-#   3. nvboard.mk   追加板级源码、绑定代码和 SDL 依赖；
-#   4. library.mk   在所有选项确定后计算指纹，编译 C++ 并链接 npc.so。
-#
-# 用户入口为 make build 和 make clean。最终共享库生成到
-# npc/build/<ISA>-soc/npc.so，并始终包含 NVBoard 板级前端。
-# =============================================================================
-include mk/config.mk
-include mk/verilator.mk
-include mk/nvboard.mk
-include mk/library.mk
+include ../mk/config.mk ../mk/rtl-sources.mk
+include $(WORKBENCH)/Makefile
+
+# 默认通过 SPI 控制器读取 Flash。
+FAST_FLASH ?= 0
+
+export YSYXSOC_HOME := $(WORKBENCH)/ysyxSoC
+NVBOARD_HOME := $(WORKBENCH)/nvboard
+
+MODEL_PLATFORM := soc
+MODEL_TOP := ysyxSoCFull
+SOC_RTL := $(YSYXSOC_HOME)/build/ysyxSoCFull.v
+SOC_PERIP := $(YSYXSOC_HOME)/perip
+# 列出 SoC 顶层依赖的外设实现，SPI 和 UART 由各自目录补齐。
+PERIP_RTL := $(addprefix $(SOC_PERIP)/,\
+	amba/apb_delayer.v amba/axi4_delayer.sv bitrev/bitrev.v flash/flash.v \
+	gpio/gpio_top_apb.v ps2/ps2_top_apb.v \
+	psram/efabless/EF_PSRAM_CTRL.v psram/efabless/EF_PSRAM_CTRL_wb.v \
+	psram/psram.v psram/psram_top_apb.v \
+	sdram/core_sdram_axi4/sdram_axi_core.v sdram/core_sdram_axi4/sdram_axi_pmem.v \
+	sdram/core_sdram_axi4/sdram_axi.v sdram/sdram.v sdram/sdram_top_apb.v \
+	sdram/sdram_top_axi.v vga/vga_top_apb.v)
+PERIP_RTL += $(wildcard $(SOC_PERIP)/spi/rtl/*.v $(SOC_PERIP)/uart16550/rtl/*.v)
+MODEL_RTL := $(RTL_DIR)/top/$(STUID).sv $(SOC_RTL) $(PERIP_RTL)
+PLATFORM_VERILATOR_FLAGS := --no-timing --autoflush -Wno-fatal -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY \
+	-Wno-STMTDLY -Wno-TIMESCALEMOD -Wno-UNUSEDSIGNAL \
+	-I$(SOC_PERIP)/spi/rtl -I$(SOC_PERIP)/uart16550/rtl \
+	$(if $(filter 1,$(FAST_FLASH)),-DFAST_FLASH)
+
+PLATFORM_OBJECTS = $(MODEL_DIR)/nvboard_bind.o
+PLATFORM_LIBS = $(MODEL_DIR)/nvboard.a
+PLATFORM_CPPFLAGS := -I$(NVBOARD_HOME)/usr/include -DYSYX_SOC_NVBOARD_HOME=\"$(NVBOARD_HOME)\"
+PLATFORM_CXXFLAGS = $(shell sdl2-config --cflags)
+PLATFORM_LDFLAGS := -Wl,--no-undefined -Wl,--exclude-libs,ALL
+PLATFORM_LDLIBS = -pthread $(shell sdl2-config --libs) -lSDL2_image -lSDL2_ttf
+
+include ../mk/runner-model.mk
+
+NVBOARD_BIND := $(MODEL_DIR)/nvboard_bind.cpp
+NVBOARD_PINS := config/ysyxSoCFull.nxdc
+NVBOARD_SCRIPT := $(NVBOARD_HOME)/scripts/auto_pin_bind.py
+NVBOARD_SOURCES := $(wildcard $(NVBOARD_HOME)/src/*.cpp)
+NVBOARD_OBJECTS := $(NVBOARD_SOURCES:$(NVBOARD_HOME)/src/%.cpp=$(MODEL_DIR)/nvboard/%.o)
+
+# 外部 SoC 顶层文件缺失时，委托 ysyxSoC 自己生成。
+ifeq ($(wildcard $(SOC_RTL)),)
+$(SOC_RTL):
+	@$(MAKE) -C $(YSYXSOC_HOME) verilog
+endif
+
+# 根据引脚约束生成 NVBoard 与 Verilator 顶层的绑定代码。
+$(NVBOARD_BIND): $(NVBOARD_PINS) $(NVBOARD_SCRIPT) $(NVBOARD_HOME)/board/N4
+	@mkdir -p $(@D)
+	@NVBOARD_HOME=$(NVBOARD_HOME) $(PYTHON) $(NVBOARD_SCRIPT) $< $@
+
+$(MODEL_DIR)/nvboard_bind.o: $(NVBOARD_BIND) $(VTOP_DIR)/Vtop.h $(MODEL_MAKEFILES)
+	@$(CXX) $(CPPFLAGS) $(MODEL_CPPFLAGS) $(VTOP_CPPFLAGS) $(CXXFLAGS) $(MODEL_CXXFLAGS) -c $< -o $@
+
+$(MODEL_DIR)/nvboard/%.o: $(NVBOARD_HOME)/src/%.cpp $(MODEL_MAKEFILES)
+	@mkdir -p $(@D)
+	@$(CXX) $(CPPFLAGS) -I$(NVBOARD_HOME)/include $(CXXFLAGS) \
+		$(filter-out -Werror,$(MODEL_CXXFLAGS)) -c $< -o $@
+
+$(PLATFORM_LIBS): $(NVBOARD_OBJECTS)
+	@$(AR) rcs $@ $^
+
+-include $(NVBOARD_OBJECTS:.o=.d)

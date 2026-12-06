@@ -1,15 +1,7 @@
-# mini-soc minimal hierarchical waveform setup for Surfer.
-# Run with: surfer <wave.fst> --command-file mini-soc.sucl
-#
-# Surfer groups the focused item, and item_focus addresses the current visible
-# row. Build children from right to left and fold each completed subtree so the
-# alphabetic row prefixes below stay stable and sibling groups stay siblings.
-
-# Clock and reset remain outside the functional hierarchy.
+# Surfer 命令脚本，按总线、流水线和退休事件组织最小平台波形。
 variable_add TOP.clk_i
 variable_add TOP.rst_ni
 
-# Core / CoreBus / Data_CoreBus / rsp_payload
 variable_add TOP.riscv_core_sim.dmem_bus.rsp_payload.error
 item_focus c_TOP.riscv_core_sim.dmem_bus.rsp_payload.error
 group_marked Core
@@ -21,7 +13,6 @@ item_focus f_TOP.riscv_core_sim.dmem_bus.rsp_payload.error
 group_marked rsp_payload
 group_fold_recursive
 
-# Complete Data_CoreBus from right to left.
 item_focus e_Data_CoreBus
 variable_add TOP.riscv_core_sim.dmem_bus.rsp_valid
 variable_add TOP.riscv_core_sim.dmem_bus.rsp_ready
@@ -36,7 +27,6 @@ variable_add TOP.riscv_core_sim.dmem_bus.req_ready
 item_focus e_Data_CoreBus
 group_fold_recursive
 
-# Core / CoreBus / Instruction_CoreBus
 item_focus d_CoreBus
 variable_add TOP.riscv_core_sim.imem_bus.rsp_payload.error
 item_focus e_TOP.riscv_core_sim.imem_bus.rsp_payload.error
@@ -54,7 +44,6 @@ group_fold_recursive
 item_focus d_CoreBus
 group_fold_recursive
 
-# Core / Pipeline / Pipeline_Control
 item_focus c_Core
 variable_add TOP.riscv_core_sim.u_core_impl.serialize_ready
 item_focus d_TOP.riscv_core_sim.u_core_impl.serialize_ready
@@ -68,7 +57,6 @@ variable_add TOP.riscv_core_sim.u_core_impl.serialize_block
 item_focus e_Pipeline_Control
 group_fold_recursive
 
-# Add pipeline interfaces from the last stage to the first stage.
 item_focus d_Pipeline
 variable_add TOP.riscv_core_sim.u_core_impl.gen_debug.u_retire_debug.completed.executed.instruction.meta.instid
 item_focus e_TOP.riscv_core_sim.u_core_impl.gen_debug.u_retire_debug.completed.executed.instruction.meta.instid
@@ -107,7 +95,6 @@ group_fold_recursive
 item_focus d_Pipeline
 group_fold_recursive
 
-# Core / Retirement
 item_focus c_Core
 variable_add TOP.debug_retire_instr
 item_focus d_TOP.debug_retire_instr
@@ -116,7 +103,6 @@ variable_add TOP.debug_retire_valid
 variable_add TOP.debug_retire_instid
 variable_add TOP.debug_retire_pc
 
-# Normalize the initial view: Core and Retirement open; bulk groups folded.
 group_fold_all
 item_focus c_Core
 group_unfold_recursive
@@ -126,7 +112,7 @@ item_focus j_CoreBus
 group_fold_recursive
 item_unfocus
 
+# 显示局部信号名，所属模块由折叠分组区分。
 variable_force_name_type Local
 preference_set_clock_highlight Cycle
-# The generated FST uses a 1 ps timescale: 20000 ticks = 20 ns.
 zoom_to 0 20000

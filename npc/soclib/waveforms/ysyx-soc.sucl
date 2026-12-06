@@ -1,15 +1,7 @@
-# ysyx-soc minimal hierarchical waveform setup for Surfer.
-# Run with: surfer <wave.fst> --command-file ysyx-soc.sucl
-#
-# Surfer groups the focused item, and item_focus addresses the current visible
-# row. Build children from right to left and fold each completed subtree so the
-# alphabetic row prefixes below stay stable and sibling groups stay siblings.
-
-# Clock and reset remain outside the functional hierarchy.
+# Surfer 命令脚本，按 CPU 流水线、缓存和 AXI 总线组织 SoC 波形。
 variable_add TOP.clock
 variable_add TOP.reset
 
-# Core / CoreBus / Data_CoreBus / rsp_payload
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.rsp_payload.error
 item_focus c_TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.rsp_payload.error
 group_marked Core
@@ -21,7 +13,6 @@ item_focus f_TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.rsp_payload.error
 group_marked rsp_payload
 group_fold_recursive
 
-# Complete Data_CoreBus from right to left.
 item_focus e_Data_CoreBus
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.rsp_valid
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.rsp_ready
@@ -36,7 +27,6 @@ variable_add TOP.ysyxSoCFull.asic.cpu.cpu.dmem_bus.req_ready
 item_focus e_Data_CoreBus
 group_fold_recursive
 
-# Core / CoreBus / Instruction_CoreBus
 item_focus d_CoreBus
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.imem_bus.rsp_payload.error
 item_focus e_TOP.ysyxSoCFull.asic.cpu.cpu.imem_bus.rsp_payload.error
@@ -54,7 +44,6 @@ group_fold_recursive
 item_focus d_CoreBus
 group_fold_recursive
 
-# Core / Pipeline / Pipeline_Control
 item_focus c_Core
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.u_core.serialize_ready
 item_focus d_TOP.ysyxSoCFull.asic.cpu.cpu.u_core.serialize_ready
@@ -68,7 +57,6 @@ variable_add TOP.ysyxSoCFull.asic.cpu.cpu.u_core.serialize_block
 item_focus e_Pipeline_Control
 group_fold_recursive
 
-# Add pipeline interfaces from the last stage to the first stage.
 item_focus d_Pipeline
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.u_core.gen_debug.u_retire_debug.completed.executed.instruction.meta.instid
 item_focus e_TOP.ysyxSoCFull.asic.cpu.cpu.u_core.gen_debug.u_retire_debug.completed.executed.instruction.meta.instid
@@ -107,7 +95,6 @@ group_fold_recursive
 item_focus d_Pipeline
 group_fold_recursive
 
-# Core / Retirement
 item_focus c_Core
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.debug_retire_instr
 item_focus d_TOP.ysyxSoCFull.asic.cpu.cpu.debug_retire_instr
@@ -116,7 +103,6 @@ variable_add TOP.ysyxSoCFull.asic.cpu.cpu.core_retire_valid
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.debug_retire_instid
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.debug_retire_pc
 
-# Cache / ICache / r_payload
 item_unfocus
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.if_axi.r_payload.last
 item_focus k_TOP.ysyxSoCFull.asic.cpu.cpu.if_axi.r_payload.last
@@ -130,7 +116,6 @@ variable_add TOP.ysyxSoCFull.asic.cpu.cpu.if_axi.r_payload.resp
 item_focus m_r_payload
 group_fold_recursive
 
-# Complete ICache from the read response back to the read request.
 item_focus l_ICache
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.if_axi.rvalid
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.if_axi.rready
@@ -151,7 +136,6 @@ group_fold_recursive
 item_focus k_Cache
 group_fold_recursive
 
-# SoC / Core_AXI / r_payload
 item_unfocus
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.core_axi.r_payload.last
 item_focus l_TOP.ysyxSoCFull.asic.cpu.cpu.core_axi.r_payload.last
@@ -165,7 +149,6 @@ variable_add TOP.ysyxSoCFull.asic.cpu.cpu.core_axi.r_payload.resp
 item_focus n_r_payload
 group_fold_recursive
 
-# Complete Core_AXI from the read response channel back to the write address.
 item_focus m_Core_AXI
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.core_axi.rvalid
 variable_add TOP.ysyxSoCFull.asic.cpu.cpu.core_axi.rready
@@ -219,7 +202,7 @@ group_fold_recursive
 item_focus l_SoC
 group_fold_recursive
 
-# Normalize the initial view: Core and Retirement open; bulk groups folded.
+# 初始收起总线等细节，只展开 CPU 的主分组。
 group_fold_all
 item_focus c_Core
 group_unfold_recursive
@@ -231,5 +214,4 @@ item_unfocus
 
 variable_force_name_type Local
 preference_set_clock_highlight Cycle
-# The generated FST uses a 1 ps timescale: 20000 ticks = 20 ns.
 zoom_to 0 20000
