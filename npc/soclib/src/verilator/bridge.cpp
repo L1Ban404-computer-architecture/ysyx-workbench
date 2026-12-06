@@ -61,7 +61,6 @@ RtlModel *rtl_create(rv_sim_model_t *model, const char *output_prefix) {
 
   rtl_reset(rtl);
   if (setenv("NVBOARD_HOME", YSYX_SOC_NVBOARD_HOME, 0) != 0) std::abort();
-  if (setenv("SDL_VIDEODRIVER", "dummy", 0) != 0) std::abort();
   nvboard_bind_all_pins(&rtl->top);
   rtl->top.externalPins_ps2_clk = 0;
   rtl->top.externalPins_ps2_data = 1;
