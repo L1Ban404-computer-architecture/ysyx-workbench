@@ -64,6 +64,21 @@ function apply_patches() (
     git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
 )
 
+function init_fceux_am() {
+  init NJU-ProjectN/fceux-am ics2021 fceux-am skip || return
+  compgen -G 'fceux-am/nes/rom/*.nes' > /dev/null && return 0
+
+  echo "Installing Double Action Blaster Guys for FCEUX..."
+  python3 - <<'PY'
+from io import BytesIO
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+with urlopen("https://novasquirrel.com/dl/DABG.zip") as response, ZipFile(BytesIO(response.read())) as archive:
+    archive.extract("dabg.nes", "fceux-am/nes/rom")
+PY
+}
+
 function init_sv2v() {
   local tools="${BUILD_ROOT:-npc/build}/tools"
   local archive="$tools/sv2v-Linux.zip"
@@ -89,6 +104,7 @@ case $1 in
     make -C ysyxSoC dev-init
 
     init NJU-ProjectN/am-kernels ci am-kernels skip
+    init_fceux_am
     init NJU-ProjectN/nvboard no-gui nvboard skip
     init OSCPU/yosys-sta ci yosys-sta skip
     if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
@@ -111,7 +127,7 @@ case $1 in
     ;;
   abstract-machine)
     init NJU-ProjectN/abstract-machine ics2024 abstract-machine true AM_HOME
-    init NJU-ProjectN/fceux-am ics2021 fceux-am false
+    init_fceux_am
     ;;
   am-kernels)
     init NJU-ProjectN/am-kernels ci am-kernels skip

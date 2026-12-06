@@ -8,6 +8,7 @@ compile_commands.json
 *.fst
 *.vcd
 /am-kernels/
+/fceux-am/
 /nvboard/
 /yosys-sta/
 /.cache/
