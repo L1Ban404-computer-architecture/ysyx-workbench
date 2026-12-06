@@ -1,120 +1,146 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/bash
 
-# 初始化参数沿用提交模板 https://github.com/sashimi-yzh/ysyx-submit-test/blob/master/init.sh
-repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-cd "$repo_root"
+cd "$(dirname "$0")" || exit
 
-# 向调用方输出可用于 eval 的环境变量设置。
-addenv() {
-  printf 'export %s=%q\n' "$1" "$(readlink -f "$2")"
+# usage: addenv env_name path
+function addenv() {
+  touch ~/.bashrc
+  sed -i -e "/^export $1=.*/d" ~/.bashrc
+  printf 'export %s=%q\n' "$1" "$(readlink -f "$2")" >> ~/.bashrc
+  echo "By default this script will add environment variables into ~/.bashrc."
+  echo "After that, please run 'source ~/.bashrc' to let these variables take effect."
+  echo "If you use shell other than bash, please add these environment variables manually."
 }
 
-# 外部依赖固定到已验证的版本。已有目录须匹配对应提交。
-init() {
-  local repository=$1 branch=$2 directory=$3 commit=$4
-  if [[ ! -e "$directory" ]]; then
-    git clone --branch "$branch" "https://github.com/$repository.git" "$directory"
-    git -C "$directory" checkout --detach "$commit"
+# usage: init repo branch directory trace [env]
+# trace = true|false|skip
+function init() {
+  if [ -d $3 ]; then
+    echo "$3 is already initialized, skipping..."
+    return
   fi
 
-  local actual
-  actual=$(git -C "$directory" rev-parse HEAD)
-  if [[ "$actual" != "$commit" ]]; then
-    printf '%s: expected %s, found %s; existing checkout retained\n' \
-      "$directory" "$commit" "$actual" >&2
-    return 1
+  if [ "$4" = "skip" ]; then
+    git clone --depth 1 -b "$2" "https://github.com/$1.git" "$3"
+    return
   fi
-  printf '%s: %s\n' "$directory" "$actual"
+
+  while [ ! -d $3 ]; do
+    git clone -b $2 git@github.com:$1.git $3
+  done
+  log="$1 `cd $3 && git log --oneline --no-abbrev-commit -n1`"$'\n'
+
+  if [ $4 == "true" ] ; then
+    rm -rf $3/.git
+    git add -A $3
+    git commit -am "$1 $2 initialized"$'\n\n'"$log"
+  else
+    sed -i -e "/^\/$3/d" .gitignore
+    echo "/$3" >> .gitignore
+    git add -A .gitignore
+    git commit --no-verify --allow-empty -am "$1 $2 initialized without tracing"$'\n\n'"$log"
+  fi
+
+  if [ $5 ] ; then
+    addenv $5 $3
+  fi
 }
 
-apply_assessment_series() (
-  local directory=$1 patch scratch
+function apply_patches() (
+  local directory=$1 scratch
   local LC_ALL=C
-  local -a patches=("$repo_root/patch/$directory/"*.patch)
-  if [[ ! -f "${patches[0]}" ]]; then
-    printf '%s: no assessment patches found\n' "$directory" >&2
-    return 1
-  fi
-
-  # 按文件名顺序在临时索引重放整组补丁，再一次性更新实际工作树。
   scratch=$(mktemp -d)
-  trap 'rm -f -- "$scratch/index" "$scratch/series.diff"; rmdir -- "$scratch"' EXIT
-  (
-    export GIT_INDEX_FILE="$scratch/index"
-    git -C "$directory" read-tree HEAD
-    for patch in "${patches[@]}"; do
-      git -C "$directory" apply --cached --whitespace=nowarn "$patch"
-    done
-    git -C "$directory" diff --cached --binary --full-index --no-color --no-ext-diff \
-      --no-textconv --src-prefix=a/ --dst-prefix=b/ HEAD
-  ) > "$scratch/series.diff"
+  trap 'rm -f "$scratch/index" "$scratch/series.diff"; rmdir "$scratch"' EXIT
 
-  # 净改动可反向应用，表示工作树已包含整组补丁的最终内容。
-  if git -C "$directory" apply --reverse --check "$scratch/series.diff" >/dev/null 2>&1; then
-    return 0
-  fi
-  if [[ -n "$(git -C "$directory" status --porcelain --ignore-submodules=all)" ]]; then
-    printf '%s: local changes retained; cannot apply assessment patches\n' "$directory" >&2
-    return 1
-  fi
-  git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
+  # Combine patches against the submodule HEAD before applying them to the worktree.
+  export GIT_INDEX_FILE="$scratch/index"
+  git -C "$directory" read-tree HEAD
+  git -C "$directory" apply --cached --whitespace=nowarn "$PWD/patch/$directory/"*.patch
+  git -C "$directory" diff --cached --binary --no-color --no-ext-diff --no-textconv \
+    --src-prefix=a/ --dst-prefix=b/ HEAD > "$scratch/series.diff"
+  unset GIT_INDEX_FILE
+
+  git -C "$directory" apply --reverse --check "$scratch/series.diff" 2>/dev/null ||
+    git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
 )
 
-init_hardware() {
-  git submodule update --init -- rt-thread-am ysyxSoC
-  apply_assessment_series rt-thread-am
-  apply_assessment_series ysyxSoC
-  make -C ysyxSoC dev-init
+function init_sv2v() {
+  local tools="${BUILD_ROOT:-npc/build}/tools"
+  local archive="$tools/sv2v-Linux.zip"
+  local binary="$tools/sv2v-Linux/sv2v"
+  if [ -x "$binary" ]; then
+    echo "sv2v is already initialized, skipping..."
+  else
+    mkdir -p "$tools" &&
+      curl -fsSL https://github.com/zachjs/sv2v/releases/download/v0.0.13/sv2v-Linux.zip -o "$archive.tmp" &&
+      mv "$archive.tmp" "$archive" &&
+      "${PYTHON:-python3}" -m zipfile -e "$archive" "$tools" &&
+      chmod +x "$binary"
+  fi
 }
 
-usage() {
-  printf 'Usage: ./init.sh [all|hardware|am-kernels|nvboard|nemu|abstract-machine|npc|env]\n'
-  printf 'Environment: eval "$(bash init.sh env)"\n'
-}
+case $1 in
+  "")
+    set -e
+    git -c url.https://github.com/.insteadOf=git@github.com: \
+      submodule update --init --recursive --depth 1 -- rt-thread-am ysyxSoC
+    apply_patches rt-thread-am
+    apply_patches ysyxSoC
+    make -C ysyxSoC dev-init
 
-if (( $# > 1 )); then
-  usage >&2
-  exit 2
-fi
+    init NJU-ProjectN/am-kernels ci am-kernels skip
+    init NJU-ProjectN/nvboard no-gui nvboard skip
+    init OSCPU/yosys-sta ci yosys-sta skip
+    if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
+      make -C yosys-sta init
+      if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
+        echo "yosys-sta initialization failed" >&2
+        exit 1
+      fi
+    fi
+    init_sv2v
 
-case "${1:-all}" in
-  all)
-    bash "$repo_root/init.sh" hardware
-    bash "$repo_root/init.sh" am-kernels
-    bash "$repo_root/init.sh" nvboard
-    ;;
-  hardware)
-    init_hardware
-    ;;
-  am-kernels)
-    init NJU-ProjectN/am-kernels ci am-kernels 2f41d522577df09449ff30d7cd59ef52501ef474
-    ;;
-  nvboard)
-    init NJU-ProjectN/nvboard no-gui nvboard d161328b84af78405153de0daf9508b976a1b8cc
-    addenv NVBOARD_HOME nvboard
-    ;;
-  nemu)
-    addenv NEMU_HOME nemu
-    ;;
-  abstract-machine)
-    addenv AM_HOME abstract-machine
-    ;;
-  npc)
-    addenv NPC_HOME npc
-    ;;
-  env)
     addenv YSYX_HOME .
     addenv NEMU_HOME nemu
     addenv AM_HOME abstract-machine
     addenv NPC_HOME npc
     addenv NVBOARD_HOME nvboard
     ;;
-  -h|--help)
-    usage
+  nemu)
+    init NJU-ProjectN/nemu ics2024 nemu true NEMU_HOME
+    ;;
+  abstract-machine)
+    init NJU-ProjectN/abstract-machine ics2024 abstract-machine true AM_HOME
+    init NJU-ProjectN/fceux-am ics2021 fceux-am false
+    ;;
+  am-kernels)
+    init NJU-ProjectN/am-kernels ci am-kernels skip
+    ;;
+  nanos-lite)
+    init NJU-ProjectN/nanos-lite ics2021 nanos-lite true
+    ;;
+  navy-apps)
+    init NJU-ProjectN/navy-apps ics2024 navy-apps true NAVY_HOME
+    ;;
+  nvboard)
+    init NJU-ProjectN/nvboard no-gui nvboard skip && addenv NVBOARD_HOME nvboard
+    ;;
+  sv2v)
+    init_sv2v
+    ;;
+  npc-chisel)
+    if [ -d npc/playground ]; then
+      echo "chisel repo is already initialized, skipping..."
+    else
+      rm -rf npc
+      init OSCPU/chisel-playground master npc true NPC_HOME
+    fi
+    ;;
+  npc)
+    addenv NPC_HOME npc
     ;;
   *)
-    usage >&2
-    exit 2
+    echo "Invalid input..."
+    exit
     ;;
 esac
