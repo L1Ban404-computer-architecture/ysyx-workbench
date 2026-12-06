@@ -1,5 +1,6 @@
 #include "verilator/bridge.h"
 
+#include <atomic>
 #include <string>
 #include <verilated.h>
 
@@ -11,6 +12,7 @@
 #include "Vtop___024root.h"
 
 #include <cstdlib>
+#include <SDL.h>
 #include <nvboard.h>
 
 void nvboard_bind_all_pins(Vtop *top);
@@ -19,12 +21,22 @@ struct RtlModel {
   rv_sim_model_t *model;
   VerilatedContext context;
   Vtop top{&context};
+  std::atomic_bool quit_requested{false};
 #ifdef NPC_WAVE
   VerilatedFstC wave;
 #endif
 
   explicit RtlModel(rv_sim_model_t *owner) : model(owner) {}
 };
+
+static int SDLCALL filter_close_event(void *userdata, SDL_Event *event) {
+  if (event->type == SDL_QUIT ||
+      (event->type == SDL_WINDOWEVENT && event->window.event == SDL_WINDOWEVENT_CLOSE)) {
+    static_cast<RtlModel *>(userdata)->quit_requested.store(true, std::memory_order_relaxed);
+    return 0;
+  }
+  return 1;
+}
 
 static void evaluate(RtlModel *rtl) {
   rv_sim_model_t *previous = dpi_bind_model(rtl->model);
@@ -65,6 +77,8 @@ RtlModel *rtl_create(rv_sim_model_t *model, const char *output_prefix) {
   rtl->top.externalPins_ps2_clk = 0;
   rtl->top.externalPins_ps2_data = 1;
   nvboard_init(1);
+  // NVBoard 对关闭事件直接调用 exit，先截获它并交给 runner 收尾。
+  SDL_SetEventFilter(filter_close_event, rtl);
   return rtl;
 }
 
@@ -78,15 +92,18 @@ void rtl_reset(RtlModel *rtl) {
   advance_time(rtl);
 }
 
-void rtl_tick(RtlModel *rtl) {
+bool rtl_tick(RtlModel *rtl) {
   nvboard_update();
+  if (rtl->quit_requested.load(std::memory_order_relaxed)) return false;
   cycle(rtl);
+  return true;
 }
 
 void rtl_destroy(RtlModel *rtl) {
   rtl->top.clock = 0;
   evaluate(rtl);
   advance_time(rtl);
+  SDL_SetEventFilter(nullptr, nullptr);
   nvboard_quit();
 #ifdef NPC_WAVE
   rtl->wave.close();

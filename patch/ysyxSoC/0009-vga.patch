@@ -384,28 +384,16 @@ index 00000000..9ddfb6f2
 +  end
 +endmodule
 diff --git a/perip/vga/vga_top_apb.v b/perip/vga/vga_top_apb.v
-index d77a7b86..1374d5ab 100644
+index 4fe0ce3e..5183f92e 100644
 --- a/perip/vga/vga_top_apb.v
 +++ b/perip/vga/vga_top_apb.v
-@@ -1,9 +1,14 @@
- // VGA APB 帧缓冲控制器
- //
- // SoC 将本模块映射到 0x2100_0000～0x211f_ffff，共 2 MiB。整个地址
--// 窗口由 524288 个 32 位字组成，并支持 APB 读写。每个可见像素占一个
--// 32 位字，格式为 0x00RRGGBB；前 640×480 个字按行优先顺序显示，
--// 剩余地址仍可读写，但不参与 VGA 扫描输出。
-+// 窗口由 524288 个 32 位字组成。每个可见像素占一个 32 位字，格式为
-+// 0x00RRGGBB；前 640×480 个字是后台 framebuffer，剩余普通地址仍可
-+// 读写但不参与显示。窗口最后两个字分别是只读 CONTROL 和 SYNC：
-+//   0x1f_fff8 CONTROL = {16'd640, 16'd480}
-+//   0x1f_fffc SYNC，写非零请求提交；无后续请求时在提交帧结束清零。
-+// 扫描仅读取前台快照，因此未提交的 framebuffer 写入不会立即可见。
-+// 提交开始后，已经复制到前台的后台地址会逐步重新开放，软件可以在
-+// 当前提交帧显示期间准备下一帧。
- //
- // VGA 扫描采用 640×480 的标准 800×525 时序：
- //   水平同步区  0～95，后沿消隐区 96～143，可见区 144～783，
-@@ -49,16 +54,58 @@ module vga_top_apb(
+@@ -1,4 +1,5 @@
+ // VGA (0x2100_0000) 像素按行存储，每字格式为 0x00RRGGBB。
++// 偏移 0x1ffff8 为分辨率，0x1ffffc 为 SYNC，读忙状态，写非零在帧边界提交。
+ module vga_top_apb(
+   input         clock,
+   input         reset,
+@@ -31,13 +32,52 @@ module vga_top_apb(
    localparam V_VISIBLE_END = 10'd515;
    localparam V_TOTAL       = 10'd525;
  
@@ -418,8 +406,6 @@ index d77a7b86..1374d5ab 100644
 +  localparam [1:0] PRESENT_PENDING = 2'd1;
 +  localparam [1:0] PRESENT_ACTIVE  = 2'd2;
 +
-   // 2 MiB 帧缓冲。PADDR[20:2] 正好提供 19 位字索引，覆盖全部
-   // 524288 个存储单元。存储器不带复位，便于综合工具推断 SRAM。
    reg [31:0] framebuffer [0:524287];
 +  reg [31:0] frontbuffer [0:307199];
  
@@ -438,9 +424,7 @@ index d77a7b86..1374d5ab 100644
 +  reg [18:0] copy_word_addr;
 +
 +  wire present_busy = present_state != PRESENT_IDLE;
-+  // PENDING 必须保持待提交画布不变。ACTIVE 期间，复制指针之前的地址
-+  // 已经进入前台快照，可以安全用于下一帧；一旦下一帧请求排队，则再次
-+  // 冻结可见 framebuffer。未显示窗口地址不参与快照，始终可以访问。
++  // 提交期间只开放已复制的可见地址，排队下一帧后再次冻结。
 +  wire copied_address = apb_word_addr < copy_word_addr;
 +  wire framebuffer_ready = !visible_framebuffer_selected ||
 +                           (present_state == PRESENT_IDLE) ||
@@ -449,8 +433,7 @@ index d77a7b86..1374d5ab 100644
 +
 +  assign in_pready = apb_access && (!framebuffer_selected || framebuffer_ready);
 +
-+  wire apb_complete = apb_access && in_pready;
-+  wire apb_write = apb_complete && in_pwrite;
++  wire apb_write = in_pready && in_pwrite;
 +  wire framebuffer_write = apb_write && framebuffer_selected;
 +  wire sync_write = apb_write && sync_selected && (|in_pstrb);
 +  wire [31:0] sync_write_mask = {
@@ -459,38 +442,29 @@ index d77a7b86..1374d5ab 100644
 +  };
 +  wire sync_write_nonzero = |(in_pwdata & sync_write_mask);
  
-   // APB 写入支持逐字节更新。一次写事务只在访问阶段的完成边沿提交。
    always @(posedge clock) begin
 -    if (!reset && apb_write) begin
 +    if (!reset && framebuffer_write) begin
        if (in_pstrb[0]) framebuffer[apb_word_addr][7:0]   <= in_pwdata[7:0];
        if (in_pstrb[1]) framebuffer[apb_word_addr][15:8]  <= in_pwdata[15:8];
        if (in_pstrb[2]) framebuffer[apb_word_addr][23:16] <= in_pwdata[23:16];
-@@ -66,10 +113,11 @@ module vga_top_apb(
+@@ -45,8 +85,9 @@ module vga_top_apb(
      end
    end
  
--  // 帧缓冲采用组合读出，使 APB 读事务可以零等待完成。整个地址窗口
--  // 均为合法显存，因此控制器始终返回正常响应。
 -  assign in_pready  = in_psel && in_penable;
 -  assign in_prdata  = framebuffer[apb_word_addr];
-+  // CONTROL 和 SYNC 始终零等待响应。可见 framebuffer 根据提交状态和
-+  // 复制进度施加有限 wait-state，未显示窗口地址保持普通存储器语义。
 +  assign in_prdata = control_selected ? VGA_CONTROL_VALUE :
 +                     sync_selected ? {31'b0, present_busy} :
 +                     framebuffer[apb_word_addr];
    assign in_pslverr = 1'b0;
  
    reg [9:0] horizontal_count;
-@@ -87,6 +135,74 @@ module vga_top_apb(
+@@ -62,6 +103,68 @@ module vga_top_apb(
    wire frame_end = (horizontal_count == H_TOTAL - 1'b1) &&
                     (vertical_count == V_TOTAL - 1'b1);
  
-+  // NEMU 风格的 framebuffer 提交。PENDING 在帧边界启动一次完整提交；
-+  // ACTIVE 从后台显存每拍复制一个字。可见区第 i 个像素的扫描时刻始终
-+  // 晚于第 i 个字的复制时刻，因此当前提交帧不会出现新旧快照混合。
-+  // ACTIVE 期间可以排队一次后续提交；更多非零写合并，零写只取消尚未
-+  // 开始的后续提交。连续提交在帧边界直接重新从地址 0 开始复制。
++  // 帧边界开始复制，且每个像素都在扫描到它之前复制完成。
 +  always @(posedge clock) begin
 +    if (reset) begin
 +      present_state  <= PRESENT_IDLE;
@@ -529,8 +503,6 @@ index d77a7b86..1374d5ab 100644
 +          end
 +
 +          if (frame_end) begin
-+            // 同一周期的 SYNC 写优先于已保存的排队状态，确保帧边界请求
-+            // 既不会丢失，也可以用零写取消。
 +            if ((sync_write && sync_write_nonzero) ||
 +                (!sync_write && next_pending)) begin
 +              present_state <= PRESENT_ACTIVE;
@@ -554,13 +526,13 @@ index d77a7b86..1374d5ab 100644
 +    end
 +  end
 +
-   // 行、场扫描计数器以及可见像素线性地址。
    always @(posedge clock) begin
      if (reset) begin
-@@ -112,13 +228,15 @@ module vga_top_apb(
+       horizontal_count <= 10'b0;
+@@ -84,13 +187,15 @@ module vga_top_apb(
+     end
+   end
  
-   // 同步信号在各自同步脉冲区间为低。消隐期间强制 RGB 为黑色，
-   // 避免无效扫描位置泄漏帧缓冲内容。
 -  wire [31:0] display_pixel = framebuffer[scan_word_addr];
 +  wire [18:0] front_read_addr =
 +    scan_word_addr < VISIBLE_WORDS ? scan_word_addr : 19'b0;

@@ -10,20 +10,17 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit 78e74e67297e300a82758aaeb4f5b9387591b04f)
 
 diff --git a/src/SoC.scala b/src/SoC.scala
-index 1c65cd87..2cd79754 100644
+index 1c65cd87..1edb1674 100644
 --- a/src/SoC.scala
 +++ b/src/SoC.scala
-@@ -57,9 +57,11 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {
+@@ -57,9 +57,8 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {
  
    override lazy val module = new Impl
    class Impl extends LazyModuleImp(this) with DontTouch {
 -    // generate delayed reset for cpu, since chiplink should finish reset
 -    // to initialize some async modules before accept any requests from cpu
 -    cpu.module.reset := SynchronizerShiftReg(reset.asBool, 10) || reset.asBool
-+    // Keep the CPU in reset while the rest of the SoC settles.  The reset must
-+    // assert asynchronously and de-assert synchronously: a plain unreset
-+    // SynchronizerShiftReg depends on reset being held for its full depth and
-+    // can otherwise produce a low-high-low pulse on the CPU reset input.
++    // Assert reset immediately and release it synchronously after the SoC settles.
 +    cpu.module.reset := ResetCatchAndSync(clock, reset.asBool, 10)
  
      val fpga_io = if (Config.hasChipLink) Some(IO(chiselTypeOf(chipMaster.get.module.fpga_io))) else None

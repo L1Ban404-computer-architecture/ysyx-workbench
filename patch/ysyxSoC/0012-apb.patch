@@ -9,10 +9,10 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit bcf4b38808256b8740dd620b32c6c4c0d3582c4e)
 
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
-index c0d20764..d78ab52b 100644
+index c0d20764..16c108e5 100644
 --- a/perip/amba/apb_delayer.v
 +++ b/perip/amba/apb_delayer.v
-@@ -1,38 +1,96 @@
+@@ -1,38 +1,93 @@
 -module apb_delayer(
 -  input         clock,
 -  input         reset,
@@ -78,7 +78,6 @@ index c0d20764..d78ab52b 100644
 +  reg [31:0] apb_rdata;
 +  reg        apb_slverr;
 +
-+  // 状态转移逻辑
 +  always @(posedge clock or posedge reset) begin
 +    if (reset) state_q <= IDLE;
 +    else state_q <= state_d;
@@ -94,7 +93,7 @@ index c0d20764..d78ab52b 100644
 +    endcase
 +  end
 +
-+  // 延迟计数器更新逻辑
++  // 用定点计数模拟慢设备时钟，计入下游等待时间。
 +  always @(posedge clock or posedge reset) begin
 +    if (reset) delay_cnt_q <= 32'b0;
 +    else delay_cnt_q <= delay_cnt_d;
@@ -110,7 +109,7 @@ index c0d20764..d78ab52b 100644
 +    endcase
 +  end
 +
-+  // 回应数据锁存逻辑
++  // 延迟期间保留下游握手时的响应。
 +  always @(posedge clock) begin
 +    if (state_q == ACCESS && out_pready) begin
 +      apb_rdata  <= out_prdata;
@@ -118,7 +117,6 @@ index c0d20764..d78ab52b 100644
 +    end
 +  end
 +
-+  // mem端请求发出逻辑
    assign out_paddr   = in_paddr;
 -  assign out_psel    = in_psel;
 -  assign out_penable = in_penable;
@@ -132,7 +130,6 @@ index c0d20764..d78ab52b 100644
 -  assign in_prdata   = out_prdata;
 -  assign in_pslverr  = out_pslverr;
 +
-+  // cpu端回应返回逻辑
 +  assign in_pready   = (state_q == RESP);
 +  assign in_prdata   = apb_rdata;
 +  assign in_pslverr  = apb_slverr;

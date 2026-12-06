@@ -10,60 +10,28 @@ Content-Transfer-Encoding: 8bit
 (cherry picked from commit f00d87ffa4184f6874f9a92ad3412fff9f085127)
 
 diff --git a/perip/gpio/gpio_top_apb.v b/perip/gpio/gpio_top_apb.v
-index ec51ffe5..4a26d8e3 100644
+index ec51ffe5..f38ab28c 100644
 --- a/perip/gpio/gpio_top_apb.v
 +++ b/perip/gpio/gpio_top_apb.v
-@@ -1,4 +1,20 @@
-+// GPIO APB 控制器
-+//
-+// 本模块向软件提供 LED、拨码开关和八位七段数码管的统一寄存器接口。
-+// SoC 将模块映射到 0x1000_2000 开始的 16 字节地址窗口；下表地址均为
-+// 相对模块基地址的偏移。
-+//
-+// 偏移  属性  位定义                         说明
-+// 0x0   R/W   [15:0]  LED                   16 位 LED 输出锁存值
-+// 0x4   R     [15:0]  SWITCH                16 位拨码开关实时输入
-+// 0x8   R/W   [31:0]  SEG                   8 个十六进制数码管显示值
-+// 0xc   -     -                             保留，读取为 0，写入忽略
-+//
-+// APB 访问无等待状态：在 PSEL 和 PENABLE 同时有效的访问阶段拉高 PREADY。
-+// 写寄存器支持 PSTRB 字节选通；复位为高电平同步复位，并清零所有输出寄存器。
-+// 所有已映射及保留地址均不产生总线错误。
+@@ -1,3 +1,4 @@
++// GPIO (0x1000_2000) 偏移 0x0 为 LED，0x4 为只读拨码开关，0x8 为数码管。
  module gpio_top_apb(
-+  // APB 从设备接口
    input         clock,
    input         reset,
-   input  [31:0] in_paddr,
-@@ -12,6 +28,7 @@ module gpio_top_apb(
-   output [31:0] in_prdata,
-   output        in_pslverr,
- 
-+  // NVBoard GPIO 物理接口
-   output [15:0] gpio_out,
-   input  [15:0] gpio_in,
-   output [7:0]  gpio_seg_0,
-@@ -24,4 +41,98 @@ module gpio_top_apb(
+@@ -24,4 +25,81 @@ module gpio_top_apb(
    output [7:0]  gpio_seg_7
  );
  
-+  // LED 输出锁存寄存器。寄存器位与 16 个 LED 一一对应。
 +  reg [15:0] gpio_out_reg;
 +
-+  // 数码管原始显示值。每 4 位保存一个待显示的十六进制数字：
-+  // [3:0] 对应 SEG0，依次类推，[31:28] 对应 SEG7。
 +  reg [31:0] gpio_seg_reg;
 +
-+  // 仅在 APB 访问阶段提交写操作，保证一次传输只更新一次寄存器。
 +  wire apb_write = in_psel && in_penable && in_pwrite;
 +
-+  // 本控制器不插入等待周期，也不对保留地址或无效写入报告错误。
 +  assign in_pready  = in_psel && in_penable;
 +  assign in_pslverr = 1'b0;
 +  assign gpio_out   = gpio_out_reg;
 +
-+  // 输出寄存器写逻辑。
-+  // 地址按 32 位字译码，因此忽略 PADDR[1:0]；PSTRB[n] 控制第 n 个字节。
-+  // 对只读的 0x4 和保留的 0xc 写入时，default 分支保持所有状态不变。
 +  always @(posedge clock) begin
 +    if (reset) begin
 +      gpio_out_reg <= 16'b0;
@@ -86,8 +54,6 @@ index ec51ffe5..4a26d8e3 100644
 +    end
 +  end
 +
-+  // APB 组合读数据。输出寄存器支持读回，拨码开关寄存器直接反映引脚
-+  // 当前状态，不设置额外采样或锁存寄存器。
 +  reg [31:0] read_data;
 +  always @(*) begin
 +    case (in_paddr[3:2])
@@ -99,12 +65,7 @@ index ec51ffe5..4a26d8e3 100644
 +  end
 +  assign in_prdata = read_data;
 +
-+  // 将 4 位十六进制数字译码为 NVBoard 七段数码管段选信号。
-+  //
-+  // 返回值位序为 {A, B, C, D, E, F, G, DP}，即 bit[7] 驱动 A 段，
-+  // bit[1] 驱动 G 段，bit[0] 驱动小数点。NVBoard 使用低电平点亮，
-+  // 因此 0 表示对应段点亮、1 表示熄灭；本控制器始终令 DP 为 1。
-+  // 十六进制 b 和 d 使用适合七段显示器的小写字形，以避免与 8、0 混淆。
++  // 段选位序为 {A, B, C, D, E, F, G, DP}，低电平点亮。
 +  function [7:0] hex_to_seg;
 +    input [3:0] hex;
 +    begin
@@ -129,8 +90,6 @@ index ec51ffe5..4a26d8e3 100644
 +    end
 +  endfunction
 +
-+  // 8 个数码管均为静态独立驱动，无需扫描复用。软件写入值的最低
-+  // nibble 显示在 SEG0，最高 nibble 显示在 SEG7。
 +  assign gpio_seg_0 = hex_to_seg(gpio_seg_reg[3:0]);
 +  assign gpio_seg_1 = hex_to_seg(gpio_seg_reg[7:4]);
 +  assign gpio_seg_2 = hex_to_seg(gpio_seg_reg[11:8]);
@@ -142,50 +101,26 @@ index ec51ffe5..4a26d8e3 100644
 +
  endmodule
 diff --git a/perip/ps2/ps2_top_apb.v b/perip/ps2/ps2_top_apb.v
-index 080d38fa..e61a70be 100644
+index 080d38fa..6e94a370 100644
 --- a/perip/ps2/ps2_top_apb.v
 +++ b/perip/ps2/ps2_top_apb.v
-@@ -1,4 +1,18 @@
-+// PS/2 键盘 APB 控制器
-+//
-+// 本模块只负责接收并缓存键盘发送的原始扫描码，不在硬件中解释通码、
-+// 断码或扩展码。软件应按顺序处理 0xe0、0xf0 等前缀并完成键码翻译。
-+// SoC 将模块映射到 0x1001_1000 开始的 8 字节地址窗口；下表地址均为
-+// 相对模块基地址的偏移。
-+//
-+// 偏移  属性  位定义                         说明
-+// 0x0   R     [7:0] SCANCODE                读取并弹出最早到达的扫描码
-+// 0x4   -     -                             保留，读取为 0，写入忽略
-+//
-+// 当接收 FIFO 为空时，读取 0x0 返回 0。所有写事务均无副作用。APB
-+// 访问无等待状态且不报告从设备错误。复位为高电平同步复位。
+@@ -1,3 +1,4 @@
++// 读取 0x1001_1000 会弹出一个原始扫描码，FIFO 为空时返回 0。
  module ps2_top_apb(
-+  // APB 从设备接口
    input         clock,
    input         reset,
-   input  [31:0] in_paddr,
-@@ -12,8 +26,132 @@ module ps2_top_apb(
-   output [31:0] in_prdata,
-   output        in_pslverr,
- 
-+  // PS/2 键盘输入。两根信号均来自系统时钟域之外，空闲状态为高电平。
-   input         ps2_clk,
+@@ -16,4 +17,93 @@ module ps2_top_apb(
    input         ps2_data
  );
  
-+  // 异步输入同步器。
-+  // PS/2 时钟使用三级同步寄存器，以便在系统时钟域可靠检测下降沿；
-+  // 数据使用两级同步寄存器。PS/2 数据在时钟下降沿附近保持稳定，
-+  // 因此检测到同步后的下降沿时，可使用同步后的数据值进行采样。
++  // 同步 PS/2 输入，再用时钟下降沿使能采样。
 +  reg [2:0] ps2_clk_sync;
 +  reg [1:0] ps2_data_sync;
 +
-+  // 同步后时钟由高到低时产生一个系统时钟周期的采样使能。
 +  wire ps2_falling = ps2_clk_sync[2] && !ps2_clk_sync[1];
 +
 +  always @(posedge clock) begin
 +    if (reset) begin
-+      // 按 PS/2 空闲电平复位，防止退出复位时误判出一个下降沿。
 +      ps2_clk_sync  <= 3'b111;
 +      ps2_data_sync <= 2'b11;
 +    end else begin
@@ -194,23 +129,10 @@ index 080d38fa..e61a70be 100644
 +    end
 +  end
 +
-+  // 标准 PS/2 设备到主机帧共有 11 位，并在 ps2_clk 下降沿采样：
-+  //
-+  // 位序       0       1..8          9          10
-+  // 含义     起始位    8 位数据      奇校验位    停止位
-+  // 要求       0       LSB 先传       奇校验       1
-+  //
-+  // ps2_frame 保存前 10 个已采样位，其中 [0] 为起始位、[8:1] 为数据、
-+  // [9] 为校验位；停止位在第 11 个下降沿直接由 ps2_data_sync[1] 检查。
++  // 帧依次包含起始位、8 位数据（低位先传）、奇校验位和停止位。
 +  reg [9:0] ps2_frame;
 +  reg [3:0] ps2_bit_count;
 +
-+  // 有效帧必须同时满足：
-+  // 1. 已到达第 11 个采样沿；
-+  // 2. 起始位为 0；
-+  // 3. 停止位为 1；
-+  // 4. 数据位连同校验位的异或结果为 1，即满足奇校验。
-+  // 错误帧不会写入 FIFO。
 +  wire frame_valid = ps2_falling &&
 +                     (ps2_bit_count == 4'd10) &&
 +                     (ps2_frame[0] == 1'b0) &&
@@ -218,8 +140,6 @@ index 080d38fa..e61a70be 100644
 +                     (^ps2_frame[9:1]);
 +  wire [7:0] received_scancode = ps2_frame[8:1];
 +
-+  // 串行帧接收状态。无论第 11 位校验是否通过，帧结束后都将计数器
-+  // 清零，以便下一次下降沿从新帧的起始位开始接收。
 +  always @(posedge clock) begin
 +    if (reset) begin
 +      ps2_frame     <= 10'b0;
@@ -234,9 +154,6 @@ index 080d38fa..e61a70be 100644
 +    end
 +  end
 +
-+  // 16 项扫描码 FIFO。
-+  // 读写指针自然回绕，fifo_count 用于区分指针相等时的空和满状态。
-+  // FIFO 不对扫描码内容做任何修改，因此多字节 E0/F0 序列会保持原顺序。
 +  reg [7:0] scan_fifo [0:15];
 +  reg [3:0] fifo_read_ptr;
 +  reg [3:0] fifo_write_ptr;
@@ -245,22 +162,13 @@ index 080d38fa..e61a70be 100644
 +  wire fifo_empty = (fifo_count == 5'd0);
 +  wire fifo_full  = (fifo_count == 5'd16);
 +
-+  // 地址窗口为两个 32 位字，PADDR[2]=0 选择 0x0 数据寄存器，
-+  // PADDR[2]=1 选择 0x4 保留寄存器。只有对数据寄存器完成 APB 读传输
-+  // 时才弹出队首；读取空 FIFO 或保留地址不会改变 FIFO 状态。
 +  wire data_register = (in_paddr[2] == 1'b0);
 +  wire apb_read = in_psel && in_penable && !in_pwrite;
 +  wire fifo_pop = apb_read && data_register && !fifo_empty;
 +
-+  // FIFO 已满时通常丢弃新扫描码；若同周期软件弹出一个旧扫描码，
-+  // 则空出的槽位可立即接收新扫描码，FIFO 有效条目数保持为 16。
++  // 满队列也允许同拍出队、入队。
 +  wire fifo_push = frame_valid && (!fifo_full || fifo_pop);
 +
-+  // FIFO 状态更新：
-+  // 10：仅接收，写指针前进且计数加一；
-+  // 01：仅读取，读指针前进且计数减一；
-+  // 11：同时接收和读取，两个指针均前进，计数保持不变；
-+  // 00：无操作。
 +  always @(posedge clock) begin
 +    if (reset) begin
 +      fifo_read_ptr  <= 4'b0;
@@ -288,8 +196,6 @@ index 080d38fa..e61a70be 100644
 +    end
 +  end
 +
-+  // APB 组合响应。队首数据在访问阶段保持可见，并在完成边沿之后弹出。
-+  // 读取值零扩展为 32 位；保留地址和空 FIFO 均返回全零。
 +  assign in_pready  = in_psel && in_penable;
 +  assign in_pslverr = 1'b0;
 +  assign in_prdata  = data_register && !fifo_empty
@@ -298,41 +204,15 @@ index 080d38fa..e61a70be 100644
 +
  endmodule
 diff --git a/perip/vga/vga_top_apb.v b/perip/vga/vga_top_apb.v
-index 5c74cfbe..d77a7b86 100644
+index 5c74cfbe..4fe0ce3e 100644
 --- a/perip/vga/vga_top_apb.v
 +++ b/perip/vga/vga_top_apb.v
-@@ -1,4 +1,22 @@
-+// VGA APB 帧缓冲控制器
-+//
-+// SoC 将本模块映射到 0x2100_0000～0x211f_ffff，共 2 MiB。整个地址
-+// 窗口由 524288 个 32 位字组成，并支持 APB 读写。每个可见像素占一个
-+// 32 位字，格式为 0x00RRGGBB；前 640×480 个字按行优先顺序显示，
-+// 剩余地址仍可读写，但不参与 VGA 扫描输出。
-+//
-+// VGA 扫描采用 640×480 的标准 800×525 时序：
-+//   水平同步区  0～95，后沿消隐区 96～143，可见区 144～783，
-+//   前沿消隐区 784～799；
-+//   垂直同步区  0～1，后沿消隐区 2～34，可见区 35～514，
-+//   前沿消隐区 515～524。
-+// HSYNC、VSYNC 均为低有效，vga_valid 仅在可见区为高。
-+//
-+// 模块直接使用系统 clock 推进一个 VGA 像素周期，不额外分频。高电平
-+// 同步复位只复位扫描状态，不清空帧缓冲，以避免为大容量 SRAM 引入
-+// 不可综合或代价过高的复位清零逻辑。
+@@ -1,3 +1,4 @@
++// VGA (0x2100_0000) 像素按行存储，每字格式为 0x00RRGGBB。
  module vga_top_apb(
-+  // APB 从设备接口
    input         clock,
    input         reset,
-   input  [31:0] in_paddr,
-@@ -12,6 +30,7 @@ module vga_top_apb(
-   output [31:0] in_prdata,
-   output        in_pslverr,
- 
-+  // NVBoard VGA 物理接口
-   output [7:0]  vga_r,
-   output [7:0]  vga_g,
-   output [7:0]  vga_b,
-@@ -20,4 +39,86 @@ module vga_top_apb(
+@@ -20,4 +21,76 @@ module vga_top_apb(
    output        vga_valid
  );
  
@@ -346,14 +226,11 @@ index 5c74cfbe..d77a7b86 100644
 +  localparam V_VISIBLE_END = 10'd515;
 +  localparam V_TOTAL       = 10'd525;
 +
-+  // 2 MiB 帧缓冲。PADDR[20:2] 正好提供 19 位字索引，覆盖全部
-+  // 524288 个存储单元。存储器不带复位，便于综合工具推断 SRAM。
 +  reg [31:0] framebuffer [0:524287];
 +
 +  wire [18:0] apb_word_addr = in_paddr[20:2];
 +  wire apb_write = in_psel && in_penable && in_pwrite;
 +
-+  // APB 写入支持逐字节更新。一次写事务只在访问阶段的完成边沿提交。
 +  always @(posedge clock) begin
 +    if (!reset && apb_write) begin
 +      if (in_pstrb[0]) framebuffer[apb_word_addr][7:0]   <= in_pwdata[7:0];
@@ -363,8 +240,6 @@ index 5c74cfbe..d77a7b86 100644
 +    end
 +  end
 +
-+  // 帧缓冲采用组合读出，使 APB 读事务可以零等待完成。整个地址窗口
-+  // 均为合法显存，因此控制器始终返回正常响应。
 +  assign in_pready  = in_psel && in_penable;
 +  assign in_prdata  = framebuffer[apb_word_addr];
 +  assign in_pslverr = 1'b0;
@@ -372,8 +247,6 @@ index 5c74cfbe..d77a7b86 100644
 +  reg [9:0] horizontal_count;
 +  reg [9:0] vertical_count;
 +
-+  // 线性显示地址只在可见区推进，顺序等价于
-+  // vertical_pixel * 640 + horizontal_pixel。这样无需在扫描路径中实现乘法器。
 +  reg [18:0] scan_word_addr;
 +
 +  wire horizontal_visible = (horizontal_count >= H_VISIBLE_BEG) &&
@@ -384,7 +257,6 @@ index 5c74cfbe..d77a7b86 100644
 +  wire frame_end = (horizontal_count == H_TOTAL - 1'b1) &&
 +                   (vertical_count == V_TOTAL - 1'b1);
 +
-+  // 行、场扫描计数器以及可见像素线性地址。
 +  always @(posedge clock) begin
 +    if (reset) begin
 +      horizontal_count <= 10'b0;
@@ -407,8 +279,6 @@ index 5c74cfbe..d77a7b86 100644
 +    end
 +  end
 +
-+  // 同步信号在各自同步脉冲区间为低。消隐期间强制 RGB 为黑色，
-+  // 避免无效扫描位置泄漏帧缓冲内容。
 +  wire [31:0] display_pixel = framebuffer[scan_word_addr];
 +
 +  assign vga_hsync = !(horizontal_count < H_SYNC_END);

@@ -82,7 +82,7 @@ RV_SIM_EXPORT rv_sim_model_t *rv_sim_create_with_image(const rv_sim_runtime_conf
 RV_SIM_EXPORT int rv_sim_execute_instruction(rv_sim_model_t *model, rv_sim_retire_trace_t *out) {
   model->execution_started = true;
   for (unsigned cycle = 0; cycle < MAX_CYCLES_PER_INSTRUCTION; ++cycle) {
-    rtl_tick(model->rtl);
+    if (!rtl_tick(model->rtl)) return ECANCELED;
     RetireEvent event;
     if (!rtl_sample_retire(model->rtl, &event)) continue;
     commit_retirement(model, &event, out);
