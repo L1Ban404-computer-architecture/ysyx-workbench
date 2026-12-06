@@ -1,3 +1,6 @@
+include $(AM_HOME)/scripts/riscv.mk
+
+ifneq ($(filter run models runner model-nemu model-npc,$(MAKECMDGOALS)),)
 # AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 YSYX_HOME := $(abspath $(AM_HOME)/..)
 export AM_HOME YSYX_HOME
@@ -47,3 +50,4 @@ run: image models runner
 	@$(RUNNER) $(RUNNER_ARGS)
 
 .PHONY: models runner run model-nemu model-npc
+endif
