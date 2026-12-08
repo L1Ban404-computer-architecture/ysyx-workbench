@@ -59,6 +59,10 @@ function apply_patches() (
     git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
 )
 
+function init_spike() {
+  git submodule update --init --recursive --depth 1 -- spike && apply_patches spike
+}
+
 function install_fceux_rom() {
   compgen -G 'fceux-am/nes/rom/*.nes' > /dev/null && return 0
 
@@ -96,6 +100,7 @@ case $1 in
     git submodule update --init --depth 1 -- am-kernels fceux-am nvboard yosys-sta
     apply_patches rt-thread-am
     apply_patches ysyxSoC
+    init_spike
     make -C "$PWD/ysyxSoC" dev-init
 
     install_fceux_rom
@@ -132,6 +137,10 @@ case $1 in
     ;;
   nvboard)
     git submodule update --init --depth 1 -- nvboard && addenv NVBOARD_HOME nvboard
+    ;;
+  spike)
+    set -e
+    init_spike
     ;;
   sv2v)
     init_sv2v
