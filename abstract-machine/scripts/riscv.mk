@@ -29,7 +29,7 @@ LDSCRIPTS += $(AM_HOME)/scripts/$(PLATFORM)-memory.ld
 LDSCRIPTS_AFTER += $(AM_HOME)/scripts/$(PLATFORM).ld
 
 MAINARGS_MAX_LEN = 64
-MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
+include $(AM_HOME)/scripts/platform/npc.mk
 CFLAGS += -DMAINARGS_MAX_LEN=$(MAINARGS_MAX_LEN) -DMAINARGS_PLACEHOLDER=$(MAINARGS_PLACEHOLDER)
 RAW_IMAGE := $(IMAGE).raw.bin
 RUN_IMAGE := $(IMAGE).bin

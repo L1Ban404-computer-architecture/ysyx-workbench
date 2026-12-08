@@ -5,14 +5,12 @@ STUNAME = 李博涵
 ifeq ($(words $(MAKEFILE_LIST)),1)
 .DEFAULT_GOAL := _default
 endif
-NEMU_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/nemu
 
 # DO NOT modify the following code!!!
 
 TRACER = tracer-ysyx
 GITFLAGS = -q --author='$(TRACER) <tracer@ysyx.org>' --no-verify --allow-empty
 
-YSYX_HOME = $(NEMU_HOME)/..
 WORK_BRANCH = $(shell git rev-parse --abbrev-ref HEAD)
 WORK_INDEX = $(YSYX_HOME)/.git/index.$(WORK_BRANCH)
 TRACER_BRANCH = $(TRACER)
@@ -43,6 +41,9 @@ endef
 
 .clean_index:
 	rm -f $(WORK_INDEX)
+
+clean:
+	rm -rf $(YSYX_HOME)/build
 
 _default:
 	@echo "Please run 'make' under subprojects."
