@@ -1,4 +1,4 @@
-From 8ed8fb9b5b87f132980b9fa01797123621961c93 Mon Sep 17 00:00:00 2001
+From ac5dce8bc312438f50105a264d22a5c59871fa6c Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 3 Sep 2026 11:55:16 +0800
 Subject: [PATCH 14/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0=E8=AF=BB=E9=80=9A?=
@@ -9,6 +9,13 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 6e1c5d24f88bf8f546f15ed4c321396bffddec67)
+---
+ perip/amba/apb_delayer.v   |   4 +-
+ perip/amba/axi4_delayer.sv | 344 +++++++++++++++++++++++++++++++++++++
+ perip/amba/axi4_delayer.v  |  96 -----------
+ 3 files changed, 346 insertions(+), 98 deletions(-)
+ create mode 100644 perip/amba/axi4_delayer.sv
+ delete mode 100644 perip/amba/axi4_delayer.v
 
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
 index 16c108e5..49454c77 100644
@@ -484,3 +491,6 @@ index f692803b..00000000
 -  assign in_bresp = out_bresp;
 -
 -endmodule
+-- 
+2.43.0
+

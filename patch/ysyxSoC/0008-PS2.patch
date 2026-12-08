@@ -1,4 +1,4 @@
-From ae5b2f1e3af7d0ee1264265773345982b81f0e15 Mon Sep 17 00:00:00 2001
+From 60091855cfefc4e983f51b1d4d39e15b84c31bd5 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 29 Jul 2026 11:19:34 +0800
 Subject: [PATCH 08/21] =?UTF-8?q?PS2=E7=A9=BA=E9=97=B2=E6=97=B6=E5=8F=AA?=
@@ -9,6 +9,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 5cc736c62e08fd64ea947bd5ae517e2cbd1d22a7)
+---
+ perip/ps2/ps2_top_apb.v | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/perip/ps2/ps2_top_apb.v b/perip/ps2/ps2_top_apb.v
 index 6e94a370..b91a603c 100644
@@ -28,3 +31,6 @@ index 6e94a370..b91a603c 100644
          ps2_bit_count <= 4'b0;
        end else begin
          ps2_frame[ps2_bit_count] <= ps2_data_sync[1];
+-- 
+2.43.0
+

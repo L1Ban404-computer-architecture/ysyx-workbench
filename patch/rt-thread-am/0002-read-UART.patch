@@ -1,9 +1,12 @@
-From 0656478302a984d8cb3f1b70c65c853224e3c876 Mon Sep 17 00:00:00 2001
+From 9b02cdf4c970f6e064c9dc4877d3457bdcfd8f0f Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
-Date: Wed, 2 Dec 2026 10:47:29 +0800
-Subject: [PATCH 2/3] rt-thread-am: read UART after the preset shell commands
+Date: Sat, 4 Oct 2025 10:47:29 +0800
+Subject: [PATCH 2/4] rt-thread-am: read UART after the preset shell commands
 
 Keep the upstream startup command sequence intact and read additional input from AM UART.
+---
+ bsp/abstract-machine/src/uart.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/bsp/abstract-machine/src/uart.c b/bsp/abstract-machine/src/uart.c
 index e4eb866..2450e29 100644
@@ -18,3 +21,6 @@ index e4eb866..2450e29 100644
  }
  
  const struct rt_uart_ops _uart_ops = {
+-- 
+2.43.0
+

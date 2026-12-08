@@ -1,4 +1,4 @@
-From 29473c96b3a7a68489060833701d1f89c653f6bf Mon Sep 17 00:00:00 2001
+From b6065aca45054f50a5eaceca0f414504183b10bc Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Sun, 26 Jul 2026 08:35:01 +0800
 Subject: [PATCH 05/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0sdram?=
@@ -7,6 +7,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit b7be51dedd10147210ec16b36c1e8c44b9b7761f)
+---
+ perip/sdram/sdram.v | 308 ++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 296 insertions(+), 12 deletions(-)
 
 diff --git a/perip/sdram/sdram.v b/perip/sdram/sdram.v
 index 3613b231..7103778b 100644
@@ -325,3 +328,6 @@ index 3613b231..7103778b 100644
 +  end
  
  endmodule
+-- 
+2.43.0
+

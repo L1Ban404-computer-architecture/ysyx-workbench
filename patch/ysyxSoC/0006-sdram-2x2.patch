@@ -1,4 +1,4 @@
-From e67ce2f4c79df47999da3c3ade6bde43d84c6384 Mon Sep 17 00:00:00 2001
+From 7fc9afec4e33c8bfadc1f360d994505dde1f499d Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 28 Jul 2026 11:40:24 +0800
 Subject: [PATCH 06/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0sdram=E7=9A=842x2?=
@@ -8,6 +8,16 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit f51d15a75f59b9b8bf97a4e1e9876ab3e180a705)
+---
+ perip/sdram/core_sdram_axi4/README.md        |  17 +-
+ perip/sdram/core_sdram_axi4/sdram_axi.v      |   8 +-
+ perip/sdram/core_sdram_axi4/sdram_axi_core.v | 195 ++++++++-----------
+ perip/sdram/sdram.v                          |  68 +++++++
+ perip/sdram/sdram_top_apb.v                  |  16 +-
+ perip/sdram/sdram_top_axi.v                  |  10 +-
+ src/SoC.scala                                |   4 +-
+ src/device/SDRAM.scala                       |  12 +-
+ 8 files changed, 178 insertions(+), 152 deletions(-)
 
 diff --git a/perip/sdram/core_sdram_axi4/README.md b/perip/sdram/core_sdram_axi4/README.md
 index 00be3094..79572b92 100644
@@ -763,3 +773,6 @@ index a823c718..8cd47dd0 100644
    val io = IO(Flipped(new SDRAMIO))
  }
  
+-- 
+2.43.0
+

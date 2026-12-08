@@ -1,4 +1,4 @@
-From 1b220bf4470da95bac4468b7060b96633b4bcc63 Mon Sep 17 00:00:00 2001
+From b01d5f68a8d4fafeeb00052b69007e83e0e316f2 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Sat, 5 Sep 2026 11:24:49 +0800
 Subject: [PATCH 17/21] =?UTF-8?q?=E5=AE=8C=E6=88=90AXI4=E5=86=99=E9=80=9A?=
@@ -8,6 +8,13 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit ba7138827d473f8921f99641371c99c85e4d4795)
+---
+ perip/amba/axi4_delayer.sv                   | 473 ++++++++++++++++---
+ perip/amba/tests/axi4_write_delayer_test.cpp | 353 ++++++++++++++
+ perip/amba/tests/run_write_delayer.sh        |  26 +
+ 3 files changed, 789 insertions(+), 63 deletions(-)
+ create mode 100644 perip/amba/tests/axi4_write_delayer_test.cpp
+ create mode 100644 perip/amba/tests/run_write_delayer.sh
 
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
 index 95a543c7..f0b546c7 100644
@@ -951,3 +958,6 @@ index 00000000..be54fb2c
 +    }
 +  "$output/Vaxi4_write_delayer"
 +done
+-- 
+2.43.0
+

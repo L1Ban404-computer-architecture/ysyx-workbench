@@ -1,11 +1,19 @@
-From 88c3bfa7636a3c3dfacfe93a07ecb3bd6f502848 Mon Sep 17 00:00:00 2001
+From 32f46182cb234587b97bf6fd89c8cb75ae9e83a4 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
-Date: Wed, 2 Dec 2026 10:47:29 +0800
-Subject: [PATCH 3/3] rt-thread-am: adapt the AM BSP to the workbench build
+Date: Sun, 5 Oct 2025 07:23:18 +0800
+Subject: [PATCH 3/4] rt-thread-am: adapt the AM BSP to the workbench build
 
 Keep the BSP build and startup paths while using the workbench AM build keys and memory maps. Use AM calendar values for the shell date command when the RTC component is disabled.
 
 Use the upstream BSP linker layout for native. Rebuild the app list when its FCEUX ROM inputs change.
+---
+ bsp/abstract-machine/Makefile             | 14 ++++---
+ bsp/abstract-machine/extra-native.ld      | 45 +++++++++++++++++++++++
+ bsp/abstract-machine/extra.ld             |  7 +++-
+ bsp/abstract-machine/integrate-am-apps.py | 29 +++++----------
+ bsp/abstract-machine/src/init.c           |  5 +++
+ 5 files changed, 74 insertions(+), 26 deletions(-)
+ create mode 100644 bsp/abstract-machine/extra-native.ld
 
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
 index 8d70f31..03051b5 100644
@@ -206,3 +214,6 @@ index 93e2711..ce5b138 100644
    ioe_init();
  #ifdef __ISA_NATIVE__
    // trigger the real initialization of IOE to
+-- 
+2.43.0
+
