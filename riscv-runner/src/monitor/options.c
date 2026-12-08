@@ -93,7 +93,7 @@ void print_usage(const char *program) {
       "  --ref=PATH             enable DiffTest with reference shared object\n"
       "  --log-dir=DIR          unified log/artifact directory, default logs\n"
       "  --sdb[=BOOL]           enter simple debugger\n"
-      "  --insttrace[=BOOL]     write recent DUT retire records to runner-insttrace.log on exit\n"
+      "  --insttrace[=BOOL]     write recent DUT retire records to runner-insttrace.csv on exit\n"
       "  --insttrace-depth=N    number of retire records to keep (default %d)\n"
       "  --insttrace-bin[=BOOL] write the binary instruction stream to runner-insttrace.bin\n"
       "  --memtrace=ADDR[,N]    trace retired accesses touching N bytes in runner-memtrace.log (repeatable)\n"

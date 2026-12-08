@@ -15,7 +15,7 @@ struct FunTrace {
   Elf32_Sym *symbols;
   size_t count;
   char *strings;
-  int depth;
+  size_t depth;
 };
 
 static void read_elf(FILE *elf, long offset, void *buffer, size_t size) {
@@ -112,8 +112,9 @@ void funtrace_record(FunTrace *trace, const rv_sim_retire_trace_t *retire) {
   }
 
   const char *name = symbol ? trace->strings + symbol->st_name : "???";
-  fprintf(trace->file, "instid=%" PRIu64 " pc=0x%08" PRIx32 " %*s%s [%s] -> 0x%08" PRIx32 "\n",
-          retire->instid, retire->pc, trace->depth * 2, "", event, name, next_pc);
+  fprintf(trace->file, "instid=%" PRIu64 " pc=0x%08" PRIx32
+                       " depth=%zu %s [%s] -> 0x%08" PRIx32 "\n",
+          retire->instid, retire->pc, trace->depth, event, name, next_pc);
   if (call) ++trace->depth;
 }
 

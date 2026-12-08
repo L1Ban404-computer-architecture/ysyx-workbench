@@ -38,41 +38,48 @@ InstTrace *insttrace_open(const char *dir, size_t depth) {
   return trace;
 }
 
+static void write_csv_asm(FILE *file, const char *text) {
+  // 给反汇编加引号，操作数之间的逗号留在同一列。
+  fputs(",\"", file);
+  for (; *text; ++text) {
+    if (*text == '"') fputc('"', file);
+    fputc(*text == '\t' ? ' ' : *text, file);
+  }
+  fputs("\"\n", file);
+}
+
 static void write_retire_record(FILE *file, const rv_sim_retire_trace_t *retire) {
-  fprintf(file,
-          "instid=%" PRIu64 " pc=0x%08" PRIx32 " instr=0x%08" PRIx32
-          " skip_difftest=%u",
+  fprintf(file, "%" PRIu64 ",0x%08" PRIx32 ",0x%08" PRIx32 ",%u",
           retire->instid, retire->pc, retire->instr, (unsigned)retire->skip_difftest);
 
   if (retire->gpr_we) {
-    fprintf(file, " gpr=x%u gpr_data=0x%08" PRIx32,
+    fprintf(file, ",x%u,0x%08" PRIx32,
             (unsigned)retire->gpr_waddr, retire->gpr_wdata);
   } else {
-    fputs(" gpr=none", file);
+    fputs(",,", file);
   }
 
   if (retire->mem_op != RV_SIM_MEM_NONE) {
-    fprintf(file, " mem=%s mem_size=%u mem_addr=0x%08" PRIx32 " mem_data=0x%08" PRIx32,
+    fprintf(file, ",%s,%u,0x%08" PRIx32 ",0x%08" PRIx32,
             retire->mem_op == RV_SIM_MEM_WRITE ? "write" : "read",
             (unsigned)retire->mem_size, retire->mem_addr,
             retire->mem_data & retire_memory_mask(retire->mem_size));
   } else {
-    fputs(" mem=none", file);
+    fputs(",,,,", file);
   }
 
   if (retire->redirect_valid) {
-    fprintf(file, " redirect=0x%08" PRIx32, retire->redirect_target_pc);
+    fprintf(file, ",0x%08" PRIx32, retire->redirect_target_pc);
   } else {
-    fputs(" redirect=none", file);
+    fputc(',', file);
   }
 
-  fprintf(file, " mstatus=0x%08" PRIx32 " mtvec=0x%08" PRIx32
-          " mepc=0x%08" PRIx32 " mcause=0x%08" PRIx32 " mtval=0x%08" PRIx32,
+  fprintf(file, ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32,
           retire->csr.mstatus, retire->csr.mtvec, retire->csr.mepc,
           retire->csr.mcause, retire->csr.mtval);
   char text[DISASM_TEXT_SIZE];
   disassemble(text, retire->pc, retire->instr);
-  fprintf(file, " asm=%s\n", text);
+  write_csv_asm(file, text);
 }
 
 void insttrace_record(InstTrace *trace, const rv_sim_retire_trace_t *retire) {
@@ -86,8 +93,10 @@ void insttrace_record(InstTrace *trace, const rv_sim_retire_trace_t *retire) {
 }
 
 bool insttrace_close(InstTrace *trace) {
-  const char *name = "runner-insttrace.log";
+  const char *name = "runner-insttrace.csv";
   FILE *file = open_log_file(trace->dir, name, "w");
+  fputs("instid,pc,instr,skip_difftest,gpr,gpr_data,mem,mem_size,mem_addr,mem_data,"
+        "redirect,mstatus,mtvec,mepc,mcause,mtval,asm\n", file);
 
   // 缓冲区转过一圈以后，第 0 项未必最早，得从 oldest 开始写。
   // 退出时只反汇编仍留在缓冲区里的指令。

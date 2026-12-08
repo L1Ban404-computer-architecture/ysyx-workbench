@@ -38,7 +38,7 @@ void memtrace_record(const MemTrace *trace, const rv_sim_retire_trace_t *retire)
     if (end <= target->begin || target->end <= begin) continue;
 
     fprintf(file,
-            "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%016" PRIx64
+            "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%08" PRIx64
             ",%" PRIu64 "] observed %s"
             " addr=0x%08" PRIx32 " size=%u data=0x%08" PRIx32 "\n",
             retire->instid, retire->pc, target->begin, target->end - target->begin,
