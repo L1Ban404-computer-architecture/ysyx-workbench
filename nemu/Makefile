@@ -37,11 +37,11 @@ $(OBJ_DIR)/%.o: $(NEMU_HOME)/src/%.c $(NEMU_HOME)/Makefile
 	@$(CC) $(CPPFLAGS) $(PROJECT_CFLAGS) $(CFLAGS) -c -o "$@" "$<"
 
 clangd:
-	+@$(BEAR) -- $(MAKE) -B
+	@mkdir -p "$(CURDIR)/build"
+	+@$(BEAR) --output "$(CURDIR)/build/compile_commands.json" -- $(MAKE) -B
 
 clean:
 	rm -rf $(NEMU_HOME)/build
-	rm -f $(NEMU_HOME)/compile_commands.json
 
 -include $(OBJS:.o=.d)
 

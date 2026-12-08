@@ -1,6 +1,6 @@
 include $(AM_HOME)/scripts/riscv.mk
 
-ifneq ($(filter run gdb models runner model-nemu model-npc,$(MAKECMDGOALS)),)
+ifneq ($(filter run gdb vsdebug models runner model-nemu model-npc,$(MAKECMDGOALS)),)
 # AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 
@@ -42,7 +42,7 @@ runner:
 include $(YSYX_HOME)/Makefile
 
 GDB ?= gdb
-ifneq ($(filter gdb,$(MAKECMDGOALS)),)
+ifneq ($(filter gdb vsdebug,$(MAKECMDGOALS)),)
 SIM_BUILD_SUBDIR := /debug
 GDB_FLAGS := -O0 -g -fno-lto
 runner: override RUNNER_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(RUNNER)))' CFLAGS+='$(GDB_FLAGS)'
@@ -54,5 +54,16 @@ run gdb: image models runner
 	$(if $(and $(filter run,$@),$(DUT)),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
 	@$(if $(filter gdb,$@),$(GDB) --args )"$(RUNNER)" $(RUNNER_ARGS)
 
-.PHONY: models runner run gdb model-nemu model-npc
+# VSCode control 在交互式 shell 中定义 vsdebug，并从工作区根目录解析程序路径。
+vsdebug: image models runner
+	@timeout 5s "$${SHELL:-/bin/zsh}" -ic 'vsdebug "$$@"' vsdebug \
+	  "$(patsubst $(YSYX_HOME)/%,%,$(RUNNER))" $(RUNNER_ARGS) || { \
+	    status=$$?; \
+	    if [ "$$status" -eq 124 ]; then \
+	      printf '%s\n' 'vsdebug timed out. Open the ysyx-workbench folder in VS Code with VSCode control enabled.' >&2; \
+	    fi; \
+	    exit "$$status"; \
+	  }
+
+.PHONY: models runner run gdb vsdebug model-nemu model-npc
 endif

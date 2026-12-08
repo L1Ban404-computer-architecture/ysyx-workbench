@@ -15,13 +15,13 @@ $(RTL_GOALS) &:
 	@$(MAKE) -C $(NPC_HOME)/rtl $(filter $(RTL_GOALS),$(MAKECMDGOALS))
 
 clangd:
-	+@$(BEAR) -- sh -ec '$(MAKE) -B -C "$(NPC_HOME)/corelib"; \
+	@mkdir -p "$(CURDIR)/build"
+	+@$(BEAR) --output "$(CURDIR)/build/compile_commands.json" -- sh -ec '$(MAKE) -B -C "$(NPC_HOME)/corelib"; \
 		$(MAKE) -B -C "$(NPC_HOME)/soclib"; \
 		$(MAKE) -B -C "$(NPC_HOME)/optimize" build MODEL=branch; \
 		$(MAKE) -B -C "$(NPC_HOME)/optimize" build MODEL=icache'
 
 clean:
 	@rm -rf "$(BUILD_DIR)"
-	@rm -f "$(CURDIR)/compile_commands.json"
 
 .PHONY: build clangd clean $(RTL_GOALS)
