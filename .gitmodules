@@ -16,3 +16,6 @@
 [submodule "yosys-sta"]
 	path = yosys-sta
 	url = https://github.com/OSCPU/yosys-sta.git
+[submodule "spike"]
+	path = spike
+	url = https://github.com/riscv-software-src/riscv-isa-sim
