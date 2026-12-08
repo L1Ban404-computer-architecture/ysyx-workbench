@@ -1,5 +1,11 @@
 ENTRY(_start)
 
+PHDRS {
+  text PT_LOAD FLAGS(5);       /* R | X */
+  data PT_LOAD FLAGS(6);       /* R | W */
+  stack PT_GNU_STACK FLAGS(6); /* R | W */
+}
+
 SECTIONS {
   .text __am_image_load_base : {
     _text_start = .;
@@ -8,7 +14,7 @@ SECTIONS {
     *(.text .text.*)
     *(.init .fini)
     _text_end = .;
-  } > ram
+  } > ram :text
   _text_load_start = LOADADDR(.text);
   _text_load_end = LOADADDR(.text) + SIZEOF(.text);
 
@@ -16,16 +22,19 @@ SECTIONS {
     _rodata_start = .;
     *(.rodata .rodata.* .srodata .srodata.*)
     _rodata_end = .;
-  } > ram
+  } > ram :text
   _rodata_load_start = LOADADDR(.rodata);
   _rodata_load_end = LOADADDR(.rodata) + SIZEOF(.rodata);
+
+  /* 让 INSERT BEFORE .data 插入的扩展节也继承数据段。 */
+  .data.segment : { } > ram :data
 
   .data : ALIGN(16) {
     _data_start = .;
     PROVIDE(__global_pointer$ = . + 0x800);
     *(.data .data.* .sdata .sdata.*)
     _data_end = .;
-  } > ram
+  } > ram :data
   _data_load_start = LOADADDR(.data);
   _data_load_end = LOADADDR(.data) + SIZEOF(.data);
 
@@ -33,7 +42,7 @@ SECTIONS {
     _bss_start = .;
     *(.bss .bss.* .sbss .sbss.*) *(COMMON)
     _bss_end = .;
-  } > ram
+  } > ram :data
 
   _heap_start = ALIGN(_bss_end, 0x1000);
   _stack_pointer = ORIGIN(ram) + LENGTH(ram);
