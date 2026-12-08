@@ -1,4 +1,4 @@
-From ecd3832257cd7f049cb5b6d58d950d7affa7a714 Mon Sep 17 00:00:00 2001
+From 4546bb8415acb436d94cb00674442166269dd033 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 4 Aug 2026 09:17:59 +0800
 Subject: [PATCH 09/21] =?UTF-8?q?vga=E6=B7=BB=E5=8A=A0=E6=8E=A7=E5=88=B6?=
@@ -8,6 +8,12 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 4f9ab1ff661b262ad18b36ab2bbb3e2742a11566)
+---
+ Makefile                       |  10 +-
+ perip/vga/tests/vga_sync_tb.sv | 336 +++++++++++++++++++++++++++++++++
+ perip/vga/vga_top_apb.v        | 121 +++++++++++-
+ 3 files changed, 458 insertions(+), 9 deletions(-)
+ create mode 100644 perip/vga/tests/vga_sync_tb.sv
 
 diff --git a/Makefile b/Makefile
 index 27de5794..10f33d74 100644
@@ -549,3 +555,6 @@ index 4fe0ce3e..5183f92e 100644
 +  assign vga_b = display_visible && front_valid ? display_pixel[7:0]   : 8'b0;
  
  endmodule
+-- 
+2.43.0
+

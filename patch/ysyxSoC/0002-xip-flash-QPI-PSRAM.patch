@@ -1,4 +1,4 @@
-From 3c74ced28bfce075c34a7858fa5251e8c5c8755c Mon Sep 17 00:00:00 2001
+From 9aaa3eca1ea13bffddad08af49066ac4d5e1b499 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 21 Jul 2026 17:30:43 +0800
 Subject: [PATCH 02/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0xip=20flash=E5=92=8CQPI?=
@@ -8,6 +8,15 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 19633a2dd19a5dc196d58957bb03e99ecfdb6d79)
+---
+ .gitignore                              |   3 +
+ AGENTS.md                               |  30 ++++
+ perip/psram/efabless/EF_PSRAM_CTRL.v    |  59 +++---
+ perip/psram/efabless/EF_PSRAM_CTRL_wb.v |  70 +++++++-
+ perip/psram/psram.v                     | 196 +++++++++++++++++++-
+ perip/spi/rtl/spi_top_apb.v             | 230 +++++++++++++++++++-----
+ 6 files changed, 509 insertions(+), 79 deletions(-)
+ create mode 100644 AGENTS.md
 
 diff --git a/.gitignore b/.gitignore
 index 315db007..d27d0a2b 100644
@@ -704,3 +713,6 @@ index 92d37516..c5b13107 100644
 +                      xip_write_response && in_psel && in_penable;
  
  endmodule
+-- 
+2.43.0
+

@@ -1,4 +1,4 @@
-From 1ea32b7ab49bf0f6c0a8e1094aed60f592e5f34d Mon Sep 17 00:00:00 2001
+From d45e020db006200ee769076c274bcb08a1351fe5 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 20 Aug 2026 23:16:51 +0800
 Subject: [PATCH 11/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0spi=20bit=E7=BF=BB?=
@@ -8,6 +8,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 41d38eab2306d9b47aa713623dd8e8c368e23442)
+---
+ perip/bitrev/bitrev.v | 28 +++++++++++++++++++++++++++-
+ 1 file changed, 27 insertions(+), 1 deletion(-)
 
 diff --git a/perip/bitrev/bitrev.v b/perip/bitrev/bitrev.v
 index f1c3b363..21195374 100644
@@ -46,3 +49,6 @@ index f1c3b363..21195374 100644
 +  assign miso = miso_q;
 +
  endmodule
+-- 
+2.43.0
+

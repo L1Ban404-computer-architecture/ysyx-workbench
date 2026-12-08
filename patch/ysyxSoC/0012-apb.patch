@@ -1,4 +1,4 @@
-From 030b011804cb27b20ca6189aa653e26e665d035e Mon Sep 17 00:00:00 2001
+From 7999025d59ace4eb916168af34ec83274aa69fa0 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Sun, 23 Aug 2026 22:50:31 +0800
 Subject: [PATCH 12/21] =?UTF-8?q?apb=E5=BB=B6=E8=BF=9F?=
@@ -7,6 +7,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit bcf4b38808256b8740dd620b32c6c4c0d3582c4e)
+---
+ perip/amba/apb_delayer.v | 113 +++++++++++++++++++++++++++++----------
+ 1 file changed, 84 insertions(+), 29 deletions(-)
 
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
 index c0d20764..16c108e5 100644
@@ -135,3 +138,6 @@ index c0d20764..16c108e5 100644
 +  assign in_pslverr  = apb_slverr;
  
  endmodule
+-- 
+2.43.0
+

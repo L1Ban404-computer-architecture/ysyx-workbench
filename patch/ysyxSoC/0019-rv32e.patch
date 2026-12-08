@@ -1,4 +1,4 @@
-From dd733a99b356a174eda728505e3d4edc17647c06 Mon Sep 17 00:00:00 2001
+From 357d52a716e6e314b6eaebc2b280ecb7ce7add37 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 17 Sep 2026 20:27:09 +0800
 Subject: [PATCH 19/21] =?UTF-8?q?=E6=8F=90=E4=BE=9Brv32e=E6=94=AF=E6=8C=81?=
@@ -7,6 +7,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit f41db6f38557cd2b713834702b7b8b36ece6d017)
+---
+ perip/amba/apb_delayer.v | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
 index 049ff255..a1b1939a 100644
@@ -19,3 +22,6 @@ index 049ff255..a1b1939a 100644
      parameter [31:0] ACCURACY = 1 << 10
  ) (
      input         clock,
+-- 
+2.43.0
+

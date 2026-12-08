@@ -1,0 +1,38 @@
+From eeaa759568a41fade8e998dc6ce7d08d5b3f3aa6 Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Tue, 8 Dec 2026 21:24:30 +0800
+Subject: [PATCH 4/4] rt-thread-am: define context switch before use
+
+Define rt_hw_context_switch before rt_hw_context_switch_to calls it. This removes the implicit declaration and conflicting type warnings.
+---
+ bsp/abstract-machine/src/context.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/bsp/abstract-machine/src/context.c b/bsp/abstract-machine/src/context.c
+index d39a274..a250b38 100644
+--- a/bsp/abstract-machine/src/context.c
++++ b/bsp/abstract-machine/src/context.c
+@@ -23,16 +23,16 @@ void __am_cte_init() {
+   cte_init(ev_handler);
+ }
+ 
+-void rt_hw_context_switch_to(rt_ubase_t to) {
+-  rt_hw_context_switch(0, to);
+-}
+-
+ void rt_hw_context_switch(rt_ubase_t from, rt_ubase_t to) {
+   switch_from = (Context **)from;
+   switch_to = (Context **)to;
+   yield();
+ }
+ 
++void rt_hw_context_switch_to(rt_ubase_t to) {
++  rt_hw_context_switch(0, to);
++}
++
+ void rt_hw_context_switch_interrupt(void *context, rt_ubase_t from, rt_ubase_t to, struct rt_thread *to_thread) {
+   assert(0);
+ }
+-- 
+2.43.0
+

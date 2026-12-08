@@ -1,4 +1,4 @@
-From 16682821ddaa2a30fb7cff1b0c624df3c5621a3d Mon Sep 17 00:00:00 2001
+From e7920e0c820f09da14e197a34f8b5d6f6f990051 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 23 Jul 2026 15:20:28 +0800
 Subject: [PATCH 04/21] =?UTF-8?q?psram=E4=BF=AE=E5=A4=8D=E5=9C=B0=E5=9D=80?=
@@ -8,6 +8,13 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit d9da549604908f033f4a8e244e2e58df7aa453b0)
+---
+ Makefile                                |  13 ++-
+ perip/psram/efabless/EF_PSRAM_CTRL_wb.v | 117 ++++++++++++-------
+ perip/psram/psram.v                     |   2 +-
+ perip/psram/tests/psram_byte_mask_tb.sv | 147 ++++++++++++++++++++++++
+ 4 files changed, 236 insertions(+), 43 deletions(-)
+ create mode 100644 perip/psram/tests/psram_byte_mask_tb.sv
 
 diff --git a/Makefile b/Makefile
 index 70af8d70..27de5794 100644
@@ -365,3 +372,6 @@ index 00000000..b5758cb1
 +    $fatal(1, "timeout waiting for PSRAM transactions");
 +  end
 +endmodule
+-- 
+2.43.0
+

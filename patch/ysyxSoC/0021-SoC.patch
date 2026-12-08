@@ -1,4 +1,4 @@
-From 134a6f3e1dcbf4ab19cdf30fcdba02919dce37b3 Mon Sep 17 00:00:00 2001
+From 1ab206d0b29e2d6b0aa3cf2bb10ec30b3bad4aaa Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 18 Nov 2026 18:59:52 +0800
 Subject: [PATCH 21/21] =?UTF-8?q?=E6=95=B4=E7=90=86SoC=E8=80=83=E6=A0=B8?=
@@ -8,6 +8,21 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 沿用开发历史后补齐考核快照 1d00eff2 的差异，包含 Rocket Chip 补丁应用时机、SPI 与 UART 适配，以及移除仅供开发使用的文件。
+---
+ .scalafmt.conf                               |   2 -
+ AGENTS.md                                    |  30 --
+ Makefile                                     |  16 +-
+ patch/rocket-chip-sram.patch                 |  15 +
+ perip/amba/tests/axi4_write_delayer_test.cpp | 353 -------------------
+ perip/amba/tests/run_write_delayer.sh        |  26 --
+ perip/spi/rtl/spi_top_apb.v                  |  26 +-
+ perip/uart16550/rtl/uart_tfifo.v             |   2 -
+ 8 files changed, 50 insertions(+), 420 deletions(-)
+ delete mode 100644 .scalafmt.conf
+ delete mode 100644 AGENTS.md
+ create mode 100644 patch/rocket-chip-sram.patch
+ delete mode 100644 perip/amba/tests/axi4_write_delayer_test.cpp
+ delete mode 100644 perip/amba/tests/run_write_delayer.sh
 
 diff --git a/.scalafmt.conf b/.scalafmt.conf
 deleted file mode 100644
@@ -571,3 +586,6 @@ index 71329116..dc5f9478 100644
                  end
          default: ;
          endcase
+-- 
+2.43.0
+

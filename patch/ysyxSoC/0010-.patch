@@ -1,4 +1,4 @@
-From 246a7fe7f384a72237d0fd31fc95e7bd5e4e10ac Mon Sep 17 00:00:00 2001
+From 4284616948f4b97806b5fd38b7cd3ea5573ef3fd Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 19 Aug 2026 23:09:55 +0800
 Subject: [PATCH 10/21] =?UTF-8?q?=E5=88=A0=E9=99=A4=E5=86=97=E4=BD=99?=
@@ -8,6 +8,13 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 9259f8edd6e854b8d3a16af50dad1a2144f2807b)
+---
+ Makefile                                |  23 +-
+ perip/psram/tests/psram_byte_mask_tb.sv | 147 -----------
+ perip/vga/tests/vga_sync_tb.sv          | 336 ------------------------
+ 3 files changed, 2 insertions(+), 504 deletions(-)
+ delete mode 100644 perip/psram/tests/psram_byte_mask_tb.sv
+ delete mode 100644 perip/vga/tests/vga_sync_tb.sv
 
 diff --git a/Makefile b/Makefile
 index 10f33d74..7b678daa 100644
@@ -547,3 +554,6 @@ index 9ddfb6f2..00000000
 -    $finish;
 -  end
 -endmodule
+-- 
+2.43.0
+

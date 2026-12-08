@@ -1,9 +1,13 @@
-From 1bd3ee2ff729881d5361cbb284d6e9925f3c15a0 Mon Sep 17 00:00:00 2001
+From 879e6030974bb69839a719f03326a3ece625592f Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 16 Jul 2026 11:26:43 +0800
 Subject: [PATCH 01/21] Integrate ysyx_25080230 CPU
 
 (cherry picked from commit 5194184a7cc99fc813a5109df097c1c8531dc568)
+---
+ .gitignore    | 1 +
+ src/CPU.scala | 4 ++--
+ 2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/.gitignore b/.gitignore
 index 3c0160d0..315db007 100644
@@ -35,3 +39,6 @@ index 7559195f..cf2d9677 100644
      cpu.io.clock := clock
      cpu.io.reset := reset
      cpu.io.io_interrupt := interrupt
+-- 
+2.43.0
+

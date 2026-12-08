@@ -1,4 +1,4 @@
-From 9568788f71c4873f6bbd12e116b8194c4b690242 Mon Sep 17 00:00:00 2001
+From 305351b79613d27ca4806668b5c3bf36c2fdda2b Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 22 Jul 2026 12:46:23 +0800
 Subject: [PATCH 03/21] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=E4=B8=8D=E8=A7=84?=
@@ -8,6 +8,9 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit 78e74e67297e300a82758aaeb4f5b9387591b04f)
+---
+ src/SoC.scala | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
 
 diff --git a/src/SoC.scala b/src/SoC.scala
 index 1c65cd87..1edb1674 100644
@@ -25,3 +28,6 @@ index 1c65cd87..1edb1674 100644
  
      val fpga_io = if (Config.hasChipLink) Some(IO(chiselTypeOf(chipMaster.get.module.fpga_io))) else None
      if (Config.hasChipLink) {
+-- 
+2.43.0
+

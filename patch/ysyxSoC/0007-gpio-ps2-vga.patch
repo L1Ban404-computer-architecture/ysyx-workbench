@@ -1,4 +1,4 @@
-From 6e300aaecda6c77bad64bcb311829836f403f1dc Mon Sep 17 00:00:00 2001
+From 9c94a3a99bc04b250dc3dcb81bd82fcef524c360 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 28 Jul 2026 18:46:30 +0800
 Subject: [PATCH 07/21] =?UTF-8?q?=E5=AE=8C=E6=88=90gpio=E3=80=81ps2?=
@@ -8,6 +8,11 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 (cherry picked from commit f00d87ffa4184f6874f9a92ad3412fff9f085127)
+---
+ perip/gpio/gpio_top_apb.v | 78 +++++++++++++++++++++++++++++++++
+ perip/ps2/ps2_top_apb.v   | 90 +++++++++++++++++++++++++++++++++++++++
+ perip/vga/vga_top_apb.v   | 73 +++++++++++++++++++++++++++++++
+ 3 files changed, 241 insertions(+)
 
 diff --git a/perip/gpio/gpio_top_apb.v b/perip/gpio/gpio_top_apb.v
 index ec51ffe5..f38ab28c 100644
@@ -289,3 +294,6 @@ index 5c74cfbe..4fe0ce3e 100644
 +  assign vga_b = display_visible ? display_pixel[7:0]   : 8'b0;
 +
  endmodule
+-- 
+2.43.0
+
