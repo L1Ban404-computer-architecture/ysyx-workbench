@@ -42,9 +42,6 @@ endef
 .clean_index:
 	rm -f $(WORK_INDEX)
 
-clean:
-	rm -rf $(YSYX_HOME)/build
-
 _default:
 	@echo "Please run 'make' under subprojects."
 
