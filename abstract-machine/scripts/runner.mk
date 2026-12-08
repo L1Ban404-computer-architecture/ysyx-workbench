@@ -25,11 +25,15 @@ LOG_DIR ?= $(BUILD_DIR)/log
 RUNNER_ARGS = --image "$(RUN_IMAGE)" --log-dir "$(LOG_DIR)"
 RUNNER_ARGS += $(if $(DUT),--dut "$(MODEL_SO_$(DUT))")
 RUNNER_ARGS += $(if $(REF),--ref "$(MODEL_SO_$(REF))")
-RUNNER_ARGS += $(if $(SDB),--sdb=$(SDB)) $(if $(INSTTRACE),--insttrace=$(INSTTRACE)) $(if $(MTRACE),--mtrace=$(MTRACE))
-RUNNER_ARGS += $(if $(RETIRE_TRACE),--retire-trace="$(RETIRE_TRACE)")
-RUNNER_ARGS += $(if $(RETIRE_TRACE_DEPTH),--retire-trace-depth="$(RETIRE_TRACE_DEPTH)")
-RUNNER_ARGS += $(foreach target,$(TRACE_REGS),--trace-reg "$(target)")
-RUNNER_ARGS += $(foreach target,$(TRACE_MEMS),--trace-mem "$(target)")
+RUNNER_ARGS += $(if $(SDB),--sdb=$(SDB))
+RUNNER_ARGS += $(if $(INSTTRACE),--insttrace=$(INSTTRACE))
+RUNNER_ARGS += $(if $(INSTTRACE_DEPTH),--insttrace-depth=$(INSTTRACE_DEPTH))
+RUNNER_ARGS += $(if $(INSTTRACE_BIN),--insttrace-bin=$(INSTTRACE_BIN))
+RUNNER_ARGS += $(foreach target,$(MEMTRACE),--memtrace "$(target)")
+RUNNER_ARGS += $(foreach target,$(REGTRACE),--regtrace "$(target)")
+# funtrace 从同一次链接生成的 ELF 读取符号，runner 仍执行裸镜像。
+RUNNER_ARGS += $(if $(filter 1,$(FUNTRACE)),--funtrace "$(IMAGE).elf")
+RUNNER_ARGS += $(if $(EXCTRACE),--exctrace=$(EXCTRACE))
 
 MODEL_BUILD_ARGS ?=
 models: $(addprefix model-,$(sort $(DUT) $(REF)))

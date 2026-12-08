@@ -36,6 +36,7 @@ package riscv_debug_pkg;
     retire_mem_payload_t mem;
     retire_redirect_payload_t redirect;
     csr_state_payload_t csr;
+    logic trap_taken;
   } retire_debug_payload_t;
 
   localparam int unsigned PerfClassCount = 7;

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "riscv_insttrace.h"
+#include "riscv_insttrace_bin.h"
 
 typedef struct {
   uint32_t pc;

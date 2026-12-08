@@ -2,8 +2,10 @@
 
 #include <err.h>
 #include <getopt.h>
+#include <stdio.h>
 #include <string.h>
 
+#include <trace/insttrace.h>
 #include <utils/host.h>
 
 // 短选项直接返回字符，例如 'h'。长选项从 256 开始单独编号。
@@ -13,12 +15,13 @@ enum {
   OPT_REF,
   OPT_SDB,
   OPT_LOG_DIR,
-  OPT_MTRACE,
   OPT_INSTTRACE,
-  OPT_TRACE_REG,
-  OPT_TRACE_MEM,
-  OPT_RETIRE_TRACE,
-  OPT_RETIRE_DEPTH,
+  OPT_INSTTRACE_BIN,
+  OPT_INSTTRACE_DEPTH,
+  OPT_REGTRACE,
+  OPT_MEMTRACE,
+  OPT_FUNTRACE,
+  OPT_EXCTRACE,
 };
 
 static bool parse_switch(const char *text, bool *enabled) {
@@ -61,7 +64,7 @@ static bool parse_register(const char *text, TraceRegisterTarget *target) {
   return true;
 }
 
-// --trace-mem=ADDR[,N] 从 ADDR 开始跟踪 N 个字节，省略 N 时只跟踪一个字节。
+// --memtrace=ADDR[,N] 从 ADDR 开始跟踪 N 个字节，省略 N 时只跟踪一个字节。
 static bool parse_memory(const char *text, TraceMemoryTarget *target) {
   uint64_t address, size = 1;
   char *end;
@@ -72,18 +75,6 @@ static bool parse_memory(const char *text, TraceMemoryTarget *target) {
   if (*end) return false;
 
   *target = (TraceMemoryTarget){.begin = address, .end = address + size};
-  return true;
-}
-
-static bool parse_depth(const char *text, size_t *depth) {
-  uint64_t value;
-  char *end;
-  // 深度按条数算，乘上每条记录的大小后要在 PTRDIFF_MAX 以内。
-  if (!isdigit((unsigned char)*text) || !parse_u64(text, 10, &end, &value) ||
-      *end || value == 0 || value > PTRDIFF_MAX / sizeof(rv_sim_retire_trace_t)) {
-    return false;
-  }
-  *depth = (size_t)value;
   return true;
 }
 
@@ -102,19 +93,15 @@ void print_usage(const char *program) {
       "  --ref=PATH             enable DiffTest with reference shared object\n"
       "  --log-dir=DIR          unified log/artifact directory, default logs\n"
       "  --sdb[=BOOL]           enter simple debugger\n"
-      "  --trace-reg=REG        trace retired PC/GPR writes (repeatable)\n"
-      "  --trace-mem=ADDR[,N]   trace retired memory accesses touching N bytes "
-      "(repeatable)\n"
-      "  --mtrace[=BOOL]        write retired load/store addresses to "
-      "LOG_DIR/runner-mtrace.bin\n"
-      "  --insttrace[=BOOL]     write retired instructions to "
-      "LOG_DIR/runner-insttrace.bin\n"
-      "  --retire-trace=PATH    write recent DUT retire records to PATH on "
-      "exit\n"
-      "  --retire-trace-depth=N number of retire records to keep (default "
-      "%d)\n"
+      "  --insttrace[=BOOL]     write recent DUT retire records to runner-insttrace.log on exit\n"
+      "  --insttrace-depth=N    number of retire records to keep (default %d)\n"
+      "  --insttrace-bin[=BOOL] write the binary instruction stream to runner-insttrace.bin\n"
+      "  --memtrace=ADDR[,N]    trace retired accesses touching N bytes in runner-memtrace.log (repeatable)\n"
+      "  --regtrace=REG        trace retired PC/GPR writes in runner-regtrace.log (repeatable)\n"
+      "  --funtrace=ELF        trace function calls and returns in runner-funtrace.log\n"
+      "  --exctrace[=BOOL]      trace traps and returns in runner-exctrace.log\n"
       "  -h, --help             show this help\n",
-      program, DEFAULT_RETIRE_TRACE_DEPTH);
+      program, DEFAULT_INSTTRACE_DEPTH);
 }
 
 ParseStatus parse_options(int argc, char **argv, RunOptions *options) {
@@ -124,17 +111,18 @@ ParseStatus parse_options(int argc, char **argv, RunOptions *options) {
       {"ref", required_argument, NULL, OPT_REF},
       {"log-dir", required_argument, NULL, OPT_LOG_DIR},
       {"sdb", optional_argument, NULL, OPT_SDB},
-      {"mtrace", optional_argument, NULL, OPT_MTRACE},
       {"insttrace", optional_argument, NULL, OPT_INSTTRACE},
-      {"trace-reg", required_argument, NULL, OPT_TRACE_REG},
-      {"trace-mem", required_argument, NULL, OPT_TRACE_MEM},
-      {"retire-trace", required_argument, NULL, OPT_RETIRE_TRACE},
-      {"retire-trace-depth", required_argument, NULL, OPT_RETIRE_DEPTH},
+      {"insttrace-bin", optional_argument, NULL, OPT_INSTTRACE_BIN},
+      {"insttrace-depth", required_argument, NULL, OPT_INSTTRACE_DEPTH},
+      {"memtrace", required_argument, NULL, OPT_MEMTRACE},
+      {"regtrace", required_argument, NULL, OPT_REGTRACE},
+      {"funtrace", required_argument, NULL, OPT_FUNTRACE},
+      {"exctrace", optional_argument, NULL, OPT_EXCTRACE},
       {"help", no_argument, NULL, 'h'},
       {0},
   };
 
-  // --trace-reg 和 --trace-mem 可以重复用。有目标时才分配数组。
+  // --regtrace 和 --memtrace 可以重复用。有目标时才分配数组。
   // 每个目标至少占用一个命令行参数，按 argc 分配就够了。
   TraceOptions *trace = &options->trace;
   int opt;
@@ -156,20 +144,25 @@ ParseStatus parse_options(int argc, char **argv, RunOptions *options) {
           return invalid_option("--sdb value", optarg);
         }
         break;
-      case OPT_MTRACE:
-        if (!parse_switch(optarg, &trace->enable_mtrace)) {
-          return invalid_option("--mtrace value", optarg);
-        }
-        break;
       case OPT_INSTTRACE:
         if (!parse_switch(optarg, &trace->enable_insttrace)) {
           return invalid_option("--insttrace value", optarg);
         }
         break;
-      case OPT_TRACE_REG: {
+      case OPT_INSTTRACE_BIN:
+        if (!parse_switch(optarg, &trace->enable_insttrace_bin)) {
+          return invalid_option("--insttrace-bin value", optarg);
+        }
+        break;
+      case OPT_INSTTRACE_DEPTH:
+        if (!insttrace_parse_depth(optarg, &trace->insttrace_depth)) {
+          return invalid_option("--insttrace-depth", optarg);
+        }
+        break;
+      case OPT_REGTRACE: {
         TraceRegisterTarget target;
         if (!parse_register(optarg, &target)) {
-          return invalid_option("--trace-reg target", optarg);
+          return invalid_option("--regtrace target", optarg);
         }
         if (!trace->regs) {
           trace->regs = calloc(argc, sizeof(*trace->regs));
@@ -178,10 +171,10 @@ ParseStatus parse_options(int argc, char **argv, RunOptions *options) {
         trace->regs[trace->reg_count++] = target;
         break;
       }
-      case OPT_TRACE_MEM: {
+      case OPT_MEMTRACE: {
         TraceMemoryTarget target;
         if (!parse_memory(optarg, &target)) {
-          return invalid_option("--trace-mem target", optarg);
+          return invalid_option("--memtrace target", optarg);
         }
         if (!trace->mems) {
           trace->mems = calloc(argc, sizeof(*trace->mems));
@@ -190,17 +183,12 @@ ParseStatus parse_options(int argc, char **argv, RunOptions *options) {
         trace->mems[trace->mem_count++] = target;
         break;
       }
-      case OPT_RETIRE_TRACE:
-        // 写到哪里由这个选项决定，保留几条则看 --retire-trace-depth。
-        if (!*optarg) {
-          fprintf(stderr, "--retire-trace path cannot be empty\n");
-          return OPTIONS_ERROR;
-        }
-        trace->retire_path = optarg;
+      case OPT_FUNTRACE:
+        trace->funtrace_elf = optarg;
         break;
-      case OPT_RETIRE_DEPTH:
-        if (!parse_depth(optarg, &trace->retire_depth)) {
-          return invalid_option("--retire-trace-depth", optarg);
+      case OPT_EXCTRACE:
+        if (!parse_switch(optarg, &trace->enable_exctrace)) {
+          return invalid_option("--exctrace value", optarg);
         }
         break;
       case 'h': return OPTIONS_HELP;

@@ -1,88 +1,56 @@
-#include <trace/trace.h>
+#include "trace_internal.h"
+
+#include <trace/insttrace.h>
 
 #include <err.h>
-#include <inttypes.h>
 #include <stdlib.h>
 
-#include <utils/host.h>
-#include <utils/log.h>
+struct TraceOutputs {
+  InstTrace *insttrace;
+  FILE *insttrace_bin;
+  MemTrace *memtrace;
+  RegTrace *regtrace;
+  FunTrace *funtrace;
+  FILE *exctrace;
+};
 
-void trace_open(TraceOutputs *trace, const char *dir, const TraceOptions *options) {
-  *trace = (TraceOutputs){.options = options};
-  if (options->retire_path) {
-    trace->history = calloc(options->retire_depth, sizeof(*trace->history));
-    if (!trace->history) err(EXIT_FAILURE, "allocate retire trace");
-  }
-  if (options->reg_count || options->mem_count) {
-    trace->text = open_log_file(dir, "runner-trace.log", "w");
-    fprintf(trace->text, "trace enabled: %zu register target(s), %zu memory target(s)\n",
-            options->reg_count, options->mem_count);
-    fflush(trace->text);
-  }
-  if (options->enable_mtrace) {
-    trace->mtrace = open_log_file(dir, "runner-mtrace.bin", "wb");
-  }
-  if (options->enable_insttrace) {
-    trace->insttrace = open_log_file(dir, "runner-insttrace.bin", "wb");
-  }
+TraceOutputs *trace_open(const char *dir, const TraceOptions *options) {
+  TraceOutputs *trace = calloc(1, sizeof(*trace));
+  if (!trace) err(EXIT_FAILURE, "allocate trace outputs");
+
+  if (options->enable_insttrace) trace->insttrace = insttrace_open(dir, options->insttrace_depth);
+  if (options->reg_count) trace->regtrace = regtrace_open(dir, options->regs, options->reg_count);
+  if (options->mem_count) trace->memtrace = memtrace_open(dir, options->mems, options->mem_count);
+  if (options->enable_insttrace_bin) trace->insttrace_bin = insttrace_bin_open(dir);
+  if (options->funtrace_elf) trace->funtrace = funtrace_open(dir, options->funtrace_elf);
+  if (options->enable_exctrace) trace->exctrace = exctrace_open(dir);
+  return trace;
 }
 
-void trace_close(TraceOutputs *trace) {
-  if (trace->text) fclose(trace->text);
-  if (trace->mtrace) fclose(trace->mtrace);
-  if (trace->insttrace) fclose(trace->insttrace);
-  free(trace->history);
+void trace_record_before_difftest(const TraceOutputs *trace, const rv_sim_retire_trace_t *retire) {
+  if (trace->insttrace) insttrace_record(trace->insttrace, retire);
+  if (trace->funtrace) funtrace_record(trace->funtrace, retire);
+  if (trace->exctrace) exctrace_record(trace->exctrace, retire);
 }
 
-static void write_text_trace(FILE *file, const TraceOptions *options,
-                             const rv_sim_retire_trace_t *retire) {
-  bool wrote = false;
-  for (size_t i = 0; i < options->reg_count; ++i) {
-    const TraceRegisterTarget *target = &options->regs[i];
-    if (target->kind == RV_SIM_REG_PC) {
-      fprintf(file, "instid=%" PRIu64 " pc=0x%08" PRIx32 " retired\n",
-              retire->instid, retire->pc);
-      wrote = true;
-    } else if (retire->gpr_we && retire->gpr_waddr == target->index) {
-      fprintf(file, "instid=%" PRIu64 " %s <- 0x%08" PRIx32 "\n",
-              retire->instid, target->name, retire->gpr_wdata);
-      wrote = true;
-    }
-  }
-
-  if (retire->mem_op != RV_SIM_MEM_NONE) {
-    // 哪怕只碰到目标区间的一个字节，也把整次访存记下来。
-    uint64_t begin = retire->mem_addr;
-    uint64_t end = begin + retire->mem_size;
-    for (size_t i = 0; i < options->mem_count; ++i) {
-      const TraceMemoryTarget *target = &options->mems[i];
-      if (end <= target->begin || target->end <= begin) continue;
-
-      fprintf(file,
-              "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%016" PRIx64
-              ",%" PRIu64 "] observed %s"
-              " addr=0x%08" PRIx32 " size=%u data=0x%08" PRIx32 "\n",
-              retire->instid, retire->pc, target->begin, target->end - target->begin,
-              retire->mem_op == RV_SIM_MEM_WRITE ? "write" : "read",
-              retire->mem_addr, (unsigned)retire->mem_size,
-              retire->mem_data & retire_memory_mask(retire->mem_size));
-      wrote = true;
-    }
-  }
-  if (wrote) fflush(file);
-}
-
-bool trace_write_retire(const TraceOutputs *trace, const LoadedModel *dut,
-                        const rv_sim_retire_trace_t *retire) {
-  if (trace->mtrace && retire->mem_op != RV_SIM_MEM_NONE) {
-    // mtrace 只记地址，每次访存占 4 个字节。
-    uint8_t bytes[4];
-    write_le(bytes, sizeof(bytes), retire->mem_addr);
-    fwrite(bytes, 1, sizeof(bytes), trace->mtrace);
-  }
-  if (trace->insttrace && !trace_write_instruction(trace->insttrace, dut, retire)) {
+bool trace_record_after_difftest(const TraceOutputs *trace, const rv_sim_retire_trace_t *retire,
+                                 const LoadedModel *dut) {
+  if (trace->insttrace_bin && !insttrace_bin_record(trace->insttrace_bin, retire, dut))
     return false;
-  }
-  if (trace->text) write_text_trace(trace->text, trace->options, retire);
+  if (trace->regtrace) regtrace_record(trace->regtrace, retire);
+  if (trace->memtrace) memtrace_record(trace->memtrace, retire);
   return true;
+}
+
+bool trace_close(TraceOutputs *trace) {
+  // 汇总所有关闭结果，单个产物写入失败时也要关闭其余轨迹。
+  bool ok = true;
+  if (trace->insttrace) ok &= insttrace_close(trace->insttrace);
+  if (trace->regtrace) ok &= regtrace_close(trace->regtrace);
+  if (trace->memtrace) ok &= memtrace_close(trace->memtrace);
+  if (trace->insttrace_bin) ok &= insttrace_bin_close(trace->insttrace_bin);
+  if (trace->funtrace) ok &= funtrace_close(trace->funtrace);
+  if (trace->exctrace) ok &= exctrace_close(trace->exctrace);
+  free(trace);
+  return ok;
 }

@@ -135,8 +135,9 @@ module ysyx_25080230_retire_debug
     retired.mem = completed.mem;
     retired.redirect = completed.executed.redirect;
     retired.csr = debug.csr;
-    if (writeback_fire && ((debug.writeback.kind == COMMIT_TRAP) ||
-                          (debug.writeback.kind == COMMIT_MRET)))
+    // 异常在写回握手时提交，异常标记随该条退休记录一起采样。
+    retired.trap_taken = writeback_fire && (debug.writeback.kind == COMMIT_TRAP);
+    if (writeback_fire && (retired.trap_taken || (debug.writeback.kind == COMMIT_MRET)))
       // 异常和 MRET 的退休记录忽略访存观测值。
       retired.mem.mem_op = RETIRE_MEM_NONE;
     if (writeback_fire && debug.writeback.redirect.valid)

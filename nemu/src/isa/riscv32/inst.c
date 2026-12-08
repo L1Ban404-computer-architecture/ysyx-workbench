@@ -364,6 +364,7 @@ void isa_exec_once(CPU_state *cpu, AddressSpace *space, Decode *s) {
   s->retire.instr = s->isa.inst;
   if (s->exception.valid) {
     // 记录异常入口和 CSR，清除本条指令的写回与访存标记。
+    s->retire.trap_taken = true;
     s->dnpc = isa_raise_trap(cpu, s->exception.cause, s->pc);
     cpu->mtval = s->exception.tval;
     s->retire.gpr_we = false;

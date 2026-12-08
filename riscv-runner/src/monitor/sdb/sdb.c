@@ -1,4 +1,5 @@
 #include <monitor/sdb.h>
+#include <utils/disasm.h>
 #include <utils/host.h>
 
 #include <inttypes.h>
@@ -70,8 +71,10 @@ static void print_state(const Runner *runner) {
 
   const rv_sim_retire_trace_t *retire = &runner->last_retire;
   printf("instid  %" PRIu64 "\n", retire->instid);
-  printf("instr   pc=0x%08" PRIx32 " instr=0x%08" PRIx32 "\n",
-         retire->pc, retire->instr);
+  char text[DISASM_TEXT_SIZE];
+  disassemble(text, retire->pc, retire->instr);
+  printf("instr   pc=0x%08" PRIx32 " instr=0x%08" PRIx32 " asm=%s\n",
+         retire->pc, retire->instr, text);
   if (retire->gpr_we) {
     printf("gpr     x%u <- 0x%08" PRIx32 "\n",
            (unsigned)retire->gpr_waddr, retire->gpr_wdata);

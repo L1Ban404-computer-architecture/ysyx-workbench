@@ -50,6 +50,7 @@ static void commit_retirement(rv_sim_model_t *model, const RetireEvent *event,
   out->mem_size = size == 3 ? 0 : 1u << size;
   out->redirect_valid = event->redirect_valid;
   out->redirect_target_pc = event->redirect_target;
+  out->trap_taken = event->trap_taken;
   out->csr =
       (rv_sim_csr_state_t){event->mstatus, event->mtvec, event->mepc, event->mcause, event->mtval};
   if (out->mem_op != RV_SIM_MEM_NONE && is_mmio(out->mem_addr, out->mem_size))

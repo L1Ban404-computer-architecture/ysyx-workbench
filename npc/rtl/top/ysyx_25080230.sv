@@ -235,6 +235,7 @@ module ysyx_25080230
   logic [31:0] debug_retire_mepc  /* verilator public_flat_rd */;
   logic [31:0] debug_retire_mcause  /* verilator public_flat_rd */;
   logic [31:0] debug_retire_mtval  /* verilator public_flat_rd */;
+  logic debug_retire_trap_taken  /* verilator public_flat_rd */;
   logic [63:0] debug_perf_cycle_count /* verilator public_flat_rd */;
   logic [63:0] debug_perf_instret_count /* verilator public_flat_rd */;
   logic [63:0] debug_perf_redirect_count /* verilator public_flat_rd */;
@@ -278,6 +279,7 @@ module ysyx_25080230
   assign debug_retire_mepc = gen_debug.retire.csr.mepc;
   assign debug_retire_mcause = gen_debug.retire.csr.mcause;
   assign debug_retire_mtval = gen_debug.retire.csr.mtval;
+  assign debug_retire_trap_taken = gen_debug.retire.trap_taken;
   assign debug_perf_cycle_count = gen_debug.performance.cycle_count;
   assign debug_perf_instret_count = gen_debug.performance.instret_count;
   assign debug_perf_redirect_count = gen_debug.performance.redirect_count;

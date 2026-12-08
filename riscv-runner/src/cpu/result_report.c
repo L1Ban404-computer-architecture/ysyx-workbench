@@ -1,7 +1,9 @@
 #include "result_report.h"
 
 #include <inttypes.h>
+#include <string.h>
 
+#include <utils/disasm.h>
 #include <utils/log.h>
 
 static const char *status_name(TestStatus status) {
@@ -30,8 +32,10 @@ static void log_retire(const char *role, const char *path,
 
   runner_log(true, "  %s retire:\n", role);
   runner_log(true, "    instid:      %" PRIu64 "\n", retire->instid);
-  runner_log(true, "    instruction: pc=0x%08" PRIx32 " instr=0x%08" PRIx32 "\n",
-             retire->pc, retire->instr);
+  char text[DISASM_TEXT_SIZE];
+  disassemble(text, retire->pc, retire->instr);
+  runner_log(true, "    instruction: pc=0x%08" PRIx32 " instr=0x%08" PRIx32 " asm=%s\n",
+             retire->pc, retire->instr, text);
   runner_log(true, "    difftest:    %s\n",
              retire->skip_difftest ? "skipped" : "enabled");
 
@@ -73,8 +77,12 @@ void log_test_result(const Runner *runner, const char *reason,
   runner_log(true, "\ntest result: %s\n  summary:\n    reason:  %s\n",
              status_name(runner->status), reason);
   if (failure && failure->field) {
-    runner_log(true, "    mismatch: %s dut=0x%" PRIx64 " ref=0x%" PRIx64 "\n",
-               failure->field, failure->dut_value, failure->ref_value);
+    if (strcmp(failure->field, "instr") == 0) {
+      runner_log(true, "    mismatch: instr\n");
+    } else {
+      runner_log(true, "    mismatch: %s dut=0x%" PRIx64 " ref=0x%" PRIx64 "\n",
+                 failure->field, failure->dut_value, failure->ref_value);
+    }
   }
 
   log_retire("dut", runner->dut->path,

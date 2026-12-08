@@ -1,5 +1,5 @@
-#ifndef RISCV_INSTTRACE_H
-#define RISCV_INSTTRACE_H
+#ifndef RISCV_INSTTRACE_BIN_H
+#define RISCV_INSTTRACE_BIN_H
 
 // 离线退休指令轨迹从文件开头连续存放记录，整数采用小端序，字段紧密排列。
 // 每条记录（26 字节）包含 uint64 instid、uint32 pc、uint32 instr、
