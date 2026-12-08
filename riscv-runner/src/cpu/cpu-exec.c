@@ -55,10 +55,10 @@ static void exec_once(Runner *runner) {
     return;
   }
 
-  // 先保存 DUT 的退休记录，差分失败时也能回看这一条。
+  // 先记录 DUT 的退休历史、调用和异常，差分失败时也能回看这一条。
   runner->last_retire = retire;
   runner->has_retire = true;
-  trace_record_retire(runner->trace, &retire);
+  trace_record_before_difftest(runner->trace, &retire);
 
   if (runner->ref) {
     DifftestFailure failure = {0};
@@ -68,9 +68,9 @@ static void exec_once(Runner *runner) {
     }
   }
 
-  // 有 REF 时，先完成差分或同步，再写这一条的实时轨迹。
-  if (!trace_write_retire(runner->trace, dut, &retire)) {
-    finish(runner, TEST_FAIL, "insttrace error", NULL);
+  // 有 REF 时，先完成差分或同步，再写二进制指令流和过滤日志。
+  if (!trace_record_after_difftest(runner->trace, &retire, dut)) {
+    finish(runner, TEST_FAIL, "insttrace-bin error", NULL);
     return;
   }
 

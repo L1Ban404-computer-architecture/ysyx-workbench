@@ -34,6 +34,7 @@ module riscv_core_sim
   output logic [31:0] debug_retire_mepc,
   output logic [31:0] debug_retire_mcause,
   output logic [31:0] debug_retire_mtval,
+  output logic debug_retire_trap_taken,
   output logic [63:0] performance_cycle_count,
   output logic [63:0] performance_instret_count,
   output logic [63:0] performance_redirect_count,
@@ -127,6 +128,7 @@ module riscv_core_sim
   assign debug_retire_mepc = gen_debug.retire.csr.mepc;
   assign debug_retire_mcause = gen_debug.retire.csr.mcause;
   assign debug_retire_mtval = gen_debug.retire.csr.mtval;
+  assign debug_retire_trap_taken = gen_debug.retire.trap_taken;
   assign performance_cycle_count = gen_debug.performance.cycle_count;
   assign performance_instret_count = gen_debug.performance.instret_count;
   assign performance_redirect_count = gen_debug.performance.redirect_count;

@@ -136,7 +136,8 @@ bool rtl_sample_retire(const RtlModel *model, RetireEvent *out) {
           RETIRE(mtvec),
           RETIRE(mepc),
           RETIRE(mcause),
-          RETIRE(mtval)};
+          RETIRE(mtval),
+          RETIRE(trap_taken) != 0};
 #undef RETIRE_VALID
 #undef RETIRE
   return true;

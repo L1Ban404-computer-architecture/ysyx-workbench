@@ -1,5 +1,6 @@
 #include <monitor/monitor.h>
 #include <monitor/sdb.h>
+#include <utils/disasm.h>
 #include <utils/log.h>
 
 #include <err.h>
@@ -10,7 +11,6 @@
 static volatile sig_atomic_t interrupted;
 static RunOptions options;
 static LoadedModel dut, ref;
-static TraceOutputs trace;
 
 static void on_interrupt(int signo) {
   // 这里只记下 Ctrl+C。什么时候停、怎么收尾，由主流程处理。
@@ -58,7 +58,6 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
 
   options = (RunOptions){
       .log_dir = "logs",
-      .trace.retire_depth = DEFAULT_RETIRE_TRACE_DEPTH,
   };
   ParseStatus parsed = parse_options(argc, argv, &options);
   if (parsed != OPTIONS_OK) {
@@ -68,10 +67,10 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
   }
 
   init_log(options.log_dir);
+  init_disasm();
   size_t image_size;
   void *image = load_image(options.image_path, &image_size);
 
-  trace_open(&trace, options.log_dir, &options.trace);
   // DUT 和 REF 都用同一份镜像启动，后面才能逐条比较。
   model_open(&dut, options.log_dir, options.dut_path, RV_SIM_ROLE_DUT, image, image_size);
   if (options.ref_path) {
@@ -79,6 +78,7 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
   }
   // 模型创建时已经复制了镜像，这份临时缓冲区可以释放了。
   free(image);
+  TraceOutputs *trace = trace_open(options.log_dir, &options.trace, &dut);
 
   // SDL 初始化可能换掉 SIGINT 的处理函数。等模型建好后重新设一次。
   install_interrupt_handler();
@@ -87,7 +87,7 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
   *runner = (Runner){
       .dut = &dut,
       .ref = options.ref_path ? &ref : NULL,
-      .trace = &trace,
+      .trace = trace,
       .interrupt = &interrupted,
       .status = TEST_RUNNING,
   };
@@ -96,10 +96,10 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
 
 int close_monitor(Runner *runner) {
   TestStatus status = runner->status;
-  if (!trace_dump_retire(&trace) && status == TEST_PASS) status = TEST_FAIL;
+  if (!trace_close(runner->trace) && status == TEST_PASS) status = TEST_FAIL;
   if (runner->ref) model_close(runner->ref);
   model_close(&dut);
-  trace_close(&trace);
+  close_disasm();
   close_log();
   free_options();
   return status;

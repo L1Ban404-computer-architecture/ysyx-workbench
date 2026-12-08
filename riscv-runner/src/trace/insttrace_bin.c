@@ -1,8 +1,14 @@
-#include <trace/trace.h>
+#include "trace_internal.h"
 
 #include <utils/host.h>
 #include <utils/log.h>
-#include "riscv_insttrace.h"
+#include "riscv_insttrace_bin.h"
+
+static const char filename[] = "runner-insttrace.bin";
+
+FILE *insttrace_bin_open(const char *dir) {
+  return open_log_file(dir, filename, "wb");
+}
 
 typedef struct {
   uint32_t next_pc;
@@ -18,7 +24,7 @@ static bool branch_taken(const LoadedModel *dut, uint32_t instr, bool *taken) {
   uint64_t lhs = 0, rhs = 0;
   if ((rs1 && model_read_register(dut, RV_SIM_REG_GPR, rs1, &lhs) != 0) ||
       (rs2 && model_read_register(dut, RV_SIM_REG_GPR, rs2, &rhs) != 0)) {
-    runner_log(true, "insttrace needs GPR debug reads for a branch to PC+4\n");
+    runner_log(true, "insttrace-bin needs GPR debug reads for a branch to PC+4\n");
     return false;
   }
 
@@ -70,10 +76,9 @@ static bool decode_control_flow(const LoadedModel *dut,
   return true;
 }
 
-bool trace_write_instruction(FILE *file, const LoadedModel *dut,
-                             const rv_sim_retire_trace_t *retire) {
+bool insttrace_bin_record(FILE *file, const rv_sim_retire_trace_t *retire, const LoadedModel *dut) {
   ControlFlow flow = {
-      .next_pc = retire->redirect_valid ? retire->redirect_target_pc : retire->pc + 4u,
+      .next_pc = retire_next_pc(retire),
   };
   if (!decode_control_flow(dut, retire, &flow)) return false;
 
@@ -88,4 +93,8 @@ bool trace_write_instruction(FILE *file, const LoadedModel *dut,
   bytes[25] = flow.taken;
   fwrite(bytes, 1, sizeof(bytes), file);
   return true;
+}
+
+bool insttrace_bin_close(FILE *file) {
+  return close_log_file(file, filename);
 }

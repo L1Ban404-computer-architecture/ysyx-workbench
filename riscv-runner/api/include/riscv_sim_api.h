@@ -64,6 +64,7 @@ typedef struct {
   uint32_t redirect_target_pc; // 重定向目标 PC
   rv_sim_csr_state_t csr;      // 指令执行后的 CSR
   uint8_t skip_difftest; // 设为 1 时用 DUT 的退休记录同步参考模型
+  uint8_t trap_taken;    // 该步进入异常处理，供 DUT 的异常轨迹使用
 } rv_sim_retire_trace_t;
 
 // 创建实例、复制裸镜像并复位，返回就绪句柄。

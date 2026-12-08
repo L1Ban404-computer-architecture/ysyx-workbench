@@ -39,6 +39,17 @@ FILE *open_log_file(const char *dir, const char *name, const char *mode) {
   return file;
 }
 
+bool close_log_file(FILE *file, const char *name) {
+  // 有些错误在写入时已发生，剩余的缓冲数据要等到 fclose 才能写完。
+  bool write_failed = ferror(file) != 0;
+  if (fclose(file) != 0) {
+    runner_log(true, "cannot write %s: %s\n", name, strerror(errno));
+    return false;
+  }
+  if (write_failed) runner_log(true, "cannot write %s\n", name);
+  return !write_failed;
+}
+
 void init_log(const char *dir) {
   make_log_dir(dir);
   log_file = open_log_file(dir, "runner.log", "w");

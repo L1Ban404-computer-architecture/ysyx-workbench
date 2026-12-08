@@ -1,4 +1,4 @@
-#include "insttrace_reader.h"
+#include "insttrace_bin_reader.h"
 
 #include <stdlib.h>
 

@@ -2,7 +2,7 @@
 #include <string.h>
 
 #include "cache.h"
-#include "insttrace_reader.h"
+#include "insttrace_bin_reader.h"
 #include "metrics.h"
 
 int main(int argc, char **argv) {

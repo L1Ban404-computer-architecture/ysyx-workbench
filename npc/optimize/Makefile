@@ -11,7 +11,7 @@ OUT_DIR ?= $(BUILD_DIR)
 JOBS ?= 16
 
 CONFIG_PATH := $(call npc_paths,$(CONFIG))
-# 两个模型共用 runner 导出的二进制指令轨迹作为输入。
+# 两个模型共用 runner 的 --insttrace-bin 产物 runner-insttrace.bin。
 TRACE_PATH := $(call npc_paths,$(TRACE))
 OPTIMIZE_OUT_DIR := $(call npc_paths,$(OUT_DIR))
 SCAN_OUT_DIR := $(OPTIMIZE_OUT_DIR)/scan

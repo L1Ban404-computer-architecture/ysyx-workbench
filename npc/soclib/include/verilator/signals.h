@@ -23,6 +23,7 @@ typedef struct {
   uint32_t mepc;
   uint32_t mcause;
   uint32_t mtval;
+  bool trap_taken;
 } RetireEvent;
 
 enum { PERF_CLASS_COUNT = 7 };
