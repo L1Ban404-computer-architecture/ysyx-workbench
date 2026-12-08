@@ -24,15 +24,18 @@ LOG_DIR ?= $(DST_DIR)/log
 SDB ?=
 INSTTRACE ?=
 MTRACE ?=
+RETIRE_TRACE ?=
+RETIRE_TRACE_DEPTH ?=
 WAVE ?=
 
-RUNNER_ARGS := --image $(call am_shell_quote,$(RUN_IMAGE)) \
-               --log-dir $(call am_shell_quote,$(abspath $(LOG_DIR)))
-RUNNER_ARGS += $(if $(DUT),--dut $(call am_shell_quote,$(MODEL_SO_$(DUT))))
-RUNNER_ARGS += $(if $(REF),--ref $(call am_shell_quote,$(MODEL_SO_$(REF))))
+RUNNER_ARGS := --image "$(RUN_IMAGE)" --log-dir "$(abspath $(LOG_DIR))"
+RUNNER_ARGS += $(if $(DUT),--dut "$(MODEL_SO_$(DUT))")
+RUNNER_ARGS += $(if $(REF),--ref "$(MODEL_SO_$(REF))")
 RUNNER_ARGS += $(if $(SDB),--sdb=$(SDB)) $(if $(INSTTRACE),--insttrace=$(INSTTRACE)) $(if $(MTRACE),--mtrace=$(MTRACE))
-RUNNER_ARGS += $(foreach target,$(TRACE_REGS),--trace-reg $(call am_shell_quote,$(target)))
-RUNNER_ARGS += $(foreach target,$(TRACE_MEMS),--trace-mem $(call am_shell_quote,$(target)))
+RUNNER_ARGS += $(if $(RETIRE_TRACE),--retire-trace="$(RETIRE_TRACE)")
+RUNNER_ARGS += $(if $(RETIRE_TRACE_DEPTH),--retire-trace-depth="$(RETIRE_TRACE_DEPTH)")
+RUNNER_ARGS += $(foreach target,$(TRACE_REGS),--trace-reg "$(target)")
+RUNNER_ARGS += $(foreach target,$(TRACE_MEMS),--trace-mem "$(target)")
 
 models: $(addprefix model-,$(MODELS))
 model-nemu model-npc: model-%:
