@@ -1,6 +1,6 @@
 include $(AM_HOME)/scripts/riscv.mk
 
-ifneq ($(filter run gdb models runner model-nemu model-npc,$(MAKECMDGOALS)),)
+ifneq ($(filter run gdb vsdebug models runner model-nemu model-npc,$(MAKECMDGOALS)),)
 # AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 
@@ -15,7 +15,8 @@ MODEL_HOME_nemu := $(NEMU_HOME)
 MODEL_HOME_npc := $(NPC_HOME)
 MODEL_SO_nemu = $(MODEL_HOME_nemu)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/nemu.so
 MODEL_SO_npc = $(MODEL_HOME_npc)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/npc.so
-RUNNER = $(RUNNER_HOME)/build$(SIM_BUILD_SUBDIR)/sim-runner
+RUNNER_BIN = build$(SIM_BUILD_SUBDIR)/sim-runner
+RUNNER = $(RUNNER_HOME)/$(RUNNER_BIN)
 SIM_BUILD_ENV = $(if $(SIM_BUILD_SUBDIR),env -u CFLAGS -u CXXFLAGS -u LDFLAGS)
 LOG_DIR ?= $(BUILD_DIR)/log
 
@@ -42,7 +43,7 @@ runner:
 include $(YSYX_HOME)/Makefile
 
 GDB ?= gdb
-ifneq ($(filter gdb,$(MAKECMDGOALS)),)
+ifneq ($(filter gdb vsdebug,$(MAKECMDGOALS)),)
 SIM_BUILD_SUBDIR := /debug
 GDB_FLAGS := -O0 -g -fno-lto
 runner: override RUNNER_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(RUNNER)))' CFLAGS+='$(GDB_FLAGS)'
@@ -50,9 +51,13 @@ model-nemu: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODE
 model-npc: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODEL_SO_npc)))' CFLAGS+='$(GDB_FLAGS)' CXXFLAGS+='$(GDB_FLAGS)'
 endif
 
-run gdb: image models runner
-	$(if $(and $(filter run,$@),$(DUT)),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
-	@$(if $(filter gdb,$@),$(GDB) --args )"$(RUNNER)" $(RUNNER_ARGS)
+run: RUNNER_CMD = "$(RUNNER)"
+gdb: RUNNER_CMD = $(GDB) --args "$(RUNNER)"
+vsdebug: RUNNER_CMD = "$$SHELL" -ic 'vsdebug "$$@"' -- "riscv-runner/$(RUNNER_BIN)"
 
-.PHONY: models runner run gdb model-nemu model-npc
+run gdb vsdebug: image models runner
+	$(if $(DUT),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
+	@$(RUNNER_CMD) $(RUNNER_ARGS)
+
+.PHONY: models runner run gdb vsdebug model-nemu model-npc
 endif

@@ -1,5 +1,6 @@
 .DEFAULT_GOAL := build
 NAME := sim-runner
+BEAR ?= bear
 BUILD_DIR := $(CURDIR)/build
 OBJ_DIR := $(BUILD_DIR)/obj-$(NAME)
 BINARY := $(BUILD_DIR)/$(NAME)
@@ -21,9 +22,13 @@ $(OBJ_DIR)/%.o: $(CURDIR)/src/%.c $(CURDIR)/Makefile
 	@mkdir -p $(@D)
 	@$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) -std=gnu11 -Wall -Wextra -MMD -MP -c -o $@ $<
 
+clangd:
+	@mkdir -p "$(CURDIR)/build"
+	+@$(BEAR) --output "$(CURDIR)/build/compile_commands.json" -- $(MAKE) -B build
+
 clean:
 	rm -rf $(BUILD_DIR)
 
-.PHONY: build clean
+.PHONY: build clangd clean
 # 让修改过的头文件触发重新编译。第一次构建时还没有这些 .d 文件。
 -include $(OBJS:.o=.d)

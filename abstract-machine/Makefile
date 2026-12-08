@@ -113,14 +113,14 @@ archive: $(ARCHIVE)
 libraries: $(LIB_ARCHIVES)
 
 clangd:
-	+@$(BEAR) -- $(MAKE) -B -j1
+	@mkdir -p "$(CURDIR)/build"
+	+@$(BEAR) --output "$(CURDIR)/build/compile_commands.json" -- $(MAKE) -B -j1
 
 print-image:
 	@printf '%s\n' "$(IMAGE).$(if $(filter native,$(PLATFORM)),elf,bin)"
 
 clean:
 	rm -rf $(CURDIR)/build/
-	rm -f $(CURDIR)/compile_commands.json
 
 CLEAN_ALL := $(dir $(shell find "$(CURDIR)" -mindepth 2 -name Makefile -not -path '$(CURDIR)/.git/*'))
 clean-all: $(CLEAN_ALL) clean

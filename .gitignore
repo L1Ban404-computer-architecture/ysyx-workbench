@@ -1,5 +1,5 @@
-**/build/
-**/__pycache__/
+build/
+__pycache__/
 *.pyc
 compile_commands.json
 *.o
@@ -7,4 +7,6 @@ compile_commands.json
 *.so
 *.fst
 *.vcd
-/.cache/
+.cache/
+/.slang/local/
+/.metals/
