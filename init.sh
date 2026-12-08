@@ -13,15 +13,10 @@ function addenv() {
 }
 
 # usage: init repo branch directory trace [env]
-# trace = true|false|skip
+# trace = true|false
 function init() {
   if [ -d $3 ]; then
     echo "$3 is already initialized, skipping..."
-    return
-  fi
-
-  if [ "$4" = "skip" ]; then
-    git clone --depth 1 -b "$2" "https://github.com/$1.git" "$3"
     return
   fi
 
@@ -64,8 +59,7 @@ function apply_patches() (
     git -C "$directory" apply --whitespace=nowarn "$scratch/series.diff"
 )
 
-function init_fceux_am() {
-  init NJU-ProjectN/fceux-am ics2021 fceux-am skip || return
+function install_fceux_rom() {
   compgen -G 'fceux-am/nes/rom/*.nes' > /dev/null && return 0
 
   echo "Installing Double Action Blaster Guys for FCEUX..."
@@ -99,14 +93,12 @@ case $1 in
     set -e
     git -c url.https://github.com/.insteadOf=git@github.com: \
       submodule update --init --recursive --depth 1 -- rt-thread-am ysyxSoC
+    git submodule update --init --depth 1 -- am-kernels fceux-am nvboard yosys-sta
     apply_patches rt-thread-am
     apply_patches ysyxSoC
     make -C "$PWD/ysyxSoC" dev-init
 
-    init NJU-ProjectN/am-kernels ci am-kernels skip
-    init_fceux_am
-    init NJU-ProjectN/nvboard no-gui nvboard skip
-    init OSCPU/yosys-sta ci yosys-sta skip
+    install_fceux_rom
     if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
       make -C "$PWD/yosys-sta" init
       if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
@@ -127,10 +119,10 @@ case $1 in
     ;;
   abstract-machine)
     init NJU-ProjectN/abstract-machine ics2024 abstract-machine true AM_HOME
-    init_fceux_am
+    git submodule update --init --depth 1 -- fceux-am && install_fceux_rom
     ;;
   am-kernels)
-    init NJU-ProjectN/am-kernels ci am-kernels skip
+    git submodule update --init --depth 1 -- am-kernels
     ;;
   nanos-lite)
     init NJU-ProjectN/nanos-lite ics2021 nanos-lite true
@@ -139,7 +131,7 @@ case $1 in
     init NJU-ProjectN/navy-apps ics2024 navy-apps true NAVY_HOME
     ;;
   nvboard)
-    init NJU-ProjectN/nvboard no-gui nvboard skip && addenv NVBOARD_HOME nvboard
+    git submodule update --init --depth 1 -- nvboard && addenv NVBOARD_HOME nvboard
     ;;
   sv2v)
     init_sv2v
