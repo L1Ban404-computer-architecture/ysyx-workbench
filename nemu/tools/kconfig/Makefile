@@ -1,13 +1,14 @@
-CONF := build/conf
-SOURCES := conf.c confdata.c expr.c preprocess.c symbol.c util.c \
-	build/lexer.lex.c build/parser.tab.c
+BUILD_DIR := $(CURDIR)/build
+CONF := $(BUILD_DIR)/conf
+SOURCES := $(addprefix $(CURDIR)/,conf.c confdata.c expr.c preprocess.c symbol.c util.c) \
+	$(BUILD_DIR)/lexer.lex.c $(BUILD_DIR)/parser.tab.c
 
-$(CONF): $(SOURCES) $(wildcard *.h) menu.c Makefile
-	$(CC) $(CPPFLAGS) $(CFLAGS) -O2 -I. -DYYDEBUG $(SOURCES) -o $@ $(LDFLAGS)
+$(CONF): $(SOURCES) $(wildcard $(CURDIR)/*.h) $(CURDIR)/menu.c $(CURDIR)/Makefile
+	$(CC) $(CPPFLAGS) $(CFLAGS) -O2 -I$(CURDIR) -DYYDEBUG $(SOURCES) -o $@ $(LDFLAGS)
 
-build/parser.tab.c build/parser.tab.h &: parser.y
+$(BUILD_DIR)/parser.tab.c $(BUILD_DIR)/parser.tab.h &: $(CURDIR)/parser.y
 	@mkdir -p $(@D)
-	bison -d -o build/parser.tab.c $<
+	bison -d -o $(BUILD_DIR)/parser.tab.c $<
 
-build/lexer.lex.c: lexer.l build/parser.tab.h
+$(BUILD_DIR)/lexer.lex.c: $(CURDIR)/lexer.l $(BUILD_DIR)/parser.tab.h
 	flex -o $@ $<

@@ -1,16 +1,16 @@
 # 使用 Icarus 编译导出的 Verilog 或网表，并运行指定镜像。
 .DEFAULT_GOAL := run
 
-include ../mk/config.mk
-include $(WORKBENCH)/Makefile
+include $(NPC_HOME)/mk/config.mk $(YSYX_HOME)/Makefile
 
 IVERILOG ?= iverilog
 VVP ?= vvp
 MAX_CYCLES ?= 100000000
-TESTBENCH := tb.sv axi_memory.sv
+BUILD_DIR := $(NPC_HOME)/build/iverilog/$(ISA)
+TESTBENCH := $(CURDIR)/tb.sv $(CURDIR)/axi_memory.sv
 # 镜像路径用于运行参数，编译测试台时从源码输入中滤掉。
 SIM_IMAGE := $(call npc_paths,$(IMG))
-SIM_VVP := $(BUILD_DIR)/iverilog/$(ISA)/$(SIM_NAME).vvp
+SIM_VVP := $(BUILD_DIR)/$(SIM_NAME).vvp
 SIM_WAVE := $(call npc_paths,$(WAVE_FILE))
 # 按文件扩展名选择 VVP 的波形转储格式。
 WAVE_FORMAT := $(if $(filter %.fst,$(SIM_WAVE)),fst,vcd)

@@ -2,17 +2,13 @@
 
 ## 1. Basic Setup
 
-ifndef AM_HOME
-AM_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-endif
-
-ifeq ($(CURDIR),$(abspath $(AM_HOME)))
+ifeq ($(CURDIR),$(AM_HOME))
 .DEFAULT_GOAL := libraries
 else
 .DEFAULT_GOAL := $(if $(filter am klib,$(NAME)),archive,image)
 endif
 
--include $(AM_HOME)/scripts/arch.mk
+include $(AM_HOME)/scripts/arch.mk
 
 ISA ?= riscv32e
 PLATFORM ?= core
@@ -29,11 +25,9 @@ endif
 
 ## 2. General Compilation Targets
 
-WORK_DIR  := $(CURDIR)
-DST_DIR   := $(WORK_DIR)/build/$(BUILD_KEY)
-IMAGE_REL := build/$(NAME)-$(if $(filter native,$(PLATFORM)),native,$(or $(ARCH),$(BUILD_KEY)))
-IMAGE     := $(abspath $(IMAGE_REL))
-ARCHIVE   := $(WORK_DIR)/build/$(NAME)-$(BUILD_KEY).a
+BUILD_DIR := $(CURDIR)/build/$(BUILD_KEY)
+IMAGE     := $(CURDIR)/build/$(NAME)-$(if $(filter native,$(PLATFORM)),native,$(or $(ARCH),$(BUILD_KEY)))
+ARCHIVE   := $(CURDIR)/build/$(NAME)-$(BUILD_KEY).a
 
 make_identifier = $(shell echo $(1) | tr a-z- A-Z_)
 
@@ -41,7 +35,7 @@ ifneq ($(BUILD_GOALS),)
 include $(AM_HOME)/scripts/$(AM_BACKEND).mk
 endif
 
-OBJS := $(addprefix $(DST_DIR)/, $(addsuffix .o, $(basename $(SRCS))))
+OBJS := $(addprefix $(BUILD_DIR)/, $(addsuffix .o, $(basename $(SRCS))))
 override LIBS := $(filter-out $(NAME), $(sort $(LIBS) am klib))
 LIB_ARCHIVES := $(foreach lib,$(LIBS),$(AM_HOME)/$(lib)/build/$(lib)-$(BUILD_KEY).a)
 override LINKAGE := $(OBJS) $(LIB_ARCHIVES) $(LINKAGE)
@@ -55,10 +49,9 @@ LD        = $(CROSS_COMPILE)ld
 AR        = $(CROSS_COMPILE)ar
 OBJDUMP   = $(CROSS_COMPILE)objdump
 OBJCOPY   = $(CROSS_COMPILE)objcopy
-READELF   = $(CROSS_COMPILE)readelf
 
-INC_PATH += $(WORK_DIR)/include $(addsuffix /include/, $(addprefix $(AM_HOME)/, $(LIBS)))
-INCFLAGS += $(addprefix -I, $(INC_PATH))
+INC_PATH += $(CURDIR)/include $(addsuffix /include/, $(addprefix $(AM_HOME)/, $(LIBS)))
+INCFLAGS += $(addprefix -I, $(abspath $(INC_PATH)))
 
 CFLAGS   += -O2 -MMD -MP -Wall $(INCFLAGS) \
             -D__PLATFORM__=$(PLATFORM) -D__PLATFORM_$(call make_identifier,$(PLATFORM))__ \
@@ -68,49 +61,42 @@ CFLAGS   += -O2 -MMD -MP -Wall $(INCFLAGS) \
 CXXFLAGS += $(CFLAGS) -ffreestanding -fno-rtti -fno-exceptions
 ASFLAGS  += -MMD -MP $(INCFLAGS)
 LINKER_SCRIPTS := $(strip $(LDSCRIPTS) $(EXTRA_LDSCRIPTS) $(LDSCRIPTS_AFTER))
-LDFLAGS  += -z noexecstack $(addprefix -T, $(LINKER_SCRIPTS))
+LDFLAGS  += -z noexecstack $(addprefix -T, $(abspath $(LINKER_SCRIPTS)))
 
 ## 4. Compilation Rules
 
-$(DST_DIR)/%.o: %.c
+# 沿用调用方的源文件目标名，以匹配应用自定义的生成规则。
+$(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@) && echo + CC $<
 	@$(CC) -std=gnu17 $(AM_CONFIG_CPPFLAGS) $(CFLAGS) -c -o $@ $(realpath $<)
 
-$(DST_DIR)/%.o: %.cc
+$(BUILD_DIR)/%.o: %.cc
 	@mkdir -p $(dir $@) && echo + CXX $<
 	@$(CXX) -std=c++17 $(AM_CONFIG_CPPFLAGS) $(CXXFLAGS) -c -o $@ $(realpath $<)
 
-$(DST_DIR)/%.o: %.cpp
+$(BUILD_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@) && echo + CXX $<
 	@$(CXX) -std=c++17 $(AM_CONFIG_CPPFLAGS) $(CXXFLAGS) -c -o $@ $(realpath $<)
 
-$(DST_DIR)/%.o: %.S
+$(BUILD_DIR)/%.o: %.S
 	@mkdir -p $(dir $@) && echo + AS $<
 	@$(AS) $(AM_CONFIG_CPPFLAGS) $(ASFLAGS) -c -o $@ $(realpath $<)
 
-# Publish the complete archive for concurrent application builds.
 $(ARCHIVE): $(OBJS)
-	@echo + AR "->" $(shell realpath $@ --relative-to .)
-	@set -e; tmp="$@.$$$$.tmp"; \
-	  trap 'rm -f "$$tmp"' EXIT; \
-	  $(AR) rcs "$$tmp" $^; \
-	  mv "$$tmp" "$@"
+	@echo + AR "->" $@
+	@rm -f $@
+	@$(AR) rcs $@ $^
 
-# $(1): library name
-define LIB_TEMPLATE =
-$$(AM_HOME)/$(1)/build/$(1)-$$(BUILD_KEY).a: force
-	@flock "$$(AM_HOME)/$(1)" $$(MAKE) -s -C "$$(AM_HOME)/$(1)" archive \
-	  ISA=$$(ISA) PLATFORM=$$(PLATFORM) AM_HOME="$$(AM_HOME)" AM_RECURSIVE=1
-endef
-
-$(foreach lib, $(LIBS), $(eval $(call LIB_TEMPLATE,$(lib))))
+$(LIB_ARCHIVES): force
+	@$(MAKE) -s -C "$(patsubst %/build/,%,$(dir $@))" archive \
+	  ISA=$(ISA) PLATFORM=$(PLATFORM) AM_RECURSIVE=1
 
 AM_BUILD_RULES := $(AM_HOME)/Makefile $(filter $(AM_HOME)/scripts/%,$(MAKEFILE_LIST))
 $(OBJS): $(AM_BUILD_RULES)
 
 $(IMAGE).elf: $(LINKAGE) $(LINKER_SCRIPTS)
 	@echo \# Creating image [$(BUILD_KEY)]
-	@echo + LD "->" $(IMAGE_REL).elf
+	@echo + LD "->" $@
 ifeq ($(PLATFORM),native)
 	@$(CXX) -o $@ -Wl,--whole-archive $(LINKAGE) -Wl,-no-whole-archive $(LDFLAGS_CXX)
 else
@@ -122,9 +108,8 @@ endif
 
 ## 5. Build Targets and Cleanup
 
-image: image-dep
+image: $(IMAGE).elf
 archive: $(ARCHIVE)
-image-dep: $(IMAGE).elf
 libraries: $(LIB_ARCHIVES)
 
 clangd:
@@ -134,14 +119,14 @@ print-image:
 	@printf '%s\n' "$(IMAGE).$(if $(filter native,$(PLATFORM)),elf,bin)"
 
 clean:
-	rm -rf $(WORK_DIR)/build/
-	rm -f compile_commands.json
+	rm -rf $(CURDIR)/build/
+	rm -f $(CURDIR)/compile_commands.json
 
-CLEAN_ALL := $(dir $(shell find . -mindepth 2 -name Makefile -not -path './.git/*'))
+CLEAN_ALL := $(dir $(shell find "$(CURDIR)" -mindepth 2 -name Makefile -not -path '$(CURDIR)/.git/*'))
 clean-all: $(CLEAN_ALL) clean
 $(CLEAN_ALL):
 	-@$(MAKE) -s -C $@ clean
 
 force:
 
-.PHONY: image image-dep archive libraries clangd print-image clean clean-all force $(CLEAN_ALL)
+.PHONY: image archive libraries clangd print-image clean clean-all force $(CLEAN_ALL)

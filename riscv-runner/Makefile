@@ -1,23 +1,22 @@
 .DEFAULT_GOAL := build
 NAME := sim-runner
-BUILD_DIR := build
+BUILD_DIR := $(CURDIR)/build
 OBJ_DIR := $(BUILD_DIR)/obj-$(NAME)
 BINARY := $(BUILD_DIR)/$(NAME)
 
 # .o 文件保留源码的子目录，两个同名的 .c 文件也能一起编译。
-SRCS := $(sort $(shell find src -name '*.c'))
-OBJS := $(SRCS:src/%.c=$(OBJ_DIR)/%.o)
-INC_PATH := include api/include
-INCLUDES := $(addprefix -I,$(INC_PATH))
+SRCS := $(sort $(shell find "$(CURDIR)/src" -name '*.c'))
+OBJS := $(SRCS:$(CURDIR)/src/%.c=$(OBJ_DIR)/%.o)
+INCLUDES := -I$(CURDIR)/include -I$(CURDIR)/api/include
 CFLAGS ?= -O2 -g
 
 build: $(BINARY)
 
-$(BINARY): $(OBJS) Makefile
+$(BINARY): $(OBJS) $(CURDIR)/Makefile
 	@echo + LD $@
 	@$(CC) $(LDFLAGS) -o $@ $(OBJS) -ldl $(LDLIBS)
 
-$(OBJ_DIR)/%.o: src/%.c Makefile
+$(OBJ_DIR)/%.o: $(CURDIR)/src/%.c $(CURDIR)/Makefile
 	@echo + CC $<
 	@mkdir -p $(@D)
 	@$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) -std=gnu11 -Wall -Wextra -MMD -MP -c -o $@ $<

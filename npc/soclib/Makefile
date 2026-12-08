@@ -1,14 +1,12 @@
 # 构建完整 SoC 仿真库，加入外部 SoC RTL、外设与 NVBoard。
 .DEFAULT_GOAL := build
 
-include ../mk/config.mk ../mk/rtl-sources.mk
-include $(WORKBENCH)/Makefile
+include $(NPC_HOME)/mk/config.mk $(NPC_HOME)/mk/rtl-sources.mk
+YSYXSOC_HOME := $(YSYX_HOME)/ysyxSoC
+include $(YSYX_HOME)/Makefile
 
 # 默认通过 SPI 控制器读取 Flash。
 FAST_FLASH ?= 0
-
-export YSYXSOC_HOME := $(WORKBENCH)/ysyxSoC
-NVBOARD_HOME := $(WORKBENCH)/nvboard
 
 MODEL_PLATFORM := soc
 MODEL_TOP := ysyxSoCFull
@@ -30,36 +28,34 @@ PLATFORM_VERILATOR_FLAGS := --no-timing --autoflush -Wno-fatal -Wno-DECLFILENAME
 	-I$(SOC_PERIP)/spi/rtl -I$(SOC_PERIP)/uart16550/rtl \
 	$(if $(filter 1,$(FAST_FLASH)),-DFAST_FLASH)
 
-PLATFORM_OBJECTS = $(MODEL_DIR)/nvboard_bind.o
-PLATFORM_LIBS = $(MODEL_DIR)/nvboard.a
+PLATFORM_OBJECTS = $(BUILD_DIR)/nvboard_bind.o
+PLATFORM_LIBS = $(BUILD_DIR)/nvboard.a
 PLATFORM_CPPFLAGS := -I$(NVBOARD_HOME)/usr/include -DYSYX_SOC_NVBOARD_HOME=\"$(NVBOARD_HOME)\"
 PLATFORM_CXXFLAGS = $(shell sdl2-config --cflags)
 PLATFORM_LDFLAGS := -Wl,--no-undefined -Wl,--exclude-libs,ALL
-PLATFORM_LDLIBS = -pthread $(shell sdl2-config --libs) -lSDL2_image -lSDL2_ttf
+MODEL_LDLIBS = -pthread $(shell sdl2-config --libs) -lSDL2_image -lSDL2_ttf
 
-include ../mk/runner-model.mk
+include $(NPC_HOME)/mk/runner-model.mk
 
-NVBOARD_BIND := $(MODEL_DIR)/nvboard_bind.cpp
-NVBOARD_PINS := config/ysyxSoCFull.nxdc
+NVBOARD_BIND := $(BUILD_DIR)/nvboard_bind.cpp
+NVBOARD_PINS := $(CURDIR)/config/ysyxSoCFull.nxdc
 NVBOARD_SCRIPT := $(NVBOARD_HOME)/scripts/auto_pin_bind.py
 NVBOARD_SOURCES := $(wildcard $(NVBOARD_HOME)/src/*.cpp)
-NVBOARD_OBJECTS := $(NVBOARD_SOURCES:$(NVBOARD_HOME)/src/%.cpp=$(MODEL_DIR)/nvboard/%.o)
+NVBOARD_OBJECTS := $(NVBOARD_SOURCES:$(NVBOARD_HOME)/src/%.cpp=$(BUILD_DIR)/nvboard/%.o)
 
 # 外部 SoC 顶层文件缺失时，委托 ysyxSoC 自己生成。
-ifeq ($(wildcard $(SOC_RTL)),)
 $(SOC_RTL):
 	@$(MAKE) -C $(YSYXSOC_HOME) verilog
-endif
 
 # 根据引脚约束生成 NVBoard 与 Verilator 顶层的绑定代码。
 $(NVBOARD_BIND): $(NVBOARD_PINS) $(NVBOARD_SCRIPT) $(NVBOARD_HOME)/board/N4
 	@mkdir -p $(@D)
 	@NVBOARD_HOME=$(NVBOARD_HOME) $(PYTHON) $(NVBOARD_SCRIPT) $< $@
 
-$(MODEL_DIR)/nvboard_bind.o: $(NVBOARD_BIND) $(VTOP_DIR)/Vtop.h $(MODEL_MAKEFILES)
+$(BUILD_DIR)/nvboard_bind.o: $(NVBOARD_BIND) $(VTOP_DIR)/Vtop.h $(MODEL_MAKEFILES)
 	@$(CXX) $(CPPFLAGS) $(MODEL_CPPFLAGS) $(VTOP_CPPFLAGS) $(CXXFLAGS) $(MODEL_CXXFLAGS) -c $< -o $@
 
-$(MODEL_DIR)/nvboard/%.o: $(NVBOARD_HOME)/src/%.cpp $(MODEL_MAKEFILES)
+$(BUILD_DIR)/nvboard/%.o: $(NVBOARD_HOME)/src/%.cpp $(MODEL_MAKEFILES)
 	@mkdir -p $(@D)
 	@$(CXX) $(CPPFLAGS) -I$(NVBOARD_HOME)/include $(CXXFLAGS) \
 		$(filter-out -Werror,$(MODEL_CXXFLAGS)) -c $< -o $@

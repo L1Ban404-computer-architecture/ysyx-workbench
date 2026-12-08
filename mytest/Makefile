@@ -1,5 +1,4 @@
-AM_HOME ?= $(abspath ../abstract-machine)
-TESTS := $(patsubst tests/%.S,%,$(wildcard tests/*.S))
+TESTS := $(patsubst $(CURDIR)/tests/%.S,%,$(wildcard $(CURDIR)/tests/*.S))
 
 ifeq ($(TEST),)
 .DEFAULT_GOAL := all
@@ -21,7 +20,7 @@ run:
 	done; exit $$status
 
 clean:
-	rm -rf build/
+	rm -rf $(CURDIR)/build/
 else
 ifneq ($(TEST),$(firstword $(filter $(TESTS),$(TEST))))
 $(error Unknown TEST=$(TEST). Available tests: $(TESTS))
