@@ -4,7 +4,7 @@ ifneq ($(filter run gdb vsdebug models runner model-nemu model-npc model-spike,$
 # AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
 RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 
-ifneq ($(DUT),$(firstword $(filter npc nemu spike,$(DUT))))
+ifneq ($(DUT),$(firstword $(filter npc nemu,$(DUT))))
 $(error DUT must be npc, nemu or empty)
 endif
 ifneq ($(REF),$(firstword $(filter nemu spike,$(REF))))
