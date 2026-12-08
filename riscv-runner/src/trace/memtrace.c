@@ -4,6 +4,7 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
+#include <utils/disasm.h>
 #include <utils/log.h>
 
 static const char filename[] = "runner-memtrace.log";
@@ -32,16 +33,18 @@ void memtrace_record(const MemTrace *trace, const rv_sim_retire_trace_t *retire)
   FILE *file = trace->file;
   uint64_t begin = retire->mem_addr;
   uint64_t end = begin + retire->mem_size;
+  char text[DISASM_TEXT_SIZE];
   bool wrote = false;
   for (size_t i = 0; i < trace->count; ++i) {
     const TraceMemoryTarget *target = &trace->targets[i];
     if (end <= target->begin || target->end <= begin) continue;
 
-    fprintf(file,
-            "instid=%" PRIu64 " pc=0x%08" PRIx32 " mem[0x%08" PRIx64
-            ",%" PRIu64 "] observed %s"
-            " addr=0x%08" PRIx32 " size=%u data=0x%08" PRIx32 "\n",
-            retire->instid, retire->pc, target->begin, target->end - target->begin,
+    if (!wrote) disassemble(text, retire->pc, retire->instr);
+    fprintf(file, "instid=%" PRIu64 " pc=0x%08" PRIx32 " instr=0x%08" PRIx32
+                  " asm=\"%s\" mem[0x%08" PRIx64 ",%" PRIu64 "] %s"
+                  " addr=0x%08" PRIx32 " size=%u data=0x%08" PRIx32 "\n",
+            retire->instid, retire->pc, retire->instr, text,
+            target->begin, target->end - target->begin,
             retire->mem_op == RV_SIM_MEM_WRITE ? "write" : "read",
             retire->mem_addr, (unsigned)retire->mem_size,
             retire->mem_data & retire_memory_mask(retire->mem_size));
