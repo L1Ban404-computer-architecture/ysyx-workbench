@@ -1,5 +1,5 @@
-**/build/
-**/__pycache__/
+build/
+__pycache__/
 *.pyc
 compile_commands.json
 *.o
@@ -7,8 +7,6 @@ compile_commands.json
 *.so
 *.fst
 *.vcd
-/am-kernels/
-/fceux-am/
-/nvboard/
-/yosys-sta/
-/.cache/
+.cache/
+/.slang/local/
+/.metals/
