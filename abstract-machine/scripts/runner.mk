@@ -15,7 +15,8 @@ MODEL_HOME_nemu := $(NEMU_HOME)
 MODEL_HOME_npc := $(NPC_HOME)
 MODEL_SO_nemu = $(MODEL_HOME_nemu)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/nemu.so
 MODEL_SO_npc = $(MODEL_HOME_npc)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/npc.so
-RUNNER = $(RUNNER_HOME)/build$(SIM_BUILD_SUBDIR)/sim-runner
+RUNNER_BIN = build$(SIM_BUILD_SUBDIR)/sim-runner
+RUNNER = $(RUNNER_HOME)/$(RUNNER_BIN)
 SIM_BUILD_ENV = $(if $(SIM_BUILD_SUBDIR),env -u CFLAGS -u CXXFLAGS -u LDFLAGS)
 LOG_DIR ?= $(BUILD_DIR)/log
 
@@ -50,20 +51,13 @@ model-nemu: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODE
 model-npc: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODEL_SO_npc)))' CFLAGS+='$(GDB_FLAGS)' CXXFLAGS+='$(GDB_FLAGS)'
 endif
 
-run gdb: image models runner
-	$(if $(and $(filter run,$@),$(DUT)),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
-	@$(if $(filter gdb,$@),$(GDB) --args )"$(RUNNER)" $(RUNNER_ARGS)
+run: RUNNER_CMD = "$(RUNNER)"
+gdb: RUNNER_CMD = $(GDB) --args "$(RUNNER)"
+vsdebug: RUNNER_CMD = "$$SHELL" -ic 'vsdebug "$$@"' -- "riscv-runner/$(RUNNER_BIN)"
 
-# VSCode control 在交互式 shell 中定义 vsdebug，并从工作区根目录解析程序路径。
-vsdebug: image models runner
-	@timeout 5s "$${SHELL:-/bin/zsh}" -ic 'vsdebug "$$@"' vsdebug \
-	  "$(patsubst $(YSYX_HOME)/%,%,$(RUNNER))" $(RUNNER_ARGS) || { \
-	    status=$$?; \
-	    if [ "$$status" -eq 124 ]; then \
-	      printf '%s\n' 'vsdebug timed out. Open the ysyx-workbench folder in VS Code with VSCode control enabled.' >&2; \
-	    fi; \
-	    exit "$$status"; \
-	  }
+run gdb vsdebug: image models runner
+	$(if $(and $(filter run vsdebug,$@),$(DUT)),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
+	@$(RUNNER_CMD) $(RUNNER_ARGS)
 
 .PHONY: models runner run gdb vsdebug model-nemu model-npc
 endif
