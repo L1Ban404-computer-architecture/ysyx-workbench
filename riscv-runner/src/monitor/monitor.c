@@ -71,7 +71,6 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
   size_t image_size;
   void *image = load_image(options.image_path, &image_size);
 
-  TraceOutputs *trace = trace_open(options.log_dir, &options.trace);
   // DUT 和 REF 都用同一份镜像启动，后面才能逐条比较。
   model_open(&dut, options.log_dir, options.dut_path, RV_SIM_ROLE_DUT, image, image_size);
   if (options.ref_path) {
@@ -79,6 +78,7 @@ MonitorStatus init_monitor(Runner *runner, int argc, char *argv[]) {
   }
   // 模型创建时已经复制了镜像，这份临时缓冲区可以释放了。
   free(image);
+  TraceOutputs *trace = trace_open(options.log_dir, &options.trace, &dut);
 
   // SDL 初始化可能换掉 SIGINT 的处理函数。等模型建好后重新设一次。
   install_interrupt_handler();

@@ -48,7 +48,7 @@ static bool parse_switch(const char *text, bool *enabled) {
 }
 
 static bool parse_register(const char *text, TraceRegisterTarget *target) {
-  // 跟踪 pc 会记下每条退休指令的地址，跟踪 xN 只记录对它的写回。
+  // 跟踪 pc 时输出变化后的 PC，也就是该指令退休后的下一条地址。
   if (strcmp(text, "pc") == 0) {
     *target = (TraceRegisterTarget){.name = text, .kind = RV_SIM_REG_PC};
     return true;
@@ -97,7 +97,7 @@ void print_usage(const char *program) {
       "  --insttrace-depth=N    number of retire records to keep (default %d)\n"
       "  --insttrace-bin[=BOOL] write the binary instruction stream to runner-insttrace.bin\n"
       "  --memtrace=ADDR[,N]    trace retired accesses touching N bytes in runner-memtrace.log (repeatable)\n"
-      "  --regtrace=REG        trace retired PC/GPR writes in runner-regtrace.log (repeatable)\n"
+      "  --regtrace=REG        trace retired instructions that change PC/GPR values in runner-regtrace.log (repeatable)\n"
       "  --funtrace=ELF        trace function calls and returns in runner-funtrace.log\n"
       "  --exctrace[=BOOL]      trace traps and returns in runner-exctrace.log\n"
       "  -h, --help             show this help\n",

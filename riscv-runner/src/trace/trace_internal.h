@@ -16,8 +16,9 @@ bool memtrace_close(MemTrace *trace);
 
 typedef struct RegTrace RegTrace;
 
-RegTrace *regtrace_open(const char *dir, const TraceRegisterTarget *targets, size_t count);
-void regtrace_record(const RegTrace *trace, const rv_sim_retire_trace_t *retire);
+RegTrace *regtrace_open(const char *dir, const TraceRegisterTarget *targets, size_t count,
+                        const LoadedModel *dut);
+void regtrace_record(RegTrace *trace, const rv_sim_retire_trace_t *retire);
 bool regtrace_close(RegTrace *trace);
 
 typedef struct FunTrace FunTrace;

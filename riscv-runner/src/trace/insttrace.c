@@ -56,7 +56,7 @@ static void write_retire_record(FILE *file, const rv_sim_retire_trace_t *retire)
     fprintf(file, ",x%u,0x%08" PRIx32,
             (unsigned)retire->gpr_waddr, retire->gpr_wdata);
   } else {
-    fputs(",,", file);
+    fputs(",none,none", file);
   }
 
   if (retire->mem_op != RV_SIM_MEM_NONE) {
@@ -65,13 +65,13 @@ static void write_retire_record(FILE *file, const rv_sim_retire_trace_t *retire)
             (unsigned)retire->mem_size, retire->mem_addr,
             retire->mem_data & retire_memory_mask(retire->mem_size));
   } else {
-    fputs(",,,,", file);
+    fputs(",none,none,none,none", file);
   }
 
   if (retire->redirect_valid) {
     fprintf(file, ",0x%08" PRIx32, retire->redirect_target_pc);
   } else {
-    fputc(',', file);
+    fputs(",none", file);
   }
 
   fprintf(file, ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32 ",0x%08" PRIx32,

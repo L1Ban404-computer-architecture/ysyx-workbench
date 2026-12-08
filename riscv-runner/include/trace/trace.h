@@ -30,7 +30,7 @@ typedef struct {
 
 typedef struct TraceOutputs TraceOutputs;
 
-TraceOutputs *trace_open(const char *dir, const TraceOptions *options);
+TraceOutputs *trace_open(const char *dir, const TraceOptions *options, const LoadedModel *dut);
 void trace_record_before_difftest(const TraceOutputs *trace, const rv_sim_retire_trace_t *retire);
 bool trace_record_after_difftest(const TraceOutputs *trace, const rv_sim_retire_trace_t *retire,
                                  const LoadedModel *dut);

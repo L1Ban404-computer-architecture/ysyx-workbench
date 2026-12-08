@@ -14,12 +14,13 @@ struct TraceOutputs {
   FILE *exctrace;
 };
 
-TraceOutputs *trace_open(const char *dir, const TraceOptions *options) {
+TraceOutputs *trace_open(const char *dir, const TraceOptions *options, const LoadedModel *dut) {
   TraceOutputs *trace = calloc(1, sizeof(*trace));
   if (!trace) err(EXIT_FAILURE, "allocate trace outputs");
 
   if (options->enable_insttrace) trace->insttrace = insttrace_open(dir, options->insttrace_depth);
-  if (options->reg_count) trace->regtrace = regtrace_open(dir, options->regs, options->reg_count);
+  if (options->reg_count)
+    trace->regtrace = regtrace_open(dir, options->regs, options->reg_count, dut);
   if (options->mem_count) trace->memtrace = memtrace_open(dir, options->mems, options->mem_count);
   if (options->enable_insttrace_bin) trace->insttrace_bin = insttrace_bin_open(dir);
   if (options->funtrace_elf) trace->funtrace = funtrace_open(dir, options->funtrace_elf);
