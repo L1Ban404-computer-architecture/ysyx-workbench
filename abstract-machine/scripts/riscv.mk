@@ -28,7 +28,8 @@ LDFLAGS       += -melf32lriscv --gc-sections -e _start
 LDSCRIPTS += $(AM_HOME)/scripts/$(PLATFORM)-memory.ld
 LDSCRIPTS_AFTER += $(AM_HOME)/scripts/$(PLATFORM).ld
 
-include $(AM_HOME)/scripts/platform/npc.mk
+MAINARGS_MAX_LEN = 64
+MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
 CFLAGS += -DMAINARGS_MAX_LEN=$(MAINARGS_MAX_LEN) -DMAINARGS_PLACEHOLDER=$(MAINARGS_PLACEHOLDER)
 RAW_IMAGE := $(IMAGE).raw.bin
 RUN_IMAGE := $(IMAGE).bin
@@ -40,7 +41,7 @@ $(IMAGE).txt: $(IMAGE).elf
 	@$(OBJDUMP) -d $< > $@
 
 $(RAW_IMAGE): $(IMAGE).elf
-	@echo + OBJCOPY "->" $(IMAGE_REL).raw.bin
+	@echo + OBJCOPY "->" $@
 	@$(OBJCOPY) -S -O binary $< $@
 
 am_shell_quote = '$(subst ','"'"',$(1))'

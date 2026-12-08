@@ -80,7 +80,7 @@ PY
 }
 
 function init_sv2v() {
-  local tools="${BUILD_ROOT:-npc/build}/tools"
+  local tools="${BUILD_DIR:-$PWD/npc/build}/tools"
   local archive="$tools/sv2v-Linux.zip"
   local binary="$tools/sv2v-Linux/sv2v"
   if [ -x "$binary" ]; then
@@ -101,14 +101,14 @@ case $1 in
       submodule update --init --recursive --depth 1 -- rt-thread-am ysyxSoC
     apply_patches rt-thread-am
     apply_patches ysyxSoC
-    make -C ysyxSoC dev-init
+    make -C "$PWD/ysyxSoC" dev-init
 
     init NJU-ProjectN/am-kernels ci am-kernels skip
     init_fceux_am
     init NJU-ProjectN/nvboard no-gui nvboard skip
     init OSCPU/yosys-sta ci yosys-sta skip
     if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
-      make -C yosys-sta init
+      make -C "$PWD/yosys-sta" init
       if [ ! -x yosys-sta/bin/iEDA ] || [ ! -d yosys-sta/pdk/nangate45 ]; then
         echo "yosys-sta initialization failed" >&2
         exit 1

@@ -1,13 +1,13 @@
 # 构建离线分支预测或指令缓存模型，并提供单次回放和参数扫描入口。
 .DEFAULT_GOAL := run
 
-include ../mk/config.mk
+include $(NPC_HOME)/mk/config.mk
 
 MODEL ?= branch
-MODEL_BUILD_DIR := $(BUILD_DIR)/optimize/$(MODEL)
-MODEL_BINARY := $(MODEL_BUILD_DIR)/$(MODEL)
+BUILD_DIR := $(NPC_HOME)/build/optimize/$(MODEL)
+MODEL_BINARY := $(BUILD_DIR)/$(MODEL)
 CONFIG ?= $(CURDIR)/$(MODEL)/config.json
-OUT_DIR ?= $(MODEL_BUILD_DIR)
+OUT_DIR ?= $(BUILD_DIR)
 JOBS ?= 16
 
 CONFIG_PATH := $(call npc_paths,$(CONFIG))
@@ -16,8 +16,8 @@ TRACE_PATH := $(call npc_paths,$(TRACE))
 OPTIMIZE_OUT_DIR := $(call npc_paths,$(OUT_DIR))
 SCAN_OUT_DIR := $(OPTIMIZE_OUT_DIR)/scan
 # 每次只编译所选模型和公共回放代码，两个模型使用独立的目标目录。
-OPTIMIZE_SOURCES := $(wildcard $(MODEL)/src/*.c common/*.c)
-OPTIMIZE_OBJECTS := $(OPTIMIZE_SOURCES:%.c=$(MODEL_BUILD_DIR)/obj/%.o)
+OPTIMIZE_SOURCES := $(wildcard $(CURDIR)/$(MODEL)/src/*.c $(CURDIR)/common/*.c)
+OPTIMIZE_OBJECTS := $(OPTIMIZE_SOURCES:$(CURDIR)/%.c=$(BUILD_DIR)/obj/%.o)
 RUN_MODULE = cd "$(NPC_HOME)" && PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -m
 
 build: $(MODEL_BINARY)
@@ -35,9 +35,9 @@ scan: $(MODEL_BINARY) $(TRACE_PATH)
 $(MODEL_BINARY): $(OPTIMIZE_OBJECTS)
 	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(MODEL_BUILD_DIR)/obj/%.o: %.c Makefile ../mk/config.mk
+$(BUILD_DIR)/obj/%.o: $(CURDIR)/%.c $(CURDIR)/Makefile $(NPC_HOME)/mk/config.mk
 	@mkdir -p $(@D)
-	@$(CC) $(CPPFLAGS) -I$(MODEL)/include -Icommon -I$(RUNNER_INCLUDE) \
+	@$(CC) $(CPPFLAGS) -I$(CURDIR)/$(MODEL)/include -I$(CURDIR)/common -I$(RUNNER_INCLUDE) \
 		$(CFLAGS) -std=gnu11 -Wall -Wextra -Werror -MMD -MP -c $< -o $@
 
 .PHONY: build run scan

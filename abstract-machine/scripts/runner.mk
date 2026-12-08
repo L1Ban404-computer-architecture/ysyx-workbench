@@ -1,12 +1,9 @@
 include $(AM_HOME)/scripts/riscv.mk
 
-ifneq ($(filter run models runner model-nemu model-npc,$(MAKECMDGOALS)),)
+ifneq ($(filter run gdb models runner model-nemu model-npc,$(MAKECMDGOALS)),)
 # AM 的 run 入口准备裸镜像和选定的模型，由 runner 驱动执行。
-YSYX_HOME := $(abspath $(AM_HOME)/..)
-export AM_HOME YSYX_HOME
+RUNNER_HOME := $(YSYX_HOME)/riscv-runner
 
-DUT ?=
-REF ?=
 ifneq ($(DUT),$(firstword $(filter npc nemu,$(DUT))))
 $(error DUT must be npc, nemu or empty)
 endif
@@ -14,21 +11,15 @@ ifneq ($(REF),$(firstword $(filter nemu,$(REF))))
 $(error REF must be nemu or empty)
 endif
 
-MODEL_HOME_nemu := $(YSYX_HOME)/nemu
-MODEL_HOME_npc := $(YSYX_HOME)/npc
-MODEL_SO_nemu := $(MODEL_HOME_nemu)/build/$(BUILD_KEY)/nemu.so
-MODEL_SO_npc := $(MODEL_HOME_npc)/build/$(BUILD_KEY)/npc.so
-MODELS := $(sort $(DUT) $(REF))
-RUNNER := $(YSYX_HOME)/riscv-runner/build/sim-runner
-LOG_DIR ?= $(DST_DIR)/log
-SDB ?=
-INSTTRACE ?=
-MTRACE ?=
-RETIRE_TRACE ?=
-RETIRE_TRACE_DEPTH ?=
-WAVE ?=
+MODEL_HOME_nemu := $(NEMU_HOME)
+MODEL_HOME_npc := $(NPC_HOME)
+MODEL_SO_nemu = $(MODEL_HOME_nemu)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/nemu.so
+MODEL_SO_npc = $(MODEL_HOME_npc)/build$(SIM_BUILD_SUBDIR)/$(BUILD_KEY)/npc.so
+RUNNER = $(RUNNER_HOME)/build$(SIM_BUILD_SUBDIR)/sim-runner
+SIM_BUILD_ENV = $(if $(SIM_BUILD_SUBDIR),env -u CFLAGS -u CXXFLAGS -u LDFLAGS)
+LOG_DIR ?= $(BUILD_DIR)/log
 
-RUNNER_ARGS := --image "$(RUN_IMAGE)" --log-dir "$(abspath $(LOG_DIR))"
+RUNNER_ARGS = --image "$(RUN_IMAGE)" --log-dir "$(LOG_DIR)"
 RUNNER_ARGS += $(if $(DUT),--dut "$(MODEL_SO_$(DUT))")
 RUNNER_ARGS += $(if $(REF),--ref "$(MODEL_SO_$(REF))")
 RUNNER_ARGS += $(if $(SDB),--sdb=$(SDB)) $(if $(INSTTRACE),--insttrace=$(INSTTRACE)) $(if $(MTRACE),--mtrace=$(MTRACE))
@@ -37,20 +28,31 @@ RUNNER_ARGS += $(if $(RETIRE_TRACE_DEPTH),--retire-trace-depth="$(RETIRE_TRACE_D
 RUNNER_ARGS += $(foreach target,$(TRACE_REGS),--trace-reg "$(target)")
 RUNNER_ARGS += $(foreach target,$(TRACE_MEMS),--trace-mem "$(target)")
 
-models: $(addprefix model-,$(MODELS))
-model-nemu model-npc: model-%:
-	@mkdir -p $(YSYX_HOME)/build/locks
-	@flock $(YSYX_HOME)/build/locks/model-$*-$(BUILD_KEY).lock \
-	  $(MAKE) -C $(MODEL_HOME_$*) ISA=$(ISA) PLATFORM=$(PLATFORM) WAVE=$(WAVE) build
+MODEL_BUILD_ARGS ?=
+models: $(addprefix model-,$(sort $(DUT) $(REF)))
 
+model-nemu model-npc: model-%:
+	@$(SIM_BUILD_ENV) $(MAKE) -C $(MODEL_HOME_$*) \
+	  ISA=$(ISA) PLATFORM=$(PLATFORM) WAVE=$(WAVE) $(MODEL_BUILD_ARGS) build
+
+RUNNER_BUILD_ARGS ?=
 runner:
-	@mkdir -p $(YSYX_HOME)/build/locks
-	@flock $(YSYX_HOME)/build/locks/runner.lock $(MAKE) -C $(YSYX_HOME)/riscv-runner build
+	@$(SIM_BUILD_ENV) $(MAKE) -C $(RUNNER_HOME) $(RUNNER_BUILD_ARGS) build
 
 include $(YSYX_HOME)/Makefile
-run: image models runner
-	$(if $(DUT),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
-	@$(RUNNER) $(RUNNER_ARGS)
 
-.PHONY: models runner run model-nemu model-npc
+GDB ?= gdb
+ifneq ($(filter gdb,$(MAKECMDGOALS)),)
+SIM_BUILD_SUBDIR := /debug
+GDB_FLAGS := -O0 -g -fno-lto
+runner: override RUNNER_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(RUNNER)))' CFLAGS+='$(GDB_FLAGS)'
+model-nemu: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODEL_SO_nemu)))' CFLAGS+='$(GDB_FLAGS)' LDFLAGS+=-fno-lto
+model-npc: override MODEL_BUILD_ARGS += BUILD_DIR='$(patsubst %/,%,$(dir $(MODEL_SO_npc)))' CFLAGS+='$(GDB_FLAGS)' CXXFLAGS+='$(GDB_FLAGS)'
+endif
+
+run gdb: image models runner
+	$(if $(and $(filter run,$@),$(DUT)),$(call git_commit,$(if $(filter nemu,$(DUT)),run NEMU,sim RTL)))
+	@$(if $(filter gdb,$@),$(GDB) --args )"$(RUNNER)" $(RUNNER_ARGS)
+
+.PHONY: models runner run gdb model-nemu model-npc
 endif

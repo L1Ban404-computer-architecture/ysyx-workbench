@@ -1,15 +1,12 @@
 # 集中设置 NPC 路径、ISA 和默认工具。
 MAKEFLAGS += --no-print-directory
 
-export NPC_HOME := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 export NPC_CALLER_DIR ?= $(CURDIR)
-WORKBENCH := $(abspath $(NPC_HOME)/..)
-RUNNER_INCLUDE := $(WORKBENCH)/riscv-runner/api/include
+RUNNER_INCLUDE := $(YSYX_HOME)/riscv-runner/api/include
+BUILD_DIR := $(NPC_HOME)/build
 
-BUILD_ROOT ?= $(NPC_HOME)/build
 # 相对路径按最初调用目录解析，供递归 make 共用。
-npc_paths = $(abspath $(foreach path,$(1),$(if $(filter /%,$(path)),$(path),$(NPC_CALLER_DIR)/$(path))))
-BUILD_DIR := $(call npc_paths,$(BUILD_ROOT))
+npc_paths = $(foreach path,$(1),$(if $(filter /%,$(path)),$(path),$(abspath $(NPC_CALLER_DIR)/$(path))))
 
 # ISA 选项统一控制 RTL 的 RV32E 开关和宿主模型的寄存器数。
 ISA ?= riscv32e
