@@ -1,13 +1,12 @@
-From 4546bb8415acb436d94cb00674442166269dd033 Mon Sep 17 00:00:00 2001
+From 533e046829a345b98a0840aa35968705c6dc2038 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 4 Aug 2026 09:17:59 +0800
-Subject: [PATCH 09/21] =?UTF-8?q?vga=E6=B7=BB=E5=8A=A0=E6=8E=A7=E5=88=B6?=
- =?UTF-8?q?=E5=AF=84=E5=AD=98=E5=99=A8?=
+Subject: [PATCH 09/23] =?UTF-8?q?=E6=B7=BB=E5=8A=A0=20VGA=20=E6=8E=A7?=
+ =?UTF-8?q?=E5=88=B6=E5=AF=84=E5=AD=98=E5=99=A8?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 4f9ab1ff661b262ad18b36ab2bbb3e2742a11566)
 ---
  Makefile                       |  10 +-
  perip/vga/tests/vga_sync_tb.sv | 336 +++++++++++++++++++++++++++++++++
@@ -16,7 +15,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 perip/vga/tests/vga_sync_tb.sv
 
 diff --git a/Makefile b/Makefile
-index 27de5794..10f33d74 100644
+index 27de579442fd2959da1dd34f69580cbe0a0574c1..10f33d747424984ad3e60f4b875c04f991ca89e1 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,6 +1,7 @@
@@ -49,7 +48,7 @@ index 27de5794..10f33d74 100644
 +.PHONY: verilog test-psram test-vga clean dev-init
 diff --git a/perip/vga/tests/vga_sync_tb.sv b/perip/vga/tests/vga_sync_tb.sv
 new file mode 100644
-index 00000000..9ddfb6f2
+index 0000000000000000000000000000000000000000..9ddfb6f28662fa72cc50a5d4b748fff335589ca7
 --- /dev/null
 +++ b/perip/vga/tests/vga_sync_tb.sv
 @@ -0,0 +1,336 @@
@@ -390,7 +389,7 @@ index 00000000..9ddfb6f2
 +  end
 +endmodule
 diff --git a/perip/vga/vga_top_apb.v b/perip/vga/vga_top_apb.v
-index 4fe0ce3e..5183f92e 100644
+index 4fe0ce3e81dc81ad3edbd51e09e5b5bbecf73eb3..5183f92e8243a69f1bb05ce3228ebbdb7594d456 100644
 --- a/perip/vga/vga_top_apb.v
 +++ b/perip/vga/vga_top_apb.v
 @@ -1,4 +1,5 @@

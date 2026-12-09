@@ -1,13 +1,12 @@
-From b01d5f68a8d4fafeeb00052b69007e83e0e316f2 Mon Sep 17 00:00:00 2001
+From 7a75538d221a73706efda18d8e6297afc5515ad2 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Sat, 5 Sep 2026 11:24:49 +0800
-Subject: [PATCH 17/21] =?UTF-8?q?=E5=AE=8C=E6=88=90AXI4=E5=86=99=E9=80=9A?=
- =?UTF-8?q?=E9=81=93=E5=BB=B6=E8=BF=9F=E9=80=BB=E8=BE=91?=
+Subject: [PATCH 17/23] =?UTF-8?q?=E5=AE=9E=E7=8E=B0=20AXI4=20=E5=86=99?=
+ =?UTF-8?q?=E9=80=9A=E9=81=93=E5=BB=B6=E8=BF=9F?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit ba7138827d473f8921f99641371c99c85e4d4795)
 ---
  perip/amba/axi4_delayer.sv                   | 473 ++++++++++++++++---
  perip/amba/tests/axi4_write_delayer_test.cpp | 353 ++++++++++++++
@@ -17,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 perip/amba/tests/run_write_delayer.sh
 
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
-index 95a543c7..f0b546c7 100644
+index 95a543c77b0ad64695e01a5f50902e071920b85c..f0b546c722a74e5258da713413e65783610cf2cb 100644
 --- a/perip/amba/axi4_delayer.sv
 +++ b/perip/amba/axi4_delayer.sv
 @@ -1,6 +1,9 @@
@@ -569,7 +568,7 @@ index 95a543c7..f0b546c7 100644
  endmodule
 diff --git a/perip/amba/tests/axi4_write_delayer_test.cpp b/perip/amba/tests/axi4_write_delayer_test.cpp
 new file mode 100644
-index 00000000..850cff1f
+index 0000000000000000000000000000000000000000..850cff1f00b3029b9947cc3110d8910f324aa76b
 --- /dev/null
 +++ b/perip/amba/tests/axi4_write_delayer_test.cpp
 @@ -0,0 +1,353 @@
@@ -928,7 +927,7 @@ index 00000000..850cff1f
 +}
 diff --git a/perip/amba/tests/run_write_delayer.sh b/perip/amba/tests/run_write_delayer.sh
 new file mode 100644
-index 00000000..be54fb2c
+index 0000000000000000000000000000000000000000..be54fb2c3bea893377d494216890c73952a6bf8e
 --- /dev/null
 +++ b/perip/amba/tests/run_write_delayer.sh
 @@ -0,0 +1,26 @@

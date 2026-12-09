@@ -1,13 +1,12 @@
-From 1ab206d0b29e2d6b0aa3cf2bb10ec30b3bad4aaa Mon Sep 17 00:00:00 2001
+From ab07f5d0340727e1a5a544e59b0e7c7850715ef8 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 18 Nov 2026 18:59:52 +0800
-Subject: [PATCH 21/21] =?UTF-8?q?=E6=95=B4=E7=90=86SoC=E8=80=83=E6=A0=B8?=
- =?UTF-8?q?=E6=9E=84=E5=BB=BA=E4=B8=8E=E5=A4=96=E8=AE=BE=E9=85=8D=E7=BD=AE?=
+Subject: [PATCH 21/23] =?UTF-8?q?=E6=95=B4=E7=90=86=20SoC=20=E6=9E=84?=
+ =?UTF-8?q?=E5=BB=BA=E4=B8=8E=E5=A4=96=E8=AE=BE=E9=85=8D=E7=BD=AE?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-沿用开发历史后补齐考核快照 1d00eff2 的差异，包含 Rocket Chip 补丁应用时机、SPI 与 UART 适配，以及移除仅供开发使用的文件。
 ---
  .scalafmt.conf                               |   2 -
  AGENTS.md                                    |  30 --
@@ -26,7 +25,7 @@ Content-Transfer-Encoding: 8bit
 
 diff --git a/.scalafmt.conf b/.scalafmt.conf
 deleted file mode 100644
-index aefaff1a..00000000
+index aefaff1a9dae5bfc9440d77dd3e7a8d9df7082d2..0000000000000000000000000000000000000000
 --- a/.scalafmt.conf
 +++ /dev/null
 @@ -1,2 +0,0 @@
@@ -35,7 +34,7 @@ index aefaff1a..00000000
 \ No newline at end of file
 diff --git a/AGENTS.md b/AGENTS.md
 deleted file mode 100644
-index 17a42f22..00000000
+index 17a42f22b364b4125e7ec7b67af2b7f0168b45e5..0000000000000000000000000000000000000000
 --- a/AGENTS.md
 +++ /dev/null
 @@ -1,30 +0,0 @@
@@ -70,7 +69,7 @@ index 17a42f22..00000000
 -
 -Do not commit IDE metadata such as `.bloop/`, `.metals/`, or `.vscode/`, downloaded firtool contents, or generated `build/` artifacts. Changes under `rocket-chip/` should be made deliberately and accompanied by the corresponding patch or dependency rationale.
 diff --git a/Makefile b/Makefile
-index 7b678daa..606d04a9 100644
+index 7b678daa62085d718fe2c09334ea8e27c83a3247..606d04a94169790ebb43bf1b067300ce59bcf61a 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,12 +1,22 @@
@@ -109,7 +108,7 @@ index 7b678daa..606d04a9 100644
  .PHONY: verilog clean dev-init
 diff --git a/patch/rocket-chip-sram.patch b/patch/rocket-chip-sram.patch
 new file mode 100644
-index 00000000..267d5a8e
+index 0000000000000000000000000000000000000000..267d5a8e26938d890abef1e42b92982fb459c0d8
 --- /dev/null
 +++ b/patch/rocket-chip-sram.patch
 @@ -0,0 +1,15 @@
@@ -130,7 +129,7 @@ index 00000000..267d5a8e
 +     when (in.aw.fire) { w_full := true.B }
 diff --git a/perip/amba/tests/axi4_write_delayer_test.cpp b/perip/amba/tests/axi4_write_delayer_test.cpp
 deleted file mode 100644
-index 850cff1f..00000000
+index 850cff1f00b3029b9947cc3110d8910f324aa76b..0000000000000000000000000000000000000000
 --- a/perip/amba/tests/axi4_write_delayer_test.cpp
 +++ /dev/null
 @@ -1,353 +0,0 @@
@@ -489,7 +488,7 @@ index 850cff1f..00000000
 -}
 diff --git a/perip/amba/tests/run_write_delayer.sh b/perip/amba/tests/run_write_delayer.sh
 deleted file mode 100644
-index be54fb2c..00000000
+index be54fb2c3bea893377d494216890c73952a6bf8e..0000000000000000000000000000000000000000
 --- a/perip/amba/tests/run_write_delayer.sh
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -520,7 +519,7 @@ index be54fb2c..00000000
 -  "$output/Vaxi4_write_delayer"
 -done
 diff --git a/perip/spi/rtl/spi_top_apb.v b/perip/spi/rtl/spi_top_apb.v
-index c5b13107..edb0f0e5 100644
+index c5b13107e542fcb9bf155e0580f388905d1fa105..edb0f0e55a74a382a97ff65eda55310db77b22ef 100644
 --- a/perip/spi/rtl/spi_top_apb.v
 +++ b/perip/spi/rtl/spi_top_apb.v
 @@ -26,8 +26,23 @@ module spi_top_apb #(
@@ -567,7 +566,7 @@ index c5b13107..edb0f0e5 100644
  
  endmodule
 diff --git a/perip/uart16550/rtl/uart_tfifo.v b/perip/uart16550/rtl/uart_tfifo.v
-index 71329116..dc5f9478 100644
+index 7132911648472b734021c82f177a63d376b1569b..dc5f94784d675599c8603adfb09e5c541ebde9ce 100644
 --- a/perip/uart16550/rtl/uart_tfifo.v
 +++ b/perip/uart16550/rtl/uart_tfifo.v
 @@ -211,7 +211,6 @@ begin

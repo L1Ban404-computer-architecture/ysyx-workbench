@@ -1,5 +1,18 @@
+From b35bf2282b9bb7613d1b8c7793ec2449f43d207f Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Wed, 9 Dec 2026 12:16:17 +0800
+Subject: [PATCH 23/23] =?UTF-8?q?=E7=AE=80=E5=8C=96=20VGA=20=E5=B8=A7?=
+ =?UTF-8?q?=E6=8F=90=E4=BA=A4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ perip/vga/vga_top_apb.v | 93 +++++++++--------------------------------
+ 1 file changed, 20 insertions(+), 73 deletions(-)
+
 diff --git a/perip/vga/vga_top_apb.v b/perip/vga/vga_top_apb.v
-index 5183f92e..d1eb2556 100644
+index 5183f92e8243a69f1bb05ce3228ebbdb7594d456..d1eb255632043ac89d01f6e707ed44569df5d90d 100644
 --- a/perip/vga/vga_top_apb.v
 +++ b/perip/vga/vga_top_apb.v
 @@ -33,14 +33,11 @@ module vga_top_apb(
@@ -128,3 +141,6 @@ index 5183f92e..d1eb2556 100644
      end
    end
  
+-- 
+2.43.0
+

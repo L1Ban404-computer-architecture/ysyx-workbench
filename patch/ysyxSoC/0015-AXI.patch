@@ -1,20 +1,18 @@
-From 3aa551ec60dcb89468a5165818053de16ed3dcc4 Mon Sep 17 00:00:00 2001
+From 1332ad4e09ee2f5cc0f4e009d33c7b6cb6357a75 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Fri, 4 Sep 2026 21:37:39 +0800
-Subject: [PATCH 15/21] =?UTF-8?q?=E8=AF=BB=E9=80=9A=E9=81=93=E5=BB=B6?=
- =?UTF-8?q?=E8=BF=9F=E6=A8=A1=E5=9D=97=E6=94=AF=E6=8C=81=E7=AA=81=E5=8F=91?=
- =?UTF-8?q?=E4=BC=A0=E8=BE=93?=
+Subject: [PATCH 15/23] =?UTF-8?q?=E6=94=AF=E6=8C=81=20AXI=20=E7=AA=81?=
+ =?UTF-8?q?=E5=8F=91=E8=AF=BB=E4=BC=A0=E8=BE=93=E5=BB=B6=E8=BF=9F?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 1eb68fdac1ed4efd4450441d848d1773f300a06c)
 ---
  perip/amba/axi4_delayer.sv | 538 ++++++++++++++++++++++++-------------
  1 file changed, 347 insertions(+), 191 deletions(-)
 
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
-index 9003e776..d05a2d4f 100644
+index 9003e7766fb4411dc204701bd8c73e72bce9e0b0..d05a2d4f8c979b42126001b817f9e575503b5cf2 100644
 --- a/perip/amba/axi4_delayer.sv
 +++ b/perip/amba/axi4_delayer.sv
 @@ -1,13 +1,5 @@

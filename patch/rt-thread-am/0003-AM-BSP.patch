@@ -1,11 +1,12 @@
-From 32f46182cb234587b97bf6fd89c8cb75ae9e83a4 Mon Sep 17 00:00:00 2001
+From 038c42bace3cd1fa4529ed561d0052a74d04a01c Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Sun, 5 Oct 2025 07:23:18 +0800
-Subject: [PATCH 3/4] rt-thread-am: adapt the AM BSP to the workbench build
+Subject: [PATCH 3/4] =?UTF-8?q?=E9=80=82=E9=85=8D=20AM=20BSP=20=E6=9E=84?=
+ =?UTF-8?q?=E5=BB=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
-Keep the BSP build and startup paths while using the workbench AM build keys and memory maps. Use AM calendar values for the shell date command when the RTC component is disabled.
-
-Use the upstream BSP linker layout for native. Rebuild the app list when its FCEUX ROM inputs change.
 ---
  bsp/abstract-machine/Makefile             | 14 ++++---
  bsp/abstract-machine/extra-native.ld      | 45 +++++++++++++++++++++++
@@ -16,7 +17,7 @@ Use the upstream BSP linker layout for native. Rebuild the app list when its FCE
  create mode 100644 bsp/abstract-machine/extra-native.ld
 
 diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
-index 8d70f31..03051b5 100644
+index 8d70f310b4666ddcbb801219d5beedcb749d10e3..03051b55035cc6f38f7142405c00c80463019c32 100644
 --- a/bsp/abstract-machine/Makefile
 +++ b/bsp/abstract-machine/Makefile
 @@ -1,5 +1,9 @@
@@ -54,7 +55,7 @@ index 8d70f31..03051b5 100644
  .PHONY: init menuconfig update
 diff --git a/bsp/abstract-machine/extra-native.ld b/bsp/abstract-machine/extra-native.ld
 new file mode 100644
-index 0000000..5cdc656
+index 0000000000000000000000000000000000000000..5cdc65670e4e057cd4b4024cc42753057740221f
 --- /dev/null
 +++ b/bsp/abstract-machine/extra-native.ld
 @@ -0,0 +1,45 @@
@@ -104,7 +105,7 @@ index 0000000..5cdc656
 +}
 +INSERT BEFORE .bss;
 diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
-index 5cdc656..7a9c6df 100644
+index 5cdc65670e4e057cd4b4024cc42753057740221f..7a9c6dfb047fc4151e6e3f944053539a4b20c43d 100644
 --- a/bsp/abstract-machine/extra.ld
 +++ b/bsp/abstract-machine/extra.ld
 @@ -27,7 +27,10 @@ SECTIONS {
@@ -128,7 +129,7 @@ index 5cdc656..7a9c6df 100644
  }
  INSERT BEFORE .bss;
 diff --git a/bsp/abstract-machine/integrate-am-apps.py b/bsp/abstract-machine/integrate-am-apps.py
-index 8968df3..824acc0 100644
+index 8968df387054aaac960d0981eac8321aa8e78036..824acc05b0199df1edff931f7f220adb593667a7 100644
 --- a/bsp/abstract-machine/integrate-am-apps.py
 +++ b/bsp/abstract-machine/integrate-am-apps.py
 @@ -1,6 +1,6 @@
@@ -199,7 +200,7 @@ index 8968df3..824acc0 100644
      am_app_c_fp.write(f"""extern int __am_{app_name}_main(const char *);
  static void am_{app_name}(int argc, char *argv[]) {{
 diff --git a/bsp/abstract-machine/src/init.c b/bsp/abstract-machine/src/init.c
-index 93e2711..ce5b138 100644
+index 93e2711546914eeffb82cdcdc78054a5e29f4205..ce5b13804d39895652a44f40fee15d298ce31315 100644
 --- a/bsp/abstract-machine/src/init.c
 +++ b/bsp/abstract-machine/src/init.c
 @@ -53,6 +53,11 @@ void rt_hw_board_init() {

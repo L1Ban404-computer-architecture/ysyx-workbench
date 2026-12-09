@@ -1,19 +1,18 @@
-From 305351b79613d27ca4806668b5c3bf36c2fdda2b Mon Sep 17 00:00:00 2001
+From 894acd1d284776df6d681dc1e19ad97fbbef5a2b Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 22 Jul 2026 12:46:23 +0800
-Subject: [PATCH 03/21] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=E4=B8=8D=E8=A7=84?=
- =?UTF-8?q?=E8=8C=83=E7=9A=84=E5=A4=8D=E4=BD=8D=E9=97=AE=E9=A2=98?=
+Subject: [PATCH 03/23] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=E5=A4=8D=E4=BD=8D?=
+ =?UTF-8?q?=E9=80=BB=E8=BE=91?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 78e74e67297e300a82758aaeb4f5b9387591b04f)
 ---
  src/SoC.scala | 5 ++---
  1 file changed, 2 insertions(+), 3 deletions(-)
 
 diff --git a/src/SoC.scala b/src/SoC.scala
-index 1c65cd87..1edb1674 100644
+index 1c65cd8701d45d67e5a2e17c8dea79ada703a6a9..1edb1674f3fdb4e166a6b881970aa58ddbeeed7e 100644
 --- a/src/SoC.scala
 +++ b/src/SoC.scala
 @@ -57,9 +57,8 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {

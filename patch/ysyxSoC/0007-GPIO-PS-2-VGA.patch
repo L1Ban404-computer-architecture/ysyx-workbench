@@ -1,13 +1,12 @@
-From 9c94a3a99bc04b250dc3dcb81bd82fcef524c360 Mon Sep 17 00:00:00 2001
+From 510958cd41a703da0b0765b3a034c79684a071f8 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 28 Jul 2026 18:46:30 +0800
-Subject: [PATCH 07/21] =?UTF-8?q?=E5=AE=8C=E6=88=90gpio=E3=80=81ps2?=
- =?UTF-8?q?=E3=80=81vga=E7=9A=84=E6=8E=A7=E5=88=B6=E6=A8=A1=E5=9D=97?=
+Subject: [PATCH 07/23] =?UTF-8?q?=E5=AE=9E=E7=8E=B0=20GPIO=E3=80=81PS/2=20?=
+ =?UTF-8?q?=E5=92=8C=20VGA=20=E6=8E=A7=E5=88=B6?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit f00d87ffa4184f6874f9a92ad3412fff9f085127)
 ---
  perip/gpio/gpio_top_apb.v | 78 +++++++++++++++++++++++++++++++++
  perip/ps2/ps2_top_apb.v   | 90 +++++++++++++++++++++++++++++++++++++++
@@ -15,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  3 files changed, 241 insertions(+)
 
 diff --git a/perip/gpio/gpio_top_apb.v b/perip/gpio/gpio_top_apb.v
-index ec51ffe5..f38ab28c 100644
+index ec51ffe56fedb5772979869491da54f204dcff16..f38ab28cb9edb50393d1e188d568f57d3d14178d 100644
 --- a/perip/gpio/gpio_top_apb.v
 +++ b/perip/gpio/gpio_top_apb.v
 @@ -1,3 +1,4 @@
@@ -106,7 +105,7 @@ index ec51ffe5..f38ab28c 100644
 +
  endmodule
 diff --git a/perip/ps2/ps2_top_apb.v b/perip/ps2/ps2_top_apb.v
-index 080d38fa..6e94a370 100644
+index 080d38fa7d5899ff3dd3f993c86ad64604792735..6e94a37082e079a6e85d701e0a2fbd2496f699b9 100644
 --- a/perip/ps2/ps2_top_apb.v
 +++ b/perip/ps2/ps2_top_apb.v
 @@ -1,3 +1,4 @@
@@ -209,7 +208,7 @@ index 080d38fa..6e94a370 100644
 +
  endmodule
 diff --git a/perip/vga/vga_top_apb.v b/perip/vga/vga_top_apb.v
-index 5c74cfbe..4fe0ce3e 100644
+index 5c74cfbe730821a39d9d9eab4650b1c3cdce730a..4fe0ce3e81dc81ad3edbd51e09e5b5bbecf73eb3 100644
 --- a/perip/vga/vga_top_apb.v
 +++ b/perip/vga/vga_top_apb.v
 @@ -1,3 +1,4 @@

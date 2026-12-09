@@ -1,13 +1,12 @@
-From 4284616948f4b97806b5fd38b7cd3ea5573ef3fd Mon Sep 17 00:00:00 2001
+From ff25c38040cbd50e2a5ea082992f251f5bd93423 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 19 Aug 2026 23:09:55 +0800
-Subject: [PATCH 10/21] =?UTF-8?q?=E5=88=A0=E9=99=A4=E5=86=97=E4=BD=99?=
- =?UTF-8?q?=E6=96=87=E4=BB=B6?=
+Subject: [PATCH 10/23] =?UTF-8?q?=E7=A7=BB=E9=99=A4=E4=B8=B4=E6=97=B6?=
+ =?UTF-8?q?=E5=A4=96=E8=AE=BE=E6=B5=8B=E8=AF=95?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 9259f8edd6e854b8d3a16af50dad1a2144f2807b)
 ---
  Makefile                                |  23 +-
  perip/psram/tests/psram_byte_mask_tb.sv | 147 -----------
@@ -17,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  delete mode 100644 perip/vga/tests/vga_sync_tb.sv
 
 diff --git a/Makefile b/Makefile
-index 10f33d74..7b678daa 100644
+index 10f33d747424984ad3e60f4b875c04f991ca89e1..7b678daa62085d718fe2c09334ea8e27c83a3247 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,7 +1,5 @@
@@ -61,7 +60,7 @@ index 10f33d74..7b678daa 100644
 +.PHONY: verilog clean dev-init
 diff --git a/perip/psram/tests/psram_byte_mask_tb.sv b/perip/psram/tests/psram_byte_mask_tb.sv
 deleted file mode 100644
-index b5758cb1..00000000
+index b5758cb19e37b147e13517effadb54ace5547908..0000000000000000000000000000000000000000
 --- a/perip/psram/tests/psram_byte_mask_tb.sv
 +++ /dev/null
 @@ -1,147 +0,0 @@
@@ -214,7 +213,7 @@ index b5758cb1..00000000
 -endmodule
 diff --git a/perip/vga/tests/vga_sync_tb.sv b/perip/vga/tests/vga_sync_tb.sv
 deleted file mode 100644
-index 9ddfb6f2..00000000
+index 9ddfb6f28662fa72cc50a5d4b748fff335589ca7..0000000000000000000000000000000000000000
 --- a/perip/vga/tests/vga_sync_tb.sv
 +++ /dev/null
 @@ -1,336 +0,0 @@

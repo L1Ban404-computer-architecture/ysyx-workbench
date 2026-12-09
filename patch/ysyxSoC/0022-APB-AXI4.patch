@@ -1,6 +1,22 @@
+From e4562287ef3e8bc4fd6fbbca896a061ec5c2811c Mon Sep 17 00:00:00 2001
+From: L1Ban <libohangm@gmail.com>
+Date: Wed, 9 Dec 2026 11:02:16 +0800
+Subject: [PATCH 22/23] =?UTF-8?q?=E7=BB=9F=E4=B8=80=20APB=20=E4=B8=8E=20AX?=
+ =?UTF-8?q?I4=20=E5=BB=B6=E8=BF=9F=E8=AE=A1=E6=97=B6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ perip/amba/amba_delayer_timebase.v |  33 +++++
+ perip/amba/apb_delayer.v           | 125 ++++++++++---------
+ perip/amba/axi4_delayer.sv         | 187 +++++++++++++----------------
+ 3 files changed, 183 insertions(+), 162 deletions(-)
+ create mode 100644 perip/amba/amba_delayer_timebase.v
+
 diff --git a/perip/amba/amba_delayer_timebase.v b/perip/amba/amba_delayer_timebase.v
 new file mode 100644
-index 00000000..c501cd99
+index 0000000000000000000000000000000000000000..c501cd99e933005b58aee2f82bb3a3a316753c82
 --- /dev/null
 +++ b/perip/amba/amba_delayer_timebase.v
 @@ -0,0 +1,33 @@
@@ -38,7 +54,7 @@ index 00000000..c501cd99
 +  end
 +endmodule
 diff --git a/perip/amba/apb_delayer.v b/perip/amba/apb_delayer.v
-index a1b1939a..92257708 100644
+index a1b1939a6a0f332af8c5e88cf44a3ae9e847058c..92257708e409519449c812af0b5f65a822be53f4 100644
 --- a/perip/amba/apb_delayer.v
 +++ b/perip/amba/apb_delayer.v
 @@ -1,5 +1,5 @@
@@ -184,7 +200,7 @@ index a1b1939a..92257708 100644
 +  endgenerate
  endmodule
 diff --git a/perip/amba/axi4_delayer.sv b/perip/amba/axi4_delayer.sv
-index f0b546c7..51de97f7 100644
+index f0b546c722a74e5258da713413e65783610cf2cb..51de97f77905bfe918bd519f7be280be8366e5ed 100644
 --- a/perip/amba/axi4_delayer.sv
 +++ b/perip/amba/axi4_delayer.sv
 @@ -1,5 +1,5 @@
@@ -542,3 +558,6 @@ index f0b546c7..51de97f7 100644
  `ifndef SYNTHESIS
    always_ff @(posedge clock) begin
      if (!reset) begin
+-- 
+2.43.0
+

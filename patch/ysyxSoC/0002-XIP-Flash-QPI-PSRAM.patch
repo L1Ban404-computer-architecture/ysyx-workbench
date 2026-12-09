@@ -1,13 +1,12 @@
-From 9aaa3eca1ea13bffddad08af49066ac4d5e1b499 Mon Sep 17 00:00:00 2001
+From 1949022fe473ebf30cd804619b89b7d0a8c004a4 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 21 Jul 2026 17:30:43 +0800
-Subject: [PATCH 02/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0xip=20flash=E5=92=8CQPI?=
- =?UTF-8?q?=20PSRAM?=
+Subject: [PATCH 02/23] =?UTF-8?q?=E5=AE=9E=E7=8E=B0=20XIP=20Flash=20?=
+ =?UTF-8?q?=E5=92=8C=20QPI=20PSRAM?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 19633a2dd19a5dc196d58957bb03e99ecfdb6d79)
 ---
  .gitignore                              |   3 +
  AGENTS.md                               |  30 ++++
@@ -19,7 +18,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 AGENTS.md
 
 diff --git a/.gitignore b/.gitignore
-index 315db007..d27d0a2b 100644
+index 315db007ed7a86aaee6b228e40cefd552987beef..d27d0a2b081a27e9d368e9616566455daf8b475d 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -1,3 +1,6 @@
@@ -31,7 +30,7 @@ index 315db007..d27d0a2b 100644
 +.vscode/
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 00000000..17a42f22
+index 0000000000000000000000000000000000000000..17a42f22b364b4125e7ec7b67af2b7f0168b45e5
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,30 @@
@@ -66,7 +65,7 @@ index 00000000..17a42f22
 +
 +Do not commit IDE metadata such as `.bloop/`, `.metals/`, or `.vscode/`, downloaded firtool contents, or generated `build/` artifacts. Changes under `rocket-chip/` should be made deliberately and accompanied by the corresponding patch or dependency rationale.
 diff --git a/perip/psram/efabless/EF_PSRAM_CTRL.v b/perip/psram/efabless/EF_PSRAM_CTRL.v
-index b6e737e9..98c403bc 100644
+index b6e737e9c355305db44d0fa8b3c729d58e418e3c..98c403bcecc3d67d513d4ad539866f59b3eb501a 100644
 --- a/perip/psram/efabless/EF_PSRAM_CTRL.v
 +++ b/perip/psram/efabless/EF_PSRAM_CTRL.v
 @@ -60,7 +60,8 @@ module PSRAM_READER (
@@ -163,7 +162,7 @@ index b6e737e9..98c403bc 100644
  
      assign douten   = (~ce_n);
 diff --git a/perip/psram/efabless/EF_PSRAM_CTRL_wb.v b/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
-index 7b5296db..784249fe 100644
+index 7b5296dbae5e4512b229590110c7c75ffcd93f33..784249fed35e0f168573d65b7f54d177ddec7ce2 100644
 --- a/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
 +++ b/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
 @@ -39,6 +39,58 @@ module EF_PSRAM_CTRL_wb (
@@ -259,7 +258,7 @@ index 7b5296db..784249fe 100644
 +    assign ack_o = init_done & (wb_we ? mw_done : mr_done);
  endmodule
 diff --git a/perip/psram/psram.v b/perip/psram/psram.v
-index d9bdd882..3a19f30d 100644
+index d9bdd8820f1032106dfdb329308e30028f5ea587..3a19f30dff51cb96fb6fa6afd64cb037acf1b52e 100644
 --- a/perip/psram/psram.v
 +++ b/perip/psram/psram.v
 @@ -1,9 +1,203 @@
@@ -468,7 +467,7 @@ index d9bdd882..3a19f30d 100644
  
  endmodule
 diff --git a/perip/spi/rtl/spi_top_apb.v b/perip/spi/rtl/spi_top_apb.v
-index 92d37516..c5b13107 100644
+index 92d37516cf3a750ed6f50a4e97e19fd2f86049ba..c5b13107e542fcb9bf155e0580f388905d1fa105 100644
 --- a/perip/spi/rtl/spi_top_apb.v
 +++ b/perip/spi/rtl/spi_top_apb.v
 @@ -1,7 +1,3 @@

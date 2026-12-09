@@ -1,12 +1,17 @@
-From dc6ff1d9cca604af14f5f5102e7e2efb600cc2ce Mon Sep 17 00:00:00 2001
+From c933280cc7e12747ed4346676d534f3c798f6f9c Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 8 Dec 2026 15:42:35 +0800
-Subject: [PATCH] spike: add riscv-runner reference model
+Subject: [PATCH 1/1] =?UTF-8?q?=E6=8E=A5=E5=85=A5=20Spike=20=E5=8F=82?=
+ =?UTF-8?q?=E8=80=83=E6=A8=A1=E5=9E=8B=E5=8F=8A=E9=99=B7=E9=98=B1=E4=BF=A1?=
+ =?UTF-8?q?=E5=8F=B7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 ---
  runner/Makefile    |  24 ++++++
  runner/exports.map |  11 +++
- runner/model.cc    | 196 ++++++++++++++++++++++++++++++++++++++++++++++
+ runner/model.cc    | 196 +++++++++++++++++++++++++++++++++++++++++++++
  runner/model.mk    |  11 +++
  4 files changed, 242 insertions(+)
  create mode 100644 runner/Makefile
@@ -16,7 +21,7 @@ Subject: [PATCH] spike: add riscv-runner reference model
 
 diff --git a/runner/Makefile b/runner/Makefile
 new file mode 100644
-index 0000000..d268362
+index 0000000000000000000000000000000000000000..d2683624b61154acdef81214110033087ea19f23
 --- /dev/null
 +++ b/runner/Makefile
 @@ -0,0 +1,24 @@
@@ -46,7 +51,7 @@ index 0000000..d268362
 +	@cd "$(@D)" && "$(CURDIR)/configure"
 diff --git a/runner/exports.map b/runner/exports.map
 new file mode 100644
-index 0000000..a6a4e06
+index 0000000000000000000000000000000000000000..a6a4e0625aa9f18209087d34a937b75aaf4de97b
 --- /dev/null
 +++ b/runner/exports.map
 @@ -0,0 +1,11 @@
@@ -63,7 +68,7 @@ index 0000000..a6a4e06
 +};
 diff --git a/runner/model.cc b/runner/model.cc
 new file mode 100644
-index 0000000..b6650e6
+index 0000000000000000000000000000000000000000..b6650e65794503ce80a570a009a9a6ba2e0026ee
 --- /dev/null
 +++ b/runner/model.cc
 @@ -0,0 +1,196 @@
@@ -265,7 +270,7 @@ index 0000000..b6650e6
 +}
 diff --git a/runner/model.mk b/runner/model.mk
 new file mode 100644
-index 0000000..008dc20
+index 0000000000000000000000000000000000000000..008dc209f9965cff9be71cf67d020cf5e097e524
 --- /dev/null
 +++ b/runner/model.mk
 @@ -0,0 +1,11 @@

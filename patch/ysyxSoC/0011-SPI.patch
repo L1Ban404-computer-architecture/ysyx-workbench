@@ -1,19 +1,18 @@
-From d45e020db006200ee769076c274bcb08a1351fe5 Mon Sep 17 00:00:00 2001
+From 76e7227ab3f05dd89e0fdb0f459326eb6df47f2d Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 20 Aug 2026 23:16:51 +0800
-Subject: [PATCH 11/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0spi=20bit=E7=BF=BB?=
- =?UTF-8?q?=E8=BD=AC=E6=A8=A1=E5=9D=97?=
+Subject: [PATCH 11/23] =?UTF-8?q?=E5=AE=9E=E7=8E=B0=20SPI=20=E4=BD=8D?=
+ =?UTF-8?q?=E5=8F=8D=E8=BD=AC?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 41d38eab2306d9b47aa713623dd8e8c368e23442)
 ---
  perip/bitrev/bitrev.v | 28 +++++++++++++++++++++++++++-
  1 file changed, 27 insertions(+), 1 deletion(-)
 
 diff --git a/perip/bitrev/bitrev.v b/perip/bitrev/bitrev.v
-index f1c3b363..21195374 100644
+index f1c3b3637d3c9c936477dcacd9d7fc23f335ed91..21195374021af33c1c339eb1cd2e0ab8a4bf4584 100644
 --- a/perip/bitrev/bitrev.v
 +++ b/perip/bitrev/bitrev.v
 @@ -4,5 +4,31 @@ module bitrev (

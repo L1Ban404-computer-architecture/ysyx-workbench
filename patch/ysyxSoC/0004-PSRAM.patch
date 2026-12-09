@@ -1,13 +1,12 @@
-From e7920e0c820f09da14e197a34f8b5d6f6f990051 Mon Sep 17 00:00:00 2001
+From 6b2e3150fc4953d0753394cdd65b65a92faa941e Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 23 Jul 2026 15:20:28 +0800
-Subject: [PATCH 04/21] =?UTF-8?q?psram=E4=BF=AE=E5=A4=8D=E5=9C=B0=E5=9D=80?=
- =?UTF-8?q?=E5=81=8F=E7=A7=BB=E9=97=AE=E9=A2=98?=
+Subject: [PATCH 04/23] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=20PSRAM=20=E5=9C=B0?=
+ =?UTF-8?q?=E5=9D=80=E5=81=8F=E7=A7=BB?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit d9da549604908f033f4a8e244e2e58df7aa453b0)
 ---
  Makefile                                |  13 ++-
  perip/psram/efabless/EF_PSRAM_CTRL_wb.v | 117 ++++++++++++-------
@@ -17,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 perip/psram/tests/psram_byte_mask_tb.sv
 
 diff --git a/Makefile b/Makefile
-index 70af8d70..27de5794 100644
+index 70af8d704163dcc102396a82dd782bca0fffa923..27de579442fd2959da1dd34f69580cbe0a0574c1 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,5 +1,6 @@
@@ -51,7 +50,7 @@ index 70af8d70..27de5794 100644
 -.PHONY: verilog clean dev-init
 +.PHONY: verilog test-psram clean dev-init
 diff --git a/perip/psram/efabless/EF_PSRAM_CTRL_wb.v b/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
-index 784249fe..5b5e1415 100644
+index 784249fed35e0f168573d65b7f54d177ddec7ce2..5b5e1415c9c07bb7907230e4d6d743899d4e2101 100644
 --- a/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
 +++ b/perip/psram/efabless/EF_PSRAM_CTRL_wb.v
 @@ -128,6 +128,76 @@ module EF_PSRAM_CTRL_wb (
@@ -207,7 +206,7 @@ index 784249fe..5b5e1415 100644
 +    assign ack_o = init_done & (wb_we ? (mw_done | wb_write_ignored) : mr_done);
  endmodule
 diff --git a/perip/psram/psram.v b/perip/psram/psram.v
-index 3a19f30d..fa97f9f8 100644
+index 3a19f30dff51cb96fb6fa6afd64cb037acf1b52e..fa97f9f87b5bd9715cc285c784c8b74b678f5c45 100644
 --- a/perip/psram/psram.v
 +++ b/perip/psram/psram.v
 @@ -98,7 +98,7 @@ module psram(
@@ -221,7 +220,7 @@ index 3a19f30d..fa97f9f8 100644
            end else if(spi_transaction) begin
 diff --git a/perip/psram/tests/psram_byte_mask_tb.sv b/perip/psram/tests/psram_byte_mask_tb.sv
 new file mode 100644
-index 00000000..b5758cb1
+index 0000000000000000000000000000000000000000..b5758cb19e37b147e13517effadb54ace5547908
 --- /dev/null
 +++ b/perip/psram/tests/psram_byte_mask_tb.sv
 @@ -0,0 +1,147 @@

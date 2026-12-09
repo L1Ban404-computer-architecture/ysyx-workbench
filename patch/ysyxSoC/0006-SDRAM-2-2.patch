@@ -1,13 +1,12 @@
-From 7fc9afec4e33c8bfadc1f360d994505dde1f499d Mon Sep 17 00:00:00 2001
+From 6c35f7efb1f7d32f6a5102764c566603dbd64954 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Tue, 28 Jul 2026 11:40:24 +0800
-Subject: [PATCH 06/21] =?UTF-8?q?=E5=AE=9E=E7=8E=B0sdram=E7=9A=842x2?=
- =?UTF-8?q?=E6=8B=93=E5=B1=95?=
+Subject: [PATCH 06/23] =?UTF-8?q?=E6=89=A9=E5=B1=95=20SDRAM=20=E4=B8=BA=20?=
+ =?UTF-8?q?2=C3=972=20=E9=85=8D=E7=BD=AE?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit f51d15a75f59b9b8bf97a4e1e9876ab3e180a705)
 ---
  perip/sdram/core_sdram_axi4/README.md        |  17 +-
  perip/sdram/core_sdram_axi4/sdram_axi.v      |   8 +-
@@ -20,7 +19,7 @@ Content-Transfer-Encoding: 8bit
  8 files changed, 178 insertions(+), 152 deletions(-)
 
 diff --git a/perip/sdram/core_sdram_axi4/README.md b/perip/sdram/core_sdram_axi4/README.md
-index 00be3094..79572b92 100644
+index 00be309447ba3f6dc80d7a05440bafa8b5c0f539..79572b92182baf47fa7f1ac80259dc998a97c483 100644
 --- a/perip/sdram/core_sdram_axi4/README.md
 +++ b/perip/sdram/core_sdram_axi4/README.md
 @@ -2,7 +2,8 @@
@@ -76,7 +75,7 @@ index 00be3094..79572b92 100644
    IOBUF 
    #(
 diff --git a/perip/sdram/core_sdram_axi4/sdram_axi.v b/perip/sdram/core_sdram_axi4/sdram_axi.v
-index 64641f58..3d400c52 100644
+index 64641f58b71d11de69d526a3e31439f0db5ea9e1..3d400c52dfedc7057c539b639f4daaded594106c 100644
 --- a/perip/sdram/core_sdram_axi4/sdram_axi.v
 +++ b/perip/sdram/core_sdram_axi4/sdram_axi.v
 @@ -53,7 +53,7 @@ module sdram_axi
@@ -107,7 +106,7 @@ index 64641f58..3d400c52 100644
  );
  
 diff --git a/perip/sdram/core_sdram_axi4/sdram_axi_core.v b/perip/sdram/core_sdram_axi4/sdram_axi_core.v
-index cedbf77b..5add220a 100644
+index cedbf77b2f7d0bbabb8bc956e5ad0bdd57a0b998..5add220a78a2adacc8fe8d83880f6bbbc760a1ba 100644
 --- a/perip/sdram/core_sdram_axi4/sdram_axi_core.v
 +++ b/perip/sdram/core_sdram_axi4/sdram_axi_core.v
 @@ -39,10 +39,12 @@ module sdram_axi_core
@@ -569,7 +568,7 @@ index cedbf77b..5add220a 100644
  
  
 diff --git a/perip/sdram/sdram.v b/perip/sdram/sdram.v
-index 7103778b..1bd5737d 100644
+index 7103778bb0b437b9226a38204f11d39d208356c6..1bd5737d1e734b68a555d7da1c6d3c287a0b6263 100644
 --- a/perip/sdram/sdram.v
 +++ b/perip/sdram/sdram.v
 @@ -1,3 +1,71 @@
@@ -645,7 +644,7 @@ index 7103778b..1bd5737d 100644
  module sdram (
      input        clk,
 diff --git a/perip/sdram/sdram_top_apb.v b/perip/sdram/sdram_top_apb.v
-index 3bc5b93b..f2e6cf82 100644
+index 3bc5b93b7f138d964b06bf72a60f1ff75a9fafd1..f2e6cf82704af2c25a9fb71db56a54467843745e 100644
 --- a/perip/sdram/sdram_top_apb.v
 +++ b/perip/sdram/sdram_top_apb.v
 @@ -14,21 +14,23 @@ module sdram_top_apb (
@@ -688,7 +687,7 @@ index 3bc5b93b..f2e6cf82 100644
      .inport_write_data_i(in_pwdata),
      .inport_accept_o(req_accept),
 diff --git a/perip/sdram/sdram_top_axi.v b/perip/sdram/sdram_top_axi.v
-index f0fd6fdb..90659420 100644
+index f0fd6fdbf94c0443d6f3643e1f87509bf330cdde..90659420e9e2c9d61507fdb495d176d4037e9225 100644
 --- a/perip/sdram/sdram_top_axi.v
 +++ b/perip/sdram/sdram_top_axi.v
 @@ -33,19 +33,19 @@ module sdram_top_axi(
@@ -717,7 +716,7 @@ index f0fd6fdb..90659420 100644
      .SDRAM_MHZ(100),
      .SDRAM_ADDR_W(24),
 diff --git a/src/SoC.scala b/src/SoC.scala
-index 1edb1674..b092f57f 100644
+index 1edb1674f3fdb4e166a6b881970aa58ddbeeed7e..b092f57f87ea97652da6f8b66449d350b38d4fc4 100644
 --- a/src/SoC.scala
 +++ b/src/SoC.scala
 @@ -43,7 +43,7 @@ class ysyxSoCASIC(implicit p: Parameters) extends LazyModule {
@@ -739,7 +738,7 @@ index 1edb1674..b092f57f 100644
  
      val externalPins = IO(new Bundle{
 diff --git a/src/device/SDRAM.scala b/src/device/SDRAM.scala
-index a823c718..8cd47dd0 100644
+index a823c718a106afa2bbc95e96562b546d44664dd9..8cd47dd0a1f330cfc57afcbd3b19c87f045f7042 100644
 --- a/src/device/SDRAM.scala
 +++ b/src/device/SDRAM.scala
 @@ -13,14 +13,14 @@ import freechips.rocketchip.util._

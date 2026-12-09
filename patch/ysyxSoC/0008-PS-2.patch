@@ -1,20 +1,18 @@
-From 60091855cfefc4e983f51b1d4d39e15b84c31bd5 Mon Sep 17 00:00:00 2001
+From a0e1dc98126398e6967caa695ea416abe5b04e21 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Wed, 29 Jul 2026 11:19:34 +0800
-Subject: [PATCH 08/21] =?UTF-8?q?PS2=E7=A9=BA=E9=97=B2=E6=97=B6=E5=8F=AA?=
- =?UTF-8?q?=E6=8A=8A=E4=BD=8E=E6=95=B0=E6=8D=AE=E4=BD=8D=E8=AF=86=E5=88=AB?=
- =?UTF-8?q?=E4=B8=BA=E6=96=B0=E5=B8=A7=E8=B5=B7=E5=A7=8B=E4=BD=8D?=
+Subject: [PATCH 08/23] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=20PS/2=20=E8=B5=B7?=
+ =?UTF-8?q?=E5=A7=8B=E4=BD=8D=E8=AF=86=E5=88=AB?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 5cc736c62e08fd64ea947bd5ae517e2cbd1d22a7)
 ---
  perip/ps2/ps2_top_apb.v | 7 ++++++-
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/perip/ps2/ps2_top_apb.v b/perip/ps2/ps2_top_apb.v
-index 6e94a370..b91a603c 100644
+index 6e94a37082e079a6e85d701e0a2fbd2496f699b9..b91a603c35dc7ba3819b0d41901cbe73251abf29 100644
 --- a/perip/ps2/ps2_top_apb.v
 +++ b/perip/ps2/ps2_top_apb.v
 @@ -49,7 +49,12 @@ module ps2_top_apb(

@@ -1,16 +1,19 @@
-From 879e6030974bb69839a719f03326a3ece625592f Mon Sep 17 00:00:00 2001
+From 78822223e0edf6f163e5f33466700dc069fd7af1 Mon Sep 17 00:00:00 2001
 From: L1Ban <libohangm@gmail.com>
 Date: Thu, 16 Jul 2026 11:26:43 +0800
-Subject: [PATCH 01/21] Integrate ysyx_25080230 CPU
+Subject: [PATCH 01/23] =?UTF-8?q?=E6=8E=A5=E5=85=A5=20ysyx=5F25080230=20CP?=
+ =?UTF-8?q?U?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
-(cherry picked from commit 5194184a7cc99fc813a5109df097c1c8531dc568)
 ---
  .gitignore    | 1 +
  src/CPU.scala | 4 ++--
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/.gitignore b/.gitignore
-index 3c0160d0..315db007 100644
+index 3c0160d0487543ea70afd8f6ba701ef304400f82..315db007ed7a86aaee6b228e40cefd552987beef 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -1,2 +1,3 @@
@@ -18,7 +21,7 @@ index 3c0160d0..315db007 100644
  out/
 +patch/firtool/
 diff --git a/src/CPU.scala b/src/CPU.scala
-index 7559195f..cf2d9677 100644
+index 7559195f5f7c3e254e6273a714696e2e9b499616..cf2d96773e619bbf56bc9f8a00c7835c147fb962 100644
 --- a/src/CPU.scala
 +++ b/src/CPU.scala
 @@ -13,7 +13,7 @@ object CPUAXI4BundleParameters {
