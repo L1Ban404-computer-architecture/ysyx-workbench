@@ -6,9 +6,9 @@ Subject: [PATCH] spike: add riscv-runner reference model
 ---
  runner/Makefile    |  24 ++++++
  runner/exports.map |  11 +++
- runner/model.cc    | 191 +++++++++++++++++++++++++++++++++++++++++++++
+ runner/model.cc    | 196 ++++++++++++++++++++++++++++++++++++++++++++++
  runner/model.mk    |  11 +++
- 4 files changed, 237 insertions(+)
+ 4 files changed, 242 insertions(+)
  create mode 100644 runner/Makefile
  create mode 100644 runner/exports.map
  create mode 100644 runner/model.cc
@@ -63,10 +63,10 @@ index 0000000..a6a4e06
 +};
 diff --git a/runner/model.cc b/runner/model.cc
 new file mode 100644
-index 0000000..6e5de04
+index 0000000..b6650e6
 --- /dev/null
 +++ b/runner/model.cc
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,196 @@
 +#include "config.h"
 +#include "devices.h"
 +#include "encoding.h"
@@ -157,6 +157,11 @@ index 0000000..6e5de04
 +    // step() 负责执行实际的异常入口并更新 CSR。
 +  }
 +  cpu.step(1);
++
++  // M 模式异常入口会同时写 mepc 和 mcause，提交日志也保留同值写入。
++  constexpr auto csr_log_key = [](reg_t csr) { return (csr << 4) | 4; };
++  out->trap_taken = state->log_reg_write.contains(csr_log_key(CSR_MEPC)) &&
++                    state->log_reg_write.contains(csr_log_key(CSR_MCAUSE));
 +
 +  for (const auto &[key, value] : state->log_reg_write) {
 +    if (key != 0 && (key & 0xf) == 0) {
