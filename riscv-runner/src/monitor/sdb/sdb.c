@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "expr.h"
 #include "watchpoint.h"
 
 static bool batch_mode;
@@ -136,6 +137,15 @@ static void cmd_x(Runner *runner, const char *args) {
   print_memory(runner->dut, address, count);
 }
 
+static void cmd_p(Runner *runner, const char *args) {
+  ExprResult result;
+  if (expr_eval(args, runner->dut, &result)) {
+    printf("0x%08" PRIx32 " (%" PRIu32 ")\n", result.value, result.value);
+  } else {
+    puts(result.error);
+  }
+}
+
 static void cmd_w(Runner *runner, const char *args) {
   if (!*args) puts("usage: w EXPR");
   else watchpoint_add(runner->dut, args);
@@ -162,6 +172,7 @@ static const struct {
              "  info s      print runner state and last retire details\n"
              "  info w      list expression watchpoints", cmd_info},
     {"x", "x N ADDR    read N 32-bit words from memory", cmd_x},
+    {"p", "p EXPR      evaluate an RV32 expression", cmd_p},
     {"w", "w EXPR      stop when an RV32 expression changes", cmd_w},
     {"d", "d ID        delete a watchpoint", cmd_d},
 };
