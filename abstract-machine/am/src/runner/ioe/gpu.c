@@ -37,16 +37,24 @@ void __am_gpu_draw(volatile uint32_t *framebuffer, int width, int height,
     return;
   }
 
-  // 裁掉目标矩形超出屏幕的像素，源缓冲仍按原矩形宽度寻址。
+  int left = ctl->x < 0 ? 0 : ctl->x;
+  int top = ctl->y < 0 ? 0 : ctl->y;
+  int64_t right = (int64_t)ctl->x + ctl->w;
+  int64_t bottom = (int64_t)ctl->y + ctl->h;
+  if (right > width) right = width;
+  if (bottom > height) bottom = height;
+  if (left >= right || top >= bottom) return;
+
+  // 每行计算一次起点，源缓冲仍按原矩形宽度寻址。
+  int copy_width = (int)right - left;
+  int src_x = left - ctl->x;
+  int src_y = top - ctl->y;
   const uint32_t *pixels = ctl->pixels;
-  for (int src_y = 0; src_y < ctl->h; src_y++) {
-    int dst_y = ctl->y + src_y;
-    if (dst_y < 0 || dst_y >= height) continue;
-    for (int src_x = 0; src_x < ctl->w; src_x++) {
-      int dst_x = ctl->x + src_x;
-      if (dst_x < 0 || dst_x >= width) continue;
-      framebuffer[dst_y * width + dst_x] =
-          pixels[src_y * ctl->w + src_x];
+  for (int y = top; y < (int)bottom; ++y, ++src_y) {
+    const uint32_t *src = pixels + (size_t)src_y * ctl->w + src_x;
+    volatile uint32_t *dst = framebuffer + (size_t)y * width + left;
+    for (int x = 0; x < copy_width; ++x) {
+      dst[x] = src[x];
     }
   }
 }
