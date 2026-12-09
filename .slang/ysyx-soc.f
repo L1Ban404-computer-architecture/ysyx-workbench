@@ -6,6 +6,7 @@
 
 npc/rtl/top/ysyx_25080230.sv
 ysyxSoC/build/ysyxSoCFull.v
+ysyxSoC/perip/amba/amba_delayer_timebase.v
 ysyxSoC/perip/amba/apb_delayer.v
 ysyxSoC/perip/amba/axi4_delayer.sv
 ysyxSoC/perip/bitrev/bitrev.v
