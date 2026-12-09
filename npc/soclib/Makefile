@@ -14,7 +14,7 @@ SOC_RTL := $(YSYXSOC_HOME)/build/ysyxSoCFull.v
 SOC_PERIP := $(YSYXSOC_HOME)/perip
 # 列出 SoC 顶层依赖的外设实现，SPI 和 UART 由各自目录补齐。
 PERIP_RTL := $(addprefix $(SOC_PERIP)/,\
-	amba/apb_delayer.v amba/axi4_delayer.sv bitrev/bitrev.v flash/flash.v \
+	amba/amba_delayer_timebase.v amba/apb_delayer.v amba/axi4_delayer.sv bitrev/bitrev.v flash/flash.v \
 	gpio/gpio_top_apb.v ps2/ps2_top_apb.v \
 	psram/efabless/EF_PSRAM_CTRL.v psram/efabless/EF_PSRAM_CTRL_wb.v \
 	psram/psram.v psram/psram_top_apb.v \
