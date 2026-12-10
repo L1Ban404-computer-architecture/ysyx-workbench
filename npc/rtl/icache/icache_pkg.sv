@@ -4,8 +4,8 @@ package icache_pkg;
   // 默认几何供 SoC 顶层使用，模块仍可通过参数覆盖。
   parameter int unsigned ICacheAddrWidth = 32;
   parameter int unsigned ICacheDataWidth = 32;
-  parameter int unsigned ICacheBlockBytes = 32;
-  parameter int unsigned ICacheSetCount = 1;
+  parameter int unsigned ICacheBlockBytes = 16;
+  parameter int unsigned ICacheSetCount = 2;
   parameter int unsigned ICacheWayCount = 1;
 
   typedef enum logic [1:0] {

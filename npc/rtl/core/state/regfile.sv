@@ -11,9 +11,6 @@ module ysyx_25080230_regfile
 
   // 对 x0 的读返回常量，物理存储留给其余通用寄存器。
   word_t regs_q[GprCount-1:1];
-  logic wb_write;
-
-  assign wb_write = wb.valid && (wb.payload.rd_addr != ZeroReg) && (int'(wb.payload.rd_addr) < GprCount);
 
   always_comb begin
     gpr_read.rs1_value = '0;
@@ -24,9 +21,12 @@ module ysyx_25080230_regfile
     end
   end
 
-  always_ff @(posedge clk_i) begin
-    if (wb_write) begin
-      regs_q[wb.payload.rd_addr] <= wb.payload.wdata;
+  // 各寄存器单独译码写使能，共用同一份写回数据。
+  for (genvar index = 1; index < GprCount; index++) begin : gen_write
+    always_ff @(posedge clk_i) begin
+      if (wb.valid && (wb.payload.rd_addr == reg_addr_t'(index))) begin
+        regs_q[index] <= wb.payload.wdata;
+      end
     end
   end
 

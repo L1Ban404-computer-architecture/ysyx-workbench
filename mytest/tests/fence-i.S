@@ -15,7 +15,7 @@ main:
 .Ldone:
   ebreak
 
-  # 首次执行、改写和重取都在同一个 32 字节 I-cache 块内。
+  # 将改写指令、fence.i 和重取目标放在同一条缓存行内。
 .balign 32
 .Lrewrite:
   sw t1, 0(t0)

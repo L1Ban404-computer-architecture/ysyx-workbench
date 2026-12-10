@@ -8,13 +8,14 @@ module ysyx_25080230_store_data_unit
   output word_t lane_data_o
 );
 
-  always_comb begin
-    case (size_i)
-      // 复制子字可让同一写入数据适配字内的任意合法位置。
-      MEM_SIZE_BYTE: lane_data_o = {(XLen / 8) {wdata_i[7:0]}};
-      MEM_SIZE_HALF: lane_data_o = {(XLen / 16) {wdata_i[15:0]}};
-      default: lane_data_o = wdata_i;
-    endcase
-  end
+  logic byte_access, half_access;
 
+  assign byte_access = size_i == MEM_SIZE_BYTE;
+  assign half_access = size_i == MEM_SIZE_HALF;
+  // 最低字节通道总是直通，其余通道按访问宽度复制子字。
+  assign lane_data_o[7:0] = wdata_i[7:0];
+  assign lane_data_o[15:8] = byte_access ? wdata_i[7:0] : wdata_i[15:8];
+  assign lane_data_o[23:16] = (byte_access || half_access) ? wdata_i[7:0] : wdata_i[23:16];
+  assign lane_data_o[31:24] =
+      byte_access ? wdata_i[7:0] : (half_access ? wdata_i[15:8] : wdata_i[31:24]);
 endmodule

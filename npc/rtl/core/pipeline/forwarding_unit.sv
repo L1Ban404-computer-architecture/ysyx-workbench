@@ -59,24 +59,30 @@ module ysyx_25080230_forwarding_unit
     input forward_candidate_t mem_candidate,
     input forward_candidate_t wb_candidate
 );
-    forward_candidate_t candidate;
     forward_result_t result;
+    logic check_source, match_ex, match_mem, match_wb;
+    logic select_ex, select_mem, select_wb, select_base;
 
-    // 优先匹配最近的写入者。该结果未就绪时等待，避免用更旧的值。
-    candidate = '0;
-    if (ex_candidate.valid && (ex_candidate.addr == addr))
-      candidate = ex_candidate;
-    else if (mem_candidate.valid && (mem_candidate.addr == addr))
-      candidate = mem_candidate;
-    else if (wb_candidate.valid && (wb_candidate.addr == addr))
-      candidate = wb_candidate;
+    // 较新的写入者即使尚未就绪，也必须挡住更旧的结果。
+    check_source = used && (addr != ZeroReg);
+    match_ex = check_source && ex_candidate.valid && (ex_candidate.addr == addr);
+    match_mem = check_source && mem_candidate.valid && (mem_candidate.addr == addr);
+    match_wb = check_source && wb_candidate.valid && (wb_candidate.addr == addr);
+    select_ex = match_ex;
+    select_mem = !match_ex && match_mem;
+    select_wb = !match_ex && !match_mem && match_wb;
 
-    // 未使用的操作数清零，读 x0 时保持寄存器堆提供的零值。
-    result = '{value: used ? base_value : '0, stall: 1'b0};
-    if (used && (addr != ZeroReg) && candidate.valid) begin
-      if (candidate.ready) result.value = candidate.value;
-      else result.stall = 1'b1;
-    end
+    result.stall = (select_ex && !ex_candidate.ready) || (select_mem && !mem_candidate.ready) ||
+        (select_wb && !wb_candidate.ready);
+    // 先判定是否暂停，再用就绪的旁路结果驱动独热数据选择。
+    select_ex = select_ex && ex_candidate.ready;
+    select_mem = select_mem && mem_candidate.ready;
+    select_wb = select_wb && wb_candidate.ready;
+    select_base = used && !(select_ex || select_mem || select_wb);
+    result.value = ({XLen{select_base}} & base_value) |
+        ({XLen{select_ex}} & ex_candidate.value) |
+        ({XLen{select_mem}} & mem_candidate.value) |
+        ({XLen{select_wb}} & wb_candidate.value);
     return result;
   endfunction
 
